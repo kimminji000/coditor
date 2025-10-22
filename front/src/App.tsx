@@ -1,7 +1,7 @@
 import { Outlet } from 'react-router-dom'
 
-function App() {
+function AppComponent() {
   return <Outlet />
 }
 
-export default App
+export const App = AppComponent

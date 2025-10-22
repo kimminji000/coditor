@@ -1,6 +1,6 @@
 import React from 'react'
 import { NavLink } from 'react-router-dom'
-import logoGif from '../../assets/logo.gif'
+import logoGif from '@/assets/logo.gif'
 
 interface SidebarItem {
   to: string
@@ -11,7 +11,7 @@ const navItems: readonly SidebarItem[] = [
   { to: '/registration', label: '아이디어 등록' },
 ]
 
-const Sidebar: React.FC = () => {
+const SidebarComponent: React.FC = () => {
   return (
     <aside className="hidden md:flex md:flex-col md:w-64 bg-white border-r border-gray-200">
       <div className="p-6">
@@ -49,4 +49,4 @@ const Sidebar: React.FC = () => {
   )
 }
 
-export default React.memo(Sidebar)
+export const Sidebar = React.memo(SidebarComponent)

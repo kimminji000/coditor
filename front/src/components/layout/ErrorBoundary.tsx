@@ -4,7 +4,7 @@ interface ErrorBoundaryState {
   hasError: boolean
 }
 
-class ErrorBoundary extends React.Component<
+class ErrorBoundaryComponent extends React.Component<
   React.PropsWithChildren,
   ErrorBoundaryState
 > {
@@ -38,4 +38,4 @@ class ErrorBoundary extends React.Component<
   }
 }
 
-export default ErrorBoundary
+export const ErrorBoundary = ErrorBoundaryComponent

@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react'
-import AppLayout from '../../components/layout/AppLayout'
+import { AppLayout } from '@/components/layout/AppLayout'
 
 type LoadingState = 'idle' | 'loading' | 'success' | 'error'
 
@@ -19,7 +19,7 @@ const initialFormState: FormState = {
   tags: [],
 }
 
-const RegistrationPage: React.FC = () => {
+const RegistrationPageComponent: React.FC = () => {
   const [form, setForm] = useState<FormState>(initialFormState)
   const [aiLoading, setAiLoading] = useState<LoadingState>('idle')
 
@@ -75,7 +75,6 @@ const RegistrationPage: React.FC = () => {
   }, [])
 
   const handleRunAI = async () => {
-    // 실제 API 연동은 추후, 현재는 로딩만 표현
     setAiLoading('loading')
     await new Promise((r) => setTimeout(r, 800))
     setAiLoading('success')
@@ -227,4 +226,4 @@ const RegistrationPage: React.FC = () => {
   )
 }
 
-export default React.memo(RegistrationPage)
+export const RegistrationPage = React.memo(RegistrationPageComponent)

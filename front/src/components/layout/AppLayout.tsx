@@ -1,11 +1,11 @@
 import React from 'react'
-import Sidebar from './Sidebar'
+import { Sidebar } from '@/components/layout/Sidebar'
 
 interface AppLayoutProps {
   children: React.ReactNode
 }
 
-const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
+const AppLayoutComponent: React.FC<AppLayoutProps> = ({ children }) => {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="mx-auto max-w-[1440px]">
@@ -18,4 +18,4 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   )
 }
 
-export default React.memo(AppLayout)
+export const AppLayout = React.memo(AppLayoutComponent)
