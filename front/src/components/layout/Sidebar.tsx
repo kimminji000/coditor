@@ -8,6 +8,7 @@ interface SidebarItem {
 }
 
 const navItems: readonly SidebarItem[] = [
+  { to: '/explore', label: '아이디어 탐색' },
   { to: '/registration', label: '아이디어 등록' },
 ]
 

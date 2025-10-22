@@ -5,6 +5,7 @@ import './index.css'
 
 import { App } from '@/App'
 import { RegistrationPage } from '@/feature/registration/pages/RegistrationPage'
+import { ExplorePage } from '@/feature/explore/pages/ExplorePage'
 import { ErrorBoundary } from '@/components/layout/ErrorBoundary'
 
 const router = createBrowserRouter([
@@ -14,11 +15,15 @@ const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <Navigate to="/registration" replace />,
+        element: <Navigate to="/explore" replace />,
       },
       {
         path: 'registration',
         element: <RegistrationPage />,
+      },
+      {
+        path: 'explore',
+        element: <ExplorePage />,
       },
       {
         path: '*',
