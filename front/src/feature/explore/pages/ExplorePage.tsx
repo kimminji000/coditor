@@ -32,7 +32,7 @@ const ExplorePageComponent: React.FC = () => {
           {/* 헤더 섹션 */}
           <section className="bg-gradient-to-b from-primary-50 to-primary-100 rounded-2xl p-6 md:p-8 border border-primary-200">
             <h1 className="text-2xl md:text-3xl font-bold text-primary-700">
-              아이디어 탐색
+              프로젝트 탐색
             </h1>
             <p className="text-gray-600 mt-2">
               다른 교육생들의 프로젝트 아이디어를 탐색하고 영감을 얻어보세요

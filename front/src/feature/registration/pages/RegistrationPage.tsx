@@ -128,7 +128,7 @@ const RegistrationPageComponent: React.FC = () => {
               className="h-14 w-full rounded-xl bg-primary-600 text-white font-semibold hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-primary-400"
               aria-busy={aiLoading === 'loading'}
             >
-              {aiLoading === 'loading' ? 'AI 분석 실행 중...' : 'AI 분석 실행'}
+              {aiLoading === 'loading' ? '등록중...' : '등록하기'}
             </button>
           </div>
         </section>
