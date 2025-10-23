@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useCallback } from 'react'
+import React, { useState } from 'react'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { ErrorBoundary } from '@/components/layout/ErrorBoundary'
 import { IdeaCard } from '@/feature/explore/components/IdeaCard'
@@ -8,15 +8,12 @@ import { mockIdeas } from '@/feature/explore/types'
 const ExplorePageComponent: React.FC = () => {
   const [filter, setFilter] = useState<ExploreFilterState>({ query: '' })
 
-  const onChangeQuery = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      const value = e.target.value
-      setFilter((prev) => ({ ...prev, query: value }))
-    },
-    [],
-  )
+  const onChangeQuery = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value
+    setFilter((prev) => ({ ...prev, query: value }))
+  }
 
-  const filtered = useMemo(() => {
+  const filtered = (() => {
     const q = filter.query.trim().toLowerCase()
     if (!q) return mockIdeas
     return mockIdeas.filter(
@@ -26,7 +23,7 @@ const ExplorePageComponent: React.FC = () => {
         i.tags.some((t) => t.toLowerCase().includes(q)) ||
         i.topics.some((t) => t.toLowerCase().includes(q)),
     )
-  }, [filter.query])
+  })()
 
   return (
     <AppLayout>

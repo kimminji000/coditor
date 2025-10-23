@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react'
+import React, { useState } from 'react'
 import { AppLayout } from '@/components/layout/AppLayout'
 import type { FormState, LoadingState } from '@/feature/registration/types.ts'
 
@@ -14,42 +14,32 @@ const RegistrationPageComponent: React.FC = () => {
   const [form, setForm] = useState<FormState>(initialFormState)
   const [aiLoading, setAiLoading] = useState<LoadingState>('idle')
 
-  const isSubmitDisabled = useMemo(() => {
-    return (
-      form.title.trim().length < 2 ||
-      form.description.trim().length < 10
-    )
-  }, [form.description, form.domain, form.title])
+  const isSubmitDisabled =
+    form.title.trim().length < 2 || form.description.trim().length < 10
 
-  const onChangeTitle = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      const value = e.target.value
-      setForm((prev: FormState) => ({ ...prev, title: value }))
-    },
-    [],
-  )
+  const onChangeTitle = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value
+    setForm((prev: FormState) => ({ ...prev, title: value }))
+  }
 
-  const onChangeDescription = useCallback(
-    (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-      const value = e.target.value
-      setForm((prev: FormState) => ({ ...prev, description: value }))
-    },
-    [],
-  )
+  const onChangeDescription = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const value = e.target.value
+    setForm((prev: FormState) => ({ ...prev, description: value }))
+  }
 
-  const removeTag = useCallback((tag: string) => {
+  const removeTag = (tag: string) => {
     setForm((prev: FormState) => ({
       ...prev,
       tags: prev.tags.filter((t: string) => t !== tag),
     }))
-  }, [])
+  }
 
-  const handleRunAI = useCallback(async () => {
+  const handleRunAI = async () => {
     setAiLoading('loading')
     await new Promise((r) => setTimeout(r, 800))
     setAiLoading('success')
     setTimeout(() => setAiLoading('idle'), 600)
-  }, [])
+  }
 
   return (
     <AppLayout>
@@ -59,8 +49,7 @@ const RegistrationPageComponent: React.FC = () => {
             새로운 아이디어 등록
           </h1>
           <p className="text-gray-500">
-            아이디어를 입력하면 AI가 유사 프로젝트, 기술 스택을
-            분석해드립니다
+            아이디어를 입력하면 AI가 유사 프로젝트, 기술 스택을 분석해드립니다
           </p>
         </header>
 
@@ -84,7 +73,7 @@ const RegistrationPageComponent: React.FC = () => {
               />
             </div>
 
-          <div className="grid gap-2">
+            <div className="grid gap-2">
               <label
                 htmlFor="description"
                 className="text-sm font-semibold text-gray-900"
@@ -96,17 +85,17 @@ const RegistrationPageComponent: React.FC = () => {
                 value={form.description}
                 onChange={onChangeDescription}
                 placeholder="프로젝트의 목적, 주요 기능, 타겟 사용자 등을 자세히 작성해주세요"
-              className="h-36 w-full rounded-lg border border-gray-200 px-4 py-3 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-400"
-              aria-required
-              aria-describedby="description-help description-count"
+                className="h-36 w-full rounded-lg border border-gray-200 px-4 py-3 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-400"
+                aria-required
+                aria-describedby="description-help description-count"
               />
-            <div
-              id="description-count"
-              aria-live="polite"
-              className="text-xs text-gray-500 text-right"
-            >
-              {form.description.length}/7000
-            </div>
+              <div
+                id="description-count"
+                aria-live="polite"
+                className="text-xs text-gray-500 text-right"
+              >
+                {form.description.length}/7000
+              </div>
             </div>
             <div className="grid gap-2">
               {form.tags.length > 0 && (

@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React from 'react'
 import type { IdeaItem } from '@/feature/explore/types'
 
 interface IdeaCardProps {
@@ -6,17 +6,17 @@ interface IdeaCardProps {
 }
 
 const IdeaCardComponent: React.FC<IdeaCardProps> = ({ item }) => {
-  const formattedDate = useMemo(() => {
+  const formattedDate = (() => {
     const d = new Date(item.dateISO)
     const yyyy = d.getFullYear()
     const mm = String(d.getMonth() + 1).padStart(2, '0')
     const dd = String(d.getDate()).padStart(2, '0')
     return `${yyyy}.${mm}.${dd}`
-  }, [item.dateISO])
+  })()
 
   return (
-    <article 
-      className="bg-white rounded-2xl p-6 shadow-sm border border-gray-200 flex flex-col gap-5" 
+    <article
+      className="bg-white rounded-2xl p-6 shadow-sm border border-gray-200 flex flex-col gap-5"
       aria-label={item.title}
     >
       <div className="flex items-center justify-between">
@@ -28,8 +28,8 @@ const IdeaCardComponent: React.FC<IdeaCardProps> = ({ item }) => {
             {item.cohort.replace(/[^0-9]/g, '')}기
           </span>
         </div>
-        <div 
-          className="flex items-center gap-1 text-xs text-gray-500" 
+        <div
+          className="flex items-center gap-1 text-xs text-gray-500"
           aria-label={`조회수 ${item.views}`}
         >
           <span className="inline-block w-1.5 h-1.5 rounded-full bg-gray-300" />
@@ -48,8 +48,8 @@ const IdeaCardComponent: React.FC<IdeaCardProps> = ({ item }) => {
 
       <div className="flex flex-wrap gap-2">
         {item.topics.map((topic) => (
-          <span 
-            key={topic} 
+          <span
+            key={topic}
             className="text-xs px-2 py-1 rounded-full bg-gray-100 text-gray-700"
           >
             {topic}
@@ -59,8 +59,8 @@ const IdeaCardComponent: React.FC<IdeaCardProps> = ({ item }) => {
 
       <div className="flex flex-wrap gap-2">
         {item.tags.map((tag) => (
-          <span 
-            key={tag} 
+          <span
+            key={tag}
             className="text-xs px-2 py-1 rounded-full bg-primary-50 text-primary-700 border border-primary-200"
           >
             {tag}
