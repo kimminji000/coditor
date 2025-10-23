@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useMemo } from 'react'
 import type { IdeaItem } from '@/feature/explore/types'
 
 interface IdeaCardProps {
@@ -6,17 +6,17 @@ interface IdeaCardProps {
 }
 
 const IdeaCardComponent: React.FC<IdeaCardProps> = ({ item }) => {
-  const formattedDate = (() => {
+  const formattedDate = useMemo(() => {
     const d = new Date(item.dateISO)
     const yyyy = d.getFullYear()
     const mm = String(d.getMonth() + 1).padStart(2, '0')
     const dd = String(d.getDate()).padStart(2, '0')
     return `${yyyy}.${mm}.${dd}`
-  })()
+  }, [item.dateISO])
 
   return (
     <article
-      className="bg-white rounded-2xl p-6 shadow-sm border border-gray-200 flex flex-col gap-5"
+      className="bg-white rounded-2xl p-6 shadow-sm border border-gray-200 flex flex-col gap-5 h-full"
       aria-label={item.title}
     >
       <div className="flex items-center justify-between">
@@ -68,7 +68,7 @@ const IdeaCardComponent: React.FC<IdeaCardProps> = ({ item }) => {
         ))}
       </div>
 
-      <div className="flex items-center justify-between text-xs text-gray-500">
+      <div className="mt-auto pt-4 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
         <time dateTime={item.dateISO}>{formattedDate}</time>
         <button
           type="button"

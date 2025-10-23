@@ -44,14 +44,15 @@ const RegistrationPageComponent: React.FC = () => {
   return (
     <AppLayout>
       <div className="space-y-6">
-        <header className="space-y-2">
+        {/* 헤더 섹션 - ExplorePage와 동일 형식 */}
+        <section className="bg-gradient-to-b from-primary-50 to-primary-100 rounded-2xl p-6 md:p-8 border border-primary-200">
           <h1 className="text-2xl md:text-3xl font-bold text-primary-700">
-            새로운 아이디어 등록
+            아이디어 등록
           </h1>
-          <p className="text-gray-500">
-            아이디어를 입력하면 AI가 유사 프로젝트, 기술 스택을 분석해드립니다
+          <p className="text-gray-600 mt-2">
+            아이디어를 입력하면 AI가 유사 프로젝트와 기술 스택을 분석해드립니다
           </p>
-        </header>
+        </section>
 
         <section className="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-gray-200">
           <div className="grid gap-6">
@@ -84,8 +85,8 @@ const RegistrationPageComponent: React.FC = () => {
                 id="description"
                 value={form.description}
                 onChange={onChangeDescription}
-                placeholder="프로젝트의 목적, 주요 기능, 타겟 사용자 등을 자세히 작성해주세요"
-                className="h-36 w-full rounded-lg border border-gray-200 px-4 py-3 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-400"
+                placeholder="프로젝트의 목적, 주요 기능 등을 자세히 작성해주세요"
+                className="min-h-[240px] max-h-[480px] w-full rounded-lg border border-gray-200 px-4 py-3 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-400 resize-y overflow-auto"
                 aria-required
                 aria-describedby="description-help description-count"
               />
