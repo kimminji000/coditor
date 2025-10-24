@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react'
 import type { IdeaItem } from '@/feature/explore/types'
+import { FaEye } from 'react-icons/fa'
 
 interface IdeaCardProps {
   item: IdeaItem
@@ -32,8 +33,7 @@ const IdeaCardComponent: React.FC<IdeaCardProps> = ({ item }) => {
           className="flex items-center gap-1 text-xs text-gray-500"
           aria-label={`조회수 ${item.views}`}
         >
-          <span className="inline-block w-1.5 h-1.5 rounded-full bg-gray-300" />
-          {item.views}
+          <FaEye /> {item.views}
         </div>
       </div>
 
