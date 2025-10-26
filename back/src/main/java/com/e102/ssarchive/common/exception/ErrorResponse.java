@@ -1,4 +1,4 @@
-package com.e102.ssarchive.common;
+package com.e102.ssarchive.common.exception;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.Map;
