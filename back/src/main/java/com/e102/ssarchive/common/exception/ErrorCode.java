@@ -23,7 +23,11 @@ public enum ErrorCode {
     COMMON_007(HttpStatus.METHOD_NOT_ALLOWED, "지원하지 않는 HTTP 메서드입니다."),
     COMMON_008(HttpStatus.CONFLICT, "이미 존재하는 데이터입니다."),
     COMMON_009(HttpStatus.INTERNAL_SERVER_ERROR, "서버 내부 오류입니다."),
-    COMMON_010(HttpStatus.SERVICE_UNAVAILABLE, "서버가 일시적으로 요청을 처리할 수 없습니다.");
+    COMMON_010(HttpStatus.SERVICE_UNAVAILABLE, "서버가 일시적으로 요청을 처리할 수 없습니다."),
+
+    // AUTH
+    INVALID_SIGNIN(HttpStatus.UNAUTHORIZED, "이메일 또는 비밀번호가 일치하지 않습니다."),
+    INVALID_REFRESH_TOKEN(HttpStatus.UNAUTHORIZED, "유효하지 않은 리프레시 토큰입니다.");
 
     private final HttpStatus status;
     private final String message;
