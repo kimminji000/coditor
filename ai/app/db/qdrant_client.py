@@ -4,6 +4,7 @@ from qdrant_client import QdrantClient
 
 load_dotenv()
 
+
 def get_qdrant_client():
     try:
         qdrant_client = QdrantClient(

@@ -1,20 +1,31 @@
 from aiokafka import AIOKafkaConsumer
 from json import loads
+import os
+from app.services.llm_feedback import analyze_idea
+from app.kafka.kafka_producer import send_feedback
 
 
 async def consume():
     consumer = AIOKafkaConsumer(
-        "idea",  # Kafka 토픽 이름
-        bootstrap_servers="localhost:9092",  # Kafka 브로커 주소
-        group_id="fastapi-consumer-group",  # 그룹 ID (같은 그룹은 메시지를 공유)
-        value_deserializer=lambda v: loads(v.decode("utf-8")),  # JSON 변환
+        os.getenv("KAFKA_IDEA_TOPIC"),
+        bootstrap_servers=os.getenv("KAFKA_BOOTSTRAP_SERVERS"),
+        group_id=os.getenv("KAFKA_GROUP_ID"),
+        value_deserializer=lambda v: loads(v.decode("utf-8")),
     )
 
     await consumer.start()
-    print("[Kafka] Consumer started, " "listening to 'idea' topic...")
+    print(
+        "[Kafka] Consumer started, listening to topic:", os.getenv("KAFKA_IDEA_TOPIC")
+    )
 
     try:
         async for message in consumer:
-            print(f"[Kafka] Received message: {message.value}")
+            idea = message.value
+            print(f"[Kafka] Received message: {idea}")
+
+            feedback = await analyze_idea(idea)
+
+            await send_feedback(os.getenv("KAFKA_REPORT_TOPIC"), feedback)
+
     finally:
         await consumer.stop()
