@@ -24,7 +24,7 @@ public class GlobalExceptionHandler {
         ErrorCode errorCode = e.getErrorCode();
         ErrorResponse errorResponse = ErrorResponse.of(errorCode);
 
-        log.warn("Business Exception Occurred: Code={}, Message={}", errorCode.name(),
+        log.warn("Business Exception Occurred: Code={}, Message={}", errorCode.getCode(),
             errorCode.getMessage());
         return ResponseEntity.status(errorResponse.status()).body(errorResponse);
     }
@@ -32,7 +32,7 @@ public class GlobalExceptionHandler {
     /* 2) 권한 위반 */
     @ExceptionHandler(AccessDeniedException.class)
     protected ResponseEntity<ErrorResponse> handleAccessDeniedException(AccessDeniedException e) {
-        ErrorCode errorCode = ErrorCode.PERMISSION_DENIED;
+        ErrorCode errorCode = ErrorCode.FORBIDDEN;
         ErrorResponse errorResponse = ErrorResponse.of(errorCode);
 
         return ResponseEntity.status(errorResponse.status()).body(errorResponse);

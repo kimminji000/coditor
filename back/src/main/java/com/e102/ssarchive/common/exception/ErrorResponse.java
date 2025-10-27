@@ -11,8 +11,8 @@ public record ErrorResponse(String code, String error, int status, String messag
     public static ErrorResponse of(ErrorCode errorCode) {
         HttpStatus status = errorCode.getStatus();
         return new ErrorResponse(
-            errorCode.name(),           // 예: "COMMON_006"
-            status.name(),              // 2. HttpStatus 이름 (예: "NOT_FOUND")
+            errorCode.getCode(),        // 예: "COMMON_006"
+            errorCode.name(),           // 예: "INVALID_ACCESS_TOKEN"
             status.value(),             // 예: 404
             errorCode.getMessage(),     // 예: "요청한 리소스를 찾을 수 없습니다."
             null                        // details는 null
@@ -22,10 +22,10 @@ public record ErrorResponse(String code, String error, int status, String messag
     public static ErrorResponse of(ErrorCode errorCode, Map<String, String> details) {
         HttpStatus status = errorCode.getStatus();
         return new ErrorResponse(
-            errorCode.name(),           // 예: "COMMON_006"
-            status.name(),              // 2. HttpStatus 이름 (예: "NOT_FOUND")
-            status.value(),             // 예: 404
-            errorCode.getMessage(),     // 예: "요청한 리소스를 찾을 수 없습니다."
+            errorCode.getCode(),        // 예: "COMMON_011"
+            errorCode.name(),           // [수정] 예: "VALIDATION_FAILED"
+            status.value(),             // 예: 400
+            errorCode.getMessage(),     // 예: "유효성 검증에 실패했습니다."
             details
         );
     }
