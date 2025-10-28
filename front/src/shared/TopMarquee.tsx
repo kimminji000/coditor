@@ -20,8 +20,8 @@ export const TopMarquee: React.FC<TopMarqueeProps> = ({
   } as React.CSSProperties
 
   const containerClass = fullBleed
-    ? 'marquee relative overflow-hidden bg-white w-full'
-    : 'marquee relative overflow-hidden rounded-xl border border-gray-200 bg-white'
+    ? 'marquee relative overflow-hidden bg-white/5 backdrop-blur-sm w-full border-b border-white/10'
+    : 'marquee relative overflow-hidden rounded-xl border border-white/20 bg-white/10 backdrop-blur-sm'
 
   return (
     <section aria-label={ariaLabel} className={className ?? 'w-full'}>

@@ -166,61 +166,51 @@ const SearchModalComponent: React.FC<SearchModalProps> = ({
     onClose()
   }
 
-  const handleReset = () => {
-    setSelectedTags([])
-    setInputValue('')
-    inputRef.current?.focus()
-  }
-
-  // 모노크롬 디자인 시스템에 따른 태그 스타일
-  const getTagStyle = () => {
-    return 'bg-gray-100 text-gray-700 border-gray-200'
-  }
 
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-start justify-center bg-black/50 pt-20">
+    <div className="fixed inset-0 z-[100] flex items-start justify-center bg-black/60 backdrop-blur-sm pt-20">
       <div
         ref={modalRef}
-        className="w-full max-w-3xl rounded-2xl bg-white shadow-2xl"
+        className="w-full max-w-3xl rounded-3xl bg-white/10 backdrop-blur-xl shadow-2xl ring-1 ring-white/20 border border-white/30"
         role="dialog"
         aria-modal="true"
         aria-labelledby="search-modal-title"
       >
         {/* 헤더 */}
-        <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-white/20 px-8 py-6">
           <h2
             id="search-modal-title"
-            className="text-xl font-bold text-gray-900"
+            className="text-2xl font-bold bg-gradient-to-r from-white to-white/80 bg-clip-text text-transparent"
           >
             프로젝트 검색
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
+            className="rounded-xl p-3 text-white/60 transition-all duration-300 hover:bg-white/10 hover:text-white hover:scale-110 backdrop-blur-sm"
             aria-label="검색 모달 닫기"
           >
-            <FaTimes className="h-5 w-5" />
+            <FaTimes className="h-6 w-6" />
           </button>
         </div>
 
         {/* 본문 */}
-        <div className="p-6">
+        <div className="p-8">
           {/* 선택된 태그 */}
           {selectedTags.length > 0 && (
-            <div className="mb-4 flex flex-wrap gap-2">
+            <div className="mb-6 flex flex-wrap gap-3">
               {selectedTags.map((tag) => (
                 <span
                   key={tag.id}
-                  className={`inline-flex items-center gap-1 rounded border px-2 py-1 text-xs font-medium ${getTagStyle()}`}
+                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-500/20 to-indigo-500/20 backdrop-blur-sm border border-white/30 px-4 py-2 text-sm font-medium text-white"
                 >
                   <span>{tag.name}</span>
                   <button
                     type="button"
                     onClick={() => handleTagRemove(tag.id)}
-                    className="rounded-full p-0.5 transition-colors hover:bg-black/10"
+                    className="rounded-full p-1 transition-all duration-200 hover:bg-white/20 hover:scale-110"
                     aria-label={`${tag.name} 태그 제거`}
                   >
                     <FaTimes className="h-3 w-3" />
@@ -233,7 +223,7 @@ const SearchModalComponent: React.FC<SearchModalProps> = ({
           {/* 검색 입력창 */}
           <div className="relative">
             <div className="relative">
-              <FaSearch className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+              <FaSearch className="absolute left-5 top-1/2 h-6 w-6 -translate-y-1/2 text-white/60" />
               <input
                 ref={inputRef}
                 type="text"
@@ -241,7 +231,7 @@ const SearchModalComponent: React.FC<SearchModalProps> = ({
                 onChange={handleInputChange}
                 onKeyDown={handleKeyDown}
                 placeholder="태그 또는 검색어 입력 (예: Python, React, 실시간 채팅)"
-                className="w-full rounded-lg border border-gray-300 bg-white py-3 pl-12 pr-4 text-base transition-all focus:border-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-400"
+                className="w-full rounded-2xl bg-white/10 backdrop-blur-sm border border-white/30 py-4 pl-14 pr-6 text-base text-white placeholder-white/50 transition-all duration-300 focus:border-blue-400/50 focus:outline-none focus:ring-2 focus:ring-blue-400/30 focus:bg-white/20"
                 role="combobox"
                 aria-expanded={isDropdownOpen}
                 aria-controls="search-dropdown"
@@ -254,7 +244,7 @@ const SearchModalComponent: React.FC<SearchModalProps> = ({
               <div
                 ref={dropdownRef}
                 id="search-dropdown"
-                className="absolute z-50 mt-2 max-h-80 w-full overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-lg"
+                className="absolute z-50 mt-3 max-h-80 w-full overflow-y-auto rounded-2xl bg-white/10 backdrop-blur-xl border border-white/30 shadow-2xl ring-1 ring-white/20"
                 role="listbox"
               >
                 {(['domain', 'tech', 'feature'] as const).map((category) => {
@@ -264,14 +254,14 @@ const SearchModalComponent: React.FC<SearchModalProps> = ({
                   return (
                     <div
                       key={category}
-                      className="border-b border-gray-100 last:border-b-0"
+                      className="border-b border-white/20 last:border-b-0"
                     >
-                      <div className="bg-gray-50 px-4 py-2">
-                        <span className="text-xs font-semibold uppercase text-gray-500">
+                      <div className="bg-white/5 backdrop-blur-sm px-6 py-3">
+                        <span className="text-xs font-bold uppercase text-white/70 tracking-wider">
                           {categoryLabels[category]}
                         </span>
                       </div>
-                      <div className="py-1">
+                      <div className="py-2">
                         {tags.map((tag) => {
                           const globalIndex = filteredTags.findIndex(
                             (t) => t.id === tag.id,
@@ -283,10 +273,10 @@ const SearchModalComponent: React.FC<SearchModalProps> = ({
                               key={tag.id}
                               type="button"
                               onClick={() => handleTagSelect(tag)}
-                              className={`w-full px-4 py-2.5 text-left text-sm transition-colors ${
+                              className={`w-full px-6 py-3 text-left text-sm transition-all duration-200 ${
                                 isHighlighted
-                                  ? 'bg-gray-100 text-gray-900'
-                                  : 'text-gray-700 hover:bg-gray-50'
+                                  ? 'bg-gradient-to-r from-blue-500/20 to-indigo-500/20 text-white backdrop-blur-sm'
+                                  : 'text-white/80 hover:bg-white/10 hover:text-white'
                               }`}
                               role="option"
                               aria-selected={isHighlighted}
@@ -305,19 +295,19 @@ const SearchModalComponent: React.FC<SearchModalProps> = ({
         </div>
 
         {/* 푸터 */}
-        <div className="flex items-center justify-end border-t border-gray-200 px-6 py-4">
-          <div className="flex gap-3">
+        <div className="flex items-center justify-end border-t border-white/20 px-8 py-6">
+          <div className="flex gap-4">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100"
+              className="rounded-xl px-6 py-3 text-sm font-medium text-white/80 transition-all duration-300 hover:bg-white/10 hover:text-white backdrop-blur-sm"
             >
               취소
             </button>
             <button
               type="button"
               onClick={handleApply}
-              className="rounded-lg bg-black px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800"
+              className="rounded-xl bg-gradient-to-r from-blue-500 to-indigo-500 px-8 py-3 text-sm font-medium text-white transition-all duration-300 hover:from-blue-600 hover:to-indigo-600 hover:scale-105 shadow-lg hover:shadow-blue-500/25"
             >
               적용
             </button>

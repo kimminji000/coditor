@@ -34,7 +34,7 @@ export const TopNav: React.FC<TopNavProps> = ({
 
   return (
     <nav
-      className="sticky top-0 z-50 border-b border-gray-200 bg-white"
+      className="sticky top-0 z-50 bg-white/10 backdrop-blur-xl border-b border-white/20 shadow-lg"
       aria-label="Main navigation"
     >
       <div className="mx-auto max-w-7xl px-12 py-4">
@@ -45,7 +45,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             className="group flex items-center gap-3"
             aria-label="SSArchive home"
           >
-            <div className="text-2xl font-bold text-black transition-colors group-hover:text-gray-600">
+            <div className="text-2xl font-bold bg-gradient-to-r from-blue-400 via-indigo-400 to-cyan-400 bg-clip-text text-transparent transition-all duration-300 group-hover:scale-105">
               SSArchive
             </div>
           </NavLink>
@@ -57,8 +57,10 @@ export const TopNav: React.FC<TopNavProps> = ({
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `text-sm font-semibold tracking-tight transition-colors ${
-                    isActive ? 'text-black' : 'text-gray-700 hover:text-black'
+                  `text-sm font-semibold tracking-tight transition-all duration-300 px-3 py-2 rounded-lg ${
+                    isActive 
+                      ? 'text-white bg-gradient-to-r from-blue-500/20 to-indigo-500/20 backdrop-blur-sm border border-white/30' 
+                      : 'text-gray-700 hover:text-white hover:bg-white/10 hover:backdrop-blur-sm'
                   }`
                 }
                 aria-label={item.label}
@@ -76,7 +78,7 @@ export const TopNav: React.FC<TopNavProps> = ({
               </label>
               <div
                 onClick={handleSearchClick}
-                className="w-full cursor-pointer rounded-lg border border-gray-200 px-4 py-2 text-sm transition-colors hover:border-gray-400 focus:border-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-400 min-h-[40px] flex items-center gap-2 flex-wrap"
+                className="w-full cursor-pointer rounded-xl bg-white/20 backdrop-blur-sm border border-white/30 px-4 py-3 text-sm transition-all duration-300 hover:bg-white/30 hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-blue-400/50 min-h-[48px] flex items-center gap-2 flex-wrap group"
               >
                 {/* 선택된 태그들 */}
                 {selectedTags.length > 0 ? (
@@ -84,7 +86,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                     {selectedTags.map((tag) => (
                       <span
                         key={tag.id}
-                        className="inline-flex items-center gap-1 rounded border border-gray-200 bg-gray-100 px-2 py-1 text-xs font-medium text-gray-700"
+                        className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-blue-500/20 to-indigo-500/20 backdrop-blur-sm border border-white/40 px-3 py-1 text-xs font-medium text-white"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <span>{tag.name}</span>
@@ -94,7 +96,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                             e.stopPropagation()
                             handleTagRemove(tag.id)
                           }}
-                          className="rounded-full p-0.5 transition-colors hover:bg-black/10"
+                          className="rounded-full p-0.5 transition-all duration-200 hover:bg-white/20 hover:scale-110"
                           aria-label={`${tag.name} 태그 제거`}
                         >
                           <FaTimes className="h-3 w-3" />
@@ -103,12 +105,12 @@ export const TopNav: React.FC<TopNavProps> = ({
                     ))}
                     {/* 검색어가 있으면 표시 */}
                     {searchQuery && (
-                      <span className="text-gray-600">"{searchQuery}"</span>
+                      <span className="text-white/80">"{searchQuery}"</span>
                     )}
                   </>
                 ) : (
                   /* 태그가 없을 때는 기존 플레이스홀더 표시 */
-                  <span className="text-gray-400">Search projects...</span>
+                  <span className="text-white/60 group-hover:text-white/80 transition-colors">Search projects...</span>
                 )}
               </div>
             </div>
