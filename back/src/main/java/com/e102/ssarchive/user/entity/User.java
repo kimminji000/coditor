@@ -1,6 +1,6 @@
 package com.e102.ssarchive.user.entity;
 
-import com.e102.ssarchive.common.entity.BaseEntity;
+import com.e102.ssarchive.common.entity.BaseTimeEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
@@ -21,7 +21,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 @AllArgsConstructor
 @Builder
 @EntityListeners(AuditingEntityListener.class)
-public class User extends BaseEntity {
+public class User extends BaseTimeEntity {
 
     @Column(name = "email", length = 100, nullable = false)
     private String email;
