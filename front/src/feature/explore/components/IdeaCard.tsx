@@ -1,85 +1,102 @@
-import React, { useMemo } from 'react'
+import React, { useState } from 'react'
+import { MdStar, MdStarBorder } from 'react-icons/md'
 import type { IdeaItem } from '@/feature/explore/types'
-import { FaEye } from 'react-icons/fa'
 
 interface IdeaCardProps {
   item: IdeaItem
 }
 
-const IdeaCardComponent: React.FC<IdeaCardProps> = ({ item }) => {
-  const formattedDate = useMemo(() => {
-    const d = new Date(item.dateISO)
-    const yyyy = d.getFullYear()
-    const mm = String(d.getMonth() + 1).padStart(2, '0')
-    const dd = String(d.getDate()).padStart(2, '0')
-    return `${yyyy}.${mm}.${dd}`
-  }, [item.dateISO])
+export const IdeaCard: React.FC<IdeaCardProps> = ({ item }) => {
+  const [starred, setStarred] = useState<boolean>(false)
+
+  const onToggleStar = () => {
+    setStarred((prev) => !prev)
+  }
 
   return (
     <article
-      className="bg-white rounded-2xl p-6 shadow-sm border border-gray-200 flex flex-col gap-5 h-full"
+      className="group bg-white border border-gray-200 rounded-lg p-6 transition-all duration-300 hover:shadow-lg hover:border-gray-300 hover:-translate-y-1 flex flex-col h-full"
       aria-label={item.title}
     >
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 text-xs">
-          <span className="px-2 py-1 rounded-full bg-primary-50 text-primary-700 font-semibold">
-            {item.category}
+      {/* Meta Info - Top */}
+      <div className="flex items-center justify-between text-xs text-gray-500 mb-4">
+        <div className="flex items-center gap-2">
+          {/* 왼쪽 상단: 기수 → 트랙 순서 */}
+          <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded font-medium">
+            {item.cohort}
           </span>
-          <span className="px-2 py-1 rounded-full bg-gray-100 text-primary-700 font-semibold">
-            {item.cohort.replace(/[^0-9]/g, '')}기
+          <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded font-medium">
+            {item.track}
           </span>
         </div>
-        <div
-          className="flex items-center gap-1 text-xs text-gray-500"
-          aria-label={`조회수 ${item.views}`}
-        >
-          <FaEye /> {item.views}
+        <div className="flex items-center">
+          {/* 오른쪽 상단: 조회수 + 별 토글 */}
+          <div
+            className="flex items-center gap-1"
+            aria-label={`조회수 ${item.views}`}
+          >
+            <span>{item.views}</span>
+          </div>
+          <button
+            type="button"
+            onClick={onToggleStar}
+            aria-pressed={starred}
+            aria-label={starred ? '즐겨찾기 해제' : '즐겨찾기 추가'}
+            className="p-1 rounded focus:outline-none focus:ring-2 focus:ring-yellow-400"
+          >
+            {starred ? (
+              <MdStar className="w-5 h-5 text-yellow-400" aria-hidden="true" />
+            ) : (
+              <MdStarBorder
+                className="w-5 h-5 text-gray-400"
+                aria-hidden="true"
+              />
+            )}
+          </button>
         </div>
       </div>
 
-      <div className="space-y-2">
-        <h3 className="text-lg font-semibold text-gray-900 line-clamp-2">
-          {item.title}
-        </h3>
-        <p className="text-gray-600 text-sm leading-6 line-clamp-3">
-          {item.summary}
-        </p>
-      </div>
+      {/* Title - Prominent */}
+      <h3 className="text-lg font-semibold text-black line-clamp-2 mb-2">
+        {item.title}
+      </h3>
 
-      <div className="flex flex-wrap gap-2">
-        {item.topics.map((topic) => (
+      {/* Description - Body */}
+      <p className="text-sm text-gray-700 line-clamp-3 mb-4">{item.summary}</p>
+
+      {/* Topics */}
+      <div className="flex flex-wrap gap-2 mb-4">
+        {item.topics.slice(0, 3).map((topic) => (
           <span
             key={topic}
-            className="text-xs px-2 py-1 rounded-full bg-gray-100 text-gray-700"
+            className="px-2 py-1 text-xs font-medium bg-gray-100 text-gray-700 rounded"
           >
             {topic}
           </span>
         ))}
+        {item.topics.length > 3 && (
+          <span className="px-2 py-1 text-xs font-medium text-gray-500">
+            +{item.topics.length - 3}
+          </span>
+        )}
       </div>
 
+      {/* Tags */}
       <div className="flex flex-wrap gap-2">
-        {item.tags.map((tag) => (
+        {item.tags.slice(0, 3).map((tag) => (
           <span
             key={tag}
-            className="text-xs px-2 py-1 rounded-full bg-primary-50 text-primary-700 border border-primary-200"
+            className="px-2 py-1 text-xs font-medium bg-gray-100 text-gray-700 rounded"
           >
             {tag}
           </span>
         ))}
-      </div>
-
-      <div className="mt-auto pt-4 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
-        <time dateTime={item.dateISO}>{formattedDate}</time>
-        <button
-          type="button"
-          className="h-9 px-3 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-400"
-          aria-label="AI 분석"
-        >
-          AI 분석
-        </button>
+        {item.tags.length > 3 && (
+          <span className="px-2 py-1 text-xs font-medium text-gray-500">
+            +{item.tags.length - 3}
+          </span>
+        )}
       </div>
     </article>
   )
 }
-
-export const IdeaCard = React.memo(IdeaCardComponent)

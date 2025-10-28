@@ -8,7 +8,7 @@ interface TopMarqueeProps {
   fullBleed?: boolean
 }
 
-const TopMarqueeComponent: React.FC<TopMarqueeProps> = ({
+export const TopMarquee: React.FC<TopMarqueeProps> = ({
   items,
   speedMs = 30000,
   ariaLabel = '상단 마키: 기술 스택 및 도메인',
@@ -66,5 +66,3 @@ const TopMarqueeComponent: React.FC<TopMarqueeProps> = ({
     </section>
   )
 }
-
-export const TopMarquee = React.memo(TopMarqueeComponent)
