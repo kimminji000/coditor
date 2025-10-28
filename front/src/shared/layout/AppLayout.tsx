@@ -1,5 +1,5 @@
 import React from 'react'
-import { Sidebar } from '@/components/layout/Sidebar'
+import { Sidebar } from '@/shared/layout/Sidebar'
 
 interface AppLayoutProps {
   children: React.ReactNode
