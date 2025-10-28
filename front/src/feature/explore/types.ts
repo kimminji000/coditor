@@ -11,6 +11,15 @@ export interface IdeaItem {
   dateISO: string // YYYY-MM-DD
 }
 
+export type TagCategory = 'domain' | 'tech' | 'feature'
+
+export interface Tag {
+  id: string
+  name: string
+  category: TagCategory
+}
+
 export interface ExploreFilterState {
   query: string
+  selectedTags: Tag[]
 }

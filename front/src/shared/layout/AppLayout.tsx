@@ -1,11 +1,15 @@
 import React from 'react'
-import { TopNav } from '@/shared/layout/TopNav'
+
 import { TopMarquee } from '@/shared/TopMarquee'
+import { TopNav } from '@/shared/layout/TopNav'
+import type { Tag } from '@/feature/explore/types'
 
 interface AppLayoutProps {
   children: React.ReactNode
   searchQuery?: string
-  onSearchChange?: (query: string) => void
+  selectedTags?: Tag[]
+  onSearchClick?: () => void
+  onTagRemove?: (tagId: string) => void
   showSearch?: boolean
 }
 
@@ -35,7 +39,9 @@ const marqueeItems: readonly string[] = [
 export const AppLayout: React.FC<AppLayoutProps> = ({
   children,
   searchQuery,
-  onSearchChange,
+  selectedTags,
+  onSearchClick,
+  onTagRemove,
   showSearch = false,
 }) => {
   return (
@@ -46,12 +52,14 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
       {/* Top Navigation Bar */}
       <TopNav
         searchQuery={searchQuery}
-        onSearchChange={onSearchChange}
+        selectedTags={selectedTags}
+        onSearchClick={onSearchClick}
+        onTagRemove={onTagRemove}
         showSearch={showSearch}
       />
 
       {/* Main Content - 좌우 여백 증가 */}
-      <main className="max-w-7xl mx-auto px-12 py-8">{children}</main>
+      <main className="mx-auto max-w-7xl px-12 py-8">{children}</main>
     </div>
   )
 }
