@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
-import { MdStar, MdStarBorder } from 'react-icons/md'
+import { FaStar, FaRegStar } from 'react-icons/fa'
+
 import type { IdeaItem } from '@/feature/explore/types'
 
 interface IdeaCardProps {
@@ -45,12 +46,9 @@ export const IdeaCard: React.FC<IdeaCardProps> = ({ item }) => {
             className="p-1 rounded focus:outline-none focus:ring-2 focus:ring-yellow-400"
           >
             {starred ? (
-              <MdStar className="w-5 h-5 text-yellow-400" aria-hidden="true" />
+              <FaStar className="w-5 h-5 text-yellow-400" aria-hidden="true" />
             ) : (
-              <MdStarBorder
-                className="w-5 h-5 text-gray-400"
-                aria-hidden="true"
-              />
+              <FaRegStar className="w-5 h-5 text-gray-400" aria-hidden="true" />
             )}
           </button>
         </div>
