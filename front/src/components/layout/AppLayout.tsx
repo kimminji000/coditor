@@ -1,5 +1,6 @@
 import React from 'react'
 import { Sidebar } from '@/components/layout/Sidebar'
+import { TopMarquee } from '@/components/TopMarquee'
 
 interface AppLayoutProps {
   children: React.ReactNode
@@ -8,6 +9,26 @@ interface AppLayoutProps {
 const AppLayoutComponent: React.FC<AppLayoutProps> = ({ children }) => {
   return (
     <div className="min-h-screen bg-gray-50">
+      {/* 상단 마키: viewport 전폭으로 배치 (URL바 바로 아래부터 시작) */}
+      <div className="w-full">
+        <TopMarquee
+          items={[
+            'React',
+            'TypeScript',
+            'Vite',
+            'TailwindCSS',
+            'React Router',
+            'ESLint + Prettier',
+            'Feature-driven Architecture',
+            'Domain: Explore',
+            'Domain: Registration',
+            'A11y-first UI',
+          ]}
+          speedMs={28000}
+          ariaLabel="상단 기술 스택 및 프로젝트 도메인 마키"
+          fullBleed
+        />
+      </div>
       <div className="mx-auto max-w-[1440px]">
         <div className="flex">
           <Sidebar />
