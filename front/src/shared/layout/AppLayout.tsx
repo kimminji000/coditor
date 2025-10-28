@@ -1,6 +1,10 @@
 import React from 'react'
+<<<<<<< HEAD:front/src/components/layout/AppLayout.tsx
 import { Sidebar } from '@/components/layout/Sidebar'
 import { TopMarquee } from '@/components/TopMarquee'
+=======
+import { Sidebar } from '@/shared/layout/Sidebar'
+>>>>>>> 2258b71cf6afcb22f2f4cb5d8c543fdd4f0c0595:front/src/shared/layout/AppLayout.tsx
 
 interface AppLayoutProps {
   children: React.ReactNode
