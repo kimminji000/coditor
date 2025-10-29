@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
-import { FaStar, FaRegStar } from 'react-icons/fa'
+import { FaRegStar, FaStar } from 'react-icons/fa'
+import { useNavigate } from 'react-router-dom'
 
 import type { IdeaItem } from '@/feature/explore/types'
 
@@ -9,8 +10,22 @@ interface IdeaCardProps {
 
 export const IdeaCard: React.FC<IdeaCardProps> = ({ item }) => {
   const [starred, setStarred] = useState<boolean>(false)
+  const navigate = useNavigate()
 
-  const onToggleStar = () => {
+  const onNavigateDetail = () => {
+    navigate(`/explore/${item.id}`)
+  }
+
+  const onKeyNavigateDetail = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      onNavigateDetail()
+    }
+  }
+
+  const onToggleStar = (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation()
+    event.preventDefault()
     setStarred((prev) => !prev)
   }
 
@@ -18,10 +33,14 @@ export const IdeaCard: React.FC<IdeaCardProps> = ({ item }) => {
     <article
       className="group bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl p-6 transition-all duration-500 hover:bg-white/20 hover:border-white/40 hover:-translate-y-2 hover:shadow-2xl hover:shadow-blue-500/20 flex flex-col h-full relative overflow-hidden"
       aria-label={item.title}
+      role="button"
+      tabIndex={0}
+      onClick={onNavigateDetail}
+      onKeyDown={onKeyNavigateDetail}
     >
       {/* Background Gradient Overlay */}
       <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-indigo-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl"></div>
-      
+
       {/* Content */}
       <div className="relative z-10">
         {/* Meta Info - Top */}
@@ -51,9 +70,15 @@ export const IdeaCard: React.FC<IdeaCardProps> = ({ item }) => {
               className="p-2 rounded-full transition-all duration-300 hover:bg-white/10 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-yellow-400/50"
             >
               {starred ? (
-                <FaStar className="w-5 h-5 text-yellow-400 drop-shadow-lg" aria-hidden="true" />
+                <FaStar
+                  className="w-5 h-5 text-yellow-400 drop-shadow-lg"
+                  aria-hidden="true"
+                />
               ) : (
-                <FaRegStar className="w-5 h-5 text-white/40 hover:text-yellow-400 transition-colors duration-300" aria-hidden="true" />
+                <FaRegStar
+                  className="w-5 h-5 text-white/40 hover:text-yellow-400 transition-colors duration-300"
+                  aria-hidden="true"
+                />
               )}
             </button>
           </div>
@@ -65,7 +90,9 @@ export const IdeaCard: React.FC<IdeaCardProps> = ({ item }) => {
         </h3>
 
         {/* Description - Body */}
-        <p className="text-sm text-white/80 line-clamp-3 mb-4 leading-relaxed">{item.summary}</p>
+        <p className="text-sm text-white/80 line-clamp-3 mb-4 leading-relaxed">
+          {item.summary}
+        </p>
 
         {/* Topics */}
         <div className="flex flex-wrap gap-2 mb-4">
