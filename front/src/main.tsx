@@ -5,6 +5,7 @@ import './index.css'
 
 import { App } from '@/App'
 import { ExplorePage } from '@/feature/explore/pages/ExplorePage'
+import { TagsPage } from '@/feature/tag/pages/TagsPage'
 import { ErrorBoundary } from '@/shared/layout/ErrorBoundary'
 
 const router = createBrowserRouter([
@@ -19,6 +20,10 @@ const router = createBrowserRouter([
       {
         path: 'explore',
         element: <ExplorePage />,
+      },
+      {
+        path: 'tags',
+        element: <TagsPage />,
       },
       {
         path: '*',
