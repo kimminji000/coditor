@@ -60,7 +60,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                   `text-sm font-semibold tracking-tight transition-all duration-300 px-3 py-2 rounded-lg ${
                     isActive 
                       ? 'text-white bg-gradient-to-r from-blue-500/20 to-indigo-500/20 backdrop-blur-sm border border-white/30' 
-                      : 'text-gray-700 hover:text-white hover:bg-white/10 hover:backdrop-blur-sm'
+                      : 'text-white/80 hover:text-white hover:bg-white/10 hover:backdrop-blur-sm'
                   }`
                 }
                 aria-label={item.label}

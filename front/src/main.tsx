@@ -5,6 +5,9 @@ import './index.css'
 
 import { App } from '@/App'
 import { ExplorePage } from '@/feature/explore/pages/ExplorePage'
+import { TagsPage } from '@/feature/tag/pages/TagsPage'
+import { TagDetailPage } from '@/feature/tag/pages/TagDetailPage'
+import { NotFoundPage } from '@/shared/pages/NotFoundPage'
 import { ErrorBoundary } from '@/shared/layout/ErrorBoundary'
 
 const router = createBrowserRouter([
@@ -21,8 +24,16 @@ const router = createBrowserRouter([
         element: <ExplorePage />,
       },
       {
+        path: 'tags',
+        element: <TagsPage />,
+      },
+      {
+        path: 'tags/:tagId',
+        element: <TagDetailPage />,
+      },
+      {
         path: '*',
-        element: <div>Not Found</div>,
+        element: <NotFoundPage />,
       },
     ],
   },
