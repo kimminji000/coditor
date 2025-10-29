@@ -1,5 +1,6 @@
 import React from 'react'
 import { FaChevronDown, FaChevronUp } from 'react-icons/fa'
+
 import type { ProjectFeature } from '@/feature/explore/types'
 
 interface ProjectMainFeaturesProps {

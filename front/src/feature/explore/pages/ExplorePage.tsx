@@ -1,13 +1,13 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState } from 'react'
 
-import { AppLayout } from '@/shared/layout/AppLayout'
-import { ErrorBoundary } from '@/shared/layout/ErrorBoundary'
 import { IdeaCard } from '@/feature/explore/components/IdeaCard'
 import { SearchModal } from '@/feature/explore/components/SearchModal'
 import { mockIdeas } from '@/feature/explore/mockData'
 import type { ExploreFilterState, Tag } from '@/feature/explore/types'
+import { AppLayout } from '@/shared/layout/AppLayout'
+import { ErrorBoundary } from '@/shared/layout/ErrorBoundary'
 
-const ExplorePageComponent: React.FC = () => {
+export const ExplorePage: React.FC = () => {
   const [isSearchModalOpen, setIsSearchModalOpen] = useState<boolean>(false)
   const [filter, setFilter] = useState<ExploreFilterState>({
     query: '',
@@ -35,28 +35,30 @@ const ExplorePageComponent: React.FC = () => {
       selectedTags: prev.selectedTags.filter((tag) => tag.id !== tagId),
     }))
   }
+  const tagsByCategory = filter.selectedTags.reduce(
+    (acc, tag) => {
+      const lowerCased = tag.name.toLowerCase()
+      const categoryTags = acc[tag.category] ?? []
 
-  // 필터링 로직: 태그와 검색어를 모두 고려
-  const filtered = useMemo(() => {
+      acc[tag.category] = [...categoryTags, lowerCased]
+      return acc
+    },
+    {
+      domain: [] as string[],
+      feature: [] as string[],
+      tech: [] as string[],
+    },
+  )
+
+  const filtered = (() => {
     let result = mockIdeas
 
-    // 1. 선택된 태그로 필터링
     if (filter.selectedTags.length > 0) {
       result = result.filter((item) => {
-        // 각 카테고리별로 OR 조건, 카테고리 간에는 AND 조건
-        const tagsByCategory = filter.selectedTags.reduce(
-          (acc, tag) => {
-            if (!acc[tag.category]) {
-              acc[tag.category] = []
-            }
-            acc[tag.category].push(tag.name.toLowerCase())
-            return acc
-          },
-          {} as Record<string, string[]>,
-        )
+        const domainTags = tagsByCategory.domain
+        const techTags = tagsByCategory.tech
+        const featureTags = tagsByCategory.feature
 
-        // 도메인 태그 확인 (category 또는 topics와 매칭)
-        const domainTags = tagsByCategory.domain || []
         const domainMatch =
           domainTags.length === 0 ||
           domainTags.some(
@@ -66,17 +68,11 @@ const ExplorePageComponent: React.FC = () => {
                 topic.toLowerCase().includes(tagName),
               ),
           )
-
-        // 기술스택 태그 확인 (tags와 매칭)
-        const techTags = tagsByCategory.tech || []
         const techMatch =
           techTags.length === 0 ||
           techTags.some((tagName) =>
             item.tags.some((tag) => tag.toLowerCase().includes(tagName)),
           )
-
-        // 기능 태그 확인 (topics 또는 summary와 매칭)
-        const featureTags = tagsByCategory.feature || []
         const featureMatch =
           featureTags.length === 0 ||
           featureTags.some(
@@ -90,7 +86,6 @@ const ExplorePageComponent: React.FC = () => {
       })
     }
 
-    // 2. 검색어로 필터링
     const q = filter.query.trim().toLowerCase()
     if (q) {
       result = result.filter(
@@ -103,7 +98,7 @@ const ExplorePageComponent: React.FC = () => {
     }
 
     return result
-  }, [filter.selectedTags, filter.query])
+  })()
 
   return (
     <AppLayout
@@ -130,8 +125,8 @@ const ExplorePageComponent: React.FC = () => {
           {/* Project Grid - Responsive with Modern Spacing */}
           <section className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filtered.map((item, index) => (
-              <div 
-                key={item.id} 
+              <div
+                key={item.id}
                 className="animate-fade-in-up"
                 style={{ animationDelay: `${index * 100}ms` }}
               >
@@ -145,8 +140,18 @@ const ExplorePageComponent: React.FC = () => {
             <div className="flex flex-col items-center justify-center py-24 text-center">
               <div className="mb-8">
                 <div className="w-24 h-24 bg-gradient-to-r from-blue-500/20 to-indigo-500/20 rounded-full flex items-center justify-center backdrop-blur-sm border border-white/20 mb-6">
-                  <svg className="w-12 h-12 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  <svg
+                    className="w-12 h-12 text-white/60"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={1.5}
+                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                    />
                   </svg>
                 </div>
               </div>
@@ -154,7 +159,8 @@ const ExplorePageComponent: React.FC = () => {
                 검색 결과가 없습니다
               </h3>
               <p className="text-white/70 mb-8 max-w-md leading-relaxed">
-                다른 검색어나 태그를 시도해보세요. 더 넓은 범위로 검색하면 원하는 프로젝트를 찾을 수 있습니다.
+                다른 검색어나 태그를 시도해보세요. 더 넓은 범위로 검색하면
+                원하는 프로젝트를 찾을 수 있습니다.
               </p>
               <div className="flex gap-4">
                 <button
@@ -188,5 +194,3 @@ const ExplorePageComponent: React.FC = () => {
     </AppLayout>
   )
 }
-
-export const ExplorePage = React.memo(ExplorePageComponent)

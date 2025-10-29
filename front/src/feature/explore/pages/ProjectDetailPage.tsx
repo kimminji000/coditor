@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react'
+import React, { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
 import { ProjectDescriptionSection } from '@/feature/explore/components/ProjectDescriptionSection'
@@ -9,15 +9,11 @@ import { getProjectDetail } from '@/feature/explore/mockData'
 import { AppLayout } from '@/shared/layout/AppLayout'
 import { ErrorBoundary } from '@/shared/layout/ErrorBoundary'
 
-const ProjectDetailPageComponent: React.FC = () => {
+export const ProjectDetailPage: React.FC = () => {
   const params = useParams<{ projectId?: string }>()
-  const project = useMemo(() => {
-    if (!params.projectId) {
-      return undefined
-    }
-
-    return getProjectDetail(params.projectId)
-  }, [params.projectId])
+  const project = params.projectId
+    ? getProjectDetail(params.projectId)
+    : undefined
 
   const [isTagExpanded, setIsTagExpanded] = useState<boolean>(false)
   const [expandedFeatureIds, setExpandedFeatureIds] = useState<string[]>([])
@@ -96,5 +92,3 @@ const ProjectDetailPageComponent: React.FC = () => {
     </AppLayout>
   )
 }
-
-export const ProjectDetailPage = React.memo(ProjectDetailPageComponent)

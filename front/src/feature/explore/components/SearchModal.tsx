@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { FaTimes, FaSearch } from 'react-icons/fa'
 
 import { allTags, categoryLabels } from '@/feature/explore/constants/tags'
@@ -12,7 +12,7 @@ interface SearchModalProps {
   onApply: (tags: Tag[], query: string) => void
 }
 
-const SearchModalComponent: React.FC<SearchModalProps> = ({
+export const SearchModal: React.FC<SearchModalProps> = ({
   isOpen,
   onClose,
   selectedTags: initialTags,
@@ -66,34 +66,31 @@ const SearchModalComponent: React.FC<SearchModalProps> = ({
     }
   }, [isOpen, onClose])
 
-  const selectedTagIds = useMemo(
-    () => new Set(selectedTags.map((tag) => tag.id)),
-    [selectedTags],
-  )
+  const selectedTagIds = new Set(selectedTags.map((tag) => tag.id))
 
-  const filteredTags = useMemo(() => {
+  const filteredTags = (() => {
     const query = inputValue.toLowerCase().trim()
-    if (!query) return []
+    if (!query) {
+      return [] as Tag[]
+    }
 
     return allTags.filter(
       (tag) =>
         tag.name.toLowerCase().includes(query) && !selectedTagIds.has(tag.id),
     )
-  }, [inputValue, selectedTagIds])
+  })()
 
-  const groupedTags = useMemo(() => {
-    const groups: Record<Tag['category'], Tag[]> = {
-      domain: [],
-      tech: [],
-      feature: [],
-    }
-
-    filteredTags.forEach((tag) => {
+  const groupedTags = filteredTags.reduce(
+    (groups, tag) => {
       groups[tag.category].push(tag)
-    })
-
-    return groups
-  }, [filteredTags])
+      return groups
+    },
+    {
+      domain: [] as Tag[],
+      feature: [] as Tag[],
+      tech: [] as Tag[],
+    },
+  )
 
   useEffect(() => {
     setIsDropdownOpen(filteredTags.length > 0 && inputValue.trim() !== '')
@@ -101,7 +98,7 @@ const SearchModalComponent: React.FC<SearchModalProps> = ({
 
   useEffect(() => {
     setHighlightedIndex(-1)
-  }, [filteredTags])
+  }, [inputValue, selectedTags])
 
   const handleTagSelect = (tag: Tag) => {
     setSelectedTags((prev) => [...prev, tag])
@@ -165,7 +162,6 @@ const SearchModalComponent: React.FC<SearchModalProps> = ({
     onApply(selectedTags, inputValue)
     onClose()
   }
-
 
   if (!isOpen) return null
 
@@ -317,5 +313,3 @@ const SearchModalComponent: React.FC<SearchModalProps> = ({
     </div>
   )
 }
-
-export const SearchModal = React.memo(SearchModalComponent)

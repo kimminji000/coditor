@@ -1,16 +1,23 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AppLayout } from '@/shared/layout/AppLayout'
+
 import { SearchModal } from '@/feature/explore/components/SearchModal'
 import type { Tag } from '@/feature/explore/types'
-import { allTags, searchTags, getTagStats, type TagData, type TagCategory } from '@/feature/tag/data/tagData'
+import {
+  getTagStats,
+  searchTags,
+  type TagCategory,
+} from '@/feature/tag/data/tagData'
+import { AppLayout } from '@/shared/layout/AppLayout'
 import { getTagIcon } from '@/shared/utils/iconMapping'
 
 export const TagsPage: React.FC = () => {
   const [isSearchModalOpen, setIsSearchModalOpen] = useState<boolean>(false)
   const [searchQuery, setSearchQuery] = useState<string>('')
   const [selectedTags, setSelectedTags] = useState<Tag[]>([])
-  const [activeCategory, setActiveCategory] = useState<TagCategory | 'all'>('all')
+  const [activeCategory, setActiveCategory] = useState<TagCategory | 'all'>(
+    'all',
+  )
 
   const handleSearchClick = () => {
     setIsSearchModalOpen(true)
@@ -29,10 +36,8 @@ export const TagsPage: React.FC = () => {
     setSelectedTags((prev) => prev.filter((tag) => tag.id !== tagId))
   }
 
-  // 필터링된 태그들
-  const filteredTags = useMemo(() => {
-    return searchTags(searchQuery, activeCategory === 'all' ? undefined : activeCategory)
-  }, [activeCategory, searchQuery])
+  const selectedCategory = activeCategory === 'all' ? undefined : activeCategory
+  const filteredTags = searchTags(searchQuery, selectedCategory)
 
   // 태그 통계
   const tagStats = getTagStats()
@@ -66,7 +71,7 @@ export const TagsPage: React.FC = () => {
                 { key: 'all', label: '전체' },
                 { key: 'domain', label: '도메인' },
                 { key: 'tech', label: '기술스택' },
-                { key: 'feature', label: '기능' }
+                { key: 'feature', label: '기능' },
               ].map((tab) => (
                 <button
                   key={tab.key}
@@ -101,17 +106,27 @@ export const TagsPage: React.FC = () => {
                       <IconComponent />
                     </div>
                     <span className="text-xs font-medium text-white/60 bg-white/10 px-2 py-1 rounded-full">
-                      {tag.category === 'domain' ? '도메인' : 
-                       tag.category === 'tech' ? '기술스택' : 
-                       tag.category === 'feature' ? '기능' : '기타'}
+                      {tag.category === 'domain'
+                        ? '도메인'
+                        : tag.category === 'tech'
+                          ? '기술스택'
+                          : tag.category === 'feature'
+                            ? '기능'
+                            : '기타'}
                     </span>
                   </div>
-                  
-                  <h3 className="text-lg font-semibold text-white mb-2">{tag.name}</h3>
-                  <p className="text-sm text-white/70 mb-4">{tag.description}</p>
-                  
+
+                  <h3 className="text-lg font-semibold text-white mb-2">
+                    {tag.name}
+                  </h3>
+                  <p className="text-sm text-white/70 mb-4">
+                    {tag.description}
+                  </p>
+
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-white/60">프로젝트 {tag.projectCount}개</span>
+                    <span className="text-sm text-white/60">
+                      프로젝트 {tag.projectCount}개
+                    </span>
                     <span className="text-sm text-white/80 hover:text-white font-medium">
                       자세히 보기 →
                     </span>
@@ -127,8 +142,18 @@ export const TagsPage: React.FC = () => {
           <div className="flex flex-col items-center justify-center py-24 text-center">
             <div className="mb-8">
               <div className="w-24 h-24 bg-gradient-to-r from-blue-500/20 to-indigo-500/20 rounded-full flex items-center justify-center backdrop-blur-sm border border-white/20 mb-6">
-                <svg className="w-12 h-12 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                <svg
+                  className="w-12 h-12 text-white/60"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={1.5}
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                  />
                 </svg>
               </div>
             </div>
@@ -136,7 +161,8 @@ export const TagsPage: React.FC = () => {
               검색 결과가 없습니다
             </h3>
             <p className="text-white/70 mb-8 max-w-md leading-relaxed">
-              다른 검색어나 필터를 시도해보세요. 더 넓은 범위로 검색하면 원하는 태그를 찾을 수 있습니다.
+              다른 검색어나 필터를 시도해보세요. 더 넓은 범위로 검색하면 원하는
+              태그를 찾을 수 있습니다.
             </p>
             <div className="flex gap-4">
               <button

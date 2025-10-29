@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
+import { FaRegStar, FaStar } from 'react-icons/fa'
 import { useNavigate } from 'react-router-dom'
-import { FaStar, FaRegStar } from 'react-icons/fa'
 
 import type { IdeaItem } from '@/feature/explore/types'
 
