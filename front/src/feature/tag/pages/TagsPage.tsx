@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react'
+import { Link } from 'react-router-dom'
 import { AppLayout } from '@/shared/layout/AppLayout'
 import { SearchModal } from '@/feature/explore/components/SearchModal'
 import type { Tag } from '@/feature/explore/types'
@@ -88,9 +89,10 @@ export const TagsPage: React.FC = () => {
           {filteredTags.map((tag, index) => {
             const IconComponent = getTagIcon(tag.name, tag.category)
             return (
-              <div 
-                key={tag.id} 
-                className="animate-fade-in-up"
+              <Link
+                key={tag.id}
+                to={`/tags/${tag.id}`}
+                className="animate-fade-in-up block"
                 style={{ animationDelay: `${index * 100}ms` }}
               >
                 <div className="bg-white/10 backdrop-blur-sm rounded-xl border border-white/20 shadow-lg p-6 hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
@@ -110,12 +112,12 @@ export const TagsPage: React.FC = () => {
                   
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-white/60">프로젝트 {tag.projectCount}개</span>
-                    <button className="text-sm text-white/80 hover:text-white font-medium">
+                    <span className="text-sm text-white/80 hover:text-white font-medium">
                       자세히 보기 →
-                    </button>
+                    </span>
                   </div>
                 </div>
-              </div>
+              </Link>
             )
           })}
         </section>
