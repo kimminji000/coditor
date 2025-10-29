@@ -45,8 +45,8 @@ public class Project extends BaseEntity {
     @Column(name = "service_target", length = 15)
     private String serviceTarget;
 
-    @Column(name = "limitations", columnDefinition = "TEXT")
-    private String limitations;
+    @Column(name = "limitation", columnDefinition = "TEXT")
+    private String limitation;
 
     @Column(columnDefinition = "TEXT")
     private String extensibility;
