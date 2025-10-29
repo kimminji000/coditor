@@ -1,5 +1,3 @@
-version: '3.8'
-
 # 개발 환경 Docker Compose 설정
 # 포트 오프셋을 사용하여 운영 환경과 충돌 방지
 
@@ -11,10 +9,51 @@ networks:
 
 volumes:
   mysql_data_dev:
-  qdrant_data_dev:
   jenkins_home_dev:
 
 services:
+  # ========================================
+  # NGINX - 리버스 프록시 & 로드밸런서 (개발)
+  # ========================================
+  nginx:
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile
+    container_name: nginx-dev
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx/certs:/etc/letsencrypt:rw
+      - ./nginx/certs/www:/var/www/certbot:rw
+    environment:
+      - DOMAIN_FRONTEND=${DOMAIN_FRONTEND}
+      - DOMAIN_API=${DOMAIN_API}
+      - ACTIVE_ENVIRONMENT=${ACTIVE_ENVIRONMENT:-blue}
+    networks:
+      - devops-network-dev
+    depends_on:
+      - spring-boot-blue
+      - spring-boot-green
+      - fastapi-blue
+      - fastapi-green
+      - react-blue
+      - react-green
+      - jenkins
+
+  # Certbot for Let's Encrypt (개발)
+  certbot:
+    image: certbot/certbot:latest
+    container_name: certbot-dev
+    volumes:
+      - ./nginx/certs:/etc/letsencrypt:rw
+      - ./nginx/certs/www:/var/www/certbot:rw
+    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
+    networks:
+      - devops-network-dev
+
   # ========================================
   # MySQL - 데이터베이스 (개발)
   # ========================================
@@ -42,30 +81,9 @@ services:
       retries: 5
 
   # ========================================
-  # Qdrant - 벡터 데이터베이스 (개발)
-  # ========================================
-  qdrant-dev:
-    image: qdrant/qdrant:latest
-    container_name: qdrant-dev
-    restart: always
-    ports:
-      - "${QDRANT_PORT:-16333}:6333"
-      - "${QDRANT_GRPC_PORT:-16334}:6334"
-    volumes:
-      - qdrant_data_dev:/qdrant/storage
-    networks:
-      - backend-network-dev
-    healthcheck:
-      test: ["CMD-SHELL", "timeout 1 bash -c '</dev/tcp/localhost/6333' || exit 1"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
-
-  # ========================================
   # Spring Boot (개발 - Blue)
   # ========================================
-  spring-boot-blue-dev:
+  spring-boot-blue:
     build:
       context: ./back
       dockerfile: Dockerfile
@@ -93,7 +111,7 @@ services:
   # ========================================
   # Spring Boot (개발 - Green)
   # ========================================
-  spring-boot-green-dev:
+  spring-boot-green:
     build:
       context: ./back
       dockerfile: Dockerfile
@@ -121,7 +139,7 @@ services:
   # ========================================
   # FastAPI (개발 - Blue)
   # ========================================
-  fastapi-blue-dev:
+  fastapi-blue:
     build:
       context: ./ai
       dockerfile: Dockerfile.dev
@@ -132,8 +150,6 @@ services:
     environment:
       FASTAPI_ENV: ${FASTAPI_ENV:-development}
       DATABASE_URL: ${FASTAPI_DB_URL}
-      QDRANT_HOST: qdrant-dev
-      QDRANT_PORT: 6333
     volumes:
       - ./ai/app:/app/app
     networks:
@@ -141,7 +157,6 @@ services:
       - backend-network-dev
     depends_on:
       - mysql-dev
-      - qdrant-dev
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
       interval: 30s
@@ -152,7 +167,7 @@ services:
   # ========================================
   # FastAPI (개발 - Green)
   # ========================================
-  fastapi-green-dev:
+  fastapi-green:
     build:
       context: ./ai
       dockerfile: Dockerfile.dev
@@ -163,8 +178,6 @@ services:
     environment:
       FASTAPI_ENV: ${FASTAPI_ENV:-development}
       DATABASE_URL: ${FASTAPI_DB_URL}
-      QDRANT_HOST: qdrant-dev
-      QDRANT_PORT: 6333
     volumes:
       - ./ai/app:/app/app
     networks:
@@ -172,7 +185,6 @@ services:
       - backend-network-dev
     depends_on:
       - mysql-dev
-      - qdrant-dev
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
       interval: 30s
@@ -183,7 +195,7 @@ services:
   # ========================================
   # React (개발 - Blue)
   # ========================================
-  react-blue-dev:
+  react-blue:
     build:
       context: ./front
       dockerfile: Dockerfile
@@ -203,7 +215,7 @@ services:
   # ========================================
   # React (개발 - Green)
   # ========================================
-  react-green-dev:
+  react-green:
     build:
       context: ./front
       dockerfile: Dockerfile
@@ -223,7 +235,7 @@ services:
   # ========================================
   # Jenkins (개발)
   # ========================================
-  jenkins-dev:
+  jenkins:
     build:
       context: ./jenkins
       dockerfile: Dockerfile
