@@ -1,10 +1,37 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { createBrowserRouter, RouterProvider, Navigate } from 'react-router-dom'
+import './index.css'
 
-import App from './App.tsx'
+import { App } from '@/App'
+import { ExplorePage } from '@/feature/explore/pages/ExplorePage'
+import { ErrorBoundary } from '@/shared/layout/ErrorBoundary'
+
+const router = createBrowserRouter([
+  {
+    path: '/',
+    element: <App />,
+    children: [
+      {
+        index: true,
+        element: <Navigate to="/explore" replace />,
+      },
+      {
+        path: 'explore',
+        element: <ExplorePage />,
+      },
+      {
+        path: '*',
+        element: <div>Not Found</div>,
+      },
+    ],
+  },
+])
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary>
+      <RouterProvider router={router} />
+    </ErrorBoundary>
   </StrictMode>,
 )
