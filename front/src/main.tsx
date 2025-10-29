@@ -6,6 +6,7 @@ import './index.css'
 import { App } from '@/App'
 import { ExplorePage } from '@/feature/explore/pages/ExplorePage'
 import { TagsPage } from '@/feature/tag/pages/TagsPage'
+import { NotFoundPage } from '@/shared/pages/NotFoundPage'
 import { ErrorBoundary } from '@/shared/layout/ErrorBoundary'
 
 const router = createBrowserRouter([
@@ -27,7 +28,7 @@ const router = createBrowserRouter([
       },
       {
         path: '*',
-        element: <div>Not Found</div>,
+        element: <NotFoundPage />,
       },
     ],
   },
