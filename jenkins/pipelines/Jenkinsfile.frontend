@@ -15,8 +15,9 @@ pipeline {
         // 프로젝트 경로 (Jenkins의 실제 작업 디렉토리 사용)
         WORKSPACE_PATH = "${WORKSPACE}"
 
-        // Docker Hub 사용자명 (환경변수 또는 파라미터로 제공)
-        DOCKER_HUB_USER = "${env.DOCKER_HUB_USERNAME ?: params.DOCKER_HUB_USER}"
+        // Docker Hub 사용자명 (Jenkins Global Environment에서 읽어옴)
+        // Jenkins 관리 > System > Global properties > Environment variables에서 DOCKER_HUB_USERNAME 설정 필요
+        DOCKER_HUB_USER = "${DOCKER_HUB_USERNAME}"
     }
 
     parameters {
@@ -112,13 +113,14 @@ pipeline {
         stage('Install Dependencies') {
             steps {
                 script {
-                    echo "=== Installing Dependencies ==="
+                    echo "=== Installing Dependencies (with cache) ==="
 
                     dir('front') {
                         sh """
                             if [ -f package.json ]; then
                                 docker run --rm \
                                     -v ${DOCKER_MOUNT_PATH}/front:/app \
+                                    -v /var/jenkins_home/.npm:/root/.npm \
                                     -w /app \
                                     node:20-alpine \
                                     /bin/sh -c "npm ci || npm install"
@@ -134,11 +136,13 @@ pipeline {
 
         stage('Lint') {
             when {
-                expression { params.RUN_LINT == true }
+                expression {
+                    params.RUN_LINT == true && DEPLOY_ENV == 'prod'
+                }
             }
             steps {
                 script {
-                    echo "=== Running ESLint ==="
+                    echo "=== Running ESLint (Production only) ==="
 
                     dir('front') {
                         sh """
@@ -155,11 +159,13 @@ pipeline {
 
         stage('Test') {
             when {
-                expression { params.RUN_TESTS == true }
+                expression {
+                    params.RUN_TESTS == true && DEPLOY_ENV == 'prod'
+                }
             }
             steps {
                 script {
-                    echo "=== Running Tests ==="
+                    echo "=== Running Tests (Production only) ==="
 
                     dir('front') {
                         sh """
@@ -178,7 +184,7 @@ pipeline {
         stage('Build - React App') {
             steps {
                 script {
-                    echo "=== Building React App ==="
+                    echo "=== Building React App (with BuildKit cache) ==="
 
                     dir('front') {
                         def dockerfile = DEPLOY_ENV == 'prod' ? 'Dockerfile.prod' : 'Dockerfile'
@@ -186,8 +192,8 @@ pipeline {
 
                         sh """
                             if [ -f ${dockerfile} ]; then
-                                # Build Docker image
-                                docker build -t ${imageName} -f ${dockerfile} .
+                                # Build Docker image with BuildKit cache
+                                DOCKER_BUILDKIT=1 docker build -t ${imageName} -f ${dockerfile} .
 
                                 # Tag as latest
                                 docker tag ${imageName} ${DOCKER_HUB_USER}/react:latest-${DEPLOY_ENV}

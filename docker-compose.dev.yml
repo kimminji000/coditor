@@ -264,6 +264,8 @@ services:
     ports:
       - "${JENKINS_PORT:-19080}:8080"
       - "${JENKINS_AGENT_PORT}:50000"
+    environment:
+      - DOCKER_MOUNT_PATH=/home/ubuntu/S13P31E102
     volumes:
       - jenkins_home_dev:/var/jenkins_home
       - /var/run/docker.sock:/var/run/docker.sock

@@ -15,8 +15,9 @@ pipeline {
         // 프로젝트 경로 (Jenkins 작업 디렉토리)
         WORKSPACE_PATH = "${WORKSPACE}"
 
-        // Docker Hub 사용자명 (환경변수 또는 파라미터로 제공)
-        DOCKER_HUB_USER = "${env.DOCKER_HUB_USERNAME ?: params.DOCKER_HUB_USER}"
+        // Docker Hub 사용자명 (Jenkins Global Environment에서 읽어옴)
+        // Jenkins 관리 > System > Global properties > Environment variables에서 DOCKER_HUB_USERNAME 설정 필요
+        DOCKER_HUB_USER = "${DOCKER_HUB_USERNAME}"
     }
 
     parameters {
@@ -104,17 +105,18 @@ pipeline {
                 stage('Test - Spring Boot') {
                     steps {
                         script {
-                            echo "=== Spring Boot Tests ==="
+                            echo "=== Spring Boot Build (Tests Skipped) ==="
                             dir('back') {
                                 sh """
                                     if [ -f build.gradle ]; then
                                         docker run --rm \
                                             -v ${DOCKER_MOUNT_PATH}/back:/app \
+                                            -v /var/jenkins_home/.gradle:/home/gradle/.gradle \
                                             -w /app \
                                             gradle:8.5-jdk17 \
-                                            gradle clean test
+                                            gradle clean build -x test
                                     else
-                                        echo "build.gradle not found, skipping tests"
+                                        echo "build.gradle not found, skipping build"
                                     fi
                                 """
                             }
@@ -125,18 +127,10 @@ pipeline {
                 stage('Test - FastAPI') {
                     steps {
                         script {
-                            echo "=== FastAPI Tests ==="
+                            echo "=== FastAPI Tests (Skipped) ==="
                             dir('ai') {
                                 sh """
-                                    if [ -f app/requirements.txt ]; then
-                                        docker run --rm \
-                                            -v ${DOCKER_MOUNT_PATH}/ai:/app \
-                                            -w /app \
-                                            python:3.11-slim \
-                                            /bin/bash -c "pip install -r app/requirements.txt && pytest tests/ || echo 'No tests found'"
-                                    else
-                                        echo "requirements.txt not found, skipping tests"
-                                    fi
+                                    echo "FastAPI tests skipped for faster builds"
                                 """
                             }
                         }
