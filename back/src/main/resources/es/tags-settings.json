@@ -1,0 +1,16 @@
+{
+  "analysis": {
+    "analyzer": {
+      "ko_nori": {
+        "type": "custom",
+        "tokenizer": "nori_tokenizer"
+      }
+    },
+    "normalizer": {
+      "lower_kw": {
+        "type": "custom",
+        "filter": ["lowercase", "asciifolding"]
+      }
+    }
+  }
+}

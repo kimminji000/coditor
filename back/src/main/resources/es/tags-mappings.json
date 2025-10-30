@@ -1,0 +1,20 @@
+{
+  "properties": {
+    "id": {
+      "type": "keyword"
+    },
+    "type": {
+      "type": "keyword",
+      "normalizer": "lower_kw"
+    },
+    "name": {
+      "type": "keyword",
+      "normalizer": "lower_kw"
+    },
+    "nameSuggest": {
+      "type": "completion",
+      "analyzer": "ko_nori",
+      "search_analyzer": "ko_nori"
+    }
+  }
+}

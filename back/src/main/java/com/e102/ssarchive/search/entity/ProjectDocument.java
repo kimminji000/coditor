@@ -8,11 +8,15 @@ import org.springframework.data.elasticsearch.annotations.Document;
 import org.springframework.data.elasticsearch.annotations.Field;
 import org.springframework.data.elasticsearch.annotations.FieldType;
 import org.springframework.data.elasticsearch.annotations.InnerField;
+import org.springframework.data.elasticsearch.annotations.Mapping;
 import org.springframework.data.elasticsearch.annotations.MultiField;
+import org.springframework.data.elasticsearch.annotations.Setting;
 
 @Getter
 @Setter
 @Document(indexName = "projects_v1")
+@Setting(settingPath = "/es/projects-settings.json")
+@Mapping(mappingPath = "/es/projects-mappings.json")
 public class ProjectDocument {
 
     @Id

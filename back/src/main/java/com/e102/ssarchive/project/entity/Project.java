@@ -2,6 +2,8 @@ package com.e102.ssarchive.project.entity;
 
 import com.e102.ssarchive.common.entity.BaseEntity;
 import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.*;
 
 @Entity
@@ -50,4 +52,7 @@ public class Project extends BaseEntity {
 
     @Column(columnDefinition = "TEXT")
     private String extensibility;
+
+    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ProjectTag> projectTags = new ArrayList<>();
 }

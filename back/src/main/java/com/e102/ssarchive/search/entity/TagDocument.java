@@ -8,10 +8,14 @@ import org.springframework.data.elasticsearch.annotations.CompletionField;
 import org.springframework.data.elasticsearch.annotations.Document;
 import org.springframework.data.elasticsearch.annotations.Field;
 import org.springframework.data.elasticsearch.annotations.FieldType;
+import org.springframework.data.elasticsearch.annotations.Mapping;
+import org.springframework.data.elasticsearch.annotations.Setting;
 
 @Getter
 @Setter
 @Document(indexName = "tags_v1")
+@Setting(settingPath = "/es/tags-settings.json")
+@Mapping(mappingPath = "/es/tags-mappings.json")
 public class TagDocument {
 
     @Id
