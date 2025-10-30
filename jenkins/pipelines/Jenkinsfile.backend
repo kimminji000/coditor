@@ -111,7 +111,7 @@ pipeline {
                                     if [ -f build.gradle ]; then
                                         docker run --rm \
                                             -v ${DOCKER_MOUNT_PATH}/back:/app \
-                                            -v /var/jenkins_home/.gradle:/home/gradle/.gradle \
+                                            -v /tmp/.gradle-cache:/home/gradle/.gradle \
                                             -w /app \
                                             gradle:8.5-jdk17 \
                                             gradle clean build -x test
