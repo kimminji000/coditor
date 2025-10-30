@@ -14,7 +14,7 @@ export interface NavItem {
 export const navItems: readonly NavItem[] = [
   { to: '/explore', label: 'PROJECTS' },
   { to: '/tags', label: 'TAGS' },
+  { to: '/profile', label: 'PROFILE' },
   // 추가 네비게이션 아이템은 여기에 추가
   // { to: '/registration', label: '등록' },
-  // { to: '/mypage', label: '마이페이지' },
 ]

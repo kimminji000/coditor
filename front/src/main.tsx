@@ -5,6 +5,7 @@ import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 import { App } from '@/App'
 import { ExplorePage } from '@/feature/explore/pages/ExplorePage'
 import { ProjectDetailPage } from '@/feature/explore/pages/ProjectDetailPage'
+import { ProfilePage } from '@/feature/profile/pages/ProfilePage'
 import { TagDetailPage } from '@/feature/tag/pages/TagDetailPage'
 import { TagsPage } from '@/feature/tag/pages/TagsPage'
 import { ErrorBoundary } from '@/shared/layout/ErrorBoundary'
@@ -36,6 +37,10 @@ const router = createBrowserRouter([
       {
         path: 'tags/:tagId',
         element: <TagDetailPage />,
+      },
+      {
+        path: 'profile',
+        element: <ProfilePage />,
       },
       {
         path: '*',
