@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 @Entity
-@Table(name = "similar_project")
+@Table(name = "similar_projects")
 @Getter
 @Setter
 @NoArgsConstructor
