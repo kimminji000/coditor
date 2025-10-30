@@ -5,13 +5,6 @@ pipeline {
     agent any
 
     environment {
-        // Docker Registry 설정
-        DOCKER_REGISTRY = credentials('docker-registry-credentials')
-        DOCKER_REGISTRY_URL = "${env.DOCKER_REGISTRY ?: 'registry.example.com'}"
-
-        // GitLab 설정
-        GITLAB_CREDENTIALS = credentials('gitlab-api-token')
-
         // 환경 결정
         DEPLOY_ENV = "${env.GIT_BRANCH == 'origin/master' ? 'prod' : 'dev'}"
         TARGET_ENVIRONMENT = "${params.TARGET_ENV ?: 'blue'}"
@@ -19,11 +12,19 @@ pipeline {
         // 이미지 태그
         IMAGE_TAG = "${env.GIT_COMMIT?.take(7) ?: 'latest'}"
 
-        // 프로젝트 경로
-        WORKSPACE_PATH = "/workspace"
+        // 프로젝트 경로 (Jenkins 작업 디렉토리)
+        WORKSPACE_PATH = "${WORKSPACE}"
+
+        // Docker Hub 사용자명 (환경변수 또는 파라미터로 제공)
+        DOCKER_HUB_USER = "${env.DOCKER_HUB_USERNAME ?: params.DOCKER_HUB_USER}"
     }
 
     parameters {
+        string(
+            name: 'DOCKER_HUB_USER',
+            defaultValue: 'your-dockerhub-username',
+            description: 'Docker Hub 사용자명 (또는 Jenkins 환경변수 DOCKER_HUB_USERNAME 설정)'
+        )
         choice(
             name: 'TARGET_ENV',
             choices: ['blue', 'green'],
@@ -152,14 +153,16 @@ pipeline {
                             echo "=== Building Spring Boot Image ==="
                             dir('back') {
                                 def dockerfile = DEPLOY_ENV == 'prod' ? 'Dockerfile.prod' : 'Dockerfile'
-                                def imageName = "${DOCKER_REGISTRY_URL}/spring-boot:${IMAGE_TAG}-${DEPLOY_ENV}"
+                                def imageName = "${DOCKER_HUB_USER}/spring-boot:${IMAGE_TAG}-${DEPLOY_ENV}"
 
                                 sh """
                                     if [ -f ${dockerfile} ]; then
                                         docker build -t ${imageName} -f ${dockerfile} .
-                                        docker tag ${imageName} ${DOCKER_REGISTRY_URL}/spring-boot:latest-${DEPLOY_ENV}
+                                        docker tag ${imageName} ${DOCKER_HUB_USER}/spring-boot:latest-${DEPLOY_ENV}
+                                        echo "✓ Built image: ${imageName}"
                                     else
-                                        echo "Warning: ${dockerfile} not found"
+                                        echo "Error: ${dockerfile} not found"
+                                        exit 1
                                     fi
                                 """
                             }
@@ -173,14 +176,16 @@ pipeline {
                             echo "=== Building FastAPI Image ==="
                             dir('ai') {
                                 def dockerfile = DEPLOY_ENV == 'prod' ? 'Dockerfile.prod' : 'Dockerfile.dev'
-                                def imageName = "${DOCKER_REGISTRY_URL}/fastapi:${IMAGE_TAG}-${DEPLOY_ENV}"
+                                def imageName = "${DOCKER_HUB_USER}/fastapi:${IMAGE_TAG}-${DEPLOY_ENV}"
 
                                 sh """
                                     if [ -f ${dockerfile} ]; then
                                         docker build -t ${imageName} -f ${dockerfile} .
-                                        docker tag ${imageName} ${DOCKER_REGISTRY_URL}/fastapi:latest-${DEPLOY_ENV}
+                                        docker tag ${imageName} ${DOCKER_HUB_USER}/fastapi:latest-${DEPLOY_ENV}
+                                        echo "✓ Built image: ${imageName}"
                                     else
-                                        echo "Warning: ${dockerfile} not found"
+                                        echo "Error: ${dockerfile} not found"
+                                        exit 1
                                     fi
                                 """
                             }
@@ -193,25 +198,44 @@ pipeline {
         stage('Push - Docker Registry') {
             steps {
                 script {
-                    echo "=== Pushing Images to Registry ==="
+                    echo "=== Pushing Images to Docker Hub ==="
 
-                    withCredentials([usernamePassword(
-                        credentialsId: 'docker-registry-credentials',
-                        usernameVariable: 'REGISTRY_USER',
-                        passwordVariable: 'REGISTRY_PASS'
-                    )]) {
+                    // credentials가 설정되어 있으면 사용, 없으면 로컬 로그인 상태 사용
+                    def useCredentials = true
+                    try {
+                        // credentials 존재 여부 확인
+                        withCredentials([usernamePassword(
+                            credentialsId: 'docker-registry-credentials',
+                            usernameVariable: 'REGISTRY_USER',
+                            passwordVariable: 'REGISTRY_PASS'
+                        )]) {
+                            sh """
+                                echo "✓ Using Docker Hub credentials from Jenkins"
+                                echo \${REGISTRY_PASS} | docker login -u \${REGISTRY_USER} --password-stdin
+
+                                # Push Spring Boot images
+                                docker push ${DOCKER_HUB_USER}/spring-boot:${IMAGE_TAG}-${DEPLOY_ENV}
+                                docker push ${DOCKER_HUB_USER}/spring-boot:latest-${DEPLOY_ENV}
+                                echo "✓ Pushed Spring Boot images"
+
+                                # Push FastAPI images
+                                docker push ${DOCKER_HUB_USER}/fastapi:${IMAGE_TAG}-${DEPLOY_ENV}
+                                docker push ${DOCKER_HUB_USER}/fastapi:latest-${DEPLOY_ENV}
+                                echo "✓ Pushed FastAPI images"
+
+                                docker logout
+                            """
+                        }
+                    } catch (Exception e) {
+                        echo "⚠ Credentials not found, attempting push with existing login..."
                         sh """
-                            echo \${REGISTRY_PASS} | docker login ${DOCKER_REGISTRY_URL} -u \${REGISTRY_USER} --password-stdin
-
                             # Push Spring Boot images
-                            docker push ${DOCKER_REGISTRY_URL}/spring-boot:${IMAGE_TAG}-${DEPLOY_ENV} || echo "Spring Boot image not found"
-                            docker push ${DOCKER_REGISTRY_URL}/spring-boot:latest-${DEPLOY_ENV} || echo "Spring Boot latest image not found"
+                            docker push ${DOCKER_HUB_USER}/spring-boot:${IMAGE_TAG}-${DEPLOY_ENV}
+                            docker push ${DOCKER_HUB_USER}/spring-boot:latest-${DEPLOY_ENV}
 
                             # Push FastAPI images
-                            docker push ${DOCKER_REGISTRY_URL}/fastapi:${IMAGE_TAG}-${DEPLOY_ENV} || echo "FastAPI image not found"
-                            docker push ${DOCKER_REGISTRY_URL}/fastapi:latest-${DEPLOY_ENV} || echo "FastAPI latest image not found"
-
-                            docker logout ${DOCKER_REGISTRY_URL}
+                            docker push ${DOCKER_HUB_USER}/fastapi:${IMAGE_TAG}-${DEPLOY_ENV}
+                            docker push ${DOCKER_HUB_USER}/fastapi:latest-${DEPLOY_ENV}
                         """
                     }
                 }
