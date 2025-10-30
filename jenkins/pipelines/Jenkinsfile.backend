@@ -76,16 +76,21 @@ pipeline {
                 script {
                     echo "=== Environment Setup ==="
 
-                    // 환경 변수 파일 로드
+                    // Jenkins Credentials에서 .env 파일 가져오기
+                    def envCredentialId = DEPLOY_ENV == 'prod' ? 'env-prod-file' : 'env-dev-file'
                     def envFile = DEPLOY_ENV == 'prod' ? '.env.prod' : '.env.dev'
 
-                    sh """
-                        if [ -f ${envFile} ]; then
-                            export \$(cat ${envFile} | grep -v '^#' | xargs)
-                        else
-                            echo "Warning: ${envFile} not found"
-                        fi
-                    """
+                    withCredentials([file(credentialsId: envCredentialId, variable: 'ENV_FILE')]) {
+                        sh """
+                            # Jenkins Credentials에서 가져온 파일을 workspace로 복사
+                            cp \${ENV_FILE} ${WORKSPACE_PATH}/${envFile}
+                            chmod 600 ${WORKSPACE_PATH}/${envFile}
+                            echo "✓ Environment file loaded from Jenkins Credentials: ${envFile}"
+
+                            # 환경 변수 확인 (민감한 정보는 표시하지 않음)
+                            echo "Environment variables count: \$(grep -c '^[^#]' ${WORKSPACE_PATH}/${envFile} || echo 0)"
+                        """
+                    }
                 }
             }
         }
@@ -100,17 +105,17 @@ pipeline {
                         script {
                             echo "=== Spring Boot Tests ==="
                             dir('back') {
-                                sh '''
+                                sh """
                                     if [ -f build.gradle ]; then
                                         docker run --rm \
-                                            -v $(pwd):/app \
+                                            -v ${WORKSPACE_PATH}/back:/app \
                                             -w /app \
                                             gradle:8.5-jdk17 \
                                             gradle clean test
                                     else
                                         echo "build.gradle not found, skipping tests"
                                     fi
-                                '''
+                                """
                             }
                         }
                     }
@@ -121,17 +126,17 @@ pipeline {
                         script {
                             echo "=== FastAPI Tests ==="
                             dir('ai') {
-                                sh '''
+                                sh """
                                     if [ -f app/requirements.txt ]; then
                                         docker run --rm \
-                                            -v $(pwd):/app \
+                                            -v ${WORKSPACE_PATH}/ai:/app \
                                             -w /app \
                                             python:3.11-slim \
                                             /bin/bash -c "pip install -r app/requirements.txt && pytest tests/ || echo 'No tests found'"
                                     else
                                         echo "requirements.txt not found, skipping tests"
                                     fi
-                                '''
+                                """
                             }
                         }
                     }
@@ -224,7 +229,12 @@ pipeline {
                         cd ${WORKSPACE_PATH}
 
                         # 환경 변수 로드
-                        export \$(cat .env.${DEPLOY_ENV} | grep -v '^#' | xargs)
+                        if [ -f .env.${DEPLOY_ENV} ]; then
+                            echo "Loading environment from .env.${DEPLOY_ENV}"
+                            export \$(cat .env.${DEPLOY_ENV} | grep -v '^#' | xargs)
+                        else
+                            echo "Warning: .env.${DEPLOY_ENV} not found"
+                        fi
 
                         # 서비스 배포
                         docker-compose -f ${composeFile} up -d spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT}

@@ -81,6 +81,19 @@ pipeline {
                 script {
                     echo "=== Environment Setup ==="
 
+                    // Jenkins Credentials에서 .env 파일 가져오기
+                    def envCredentialId = DEPLOY_ENV == 'prod' ? 'env-prod-file' : 'env-dev-file'
+                    def envFile = DEPLOY_ENV == 'prod' ? '.env.prod' : '.env.dev'
+
+                    withCredentials([file(credentialsId: envCredentialId, variable: 'ENV_FILE')]) {
+                        sh """
+                            # Jenkins Credentials에서 가져온 파일을 workspace로 복사
+                            cp \${ENV_FILE} ${WORKSPACE_PATH}/${envFile}
+                            chmod 600 ${WORKSPACE_PATH}/${envFile}
+                            echo "✓ Environment file loaded from Jenkins Credentials: ${envFile}"
+                        """
+                    }
+
                     dir('front') {
                         // Node modules 캐싱 확인
                         sh '''
@@ -101,10 +114,10 @@ pipeline {
                     echo "=== Installing Dependencies ==="
 
                     dir('front') {
-                        sh '''
+                        sh """
                             if [ -f package.json ]; then
                                 docker run --rm \
-                                    -v $(pwd):/app \
+                                    -v ${WORKSPACE_PATH}/front:/app \
                                     -w /app \
                                     node:20-alpine \
                                     /bin/sh -c "npm ci || npm install"
@@ -112,7 +125,7 @@ pipeline {
                                 echo "Error: package.json not found"
                                 exit 1
                             fi
-                        '''
+                        """
                     }
                 }
             }
@@ -127,13 +140,13 @@ pipeline {
                     echo "=== Running ESLint ==="
 
                     dir('front') {
-                        sh '''
+                        sh """
                             docker run --rm \
-                                -v $(pwd):/app \
+                                -v ${WORKSPACE_PATH}/front:/app \
                                 -w /app \
                                 node:20-alpine \
                                 /bin/sh -c "npm run lint || echo 'Lint errors found but continuing...'"
-                        '''
+                        """
                     }
                 }
             }
@@ -148,14 +161,14 @@ pipeline {
                     echo "=== Running Tests ==="
 
                     dir('front') {
-                        sh '''
+                        sh """
                             docker run --rm \
-                                -v $(pwd):/app \
+                                -v ${WORKSPACE_PATH}/front:/app \
                                 -w /app \
                                 -e CI=true \
                                 node:20-alpine \
                                 /bin/sh -c "npm test -- --passWithNoTests || echo 'Tests completed with warnings'"
-                        '''
+                        """
                     }
                 }
             }
@@ -198,14 +211,14 @@ pipeline {
                     echo "=== Running Security Scan ==="
 
                     dir('front') {
-                        sh '''
+                        sh """
                             # npm audit
                             docker run --rm \
-                                -v $(pwd):/app \
+                                -v ${WORKSPACE_PATH}/front:/app \
                                 -w /app \
                                 node:20-alpine \
                                 /bin/sh -c "npm audit --audit-level=moderate || echo 'Vulnerabilities found, review required'"
-                        '''
+                        """
                     }
                 }
             }
