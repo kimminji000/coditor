@@ -4,6 +4,7 @@ from qdrant_client import QdrantClient
 
 load_dotenv()
 
+
 def get_qdrant_client():
     try:
         # QDRANT_URL 또는 QDRANT_HOST/PORT 환경변수 지원
