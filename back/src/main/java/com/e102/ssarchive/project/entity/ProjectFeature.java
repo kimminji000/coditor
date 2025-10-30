@@ -21,5 +21,5 @@ public class ProjectFeature extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "project_uuid", nullable = false)
-    private Project project;
+    private Project projectUuid;
 }

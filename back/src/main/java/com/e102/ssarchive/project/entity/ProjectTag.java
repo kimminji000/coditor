@@ -16,9 +16,9 @@ public class ProjectTag extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "project_uuid", nullable = false)
-    private Project project;
+    private Project projectUuid;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "tag_uuid", nullable = false)
-    private Tag tag;
+    private Tag tagUuid;
 }

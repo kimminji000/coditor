@@ -1,25 +1,24 @@
-package com.e102.ssarchive.bookmark.entity;
+package com.e102.ssarchive.tag.entity;
 
 import com.e102.ssarchive.common.entity.BaseEntity;
-import com.e102.ssarchive.project.entity.Project;
 import com.e102.ssarchive.user.entity.User;
 import jakarta.persistence.*;
 import lombok.*;
 
 @Entity
-@Table(name = "project_bookmarks")
+@Table(name = "tag_interests")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class ProjectBookmark extends BaseEntity {
+public class TagInterest extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_uuid", nullable = false)
-    private User user;
+    private User userUuid;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "project_uuid", nullable = false)
-    private Project project;
+    @JoinColumn(name = "tag_uuid", nullable = false)
+    private Tag tagUuid;
 }

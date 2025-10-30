@@ -16,7 +16,7 @@ public class Idea extends BaseTimeEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_uuid", nullable = false)
-    private User user;
+    private User userUuid;
 
     @Column(name = "title", length = 50)
     private String title;
