@@ -118,7 +118,7 @@ pipeline {
                         sh """
                             if [ -f package.json ]; then
                                 docker run --rm \
-                                    -v ${WORKSPACE_PATH}/front:/app \
+                                    -v ${DOCKER_MOUNT_PATH}/front:/app \
                                     -w /app \
                                     node:20-alpine \
                                     /bin/sh -c "npm ci || npm install"
@@ -143,7 +143,7 @@ pipeline {
                     dir('front') {
                         sh """
                             docker run --rm \
-                                -v ${WORKSPACE_PATH}/front:/app \
+                                -v ${DOCKER_MOUNT_PATH}/front:/app \
                                 -w /app \
                                 node:20-alpine \
                                 /bin/sh -c "npm run lint || echo 'Lint errors found but continuing...'"
@@ -164,7 +164,7 @@ pipeline {
                     dir('front') {
                         sh """
                             docker run --rm \
-                                -v ${WORKSPACE_PATH}/front:/app \
+                                -v ${DOCKER_MOUNT_PATH}/front:/app \
                                 -w /app \
                                 -e CI=true \
                                 node:20-alpine \
@@ -215,7 +215,7 @@ pipeline {
                         sh """
                             # npm audit
                             docker run --rm \
-                                -v ${WORKSPACE_PATH}/front:/app \
+                                -v ${DOCKER_MOUNT_PATH}/front:/app \
                                 -w /app \
                                 node:20-alpine \
                                 /bin/sh -c "npm audit --audit-level=moderate || echo 'Vulnerabilities found, review required'"

@@ -109,7 +109,7 @@ pipeline {
                                 sh """
                                     if [ -f build.gradle ]; then
                                         docker run --rm \
-                                            -v ${WORKSPACE_PATH}/back:/app \
+                                            -v ${DOCKER_MOUNT_PATH}/back:/app \
                                             -w /app \
                                             gradle:8.5-jdk17 \
                                             gradle clean test
@@ -130,7 +130,7 @@ pipeline {
                                 sh """
                                     if [ -f app/requirements.txt ]; then
                                         docker run --rm \
-                                            -v ${WORKSPACE_PATH}/ai:/app \
+                                            -v ${DOCKER_MOUNT_PATH}/ai:/app \
                                             -w /app \
                                             python:3.11-slim \
                                             /bin/bash -c "pip install -r app/requirements.txt && pytest tests/ || echo 'No tests found'"
