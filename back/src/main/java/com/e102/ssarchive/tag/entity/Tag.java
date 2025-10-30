@@ -19,4 +19,7 @@ public class Tag extends BaseEntity {
 
     @Column(name = "name", length = 50, nullable = false)
     private String name;
+
+    @Column(name = "description", length = 50)
+    private String description;
 }
