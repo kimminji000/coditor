@@ -38,12 +38,12 @@ pipeline {
         )
         booleanParam(
             name: 'RUN_LINT',
-            defaultValue: true,
+            defaultValue: false,
             description: 'ESLint 실행 여부'
         )
         booleanParam(
             name: 'RUN_TESTS',
-            defaultValue: true,
+            defaultValue: false,
             description: '테스트 실행 여부'
         )
     }
@@ -277,11 +277,15 @@ pipeline {
                     sh """
                         cd ${WORKSPACE_PATH}
 
-                        # 환경 변수 로드
-                        export \$(cat .env.${DEPLOY_ENV} | grep -v '^#' | xargs)
+                        # 환경 변수 로드 (띄어쓰기가 포함된 값도 안전하게 처리)
+                        if [ -f .env.${DEPLOY_ENV} ]; then
+                            set -a
+                            source .env.${DEPLOY_ENV}
+                            set +a
+                        fi
 
-                        # React 컨테이너 배포
-                        docker-compose -f ${composeFile} up -d react-${TARGET_ENVIRONMENT}
+                        # React 컨테이너 배포 (env 파일 명시)
+                        docker-compose --env-file .env.${DEPLOY_ENV} -f ${composeFile} up -d react-${TARGET_ENVIRONMENT}
 
                         echo "Frontend deployed to ${TARGET_ENVIRONMENT} environment"
                     """

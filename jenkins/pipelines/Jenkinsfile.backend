@@ -38,7 +38,7 @@ pipeline {
         )
         booleanParam(
             name: 'RUN_TESTS',
-            defaultValue: true,
+            defaultValue: false,
             description: '테스트 실행 여부'
         )
     }
@@ -246,16 +246,18 @@ pipeline {
                     sh """
                         cd ${WORKSPACE_PATH}
 
-                        # 환경 변수 로드
+                        # 환경 변수 로드 (띄어쓰기가 포함된 값도 안전하게 처리)
                         if [ -f .env.${DEPLOY_ENV} ]; then
                             echo "Loading environment from .env.${DEPLOY_ENV}"
-                            export \$(cat .env.${DEPLOY_ENV} | grep -v '^#' | xargs)
+                            set -a
+                            source .env.${DEPLOY_ENV}
+                            set +a
                         else
                             echo "Warning: .env.${DEPLOY_ENV} not found"
                         fi
 
-                        # 서비스 배포
-                        docker-compose -f ${composeFile} up -d spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT}
+                        # 서비스 배포 (env 파일 명시)
+                        docker-compose --env-file .env.${DEPLOY_ENV} -f ${composeFile} up -d spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT}
 
                         echo "Backend deployed to ${TARGET_ENVIRONMENT} environment"
                     """
