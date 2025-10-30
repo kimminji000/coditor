@@ -2,9 +2,6 @@ package com.e102.ssarchive.search.service;
 
 import static co.elastic.clients.elasticsearch._types.query_dsl.Operator.And;
 import static co.elastic.clients.elasticsearch._types.query_dsl.QueryBuilders.bool;
-import static co.elastic.clients.elasticsearch._types.query_dsl.QueryBuilders.multiMatch;
-import static co.elastic.clients.elasticsearch._types.query_dsl.QueryBuilders.nested;
-import static co.elastic.clients.elasticsearch._types.query_dsl.QueryBuilders.term;
 import static org.springframework.util.StringUtils.hasText;
 
 import co.elastic.clients.elasticsearch._types.query_dsl.BoolQuery;
@@ -15,7 +12,6 @@ import com.e102.ssarchive.search.entity.ProjectDocument;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
