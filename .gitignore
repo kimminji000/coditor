@@ -9,3 +9,24 @@
 !.env*.example
 *.pem
 
+# Scripts
+restart-docker.sh
+
+# SSL Certificates
+nginx/certs/
+
+# Backup files
+*.bak
+
+# Vim swap files
+*.swp
+*.swo
+*.swn
+.*.swp
+*~
+
+# Documentation (작업 노트 및 내부 가이드)
+docs/
+
+# Monitoring runtime data
+monitoring/

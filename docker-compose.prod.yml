@@ -12,8 +12,14 @@ networks:
 volumes:
   mysql_data:
   jenkins_home:
-  prometheus_data:
-  grafana_data:
+  # prometheus_data:  # 주석 처리 - ELK만 사용
+  # grafana_data:     # 주석 처리 - ELK만 사용
+  elasticsearch_data:
+  logstash_data:
+  kibana_data:
+  rabbitmq_data:
+  qdrant_data:
+  n8n_data:
 
 services:
   # ========================================
@@ -77,15 +83,11 @@ services:
     privileged: true
     user: root
     ports:
-      - "50000:50000"
+      - "${JENKINS_AGENT_PORT}:50000"
     volumes:
       - jenkins_home:/var/jenkins_home
       - /var/run/docker.sock:/var/run/docker.sock
       - ./:/workspace
-    environment:
-      - JAVA_OPTS=-Djenkins.install.runSetupWizard=false
-      - JENKINS_ADMIN_USER=${JENKINS_ADMIN_USER}
-      - JENKINS_ADMIN_PASSWORD=${JENKINS_ADMIN_PASSWORD}
     networks:
       - devops-network
       - backend-network
@@ -127,18 +129,18 @@ services:
         max-size: "10m"
         max-file: "3"
 
-  # MySQL Exporter (Prometheus)
-  mysql-exporter:
-    image: prom/mysqld-exporter:latest
-    container_name: mysql-exporter-prod
-    restart: always
-    environment:
-      DATA_SOURCE_NAME: "${MYSQL_USER}:${MYSQL_PASSWORD}@(mysql-prod:3306)/"
-    networks:
-      - backend-network
-      - monitoring-network
-    depends_on:
-      - mysql-prod
+  # MySQL Exporter (Prometheus) - 주석 처리 - ELK만 사용
+  # mysql-exporter:
+  #   image: prom/mysqld-exporter:latest
+  #   container_name: mysql-exporter-prod
+  #   restart: always
+  #   environment:
+  #     DATA_SOURCE_NAME: "${MYSQL_USER}:${MYSQL_PASSWORD}@(mysql-prod:3306)/"
+  #   networks:
+  #     - backend-network
+  #     - monitoring-network
+  #   depends_on:
+  #     - mysql-prod
 
   # ========================================
   # Spring Boot (Blue Environment)
@@ -154,6 +156,9 @@ services:
       SPRING_DATASOURCE_URL: ${SPRING_DB_URL}
       SPRING_DATASOURCE_USERNAME: ${SPRING_DB_USERNAME}
       SPRING_DATASOURCE_PASSWORD: ${SPRING_DB_PASSWORD}
+      REDIS_HOST: ${ELASTICACHE_ENDPOINT}
+      REDIS_PORT: ${ELASTICACHE_PORT}
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
     networks:
       - devops-network
       - backend-network
@@ -185,6 +190,9 @@ services:
       SPRING_DATASOURCE_URL: ${SPRING_DB_URL}
       SPRING_DATASOURCE_USERNAME: ${SPRING_DB_USERNAME}
       SPRING_DATASOURCE_PASSWORD: ${SPRING_DB_PASSWORD}
+      REDIS_HOST: ${ELASTICACHE_ENDPOINT}
+      REDIS_PORT: ${ELASTICACHE_PORT}
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
     networks:
       - devops-network
       - backend-network
@@ -305,58 +313,167 @@ services:
         max-file: "3"
 
   # ========================================
-  # Prometheus - 메트릭 수집
+  # Prometheus - 메트릭 수집 (주석 처리 - ELK만 사용)
   # ========================================
-  prometheus:
-    image: prom/prometheus:latest
-    container_name: prometheus-prod
+  # prometheus:
+  #   image: prom/prometheus:latest
+  #   container_name: prometheus-prod
+  #   restart: always
+  #   command:
+  #     - '--config.file=/etc/prometheus/prometheus.yml'
+  #     - '--storage.tsdb.path=/prometheus'
+  #     - '--web.console.libraries=/usr/share/prometheus/console_libraries'
+  #     - '--web.console.templates=/usr/share/prometheus/consoles'
+  #   volumes:
+  #     - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+  #     - prometheus_data:/prometheus
+  #   networks:
+  #     - monitoring-network
+  #     - backend-network
+  #     - devops-network
+  #   healthcheck:
+  #     test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:9090/-/healthy"]
+  #     interval: 30s
+  #     timeout: 5s
+  #     retries: 3
+  #   logging:
+  #     driver: "json-file"
+  #     options:
+  #       max-size: "10m"
+  #       max-file: "3"
+
+  # ========================================
+  # Grafana - 메트릭 시각화 (주석 처리 - ELK만 사용)
+  # ========================================
+  # grafana:
+  #   image: grafana/grafana:latest
+  #   container_name: grafana-prod
+  #   restart: always
+  #   environment:
+  #     - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-admin}
+  #     - GF_INSTALL_PLUGINS=grafana-piechart-panel
+  #   volumes:
+  #     - grafana_data:/var/lib/grafana
+  #     - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+  #   networks:
+  #     - monitoring-network
+  #     - devops-network
+  #   depends_on:
+  #     - prometheus
+  #   healthcheck:
+  #     test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000/api/health"]
+  #     interval: 30s
+  #     timeout: 5s
+  #     retries: 3
+  #   logging:
+  #     driver: "json-file"
+  #     options:
+  #       max-size: "10m"
+  #       max-file: "3"
+
+  # ========================================
+  # Node Exporter - 시스템 메트릭 (주석 처리 - ELK만 사용)
+  # ========================================
+  # node-exporter:
+  #   image: prom/node-exporter:latest
+  #   container_name: node-exporter-prod
+  #   restart: always
+  #   command:
+  #     - '--path.procfs=/host/proc'
+  #     - '--path.sysfs=/host/sys'
+  #     - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
+  #   volumes:
+  #     - /proc:/host/proc:ro
+  #     - /sys:/host/sys:ro
+  #     - /:/rootfs:ro
+  #   networks:
+  #     - monitoring-network
+  #   logging:
+  #     driver: "json-file"
+  #     options:
+  #       max-size: "10m"
+  #       max-file: "3"
+
+  # ========================================
+  # ELK Stack - 로그 수집 및 분석
+  # ========================================
+  # Elasticsearch
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+    container_name: elasticsearch-prod
     restart: always
-    command:
-      - '--config.file=/etc/prometheus/prometheus.yml'
-      - '--storage.tsdb.path=/prometheus'
-      - '--web.console.libraries=/usr/share/prometheus/console_libraries'
-      - '--web.console.templates=/usr/share/prometheus/consoles'
+    environment:
+      - discovery.type=${ELASTICSEARCH_DISCOVERY_TYPE}
+      - xpack.security.enabled=${ELASTICSEARCH_SECURITY_ENABLED}
+      - ES_JAVA_OPTS=${ELASTICSEARCH_JAVA_OPTS}
     volumes:
-      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - prometheus_data:/prometheus
+      - elasticsearch_data:/usr/share/elasticsearch/data
     networks:
-      - monitoring-network
       - backend-network
-      - devops-network
+      - monitoring-network
     healthcheck:
-      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:9090/-/healthy"]
+      test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
       interval: 30s
-      timeout: 5s
-      retries: 3
+      timeout: 10s
+      retries: 5
     logging:
       driver: "json-file"
       options:
         max-size: "10m"
         max-file: "3"
 
-  # ========================================
-  # Grafana - 메트릭 시각화
-  # ========================================
-  grafana:
-    image: grafana/grafana:latest
-    container_name: grafana-prod
+  # Logstash
+  logstash:
+    image: docker.elastic.co/logstash/logstash:8.11.0
+    container_name: logstash-prod
     restart: always
     environment:
-      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-admin}
-      - GF_INSTALL_PLUGINS=grafana-piechart-panel
+      - LS_JAVA_OPTS=${LOGSTASH_JAVA_OPTS}
+      - xpack.monitoring.enabled=${LOGSTASH_XPACK_MONITORING_ENABLED}
+      - xpack.monitoring.elasticsearch.hosts=${LOGSTASH_XPACK_MONITORING_ES_HOSTS}
+      - ELASTICSEARCH_HOST=${LOGSTASH_ELASTICSEARCH_HOST}
     volumes:
-      - grafana_data:/var/lib/grafana
-      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - logstash_data:/usr/share/logstash/data
+      - ./monitoring/logstash/pipeline:/usr/share/logstash/pipeline:ro
+      - ./monitoring/logstash/config/logstash.yml:/usr/share/logstash/config/logstash.yml:ro
     networks:
+      - backend-network
+      - monitoring-network
+    depends_on:
+      - elasticsearch
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9600"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Kibana
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.11.0
+    container_name: kibana-prod
+    restart: always
+    environment:
+      - ELASTICSEARCH_HOSTS=${KIBANA_ELASTICSEARCH_HOSTS}
+      - xpack.security.enabled=${KIBANA_SECURITY_ENABLED}
+      - SERVER_NAME=${KIBANA_SERVER_NAME}
+    volumes:
+      - kibana_data:/usr/share/kibana/data
+    networks:
+      - backend-network
       - monitoring-network
       - devops-network
     depends_on:
-      - prometheus
+      - elasticsearch
     healthcheck:
-      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000/api/health"]
+      test: ["CMD", "curl", "-f", "http://localhost:5601/api/status"]
       interval: 30s
-      timeout: 5s
-      retries: 3
+      timeout: 10s
+      retries: 5
     logging:
       driver: "json-file"
       options:
@@ -364,22 +481,78 @@ services:
         max-file: "3"
 
   # ========================================
-  # Node Exporter - 시스템 메트릭
+  # RabbitMQ - 메시지 브로커
   # ========================================
-  node-exporter:
-    image: prom/node-exporter:latest
-    container_name: node-exporter-prod
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: rabbitmq-prod
     restart: always
-    command:
-      - '--path.procfs=/host/proc'
-      - '--path.sysfs=/host/sys'
-      - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
     volumes:
-      - /proc:/host/proc:ro
-      - /sys:/host/sys:ro
-      - /:/rootfs:ro
+      - rabbitmq_data:/var/lib/rabbitmq
     networks:
-      - monitoring-network
+      - backend-network
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ========================================
+  # Qdrant - 벡터 데이터베이스
+  # ========================================
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: qdrant-prod
+    restart: always
+    volumes:
+      - qdrant_data:/qdrant/storage
+    networks:
+      - backend-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:6333/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ========================================
+  # n8n - 워크플로우 자동화
+  # Note: Redis uses AWS ElastiCache in production
+  # ========================================
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n-prod
+    restart: always
+    volumes:
+      - n8n_data:/home/node/.n8n
+    environment:
+      - N8N_PROTOCOL=${N8N_PROTOCOL}
+      - N8N_HOST=${N8N_HOST}
+      - N8N_PORT=${N8N_INTERNAL_PORT}
+      - WEBHOOK_URL=${N8N_WEBHOOK_URL}
+      - GENERIC_TIMEZONE=${N8N_TIMEZONE}
+      - N8N_REDIS_HOST=${ELASTICACHE_ENDPOINT}
+      - N8N_REDIS_PORT=${ELASTICACHE_PORT}
+    networks:
+      - backend-network
+      - devops-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:5678/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
     logging:
       driver: "json-file"
       options:

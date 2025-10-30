@@ -5,6 +5,7 @@ RUN apk add --no-cache certbot certbot-nginx
 
 # 설정 파일 복사
 COPY conf.d/ /etc/nginx/conf.d/
+COPY templates/ /etc/nginx/templates/
 
 # 스크립트 복사
 COPY scripts/ /scripts/
