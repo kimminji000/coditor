@@ -18,7 +18,7 @@ public class TagDocument {
     private String id;
 
     @Field(type = FieldType.Keyword)
-    private String type; // tech | domain | feature | audience
+    private String type; // tech | domain | feature
 
     @Field(type = FieldType.Keyword)
     private String name;
