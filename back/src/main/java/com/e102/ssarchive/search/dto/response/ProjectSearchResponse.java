@@ -16,7 +16,7 @@ public record ProjectSearchResponse(
         List<Tag> tags
     ) {
 
-        public record Tag(String name, String type) {
+        public record Tag(String type, String name) {
 
         }
     }

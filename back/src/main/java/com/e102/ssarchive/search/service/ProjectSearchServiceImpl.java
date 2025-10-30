@@ -90,16 +90,13 @@ public class ProjectSearchServiceImpl implements ProjectSearchService {
                 .toList();
             if (names.isEmpty()) return;
 
-            bool.filter(q -> q.nested(n -> n
+            names.forEach(name -> bool.filter(q -> q.nested(n -> n
                 .path("tags")
-                .query(nq -> nq.bool(nb -> {
-                    nb.must(m -> m.term(t -> t.field("tags.type").value(type)));
-                    names.forEach(nm ->
-                        nb.must(m -> m.term(t -> t.field("tags.name").value(nm)))
-                    );
-                    return nb;
-                }))
-            ));
+                .query(nq -> nq.bool(nb -> nb
+                    .must(m -> m.term(t -> t.field("tags.type").value(type)))
+                    .must(m -> m.term(t -> t.field("tags.name").value(name)))
+                ))
+            )));
         });
     }
 
