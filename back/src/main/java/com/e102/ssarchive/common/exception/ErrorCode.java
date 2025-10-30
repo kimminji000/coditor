@@ -22,7 +22,12 @@ public enum ErrorCode {
     VALIDATION_FAILED("COMMON_011", HttpStatus.BAD_REQUEST, "유효성 검증에 실패했습니다."),
 
     // AUTH
-    INVALID_SIGNIN("AUTH_001",HttpStatus.UNAUTHORIZED, "이메일 또는 비밀번호가 일치하지 않습니다.");
+    INVALID_SIGNIN("AUTH_001",HttpStatus.UNAUTHORIZED, "이메일 또는 비밀번호가 일치하지 않습니다."),
+
+    // WebClient (External API Call)
+    WEBCLIENT_CLIENT_ERROR("WEBCLIENT_001", HttpStatus.BAD_REQUEST, "외부 API 호출 중 클라이언트 오류 (4xx)"),
+    WEBCLIENT_SERVER_ERROR("WEBCLIENT_002", HttpStatus.SERVICE_UNAVAILABLE, "외부 API 호출 중 서버 오류 (5xx)");
+
 
     private final String code;
     private final HttpStatus status;
