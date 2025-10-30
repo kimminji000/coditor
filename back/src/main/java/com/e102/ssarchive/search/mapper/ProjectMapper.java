@@ -1,8 +1,11 @@
 package com.e102.ssarchive.search.mapper;
 
 import com.e102.ssarchive.project.entity.Project;
+import com.e102.ssarchive.project.entity.ProjectTag;
 import com.e102.ssarchive.search.entity.ProjectDocument;
+import com.e102.ssarchive.search.entity.ProjectDocument.Tag;
 import java.util.List;
+import java.util.Objects;
 
 public class ProjectMapper {
 
@@ -21,8 +24,28 @@ public class ProjectMapper {
             doc.setLinks(List.of(project.getLink()));
         }
 
-        // tags는 나중에 연관관계로 가져오면 setTags() 추가
+        if (project.getProjectTags() != null && !project.getProjectTags().isEmpty()) {
+            List<Tag> tagDocs = project.getProjectTags().stream()
+                .map(ProjectMapper::toTagDocument)
+                .filter(Objects::nonNull)
+                .toList();
+
+            doc.setTags(tagDocs);
+        }
+
         return doc;
+    }
+
+    private static Tag toTagDocument(ProjectTag projectTag) {
+        if (projectTag.getTag() == null) {
+            return null;
+        }
+        var t = projectTag.getTag();
+
+        Tag tagDoc = new Tag();
+        tagDoc.setType(t.getTagType().name().toLowerCase());
+        tagDoc.setName(t.getName());
+        return tagDoc;
     }
 }
 
