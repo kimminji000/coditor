@@ -34,6 +34,8 @@ export const TagDetailPage: React.FC = () => {
 
   const IconComponent = getTagIcon(tag.name, tag.category)
 
+  // (이전 버전 유지) 별도 추이/페이지네이션 없이 단순 상태와 고정 6개 목업 표시
+
   return (
     <AppLayout>
       <div className="space-y-8">
