@@ -283,7 +283,7 @@ export const searchTags = (
 ): TagData[] => {
   let filtered = allTags
 
-  if (category && category !== 'all') {
+  if (category) {
     filtered = filtered.filter((tag) => tag.category === category)
   }
 
