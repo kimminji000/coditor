@@ -280,7 +280,7 @@ pipeline {
                         # 환경 변수 로드 (띄어쓰기가 포함된 값도 안전하게 처리)
                         if [ -f .env.${DEPLOY_ENV} ]; then
                             set -a
-                            source .env.${DEPLOY_ENV}
+                            . .env.${DEPLOY_ENV}
                             set +a
                         fi
 

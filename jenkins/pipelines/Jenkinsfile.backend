@@ -250,7 +250,7 @@ pipeline {
                         if [ -f .env.${DEPLOY_ENV} ]; then
                             echo "Loading environment from .env.${DEPLOY_ENV}"
                             set -a
-                            source .env.${DEPLOY_ENV}
+                            . .env.${DEPLOY_ENV}
                             set +a
                         else
                             echo "Warning: .env.${DEPLOY_ENV} not found"
