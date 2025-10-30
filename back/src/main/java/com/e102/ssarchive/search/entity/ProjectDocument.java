@@ -1,6 +1,5 @@
 package com.e102.ssarchive.search.entity;
 
-import java.time.Instant;
 import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
@@ -26,7 +25,7 @@ public class ProjectDocument {
     private String title;
 
     @MultiField(
-        mainField = @Field(name = "one_liner", type = FieldType.Text, analyzer = "ko_nori"),
+        mainField = @Field(type = FieldType.Text, analyzer = "ko_nori"),
         otherFields = {@InnerField(suffix = "keyword", type = FieldType.Keyword)}
     )
     private String summary;
@@ -48,9 +47,6 @@ public class ProjectDocument {
 
     @Field(type = FieldType.Nested)
     private List<String> links;
-
-    @Field(type = FieldType.Date, name = "updated_at")
-    private Instant updatedAt;
 
     @Getter
     @Setter
