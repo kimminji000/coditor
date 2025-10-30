@@ -16,9 +16,9 @@ public class ProjectBookmark extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_uuid", nullable = false)
-    private User userUuid;
+    private User user;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "project_uuid", nullable = false)
-    private Project projectUuid;
+    private Project project;
 }

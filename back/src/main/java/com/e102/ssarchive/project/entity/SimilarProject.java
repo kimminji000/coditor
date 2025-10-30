@@ -15,9 +15,9 @@ public class SimilarProject extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "project_uuid", nullable = false)
-    private Project baseProjectUuid;
+    private Project baseProject;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "similar_project_uuid", nullable = false)
-    private Project similarProjectUuid;
+    private Project similarProject;
 }

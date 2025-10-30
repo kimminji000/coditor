@@ -16,9 +16,9 @@ public class TagInterest extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_uuid", nullable = false)
-    private User userUuid;
+    private User user;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "tag_uuid", nullable = false)
-    private Tag tagUuid;
+    private Tag tag;
 }

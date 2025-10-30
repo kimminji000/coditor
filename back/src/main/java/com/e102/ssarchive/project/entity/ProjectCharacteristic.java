@@ -15,7 +15,7 @@ public class ProjectCharacteristic extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "project_uuid", nullable = false)
-    private Project projectUuid;
+    private Project project;
 
     @Column(columnDefinition = "TEXT", nullable = false)
     private String characteristic;
