@@ -20,8 +20,8 @@ public class Project extends BaseEntity {
     @Column(name = "title", length = 40, nullable = false)
     private String title;
 
-    @Column(name = "ordinal_num", length = 20)
-    private String ordinalNum;
+    @Column(name = "ordinal_num")
+    private Integer ordinalNum;
 
     @Column(columnDefinition = "TEXT")
     private String summary;
