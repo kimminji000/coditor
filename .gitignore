@@ -27,6 +27,8 @@ nginx/certs/
 
 # Documentation (작업 노트 및 내부 가이드)
 docs/
+jenkins-setup-guide.md
+jenkins-build-triggers-guide.md
 
 # Monitoring runtime data
 monitoring/

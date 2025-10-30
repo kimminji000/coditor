@@ -99,16 +99,16 @@ pipeline {
                     steps {
                         script {
                             echo "=== Spring Boot Tests ==="
-                            dir('backend/spring-boot') {
+                            dir('back') {
                                 sh '''
-                                    if [ -f pom.xml ]; then
+                                    if [ -f build.gradle ]; then
                                         docker run --rm \
                                             -v $(pwd):/app \
                                             -w /app \
-                                            maven:3.9-eclipse-temurin-17 \
-                                            mvn clean test
+                                            gradle:8.5-jdk17 \
+                                            gradle clean test
                                     else
-                                        echo "pom.xml not found, skipping tests"
+                                        echo "build.gradle not found, skipping tests"
                                     fi
                                 '''
                             }
@@ -120,14 +120,14 @@ pipeline {
                     steps {
                         script {
                             echo "=== FastAPI Tests ==="
-                            dir('backend/fastapi') {
+                            dir('ai') {
                                 sh '''
-                                    if [ -f requirements.txt ]; then
+                                    if [ -f app/requirements.txt ]; then
                                         docker run --rm \
                                             -v $(pwd):/app \
                                             -w /app \
                                             python:3.11-slim \
-                                            /bin/bash -c "pip install -r requirements.txt && pytest tests/ || echo 'No tests found'"
+                                            /bin/bash -c "pip install -r app/requirements.txt && pytest tests/ || echo 'No tests found'"
                                     else
                                         echo "requirements.txt not found, skipping tests"
                                     fi
@@ -145,7 +145,7 @@ pipeline {
                     steps {
                         script {
                             echo "=== Building Spring Boot Image ==="
-                            dir('backend/spring-boot') {
+                            dir('back') {
                                 def dockerfile = DEPLOY_ENV == 'prod' ? 'Dockerfile.prod' : 'Dockerfile'
                                 def imageName = "${DOCKER_REGISTRY_URL}/spring-boot:${IMAGE_TAG}-${DEPLOY_ENV}"
 
@@ -166,8 +166,8 @@ pipeline {
                     steps {
                         script {
                             echo "=== Building FastAPI Image ==="
-                            dir('backend/fastapi') {
-                                def dockerfile = DEPLOY_ENV == 'prod' ? 'Dockerfile.prod' : 'Dockerfile'
+                            dir('ai') {
+                                def dockerfile = DEPLOY_ENV == 'prod' ? 'Dockerfile.prod' : 'Dockerfile.dev'
                                 def imageName = "${DOCKER_REGISTRY_URL}/fastapi:${IMAGE_TAG}-${DEPLOY_ENV}"
 
                                 sh """

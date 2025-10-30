@@ -81,7 +81,7 @@ pipeline {
                 script {
                     echo "=== Environment Setup ==="
 
-                    dir('frontend/react') {
+                    dir('front') {
                         // Node modules 캐싱 확인
                         sh '''
                             if [ -d "node_modules" ]; then
@@ -100,7 +100,7 @@ pipeline {
                 script {
                     echo "=== Installing Dependencies ==="
 
-                    dir('frontend/react') {
+                    dir('front') {
                         sh '''
                             if [ -f package.json ]; then
                                 docker run --rm \
@@ -126,7 +126,7 @@ pipeline {
                 script {
                     echo "=== Running ESLint ==="
 
-                    dir('frontend/react') {
+                    dir('front') {
                         sh '''
                             docker run --rm \
                                 -v $(pwd):/app \
@@ -147,7 +147,7 @@ pipeline {
                 script {
                     echo "=== Running Tests ==="
 
-                    dir('frontend/react') {
+                    dir('front') {
                         sh '''
                             docker run --rm \
                                 -v $(pwd):/app \
@@ -166,7 +166,7 @@ pipeline {
                 script {
                     echo "=== Building React App ==="
 
-                    dir('frontend/react') {
+                    dir('front') {
                         def dockerfile = DEPLOY_ENV == 'prod' ? 'Dockerfile.prod' : 'Dockerfile'
                         def imageName = "${DOCKER_REGISTRY_URL}/react:${IMAGE_TAG}-${DEPLOY_ENV}"
 
@@ -197,7 +197,7 @@ pipeline {
                 script {
                     echo "=== Running Security Scan ==="
 
-                    dir('frontend/react') {
+                    dir('front') {
                         sh '''
                             # npm audit
                             docker run --rm \

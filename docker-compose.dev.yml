@@ -220,7 +220,7 @@ services:
     container_name: react-blue-dev
     restart: always
     ports:
-      - "${REACT_BLUE_PORT}:3000"
+      - "${REACT_BLUE_PORT}:5173"
     volumes:
       - ./front:/app
       - /app/node_modules
@@ -240,7 +240,7 @@ services:
     container_name: react-green-dev
     restart: always
     ports:
-      - "${REACT_GREEN_PORT}:3000"
+      - "${REACT_GREEN_PORT}:5173"
     volumes:
       - ./front:/app
       - /app/node_modules
