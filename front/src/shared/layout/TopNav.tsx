@@ -1,5 +1,5 @@
 import React from 'react'
-import { FaTimes } from 'react-icons/fa'
+import { MdClose } from 'react-icons/md'
 import { NavLink } from 'react-router-dom'
 
 import type { Tag } from '@/feature/explore/types'
@@ -99,7 +99,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                           className="rounded-full p-0.5 transition-all duration-200 hover:bg-white/20 hover:scale-110"
                           aria-label={`${tag.name} 태그 제거`}
                         >
-                          <FaTimes className="h-3 w-3" />
+                          <MdClose className="h-3 w-3" />
                         </button>
                       </span>
                     ))}
