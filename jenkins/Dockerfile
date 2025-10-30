@@ -35,14 +35,14 @@ RUN apt-get update && \
 
 USER jenkins
 
-# Jenkins 초기화 스크립트 복사 - 도커 컨테이너 오픈 이후 수동 설정 예정
-# COPY init.groovy.d /usr/share/jenkins/ref/init.groovy.d/
+# Jenkins 초기화 스크립트 복사
+COPY init.groovy.d /usr/share/jenkins/ref/init.groovy.d/
 
-# Jenkins 플러그인 설치 - 도커 컨테이너 오픈 이후 수동 설치 예정
-# COPY plugins.txt /usr/share/jenkins/ref/plugins.txt
-# ENV JENKINS_UC=https://updates.jenkins.io
-# ENV JENKINS_UC_DOWNLOAD=https://updates.jenkins.io/download
-# RUN jenkins-plugin-cli \
-#     --plugin-file /usr/share/jenkins/ref/plugins.txt \
-#     --verbose \
-#     --latest false
+# Jenkins 플러그인 설치
+COPY plugins.txt /usr/share/jenkins/ref/plugins.txt
+ENV JENKINS_UC=https://ftp.yz.yamagata-u.ac.jp/pub/misc/jenkins/updates
+ENV JENKINS_UC_DOWNLOAD=https://ftp.yz.yamagata-u.ac.jp/pub/misc/jenkins
+RUN jenkins-plugin-cli \
+    --plugin-file /usr/share/jenkins/ref/plugins.txt \
+    --verbose \
+    --latest false

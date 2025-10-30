@@ -327,7 +327,7 @@ services:
   # ========================================
   # Elasticsearch
   elasticsearch-dev:
-    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.2.0
     container_name: elasticsearch-dev
     restart: always
     ports:
@@ -349,7 +349,7 @@ services:
 
   # Logstash
   logstash-dev:
-    image: docker.elastic.co/logstash/logstash:8.11.0
+    image: docker.elastic.co/logstash/logstash:9.2.0
     container_name: logstash-dev
     restart: always
     ports:
@@ -374,14 +374,13 @@ services:
 
   # Kibana
   kibana-dev:
-    image: docker.elastic.co/kibana/kibana:8.11.0
+    image: docker.elastic.co/kibana/kibana:9.2.0
     container_name: kibana-dev
     restart: always
     ports:
       - "${KIBANA_PORT}:5601"
     environment:
       - ELASTICSEARCH_HOSTS=${KIBANA_ELASTICSEARCH_HOSTS}
-      - xpack.security.enabled=${KIBANA_SECURITY_ENABLED}
       - monitoring.enabled=${KIBANA_MONITORING_ENABLED}
       - monitoring.ui.enabled=${KIBANA_MONITORING_ENABLED}
       - monitoring.kibana.collection.enabled=${KIBANA_MONITORING_ENABLED}
@@ -399,25 +398,6 @@ services:
       interval: 30s
       timeout: 10s
       retries: 5
-
-  # ========================================
-  # Cerebro - Elasticsearch 웹 관리 도구 (개발)
-  # ========================================
-  cerebro-dev:
-    image: lmenezes/cerebro:0.9.4
-    container_name: cerebro-dev
-    restart: always
-    ports:
-      - "19000:9000"
-    networks:
-      - backend-network-dev
-    depends_on:
-      - elasticsearch-dev
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
 
   # ========================================
   # RabbitMQ - 메시지 브로커 (개발)

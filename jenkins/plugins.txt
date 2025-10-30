@@ -1,9 +1,18 @@
+# GitLab + Docker CI/CD Webhook Trigger - Core Plugins
+
+# Git & GitLab Integration
 git:latest
 gitlab-plugin:latest
+
+# Pipeline Core
+workflow-aggregator:latest
+
+# Docker Support
 docker-plugin:latest
 docker-workflow:latest
-pipeline-stage-view:latest
-workflow-aggregator:latest
+
+# Credentials & Security
 credentials-binding:latest
+
+# Webhook Trigger
 generic-webhook-trigger:latest
-pipeline-utility-steps:latest

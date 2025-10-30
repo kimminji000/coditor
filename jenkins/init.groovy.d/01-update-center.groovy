@@ -13,15 +13,15 @@ updateCenter.getSites().each { site ->
     updateCenter.getSites().remove(site)
 }
 
-// Add Jenkins update center (using mirror for faster access)
+// Add Jenkins update center (using Japan mirror for faster access)
 def officialUpdateSite = new UpdateSite(
     "default",
-    "https://raw.githubusercontent.com/lework/jenkins-update-center/master/updates/tencent/update-center.json"
+    "https://ftp.yz.yamagata-u.ac.jp/pub/misc/jenkins/updates/update-center.json"
 )
 
 updateCenter.getSites().add(officialUpdateSite)
 
-println("Update center configured to use: https://raw.githubusercontent.com/lework/jenkins-update-center/master/updates/tencent/update-center.json")
+println("Update center configured to use: https://ftp.yz.yamagata-u.ac.jp/pub/misc/jenkins/updates/update-center.json")
 
 // Force update center to check for updates
 updateCenter.doCheckUpdatesServer()
