@@ -25,13 +25,11 @@ public class TagController {
     private final TagService tagService;
 
     @Operation(summary = "태그 목록 조회 (프로젝트 수 순)",
-        description = "태그 목록을 프로젝트 수 순(인기 순)으로 정렬하여 조회합니다. (Tags_001, Tags_003, Tags_004)")
+        description = "태그 목록을 프로젝트 수 순(인기 순)으로 정렬하여 조회합니다.")
     @GetMapping
     public ResponseEntity<TagListApiResponse> getTags(
-        @Parameter(description = "태그 타입 필터 (TECH, DOMAIN, FEATURE)")
         @RequestParam(required = false) TagType tagType,
 
-        @Parameter(description = "페이지 정보 (page: 0부터 시작, size: 기본 32)")
         @PageableDefault(size = 32) Pageable pageable
     ) {
         TagListApiResponse response = tagService.getTags(tagType, pageable);
