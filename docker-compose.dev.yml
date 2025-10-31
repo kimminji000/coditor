@@ -169,7 +169,7 @@ services:
       FASTAPI_ENV: ${FASTAPI_ENV:-development}
       DATABASE_URL: ${FASTAPI_DB_URL}
     volumes:
-      - ./ai/app:/app/app
+      - ${DOCKER_MOUNT_PATH:-.}/ai/app:/app/app
     networks:
       - devops-network-dev
       - backend-network-dev
@@ -197,7 +197,7 @@ services:
       FASTAPI_ENV: ${FASTAPI_ENV:-development}
       DATABASE_URL: ${FASTAPI_DB_URL}
     volumes:
-      - ./ai/app:/app/app
+      - ${DOCKER_MOUNT_PATH:-.}/ai/app:/app/app
     networks:
       - devops-network-dev
       - backend-network-dev
@@ -222,7 +222,7 @@ services:
     ports:
       - "${REACT_BLUE_PORT}:5173"
     volumes:
-      - ./front:/app
+      - ${DOCKER_MOUNT_PATH:-.}/front:/app
       - /app/node_modules
     networks:
       - devops-network-dev
@@ -242,7 +242,7 @@ services:
     ports:
       - "${REACT_GREEN_PORT}:5173"
     volumes:
-      - ./front:/app
+      - ${DOCKER_MOUNT_PATH:-.}/front:/app
       - /app/node_modules
     networks:
       - devops-network-dev

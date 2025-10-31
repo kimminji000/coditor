@@ -1,0 +1,90 @@
+# Prometheus 설정 파일
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: 'devops-cluster'
+    environment: 'production'
+
+# Alertmanager 설정 (선택사항)
+# alerting:
+#   alertmanagers:
+#     - static_configs:
+#         - targets:
+#           - alertmanager:9093
+
+# 규칙 파일 로드 (선택사항)
+# rule_files:
+#   - "rules/*.yml"
+
+# 스크랩 설정
+scrape_configs:
+  # Prometheus 자체 모니터링
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Node Exporter - 시스템 메트릭
+  - job_name: 'node-exporter'
+    static_configs:
+      - targets: ['node-exporter:9100']
+        labels:
+          instance: 'devops-server'
+
+  # MySQL Exporter
+  - job_name: 'mysql-exporter'
+    static_configs:
+      - targets: ['mysql-exporter:9104']
+        labels:
+          instance: 'mysql-prod'
+
+  # Spring Boot Actuator - Blue
+  - job_name: 'spring-boot-blue'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['spring-boot-blue:8080']
+        labels:
+          application: 'spring-boot'
+          environment: 'blue'
+
+  # Spring Boot Actuator - Green
+  - job_name: 'spring-boot-green'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['spring-boot-green:8080']
+        labels:
+          application: 'spring-boot'
+          environment: 'green'
+
+  # FastAPI - Blue
+  - job_name: 'fastapi-blue'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['fastapi-blue:8000']
+        labels:
+          application: 'fastapi'
+          environment: 'blue'
+
+  # FastAPI - Green
+  - job_name: 'fastapi-green'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['fastapi-green:8000']
+        labels:
+          application: 'fastapi'
+          environment: 'green'
+
+  # Elasticsearch
+  - job_name: 'elasticsearch'
+    static_configs:
+      - targets: ['elasticsearch:9200']
+        labels:
+          service: 'elasticsearch'
+
+  # RabbitMQ
+  - job_name: 'rabbitmq'
+    static_configs:
+      - targets: ['rabbitmq:15692']
+        labels:
+          service: 'rabbitmq'

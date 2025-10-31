@@ -1,6 +1,6 @@
 #!/bin/bash
 # Blue-Green 배포 헬스체크 스크립트
-# 사용법: ./health-check.sh [blue|green]
+# 사용법: ./health-check.sh [blue|green] [dev|prod]
 
 set -e
 
@@ -12,6 +12,7 @@ NC='\033[0m' # No Color
 
 # 환경 변수
 TARGET_ENV=$1
+DEPLOY_ENV=${2:-dev}  # 기본값은 dev
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
@@ -27,9 +28,11 @@ fi
 
 # 사용법 출력
 usage() {
-    echo "Usage: $0 [blue|green]"
+    echo "Usage: $0 [blue|green] [dev|prod]"
     echo "  blue   - Check Blue environment health"
     echo "  green  - Check Green environment health"
+    echo "  dev    - Development environment (default)"
+    echo "  prod   - Production environment"
     echo "  (no arg) - Check currently active environment"
     exit 1
 }
@@ -41,12 +44,21 @@ if [ "$TARGET_ENV" != "blue" ] && [ "$TARGET_ENV" != "green" ]; then
 fi
 
 echo -e "${YELLOW}========================================${NC}"
-echo -e "${YELLOW}Health Check for ${TARGET_ENV} environment${NC}"
+echo -e "${YELLOW}Health Check for ${TARGET_ENV} environment (${DEPLOY_ENV})${NC}"
 echo -e "${YELLOW}========================================${NC}"
 echo ""
 
 # 헬스체크 결과 저장
 HEALTH_CHECK_FAILED=0
+
+# 컨테이너 이름 suffix 결정
+if [ "$DEPLOY_ENV" = "prod" ]; then
+    CONTAINER_SUFFIX="-prod"
+    REACT_PORT="80"
+else
+    CONTAINER_SUFFIX="-dev"
+    REACT_PORT="5173"
+fi
 
 # 헬스체크 함수
 check_service() {
@@ -75,7 +87,7 @@ check_service() {
 }
 
 # 1. Spring Boot 헬스체크
-SPRING_CONTAINER="spring-boot-${TARGET_ENV}"
+SPRING_CONTAINER="spring-boot-${TARGET_ENV}${CONTAINER_SUFFIX}"
 check_service "Spring Boot" "$SPRING_CONTAINER" \
     "docker exec $SPRING_CONTAINER wget --quiet --tries=1 --spider http://localhost:8080/actuator/health"
 
@@ -91,7 +103,7 @@ fi
 echo ""
 
 # 2. FastAPI 헬스체크
-FASTAPI_CONTAINER="fastapi-${TARGET_ENV}"
+FASTAPI_CONTAINER="fastapi-${TARGET_ENV}${CONTAINER_SUFFIX}"
 check_service "FastAPI" "$FASTAPI_CONTAINER" \
     "docker exec $FASTAPI_CONTAINER curl -sf http://localhost:8000/health"
 
@@ -106,9 +118,9 @@ fi
 echo ""
 
 # 3. React 헬스체크
-REACT_CONTAINER="react-${TARGET_ENV}"
+REACT_CONTAINER="react-${TARGET_ENV}${CONTAINER_SUFFIX}"
 check_service "React Frontend" "$REACT_CONTAINER" \
-    "docker exec $REACT_CONTAINER wget --quiet --tries=1 --spider http://localhost:80"
+    "docker exec $REACT_CONTAINER wget --quiet --tries=1 --spider http://localhost:${REACT_PORT}"
 
 # React는 정적 파일이므로 상세 정보 없음
 

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Blue-Green 배포 트래픽 전환 스크립트
-# 사용법: ./switch-deployment.sh [blue|green]
+# 사용법: ./switch-deployment.sh [blue|green] [dev|prod]
 
 set -e
 
@@ -12,6 +12,7 @@ NC='\033[0m' # No Color
 
 # 환경 변수
 TARGET_ENV=$1
+DEPLOY_ENV=${2:-dev}  # 기본값은 dev
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 NGINX_CONF_DIR="${PROJECT_ROOT}/nginx/conf.d"
@@ -19,9 +20,11 @@ ACTIVE_ENV_FILE="${NGINX_CONF_DIR}/active-env.conf"
 
 # 사용법 출력
 usage() {
-    echo "Usage: $0 [blue|green]"
+    echo "Usage: $0 [blue|green] [dev|prod]"
     echo "  blue   - Switch traffic to Blue environment"
     echo "  green  - Switch traffic to Green environment"
+    echo "  dev    - Development environment (default)"
+    echo "  prod   - Production environment"
     exit 1
 }
 
@@ -41,12 +44,22 @@ echo -e "${YELLOW}Blue-Green Deployment Traffic Switch${NC}"
 echo -e "${YELLOW}========================================${NC}"
 echo ""
 
+# 컨테이너 이름 suffix 및 포트 결정
+if [ "$DEPLOY_ENV" = "prod" ]; then
+    CONTAINER_SUFFIX="-prod"
+    REACT_PORT="80"
+else
+    CONTAINER_SUFFIX="-dev"
+    REACT_PORT="5173"
+fi
+
 # 현재 활성 환경 확인
 CURRENT_ENV="unknown"
 if [ -f "$ACTIVE_ENV_FILE" ]; then
     CURRENT_ENV=$(grep 'set $active_env' "$ACTIVE_ENV_FILE" | awk -F'"' '{print $2}')
 fi
 
+echo -e "Deploy environment: ${GREEN}${DEPLOY_ENV}${NC}"
 echo -e "Current active environment: ${GREEN}${CURRENT_ENV}${NC}"
 echo -e "Target environment: ${GREEN}${TARGET_ENV}${NC}"
 echo ""
@@ -67,7 +80,7 @@ if [ ! -f "$COMPOSE_FILE" ]; then
 fi
 
 # Spring Boot 헬스체크
-SPRING_CONTAINER="spring-boot-${TARGET_ENV}"
+SPRING_CONTAINER="spring-boot-${TARGET_ENV}${CONTAINER_SUFFIX}"
 if docker ps --format '{{.Names}}' | grep -q "^${SPRING_CONTAINER}$"; then
     echo -n "  - Checking Spring Boot (${SPRING_CONTAINER})... "
     if docker exec "$SPRING_CONTAINER" wget --quiet --tries=1 --spider http://localhost:8080/actuator/health 2>/dev/null; then
@@ -83,7 +96,7 @@ else
 fi
 
 # FastAPI 헬스체크
-FASTAPI_CONTAINER="fastapi-${TARGET_ENV}"
+FASTAPI_CONTAINER="fastapi-${TARGET_ENV}${CONTAINER_SUFFIX}"
 if docker ps --format '{{.Names}}' | grep -q "^${FASTAPI_CONTAINER}$"; then
     echo -n "  - Checking FastAPI (${FASTAPI_CONTAINER})... "
     if docker exec "$FASTAPI_CONTAINER" curl -f http://localhost:8000/health 2>/dev/null >/dev/null; then
@@ -98,10 +111,10 @@ else
 fi
 
 # React 헬스체크
-REACT_CONTAINER="react-${TARGET_ENV}"
+REACT_CONTAINER="react-${TARGET_ENV}${CONTAINER_SUFFIX}"
 if docker ps --format '{{.Names}}' | grep -q "^${REACT_CONTAINER}$"; then
-    echo -n "  - Checking React (${REACT_CONTAINER})... "
-    if docker exec "$REACT_CONTAINER" wget --quiet --tries=1 --spider http://localhost:80 2>/dev/null; then
+    echo -n "  - Checking React (${REACT_CONTAINER}) on port ${REACT_PORT}... "
+    if docker exec "$REACT_CONTAINER" wget --quiet --tries=1 --spider http://localhost:${REACT_PORT} 2>/dev/null; then
         echo -e "${GREEN}OK${NC}"
     else
         echo -e "${RED}FAILED${NC}"
