@@ -258,8 +258,16 @@ pipeline {
                         # DOCKER_MOUNT_PATH 환경 변수 설정 (Jenkins 컨테이너의 환경 변수 사용)
                         export DOCKER_MOUNT_PATH=${DOCKER_MOUNT_PATH}
 
-                        # 서비스 배포 (docker-compose가 --env-file로 환경 변수 로드)
-                        docker-compose --env-file .env.${DEPLOY_ENV} -f ${composeFile} up -d spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT}
+                        # 새로 빌드된 이미지를 docker-compose가 기대하는 이름으로 태그
+                        docker tag ${DOCKER_HUB_USER}/spring-boot:latest-${DEPLOY_ENV} ${DEPLOY_ENV}-spring-boot-${TARGET_ENVIRONMENT}:latest
+                        docker tag ${DOCKER_HUB_USER}/fastapi:latest-${DEPLOY_ENV} ${DEPLOY_ENV}-fastapi-${TARGET_ENVIRONMENT}:latest
+
+                        # 기존 컨테이너 중지 및 제거
+                        docker-compose --env-file .env.${DEPLOY_ENV} -f ${composeFile} stop spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT} || true
+                        docker-compose --env-file .env.${DEPLOY_ENV} -f ${composeFile} rm -f spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT} || true
+
+                        # 서비스 배포 (새로 태그된 이미지 사용)
+                        docker-compose --env-file .env.${DEPLOY_ENV} -f ${composeFile} up -d --no-build spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT}
 
                         echo "Backend deployed to ${TARGET_ENVIRONMENT} environment"
                     """

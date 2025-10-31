@@ -60,11 +60,13 @@ else
     REACT_PORT="5173"
 fi
 
-# 헬스체크 함수
+# 헬스체크 함수 (재시도 로직 포함)
 check_service() {
     local service_name=$1
     local container_name=$2
     local health_command=$3
+    local max_retries=${4:-12}  # 기본값 12회 (약 2분)
+    local retry_interval=10     # 10초 간격
 
     echo -n "Checking ${service_name} (${container_name})... "
 
@@ -75,21 +77,35 @@ check_service() {
         return 1
     fi
 
-    # 헬스체크 실행
-    if eval "$health_command" > /dev/null 2>&1; then
-        echo -e "${GREEN}HEALTHY${NC}"
-        return 0
-    else
-        echo -e "${RED}UNHEALTHY${NC}"
-        HEALTH_CHECK_FAILED=1
-        return 1
-    fi
+    # 헬스체크 실행 (재시도)
+    local retry_count=0
+    while [ $retry_count -lt $max_retries ]; do
+        if eval "$health_command" > /dev/null 2>&1; then
+            if [ $retry_count -gt 0 ]; then
+                echo -e "${GREEN}HEALTHY${NC} (after ${retry_count} retries)"
+            else
+                echo -e "${GREEN}HEALTHY${NC}"
+            fi
+            return 0
+        fi
+
+        retry_count=$((retry_count + 1))
+        if [ $retry_count -lt $max_retries ]; then
+            echo -n "."
+            sleep $retry_interval
+        fi
+    done
+
+    echo -e "${RED}UNHEALTHY${NC} (failed after ${max_retries} attempts)"
+    HEALTH_CHECK_FAILED=1
+    return 1
 }
 
-# 1. Spring Boot 헬스체크
+# 1. Spring Boot 헬스체크 (최대 12회 재시도, 약 2분)
 SPRING_CONTAINER="spring-boot-${TARGET_ENV}${CONTAINER_SUFFIX}"
 check_service "Spring Boot" "$SPRING_CONTAINER" \
-    "docker exec $SPRING_CONTAINER wget --quiet --tries=1 --spider http://localhost:8080/actuator/health"
+    "docker exec $SPRING_CONTAINER wget --quiet --tries=1 --spider http://localhost:8080/actuator/health" \
+    12
 
 # 추가 정보 출력 (Spring Boot)
 if docker ps --format '{{.Names}}' | grep -q "^${SPRING_CONTAINER}$"; then
@@ -102,10 +118,11 @@ fi
 
 echo ""
 
-# 2. FastAPI 헬스체크
+# 2. FastAPI 헬스체크 (최대 6회 재시도, 약 1분)
 FASTAPI_CONTAINER="fastapi-${TARGET_ENV}${CONTAINER_SUFFIX}"
 check_service "FastAPI" "$FASTAPI_CONTAINER" \
-    "docker exec $FASTAPI_CONTAINER curl -sf http://localhost:8000/health"
+    "docker exec $FASTAPI_CONTAINER curl -sf http://localhost:8000/health" \
+    6
 
 # 추가 정보 출력 (FastAPI)
 if docker ps --format '{{.Names}}' | grep -q "^${FASTAPI_CONTAINER}$"; then
@@ -117,10 +134,11 @@ fi
 
 echo ""
 
-# 3. React 헬스체크
+# 3. React 헬스체크 (최대 3회 재시도, 약 30초)
 REACT_CONTAINER="react-${TARGET_ENV}${CONTAINER_SUFFIX}"
 check_service "React Frontend" "$REACT_CONTAINER" \
-    "docker exec $REACT_CONTAINER wget --quiet --tries=1 --spider http://localhost:${REACT_PORT}"
+    "docker exec $REACT_CONTAINER wget --quiet --tries=1 --spider http://localhost:${REACT_PORT}" \
+    3
 
 # React는 정적 파일이므로 상세 정보 없음
 

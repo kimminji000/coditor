@@ -24,7 +24,7 @@ services:
   # ========================================
   nginx:
     build:
-      context: ./nginx
+      context: ${DOCKER_MOUNT_PATH:-.}/nginx
       dockerfile: Dockerfile
     container_name: nginx-dev
     restart: always
@@ -32,10 +32,10 @@ services:
       - "80:80"
       - "443:443"
     volumes:
-      - ./nginx/templates:/etc/nginx/templates:ro
-      - ./nginx/conf.d:/etc/nginx/conf.d:rw
-      - ./nginx/certs:/etc/letsencrypt:rw
-      - ./nginx/certs/www:/var/www/certbot:rw
+      - ${DOCKER_MOUNT_PATH:-.}/nginx/templates:/etc/nginx/templates:ro
+      - ${DOCKER_MOUNT_PATH:-.}/nginx/conf.d:/etc/nginx/conf.d:rw
+      - ${DOCKER_MOUNT_PATH:-.}/nginx/certs:/etc/letsencrypt:rw
+      - ${DOCKER_MOUNT_PATH:-.}/nginx/certs/www:/var/www/certbot:rw
     environment:
       - DOMAIN_FRONTEND=${DOMAIN_FRONTEND}
       - DOMAIN_API=${DOMAIN_API}
@@ -56,8 +56,8 @@ services:
     image: certbot/certbot:latest
     container_name: certbot-dev
     volumes:
-      - ./nginx/certs:/etc/letsencrypt:rw
-      - ./nginx/certs/www:/var/www/certbot:rw
+      - ${DOCKER_MOUNT_PATH:-.}/nginx/certs:/etc/letsencrypt:rw
+      - ${DOCKER_MOUNT_PATH:-.}/nginx/certs/www:/var/www/certbot:rw
     entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
     networks:
       - devops-network-dev
@@ -78,7 +78,7 @@ services:
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
     volumes:
       - mysql_data_dev:/var/lib/mysql
-      - ./database/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ${DOCKER_MOUNT_PATH:-.}/database/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     networks:
       - backend-network-dev
     command: --default-authentication-plugin=mysql_native_password
@@ -93,7 +93,7 @@ services:
   # ========================================
   spring-boot-blue:
     build:
-      context: ./back
+      context: ${DOCKER_MOUNT_PATH:-.}/back
       dockerfile: Dockerfile
     container_name: spring-boot-blue-dev
     restart: always
@@ -108,12 +108,15 @@ services:
       REDIS_HOST: ${REDIS_HOST}
       REDIS_PORT: ${REDIS_PORT}
       REDIS_PASSWORD: ${REDIS_PASSWORD}
+      SPRING_ELASTICSEARCH_URIS: ${SPRING_ELASTICSEARCH_URIS}
+      WEBCLIENT_AI_SERVER_BASE_URL: ${WEBCLIENT_AI_SERVER_BASE_URL_BLUE}
     networks:
       - devops-network-dev
       - backend-network-dev
     depends_on:
       - mysql-dev
       - redis-dev
+      - fastapi-blue
     healthcheck:
       test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/actuator/health"]
       interval: 30s
@@ -126,7 +129,7 @@ services:
   # ========================================
   spring-boot-green:
     build:
-      context: ./back
+      context: ${DOCKER_MOUNT_PATH:-.}/back
       dockerfile: Dockerfile
     container_name: spring-boot-green-dev
     restart: always
@@ -141,12 +144,15 @@ services:
       REDIS_HOST: ${REDIS_HOST}
       REDIS_PORT: ${REDIS_PORT}
       REDIS_PASSWORD: ${REDIS_PASSWORD}
+      SPRING_ELASTICSEARCH_URIS: ${SPRING_ELASTICSEARCH_URIS}
+      WEBCLIENT_AI_SERVER_BASE_URL: ${WEBCLIENT_AI_SERVER_BASE_URL_GREEN}
     networks:
       - devops-network-dev
       - backend-network-dev
     depends_on:
       - mysql-dev
       - redis-dev
+      - fastapi-green
     healthcheck:
       test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/actuator/health"]
       interval: 30s
@@ -159,7 +165,7 @@ services:
   # ========================================
   fastapi-blue:
     build:
-      context: ./ai
+      context: ${DOCKER_MOUNT_PATH:-.}/ai
       dockerfile: Dockerfile.dev
     container_name: fastapi-blue-dev
     restart: always
@@ -187,7 +193,7 @@ services:
   # ========================================
   fastapi-green:
     build:
-      context: ./ai
+      context: ${DOCKER_MOUNT_PATH:-.}/ai
       dockerfile: Dockerfile.dev
     container_name: fastapi-green-dev
     restart: always
@@ -215,7 +221,7 @@ services:
   # ========================================
   react-blue:
     build:
-      context: ./front
+      context: ${DOCKER_MOUNT_PATH:-.}/front
       dockerfile: Dockerfile
     container_name: react-blue-dev
     restart: always
@@ -235,7 +241,7 @@ services:
   # ========================================
   react-green:
     build:
-      context: ./front
+      context: ${DOCKER_MOUNT_PATH:-.}/front
       dockerfile: Dockerfile
     container_name: react-green-dev
     restart: always
@@ -255,7 +261,7 @@ services:
   # ========================================
   jenkins:
     build:
-      context: ./jenkins
+      context: ${DOCKER_MOUNT_PATH:-.}/jenkins
       dockerfile: Dockerfile
     container_name: jenkins-dev
     restart: always
@@ -269,7 +275,7 @@ services:
     volumes:
       - jenkins_home_dev:/var/jenkins_home
       - /var/run/docker.sock:/var/run/docker.sock
-      - ./:/workspace
+      - ${DOCKER_MOUNT_PATH:-.}:/workspace
     networks:
       - devops-network-dev
       - backend-network-dev
@@ -362,8 +368,8 @@ services:
       - ELASTICSEARCH_HOST=${LOGSTASH_ELASTICSEARCH_HOST}
     volumes:
       - logstash_data_dev:/usr/share/logstash/data
-      - ./monitoring/logstash/pipeline:/usr/share/logstash/pipeline:ro
-      - ./monitoring/logstash/config/logstash.yml:/usr/share/logstash/config/logstash.yml:ro
+      - ${DOCKER_MOUNT_PATH:-.}/monitoring/logstash/pipeline:/usr/share/logstash/pipeline:ro
+      - ${DOCKER_MOUNT_PATH:-.}/monitoring/logstash/config/logstash.yml:/usr/share/logstash/config/logstash.yml:ro
     networks:
       - backend-network-dev
     depends_on:
@@ -390,7 +396,7 @@ services:
       - i18n.locale=${KIBANA_LOCALE}
     volumes:
       - kibana_data_dev:/usr/share/kibana/data
-      - ./monitoring/kibana/config/kibana.yml:/usr/share/kibana/config/kibana.yml:ro
+      - ${DOCKER_MOUNT_PATH:-.}/monitoring/kibana/config/kibana.yml:/usr/share/kibana/config/kibana.yml:ro
     networks:
       - backend-network-dev
     depends_on:
