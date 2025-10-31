@@ -16,7 +16,7 @@ RUN useradd -m -u 1000 fastapi && \
     chown -R fastapi:fastapi /app
 
 # Python 의존성 설치
-COPY app/requirements.txt .
+COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # 소스 복사

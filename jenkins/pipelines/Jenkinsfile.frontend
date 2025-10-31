@@ -303,13 +303,22 @@ pipeline {
                 script {
                     echo "=== Running Health Checks ==="
 
+                    // 환경에 따른 컨테이너 이름 suffix 결정
+                    def containerSuffix = DEPLOY_ENV == 'prod' ? '-prod' : '-dev'
+                    def containerName = "react-${TARGET_ENVIRONMENT}${containerSuffix}"
+
+                    // 환경에 따른 React 포트 결정 (dev: 5173, prod: 80)
+                    def reactPort = DEPLOY_ENV == 'prod' ? '80' : '5173'
+
                     sh """
                         # React 컨테이너 헬스체크
                         MAX_RETRIES=30
                         RETRY_INTERVAL=2
 
+                        echo "Checking health of container: ${containerName} on port ${reactPort}"
+
                         for i in \$(seq 1 \$MAX_RETRIES); do
-                            if docker exec react-${TARGET_ENVIRONMENT} wget --quiet --tries=1 --spider http://localhost:80; then
+                            if docker exec ${containerName} wget --quiet --tries=1 --spider http://localhost:${reactPort}; then
                                 echo "React container is healthy"
                                 exit 0
                             fi
@@ -361,7 +370,7 @@ pipeline {
                     sh """
                         cd ${WORKSPACE_PATH}
                         chmod +x nginx/scripts/switch-deployment.sh
-                        ./nginx/scripts/switch-deployment.sh ${TARGET_ENVIRONMENT}
+                        ./nginx/scripts/switch-deployment.sh ${TARGET_ENVIRONMENT} ${DEPLOY_ENV}
                     """
                 }
             }
