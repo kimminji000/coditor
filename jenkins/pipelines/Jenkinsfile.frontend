@@ -286,6 +286,9 @@ pipeline {
 
                         echo "Using environment file: .env.${DEPLOY_ENV}"
 
+                        # DOCKER_MOUNT_PATH 환경 변수 설정 (Jenkins 컨테이너의 환경 변수 사용)
+                        export DOCKER_MOUNT_PATH=${DOCKER_MOUNT_PATH}
+
                         # React 컨테이너 배포 (docker-compose가 --env-file로 환경 변수 로드)
                         docker-compose --env-file .env.${DEPLOY_ENV} -f ${composeFile} up -d react-${TARGET_ENVIRONMENT}
 
