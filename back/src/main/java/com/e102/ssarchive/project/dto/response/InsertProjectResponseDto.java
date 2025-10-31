@@ -10,10 +10,10 @@ import java.util.UUID;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class InsertProjectResponse {
+public class InsertProjectResponseDto {
     private UUID projectId;
 
-    public static InsertProjectResponse fromEntity(Project project) {
-        return new InsertProjectResponse(project.getUuid());
+    public static InsertProjectResponseDto fromEntity(Project project) {
+        return new InsertProjectResponseDto(project.getUuid());
     }
 }

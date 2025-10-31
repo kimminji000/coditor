@@ -1,7 +1,7 @@
 package com.e102.ssarchive.project.controller;
 
 import com.e102.ssarchive.project.dto.request.ProjectInfoDto;
-import com.e102.ssarchive.project.dto.response.InsertProjectResponse;
+import com.e102.ssarchive.project.dto.response.InsertProjectResponseDto;
 import com.e102.ssarchive.project.service.ProjectService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -23,9 +23,9 @@ public class ProjectController {
 
     @Operation(summary = "프로젝트 등록 API", description = "프로젝트 정보를 받아 db에 저장한 뒤 프로젝트 id를 리턴합니다 ")
     @PostMapping()
-    public ResponseEntity<InsertProjectResponse> createProject(@Valid @RequestBody ProjectInfoDto projectInfo) {
-        InsertProjectResponse response = projectService.insertProject(projectInfo);
-        return ResponseEntity.ok(response); 
+    public ResponseEntity<InsertProjectResponseDto> createProject(@Valid @RequestBody ProjectInfoDto projectInfo) {
+        InsertProjectResponseDto response = projectService.insertProject(projectInfo);
+        return ResponseEntity.ok(response);
     }
 
 }

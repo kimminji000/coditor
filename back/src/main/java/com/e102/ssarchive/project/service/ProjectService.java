@@ -1,8 +1,8 @@
 package com.e102.ssarchive.project.service;
 
 import com.e102.ssarchive.project.dto.request.ProjectInfoDto;
-import com.e102.ssarchive.project.dto.response.InsertProjectResponse;
+import com.e102.ssarchive.project.dto.response.InsertProjectResponseDto;
 
 public interface ProjectService {
-    InsertProjectResponse insertProject(ProjectInfoDto projectInfoDto);
+    InsertProjectResponseDto insertProject(ProjectInfoDto projectInfoDto);
 }
