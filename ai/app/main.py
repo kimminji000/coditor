@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
 from app.db.qdrant_client import get_qdrant_client
+from app.routers import tag_description
 
 
 @asynccontextmanager
@@ -15,7 +16,15 @@ async def lifespan(app: FastAPI):
     print("🛑 FastAPI 서버 종료 중...")
 
 
-app = FastAPI(lifespan=lifespan)
+app = FastAPI(
+    title="SSArchive API",
+    description="싸카이브 AI API 서버",
+    version="1.0.0",
+    lifespan=lifespan,
+)
+
+
+app.include_router(tag_description.router)
 
 
 @app.get("/")
