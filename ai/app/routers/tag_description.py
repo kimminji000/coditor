@@ -31,7 +31,7 @@ def generate_tag_description(request: TagRequest):
     - 15자를 초과하는 경우 재작성
 
     출력 형식:
-    설명 텍스트
+    오직 설명만 출력 (글자 수 계산, 확인 메시지 등 부가 정보 출력 금지)
     """
 
     headers = {
