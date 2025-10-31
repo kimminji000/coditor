@@ -17,7 +17,7 @@ public class AiServerClient {
 
     private final WebClientUtil webClientUtil;
 
-    private static final String TAG_DESCRIPTION_URL = "/ai/tags";
+    private static final String TAG_DESCRIPTION_URL = "/tags/";
 
     /**
      * AI 서버에 태그 설명을 요청합니다.
@@ -36,6 +36,11 @@ public class AiServerClient {
             TagDescriptionResponse response = webClientUtil
                     .post(TAG_DESCRIPTION_URL, request, TagDescriptionResponse.class)
                     .block();
+
+            if (response == null) {
+                log.error("[AI Server] 응답이 null입니다: {}", tagName);
+                throw new RuntimeException("AI 서버 응답이 null입니다: " + tagName);
+            }
 
             log.info("[AI Server] 태그 설명 응답: {} - {}", tagName, response.getDescription());
             return response;
