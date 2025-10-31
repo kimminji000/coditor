@@ -13,8 +13,7 @@ import java.util.*;
 @Data
 @NoArgsConstructor
 public class ProjectInfoDto {
-
-    @NotBlank(message = "트랙은 필수 항목입니다.")
+    @NotNull
     private TrackType track;
 
     @NotBlank(message = "제목은 필수 항목입니다.")
