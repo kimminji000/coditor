@@ -169,7 +169,7 @@ services:
       FASTAPI_ENV: ${FASTAPI_ENV:-development}
       DATABASE_URL: ${FASTAPI_DB_URL}
     volumes:
-      - ./ai/app:/app/app
+      - ${DOCKER_MOUNT_PATH:-.}/ai/app:/app/app
     networks:
       - devops-network-dev
       - backend-network-dev
@@ -197,7 +197,7 @@ services:
       FASTAPI_ENV: ${FASTAPI_ENV:-development}
       DATABASE_URL: ${FASTAPI_DB_URL}
     volumes:
-      - ./ai/app:/app/app
+      - ${DOCKER_MOUNT_PATH:-.}/ai/app:/app/app
     networks:
       - devops-network-dev
       - backend-network-dev
@@ -220,9 +220,9 @@ services:
     container_name: react-blue-dev
     restart: always
     ports:
-      - "${REACT_BLUE_PORT}:3000"
+      - "${REACT_BLUE_PORT}:5173"
     volumes:
-      - ./front:/app
+      - ${DOCKER_MOUNT_PATH:-.}/front:/app
       - /app/node_modules
     networks:
       - devops-network-dev
@@ -240,9 +240,9 @@ services:
     container_name: react-green-dev
     restart: always
     ports:
-      - "${REACT_GREEN_PORT}:3000"
+      - "${REACT_GREEN_PORT}:5173"
     volumes:
-      - ./front:/app
+      - ${DOCKER_MOUNT_PATH:-.}/front:/app
       - /app/node_modules
     networks:
       - devops-network-dev
@@ -264,6 +264,8 @@ services:
     ports:
       - "${JENKINS_PORT:-19080}:8080"
       - "${JENKINS_AGENT_PORT}:50000"
+    environment:
+      - DOCKER_MOUNT_PATH=/home/ubuntu/S13P31E102
     volumes:
       - jenkins_home_dev:/var/jenkins_home
       - /var/run/docker.sock:/var/run/docker.sock

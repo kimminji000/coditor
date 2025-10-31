@@ -1,11 +1,13 @@
+# syntax=docker/dockerfile:1
 # 운영 환경용 Dockerfile - Multi-stage build
 FROM node:20-alpine AS build
 
 WORKDIR /app
 
-# 의존성 설치
+# 의존성 설치 (BuildKit cache mount로 npm 캐시 재사용)
 COPY package*.json ./
-RUN npm ci
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci
 
 # 소스 복사 및 빌드
 COPY . .
