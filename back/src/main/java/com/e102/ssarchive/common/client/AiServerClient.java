@@ -3,6 +3,8 @@ package com.e102.ssarchive.common.client;
 import com.e102.ssarchive.common.util.WebClientUtil;
 import com.e102.ssarchive.tag.dto.request.TagDescriptionRequest;
 import com.e102.ssarchive.tag.dto.response.TagDescriptionResponse;
+
+import java.util.AbstractMap;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -63,11 +65,12 @@ public class AiServerClient {
         Map<String, String> descriptions = Flux.fromIterable(tagNames)
                 .flatMap(tagName ->
                         getTagDescription(tagName)
-                                .map(response -> Map.entry(tagName, response.getDescription()))
+                                .map(response -> new AbstractMap.SimpleEntry<>(tagName, response.getDescription()))
                                 .onErrorResume(error -> {
                                     log.warn("[AI Server] 태그 설명 요청 실패 (계속 진행): name={}", tagName, error);
-                                    return Mono.just(Map.entry(tagName, (String) null)); // 69번째 줄
+                                    return Mono.just(new AbstractMap.SimpleEntry<>(tagName, (String) null)); // 69번째 줄
                                 })
+                        , 10 // 동시 요청을 10개로 제한
                 )
                 .collectMap(Map.Entry::getKey, Map.Entry::getValue)
                 .block();
