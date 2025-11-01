@@ -9,6 +9,8 @@ import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 @Slf4j
 @Component
@@ -20,58 +22,58 @@ public class AiServerClient {
     private static final String TAG_DESCRIPTION_URL = "/tags/";
 
     /**
-     * AI 서버에 태그 설명을 요청합니다.
+     * AI 서버에 태그 설명을 비동기로 요청합니다.
      *
      * @param tagName 설명을 요청할 태그 이름
-     * @return 태그 설명 응답 (동기 처리)
+     * @return 태그 설명 응답 Mono
      */
-    public TagDescriptionResponse getTagDescription(String tagName) {
+    public Mono<TagDescriptionResponse> getTagDescription(String tagName) {
         TagDescriptionRequest request = TagDescriptionRequest.builder()
                 .tag(tagName)
                 .build();
 
         log.info("[AI Server] 태그 설명 요청: {}", tagName);
 
-        try {
-            TagDescriptionResponse response = webClientUtil
-                    .post(TAG_DESCRIPTION_URL, request, TagDescriptionResponse.class)
-                    .block();
-
-            if (response == null) {
-                log.error("[AI Server] 응답이 null입니다: {}", tagName);
-                throw new RuntimeException("AI 서버 응답이 null입니다: " + tagName);
-            }
-
-            log.info("[AI Server] 태그 설명 응답: {} - {}", tagName, response.getDescription());
-            return response;
-
-        } catch (Exception e) {
-            log.error("[AI Server] 태그 설명 요청 실패: {}", tagName, e);
-            throw e;
-        }
+        return webClientUtil
+                .post(TAG_DESCRIPTION_URL, request, TagDescriptionResponse.class)
+                .doOnSuccess(response -> {
+                    if (response == null) {
+                        log.error("[AI Server] 응답이 null입니다: {}", tagName);
+                    } else {
+                        log.info("[AI Server] 태그 설명 응답: {} - {}", tagName, response.getDescription());
+                    }
+                })
+                .doOnError(error -> log.error("[AI Server] 태그 설명 요청 실패: {}", tagName, error));
     }
 
     /**
-     * 여러 태그에 대한 설명을 일괄 요청합니다.
+     * 여러 태그에 대한 설명을 병렬로 일괄 요청합니다.
      * 실패한 태그는 null로 저장되어 계속 진행됩니다.
      *
      * @param tagNames 설명을 요청할 태그 이름 목록
      * @return 태그 이름 -> 설명 매핑 (실패 시 null)
      */
     public Map<String, String> getTagDescriptions(Set<String> tagNames) {
-        Map<String, String> descriptions = new HashMap<>();
-
-        for (String tagName : tagNames) {
-            try {
-                TagDescriptionResponse response = getTagDescription(tagName);
-                descriptions.put(tagName, response.getDescription());
-                log.info("[AI Server] 신규 태그 AI 호출 성공: {}", tagName);
-            } catch (Exception e) {
-                log.warn("[AI Server] 태그 설명 요청 실패 (계속 진행): name={}", tagName, e);
-                descriptions.put(tagName, null);
-            }
+        if (tagNames == null || tagNames.isEmpty()) {
+            return new HashMap<>();
         }
 
-        return descriptions;
+        log.info("[AI Server] {} 개의 태그 설명 요청 시작", tagNames.size());
+
+        Map<String, String> descriptions = Flux.fromIterable(tagNames)
+                .flatMap(tagName ->
+                        getTagDescription(tagName)
+                                .map(response -> Map.entry(tagName, response.getDescription()))
+                                .onErrorResume(error -> {
+                                    log.warn("[AI Server] 태그 설명 요청 실패 (계속 진행): name={}", tagName, error);
+                                    return Mono.just(Map.entry(tagName, (String) null)); // 69번째 줄
+                                })
+                )
+                .collectMap(Map.Entry::getKey, Map.Entry::getValue)
+                .block();
+
+        log.info("[AI Server] {} 개의 태그 설명 병렬 요청 완료", tagNames.size());
+
+        return descriptions != null ? descriptions : new HashMap<>();
     }
 }
