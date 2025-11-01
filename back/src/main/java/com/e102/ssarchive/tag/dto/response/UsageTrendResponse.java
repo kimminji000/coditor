@@ -9,6 +9,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class UsageTrendResponse {
 
-    private String ordinalNum;
+    private Integer ordinalNum;
     private Long count;
 }
