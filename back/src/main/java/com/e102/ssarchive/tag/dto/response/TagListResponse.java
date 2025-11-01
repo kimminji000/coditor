@@ -7,9 +7,9 @@ import lombok.Getter;
 
 @Getter
 @Builder
-public class TagListApiResponse {
+public class TagListResponse {
 
-    private List<TagInfo> content;
+    private List<TagSummaryResponse> content;
     private boolean hasNext;
     private Long lastId;
 }
