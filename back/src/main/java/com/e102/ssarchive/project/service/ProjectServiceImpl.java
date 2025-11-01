@@ -37,7 +37,7 @@ public class ProjectServiceImpl implements ProjectService {
         List<ProjectFeature> features = projectMapper.toFeatureEntities(projectInfoDto.getProjectFeatures(), project);
         projectFeatureRepository.saveAll(features);
 
-        List<ProjectCharacteristic> characteristics = projectMapper.toCharacteristicEntities(projectInfoDto.getCharacter(), project);
+        List<ProjectCharacteristic> characteristics = projectMapper.toCharacteristicEntities(projectInfoDto.getCharacteristics(), project);
         projectCharacteristicRepository.saveAll(characteristics);
 
         // TODO: redis 프로젝트 목록에 캐시 => Tag 처리가 완료 되지 않아 어려움

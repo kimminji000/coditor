@@ -31,7 +31,7 @@ public class ProjectInfoDto {
     @JsonProperty("project_features")
     private List<ProjectFeatureDto> projectFeatures = new ArrayList<>();;
 
-    private List<String> character;
+    private List<String> characteristics;
 
     private AwardType award;
 

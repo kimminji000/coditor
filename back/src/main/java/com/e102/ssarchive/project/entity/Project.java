@@ -39,6 +39,7 @@ public class Project extends BaseEntity {
     @Column(name = "link", length = 255)
     private String link;
 
+    @Builder.Default
     @Column(name = "view_count", nullable = false)
     private Integer viewCount = 0;
 
