@@ -7,7 +7,7 @@ import lombok.Getter;
 
 @Getter
 @Builder
-public class TagInfo {
+public class TagItem {
 
     private String tagUuid;
     private String tagName;
@@ -15,8 +15,8 @@ public class TagInfo {
     private String description;
     private Integer projectCount;
 
-    public static TagInfo fromEntity(Tag tag, Integer projectCount) {
-        return TagInfo.builder()
+    public static TagItem fromEntity(Tag tag, Integer projectCount) {
+        return TagItem.builder()
             .tagUuid(tag.getUuid().toString())
             .tagName(tag.getName())
             .tagType(tag.getTagType().name())
