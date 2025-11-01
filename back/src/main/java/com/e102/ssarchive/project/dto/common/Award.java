@@ -1,4 +1,4 @@
-package com.e102.ssarchive.project.entity;
+package com.e102.ssarchive.project.dto.common;
 
 import com.e102.ssarchive.common.exception.BusinessException;
 import com.e102.ssarchive.common.exception.ErrorCode;
@@ -8,18 +8,18 @@ import lombok.RequiredArgsConstructor;
 
 @Getter
 @RequiredArgsConstructor
-public enum AwardType {
+public enum Award {
     GREAT,
     GOOD;
 
     @JsonCreator
-    public static AwardType from(String value) {
+    public static Award from(String value) {
         if (value == null) {
             return null;
         }
 
         try {
-            return AwardType.valueOf(value.toUpperCase());
+            return Award.valueOf(value.toUpperCase());
         } catch (IllegalArgumentException e) {
             throw new BusinessException(ErrorCode.BAD_REQUEST_AWARD_TYPE);
         }

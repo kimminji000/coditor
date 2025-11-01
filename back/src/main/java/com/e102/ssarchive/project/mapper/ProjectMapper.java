@@ -1,7 +1,7 @@
 package com.e102.ssarchive.project.mapper;
 
-import com.e102.ssarchive.project.dto.request.ProjectFeatureDto;
-import com.e102.ssarchive.project.dto.request.ProjectInfoDto;
+import com.e102.ssarchive.project.dto.request.ProjectFeatureRequest;
+import com.e102.ssarchive.project.dto.request.ProjectCreateRequest;
 import com.e102.ssarchive.project.entity.*;
 import org.springframework.stereotype.Component;
 
@@ -11,7 +11,7 @@ import java.util.*;
 public class ProjectMapper {
 
     // projectInfoDto -> Project entity 변환
-    public Project toEntity(ProjectInfoDto dto) {
+    public Project toEntity(ProjectCreateRequest dto) {
         return Project.builder()
                 .track(dto.getTrack())
                 .title(dto.getTitle())
@@ -28,7 +28,7 @@ public class ProjectMapper {
                 .build();
     }
 
-    public List<ProjectFeature> toFeatureEntities(List<ProjectFeatureDto> featureDtos, Project project) {
+    public List<ProjectFeature> toFeatureEntities(List<ProjectFeatureRequest> featureDtos, Project project) {
         if (featureDtos == null || featureDtos.isEmpty()) {
             return new ArrayList<>();
         }

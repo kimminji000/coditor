@@ -6,7 +6,7 @@ import java.util.*;
 
 @Data
 @NoArgsConstructor
-public class TagsDto {
+public class ProjectTagsRequest {
     private List<String> domain = new ArrayList<>();;
 
     private List<String> feature = new ArrayList<>();;

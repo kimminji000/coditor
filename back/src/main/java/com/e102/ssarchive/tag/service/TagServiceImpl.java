@@ -1,6 +1,6 @@
 package com.e102.ssarchive.tag.service;
 
-import com.e102.ssarchive.project.dto.request.TagsDto;
+import com.e102.ssarchive.project.dto.request.ProjectTagsRequest;
 import com.e102.ssarchive.project.entity.Project;
 import com.e102.ssarchive.project.entity.ProjectTag;
 import com.e102.ssarchive.project.repository.ProjectRepository;
@@ -185,7 +185,7 @@ public class TagServiceImpl implements TagService {
      * @param tags 태그 정보 (domain, feature, tech)
      */
     @Override
-    public void processProjectTags(UUID projectId, TagsDto tags) {
+    public void processProjectTags(UUID projectId, ProjectTagsRequest tags) {
         log.info("[Tag Processing] 프로젝트 태그 처리 시작: projectId={}", projectId);
 
         // 모든 태그 이름 추출
@@ -216,7 +216,7 @@ public class TagServiceImpl implements TagService {
     /**
      * 모든 태그 이름과 타입 추출
      */
-    private Map<String, TagType> extractAllTagNamesWithType(TagsDto tags) {
+    private Map<String, TagType> extractAllTagNamesWithType(ProjectTagsRequest tags) {
         Map<String, TagType> allTags = new HashMap<>();
 
         // Domain 태그

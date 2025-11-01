@@ -6,7 +6,7 @@ import lombok.NoArgsConstructor;
 
 @Data
 @NoArgsConstructor
-public class ProjectFeatureDto {
+public class ProjectFeatureRequest {
     @NotBlank(message = "기능 이름은 필수 항목입니다.")
     private String name;
 

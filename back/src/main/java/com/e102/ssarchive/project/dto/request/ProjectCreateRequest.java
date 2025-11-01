@@ -1,7 +1,7 @@
 package com.e102.ssarchive.project.dto.request;
 
-import com.e102.ssarchive.project.entity.AwardType;
-import com.e102.ssarchive.project.entity.TrackType;
+import com.e102.ssarchive.project.dto.common.Award;
+import com.e102.ssarchive.project.dto.common.Track;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
@@ -12,9 +12,9 @@ import java.util.*;
 
 @Data
 @NoArgsConstructor
-public class ProjectInfoDto {
+public class ProjectCreateRequest {
     @NotNull
-    private TrackType track;
+    private Track track;
 
     @Size(max = 40, message = "제목은 최대 40자까지 입력 가능합니다.")
     @NotBlank(message = "제목은 필수 항목입니다.")
@@ -30,11 +30,11 @@ public class ProjectInfoDto {
 
     @Valid
     @JsonProperty("project_features")
-    private List<ProjectFeatureDto> projectFeatures = new ArrayList<>();;
+    private List<ProjectFeatureRequest> projectFeatures = new ArrayList<>();;
 
     private List<String> characteristics;
 
-    private AwardType award;
+    private Award award;
 
     @Size(max = 255, message = "외부 링크는 최대 255자까지 입력 가능합니다.")
     private String link;
@@ -47,7 +47,7 @@ public class ProjectInfoDto {
     private String target;
 
     @Valid
-    private TagsDto tags;
+    private ProjectTagsRequest tags;
 
 
 

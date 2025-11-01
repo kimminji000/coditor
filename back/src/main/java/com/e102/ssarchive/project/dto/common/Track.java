@@ -1,4 +1,4 @@
-package com.e102.ssarchive.project.entity;
+package com.e102.ssarchive.project.dto.common;
 
 import com.e102.ssarchive.common.exception.BusinessException;
 import com.e102.ssarchive.common.exception.ErrorCode;
@@ -8,19 +8,19 @@ import lombok.RequiredArgsConstructor;
 
 @Getter
 @RequiredArgsConstructor
-public enum TrackType {
+public enum Track {
     COMMON,
     SPECIAL,
     SELF_DIRECTED;
 
     @JsonCreator
-    public static TrackType from(String value) {
+    public static Track from(String value) {
         if (value == null) {
             return null;
         }
 
         try {
-            return TrackType.valueOf(value.toUpperCase());
+            return Track.valueOf(value.toUpperCase());
         } catch (IllegalArgumentException e) {
             throw new BusinessException(ErrorCode.BAD_REQUEST_TRACK_TYPE);
         }

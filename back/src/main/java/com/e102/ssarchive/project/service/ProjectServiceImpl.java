@@ -1,7 +1,7 @@
 package com.e102.ssarchive.project.service;
 
-import com.e102.ssarchive.project.dto.request.ProjectInfoDto;
-import com.e102.ssarchive.project.dto.response.InsertProjectResponseDto;
+import com.e102.ssarchive.project.dto.request.ProjectCreateRequest;
+import com.e102.ssarchive.project.dto.response.ProjectCreateResponse;
 import com.e102.ssarchive.project.entity.Project;
 import com.e102.ssarchive.project.entity.ProjectCharacteristic;
 import com.e102.ssarchive.project.entity.ProjectFeature;
@@ -30,20 +30,20 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Override
     @Transactional
-    public InsertProjectResponseDto insertProject(ProjectInfoDto projectInfoDto) {
-        Project project = projectMapper.toEntity(projectInfoDto);
+    public ProjectCreateResponse insertProject(ProjectCreateRequest projectCreateRequest) {
+        Project project = projectMapper.toEntity(projectCreateRequest);
         projectRepository.save(project);
 
-        List<ProjectFeature> features = projectMapper.toFeatureEntities(projectInfoDto.getProjectFeatures(), project);
+        List<ProjectFeature> features = projectMapper.toFeatureEntities(projectCreateRequest.getProjectFeatures(), project);
         projectFeatureRepository.saveAll(features);
 
-        List<ProjectCharacteristic> characteristics = projectMapper.toCharacteristicEntities(projectInfoDto.getCharacteristics(), project);
+        List<ProjectCharacteristic> characteristics = projectMapper.toCharacteristicEntities(projectCreateRequest.getCharacteristics(), project);
         projectCharacteristicRepository.saveAll(characteristics);
 
         // TODO: redis 프로젝트 목록에 캐시 => Tag 처리가 완료 되지 않아 어려움
         // Tag 처리를 위한 비동기 이벤트 발행
-        eventPublisher.publishEvent(new ProjectTagEvent(project.getUuid(), projectInfoDto.getTags()));
+        eventPublisher.publishEvent(new ProjectTagEvent(project.getUuid(), projectCreateRequest.getTags()));
 
-        return InsertProjectResponseDto.fromEntity(project);
+        return ProjectCreateResponse.fromEntity(project);
     }
 }
