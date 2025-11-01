@@ -9,7 +9,7 @@ import lombok.Getter;
 @Builder
 public class TagListResponse {
 
-    private List<TagItem> content;
+    private List<TagSummaryResponse> content;
     private boolean hasNext;
     private Long lastId;
 }
