@@ -1,6 +1,7 @@
 package com.e102.ssarchive.tag.dto.response;
 
 import java.util.List;
+import java.util.UUID;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -8,11 +9,11 @@ import lombok.Getter;
 @Builder
 public class TagDetailResponse {
 
-    private String tagUuid;
+    private UUID tagUuid;
     private String tagName;
     private String tagType;
     private String description;
     private Integer projectCount;
     private List<UsageTrendResponse> usageTrend;
-    private List<RelatedTagResponse> relatedTechTags;
+    private List<RelatedTagResponse> relatedTags;
 }
