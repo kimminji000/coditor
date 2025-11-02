@@ -278,12 +278,12 @@ pipeline {
         stage('Health Check') {
             steps {
                 script {
-                    echo "=== Running Health Checks ==="
+                    echo "=== Running Health Checks (Backend Only) ==="
 
                     sh """
                         cd ${WORKSPACE_PATH}
                         chmod +x scripts/health-check.sh
-                        ./scripts/health-check.sh ${TARGET_ENVIRONMENT} ${DEPLOY_ENV} || exit 1
+                        ./scripts/health-check.sh ${TARGET_ENVIRONMENT} ${DEPLOY_ENV} BE || exit 1
                     """
                 }
             }
