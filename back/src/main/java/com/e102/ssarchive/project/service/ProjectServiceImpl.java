@@ -5,21 +5,23 @@ import com.e102.ssarchive.project.dto.response.ProjectCreateResponse;
 import com.e102.ssarchive.project.entity.Project;
 import com.e102.ssarchive.project.entity.ProjectCharacteristic;
 import com.e102.ssarchive.project.entity.ProjectFeature;
+import com.e102.ssarchive.project.event.ProjectTagEvent;
 import com.e102.ssarchive.project.mapper.ProjectMapper;
 import com.e102.ssarchive.project.repository.ProjectCharacteristicRepository;
 import com.e102.ssarchive.project.repository.ProjectFeatureRepository;
 import com.e102.ssarchive.project.repository.ProjectRepository;
-import com.e102.ssarchive.project.event.ProjectTagEvent;
 import jakarta.transaction.Transactional;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ProjectServiceImpl implements ProjectService {
+
     private final ProjectRepository projectRepository;
     private final ProjectFeatureRepository projectFeatureRepository;
     private final ProjectCharacteristicRepository projectCharacteristicRepository;
@@ -34,15 +36,18 @@ public class ProjectServiceImpl implements ProjectService {
         Project project = projectMapper.toEntity(projectCreateRequest);
         projectRepository.save(project);
 
-        List<ProjectFeature> features = projectMapper.toFeatureEntities(projectCreateRequest.getProjectFeatures(), project);
+        List<ProjectFeature> features = projectMapper.toFeatureEntities(
+            projectCreateRequest.getProjectFeatures(), project);
         projectFeatureRepository.saveAll(features);
 
-        List<ProjectCharacteristic> characteristics = projectMapper.toCharacteristicEntities(projectCreateRequest.getCharacteristics(), project);
+        List<ProjectCharacteristic> characteristics = projectMapper.toCharacteristicEntities(
+            projectCreateRequest.getCharacteristics(), project);
         projectCharacteristicRepository.saveAll(characteristics);
 
         // TODO: redis 프로젝트 목록에 캐시 => Tag 처리가 완료 되지 않아 어려움
         // Tag 처리를 위한 비동기 이벤트 발행
-        eventPublisher.publishEvent(new ProjectTagEvent(project.getUuid(), projectCreateRequest.getTags()));
+        eventPublisher.publishEvent(
+            new ProjectTagEvent(project.getUuid(), projectCreateRequest.getTags()));
 
         return ProjectCreateResponse.fromEntity(project);
     }

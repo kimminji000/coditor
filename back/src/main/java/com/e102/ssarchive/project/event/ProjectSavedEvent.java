@@ -1,4 +1,4 @@
-package com.e102.ssarchive.search.event;
+package com.e102.ssarchive.project.event;
 
 import java.util.UUID;
 

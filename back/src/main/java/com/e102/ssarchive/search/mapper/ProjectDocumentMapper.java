@@ -7,7 +7,7 @@ import com.e102.ssarchive.search.entity.ProjectDocument.Tag;
 import java.util.List;
 import java.util.Objects;
 
-public class ProjectMapper {
+public class ProjectDocumentMapper {
 
     public static ProjectDocument toDocument(Project project) {
         ProjectDocument doc = new ProjectDocument();
@@ -26,7 +26,7 @@ public class ProjectMapper {
 
         if (project.getProjectTags() != null && !project.getProjectTags().isEmpty()) {
             List<Tag> tagDocs = project.getProjectTags().stream()
-                .map(ProjectMapper::toTagDocument)
+                .map(ProjectDocumentMapper::toTagDocument)
                 .filter(Objects::nonNull)
                 .toList();
 
