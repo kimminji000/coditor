@@ -34,7 +34,7 @@ export const TopNav: React.FC<TopNavProps> = ({
 
   return (
     <nav
-      className="sticky top-0 z-50 border-b border-white/20 bg-white/10 shadow-lg backdrop-blur-xl"
+      className="sticky top-0 z-50 glass-card shadow-elevated-light dark:shadow-elevated-dark border-b border-secondary-300/30 dark:border-border-dark"
       aria-label="Main navigation"
     >
       <div className="mx-auto max-w-7xl px-12 py-4">
@@ -45,7 +45,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             className="group flex items-center gap-3"
             aria-label="SSArchive home"
           >
-            <div className="text-2xl font-bold bg-gradient-to-r from-blue-400 via-indigo-400 to-cyan-400 bg-clip-text text-transparent transition-all duration-300 group-hover:scale-105">
+            <div className="text-2xl font-bold bg-gradient-to-r from-primary-600 via-primary-400 to-secondary-300 bg-clip-text text-transparent transition-all duration-300 group-hover:scale-105" style={{ textShadow: '0 0 1px rgba(87, 170, 242, 0.3)' }}>
               SSArchive
             </div>
           </NavLink>
@@ -57,10 +57,10 @@ export const TopNav: React.FC<TopNavProps> = ({
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `rounded-lg px-3 py-2 text-sm font-semibold tracking-tight transition-all duration-300 ${
+                  `rounded-lg px-4 py-2 text-sm font-semibold tracking-tight transition-all duration-300 ${
                     isActive
-                      ? 'border border-white/30 bg-gradient-to-r from-blue-500/20 to-indigo-500/20 text-white backdrop-blur-sm'
-                      : 'text-white/80 hover:bg-white/10 hover:text-white hover:backdrop-blur-sm'
+                      ? 'bg-gradient-to-r from-primary-500/15 to-secondary-300/25 text-primary-700 dark:text-primary-300 border border-primary-500/40 dark:border-secondary-300/30'
+                      : 'text-gray-700 dark:text-text-dark-secondary hover:bg-secondary-200/30 dark:hover:bg-background-dark-elevated hover:text-primary-600 dark:hover:text-secondary-300'
                   }`
                 }
                 aria-label={item.label}
@@ -78,7 +78,7 @@ export const TopNav: React.FC<TopNavProps> = ({
               </label>
               <div
                 onClick={handleSearchClick}
-                className="group flex min-h-[48px] w-full cursor-pointer flex-wrap items-center gap-2 rounded-xl border border-white/30 bg-white/20 px-4 py-3 text-sm transition-all duration-300 hover:scale-[1.02] hover:bg-white/30 focus:outline-none focus:ring-2 focus:ring-blue-400/50 backdrop-blur-sm"
+                className="group flex min-h-[48px] w-full cursor-pointer flex-wrap items-center gap-2 rounded-xl border border-secondary-300/40 dark:border-border-dark bg-background-light-card/60 dark:bg-background-dark-card/60 backdrop-blur-sm px-4 py-3 text-sm transition-all duration-300 hover:scale-[1.02] hover:border-primary-400/60 dark:hover:border-primary-400/40 hover:shadow-glow-primary focus:outline-none focus:ring-2 focus:ring-primary-400/50"
               >
                 {/* 선택된 태그들 */}
                 {selectedTags.length > 0 ? (
@@ -86,7 +86,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                     {selectedTags.map((tag) => (
                       <span
                         key={tag.id}
-                        className="inline-flex items-center gap-1 rounded-full border border-white/40 bg-gradient-to-r from-blue-500/20 to-indigo-500/20 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm"
+                        className="inline-flex items-center gap-1 rounded-full border border-primary-500/30 dark:border-secondary-300/20 bg-gradient-to-r from-primary-500/15 to-secondary-300/20 dark:from-primary-600/25 dark:to-secondary-400/25 px-3 py-1 text-xs font-semibold text-primary-700 dark:text-primary-300"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <span>{tag.name}</span>
@@ -96,7 +96,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                             e.stopPropagation()
                             handleTagRemove(tag.id)
                           }}
-                          className="rounded-full p-0.5 transition-all duration-200 hover:bg-white/20 hover:scale-110"
+                          className="rounded-full p-0.5 transition-all duration-200 hover:bg-primary-400/20 hover:scale-110"
                           aria-label={`${tag.name} 태그 제거`}
                         >
                           <MdClose className="h-3 w-3" />
@@ -105,12 +105,12 @@ export const TopNav: React.FC<TopNavProps> = ({
                     ))}
                     {/* 검색어가 있으면 표시 */}
                     {searchQuery && (
-                      <span className="text-white/80">"{searchQuery}"</span>
+                      <span className="text-text-light-secondary dark:text-text-dark-secondary">"{searchQuery}"</span>
                     )}
                   </>
                 ) : (
                   /* 태그가 없을 때는 기존 플레이스홀더 표시 */
-                  <span className="transition-colors text-white/60 group-hover:text-white/80">
+                  <span className="transition-colors text-text-light-tertiary dark:text-text-dark-tertiary group-hover:text-primary-500 dark:group-hover:text-primary-400">
                     Search projects...
                   </span>
                 )}
