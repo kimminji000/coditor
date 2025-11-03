@@ -30,7 +30,13 @@ public enum ErrorCode {
 
     // PROJECT
     BAD_REQUEST_AWARD_TYPE("PROJECT_001", HttpStatus.BAD_REQUEST, "존재하지 않는 AWARD 타입"),
-    BAD_REQUEST_TRACK_TYPE("PROJECT_002",HttpStatus.BAD_REQUEST, "존재하지 않는 TRACK 타입" );
+    BAD_REQUEST_TRACK_TYPE("PROJECT_002",HttpStatus.BAD_REQUEST, "존재하지 않는 TRACK 타입" ),
+
+    // USER
+    USER_NOT_FOUND("USER_001", HttpStatus.NOT_FOUND, "사용자를 찾을 수 없습니다."),
+
+    // IDEA
+    IDEA_NOT_FOUND("IDEA_001", HttpStatus.NOT_FOUND, "아이디어를 찾을 수 없습니다.");
 
     private final String code;
     private final HttpStatus status;
