@@ -1,6 +1,15 @@
 .idea
 
-# Environment files (moved to infra/)
+# Environment files
+# Root directory
+.env
+.env.dev
+.env.prod
+.env.local
+.env*.local
+!.env*.example
+
+# Infra directory
 infra/.env.dev
 infra/.env.prod
 infra/.env.local
