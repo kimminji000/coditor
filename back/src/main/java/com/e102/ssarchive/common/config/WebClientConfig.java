@@ -2,6 +2,7 @@ package com.e102.ssarchive.common.config;
 
 import io.netty.channel.ChannelOption;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -12,6 +13,7 @@ import reactor.netty.http.client.HttpClient;
 
 import java.time.Duration;
 
+@Slf4j
 @Configuration
 public class WebClientConfig {
 
@@ -20,7 +22,7 @@ public class WebClientConfig {
 
     @Bean
     public WebClient webClient() {
-        DefaultUriBuilderFactory factory = new DefaultUriBuilderFactory();
+        DefaultUriBuilderFactory factory = new DefaultUriBuilderFactory(baseUrl);
         factory.setEncodingMode(DefaultUriBuilderFactory.EncodingMode.URI_COMPONENT);
 
         HttpClient httpClient = HttpClient.create()
@@ -30,7 +32,6 @@ public class WebClientConfig {
         return WebClient.builder()
                 .uriBuilderFactory(factory)
                 .clientConnector(new ReactorClientHttpConnector(httpClient))
-                .baseUrl(baseUrl)
                 .build();
     }
 }

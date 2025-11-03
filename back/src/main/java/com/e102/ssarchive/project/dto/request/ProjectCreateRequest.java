@@ -1,0 +1,54 @@
+package com.e102.ssarchive.project.dto.request;
+
+import com.e102.ssarchive.project.dto.common.Award;
+import com.e102.ssarchive.project.dto.common.Track;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.*;
+
+@Data
+@NoArgsConstructor
+public class ProjectCreateRequest {
+    @NotNull
+    private Track track;
+
+    @Size(max = 40, message = "제목은 최대 40자까지 입력 가능합니다.")
+    @NotBlank(message = "제목은 필수 항목입니다.")
+    private String title;
+
+    private Integer ordinalNum;
+
+    private String summary;
+
+    private String description;
+
+    private String planningBackground;
+
+    @Valid
+    @JsonProperty("project_features")
+    private List<ProjectFeatureRequest> projectFeatures = new ArrayList<>();;
+
+    private List<String> characteristics;
+
+    private Award award;
+
+    @Size(max = 255, message = "외부 링크는 최대 255자까지 입력 가능합니다.")
+    private String link;
+
+    private String limitation;
+
+    private String extensibility;
+
+    @Size(max = 15, message = "서비스 대상(target)은 최대 15자까지 입력 가능합니다.")
+    private String target;
+
+    @Valid
+    private ProjectTagsRequest tags;
+
+
+
+}

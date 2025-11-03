@@ -1,0 +1,82 @@
+package com.e102.ssarchive.common.client;
+
+import com.e102.ssarchive.common.util.WebClientUtil;
+import com.e102.ssarchive.tag.dto.request.TagDescriptionRequest;
+import com.e102.ssarchive.tag.dto.response.TagDescriptionResponse;
+
+import java.util.AbstractMap;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+
+@Slf4j
+@Component
+@RequiredArgsConstructor
+public class AiServerClient {
+
+    private final WebClientUtil webClientUtil;
+
+    private static final String TAG_DESCRIPTION_URL = "/tags/";
+
+    /**
+     * AI 서버에 태그 설명을 비동기로 요청합니다.
+     *
+     * @param tagName 설명을 요청할 태그 이름
+     * @return 태그 설명 응답 Mono
+     */
+    public Mono<TagDescriptionResponse> getTagDescription(String tagName) {
+        TagDescriptionRequest request = TagDescriptionRequest.builder()
+                .tag(tagName)
+                .build();
+
+        log.info("[AI Server] 태그 설명 요청: {}", tagName);
+
+        return webClientUtil
+                .post(TAG_DESCRIPTION_URL, request, TagDescriptionResponse.class)
+                .doOnSuccess(response -> {
+                    if (response == null) {
+                        log.error("[AI Server] 응답이 null입니다: {}", tagName);
+                    } else {
+                        log.info("[AI Server] 태그 설명 응답: {} - {}", tagName, response.getDescription());
+                    }
+                })
+                .doOnError(error -> log.error("[AI Server] 태그 설명 요청 실패: {}", tagName, error));
+    }
+
+    /**
+     * 여러 태그에 대한 설명을 병렬로 일괄 요청합니다.
+     * 실패한 태그는 null로 저장되어 계속 진행됩니다.
+     *
+     * @param tagNames 설명을 요청할 태그 이름 목록
+     * @return 태그 이름 -> 설명 매핑 (실패 시 null)
+     */
+    public Map<String, String> getTagDescriptions(Set<String> tagNames) {
+        if (tagNames == null || tagNames.isEmpty()) {
+            return new HashMap<>();
+        }
+
+        log.info("[AI Server] {} 개의 태그 설명 요청 시작", tagNames.size());
+
+        Map<String, String> descriptions = Flux.fromIterable(tagNames)
+                .flatMap(tagName ->
+                        getTagDescription(tagName)
+                                .map(response -> new AbstractMap.SimpleEntry<>(tagName, response.getDescription()))
+                                .onErrorResume(error -> {
+                                    log.warn("[AI Server] 태그 설명 요청 실패 (계속 진행): name={}", tagName, error);
+                                    return Mono.just(new AbstractMap.SimpleEntry<>(tagName, (String) null)); // 69번째 줄
+                                })
+                        , 10 // 동시 요청을 10개로 제한
+                )
+                .collectMap(Map.Entry::getKey, Map.Entry::getValue)
+                .block();
+
+        log.info("[AI Server] {} 개의 태그 설명 병렬 요청 완료", tagNames.size());
+
+        return descriptions != null ? descriptions : new HashMap<>();
+    }
+}

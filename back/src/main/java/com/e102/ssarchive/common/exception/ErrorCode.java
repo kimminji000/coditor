@@ -26,8 +26,11 @@ public enum ErrorCode {
 
     // WebClient (External API Call)
     WEBCLIENT_CLIENT_ERROR("WEBCLIENT_001", HttpStatus.BAD_REQUEST, "외부 API 호출 중 클라이언트 오류 (4xx)"),
-    WEBCLIENT_SERVER_ERROR("WEBCLIENT_002", HttpStatus.SERVICE_UNAVAILABLE, "외부 API 호출 중 서버 오류 (5xx)");
+    WEBCLIENT_SERVER_ERROR("WEBCLIENT_002", HttpStatus.SERVICE_UNAVAILABLE, "외부 API 호출 중 서버 오류 (5xx)"),
 
+    // PROJECT
+    BAD_REQUEST_AWARD_TYPE("PROJECT_001", HttpStatus.BAD_REQUEST, "존재하지 않는 AWARD 타입"),
+    BAD_REQUEST_TRACK_TYPE("PROJECT_002",HttpStatus.BAD_REQUEST, "존재하지 않는 TRACK 타입" );
 
     private final String code;
     private final HttpStatus status;
