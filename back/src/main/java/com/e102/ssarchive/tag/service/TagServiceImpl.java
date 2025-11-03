@@ -1,10 +1,7 @@
 package com.e102.ssarchive.tag.service;
 
+import com.e102.ssarchive.project.dto.request.ProjectFeatureTagsRequest;
 import com.e102.ssarchive.project.dto.request.ProjectTagsRequest;
-import com.e102.ssarchive.project.entity.Project;
-import com.e102.ssarchive.project.entity.ProjectTag;
-import com.e102.ssarchive.project.repository.ProjectRepository;
-import com.e102.ssarchive.project.repository.ProjectTagRepository;
 import com.e102.ssarchive.common.client.AiServerClient;
 import com.e102.ssarchive.common.exception.BusinessException;
 import com.e102.ssarchive.common.exception.ErrorCode;
@@ -37,6 +34,9 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ZSetOperations.TypedTuple;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.e102.ssarchive.tag.service.TagExtractor.ExtractedTagInfo;
+
+
 
 @Slf4j
 @Service
@@ -46,9 +46,9 @@ public class TagServiceImpl implements TagService {
     private final StringRedisTemplate redisTemplate;
     private final TagRepository tagRepository;
     private final TagCacheRepository tagCacheRepository;
-    private final ProjectRepository projectRepository;
-    private final ProjectTagRepository projectTagRepository;
     private final AiServerClient aiServerClient;
+    private final TagExtractor tagExtractor;
+    private final TagSaveService tagSaveService;
 
     private static final String ZSET_KEY_ALL = "tag:project:count";
     private static final String ZSET_KEY_PREFIX = "tag:project:count:";
@@ -63,45 +63,45 @@ public class TagServiceImpl implements TagService {
         long end = start + pageable.getPageSize();
 
         Set<TypedTuple<String>> zsetResults = redisTemplate.opsForZSet()
-            .reverseRangeWithScores(zsetKey, start, end);
+                .reverseRangeWithScores(zsetKey, start, end);
 
         if (zsetResults == null || zsetResults.isEmpty()) {
             return TagListResponse.builder()
-                .content(Collections.emptyList())
-                .hasNext(false)
-                .lastId(start > 0 ? start - 1 : 0)
-                .build();
+                    .content(Collections.emptyList())
+                    .hasNext(false)
+                    .lastId(start > 0 ? start - 1 : 0)
+                    .build();
         }
 
         boolean hasNext = zsetResults.size() > pageable.getPageSize();
 
         List<TypedTuple<String>> pageContent = zsetResults.stream()
-            .limit(pageable.getPageSize())
-            .toList();
+                .limit(pageable.getPageSize())
+                .toList();
 
         List<String> tagUuids = pageContent.stream()
-            .map(TypedTuple::getValue)
-            .toList();
+                .map(TypedTuple::getValue)
+                .toList();
 
         Map<String, Integer> projectCounts = pageContent.stream()
-            .collect(Collectors.toMap(
-                TypedTuple::getValue,
-                tuple -> {
-                    Double score = tuple.getScore();
-                    return score == null ? 0 : score.intValue();
-                }
-            ));
+                .collect(Collectors.toMap(
+                        TypedTuple::getValue,
+                        tuple -> {
+                            Double score = tuple.getScore();
+                            return score == null ? 0 : score.intValue();
+                        }
+                ));
 
         List<TagSummaryResponse> tagSummaryResponses = getTagInfosFromRedis(tagUuids,
-            projectCounts);
+                projectCounts);
 
         long lastId = start + tagSummaryResponses.size() - 1;
 
         return TagListResponse.builder()
-            .content(tagSummaryResponses)
-            .hasNext(hasNext)
-            .lastId(lastId)
-            .build();
+                .content(tagSummaryResponses)
+                .hasNext(hasNext)
+                .lastId(lastId)
+                .build();
     }
 
     @Override
@@ -111,8 +111,8 @@ public class TagServiceImpl implements TagService {
 
         // 1. (Redis) 태그 기본 정보 조회 (Cache-Miss 시 RDB 조회)
         List<TagSummaryResponse> tagSummaryResponseList = getTagInfosFromRedis(
-            Collections.singletonList(uuidStr),
-            Collections.emptyMap() // projectCount는 ZSET에서 다시 조회하므로 빈 맵 전달
+                Collections.singletonList(uuidStr),
+                Collections.emptyMap() // projectCount는 ZSET에서 다시 조회하므로 빈 맵 전달
         );
 
         if (tagSummaryResponseList.isEmpty()) {
@@ -123,7 +123,7 @@ public class TagServiceImpl implements TagService {
 
         // 2. (Redis) 태그 프로젝트 카운트 조회 (전체 카운트)
         Double projectCountDouble = redisTemplate.opsForZSet()
-            .score(ZSET_KEY_ALL, uuidStr);
+                .score(ZSET_KEY_ALL, uuidStr);
         Integer projectCount = (projectCountDouble == null) ? 0 : projectCountDouble.intValue();
 
         // 3. (RDB) 기수별 사용 추이 조회 (QueryDSL)
@@ -134,18 +134,18 @@ public class TagServiceImpl implements TagService {
 
         // 5. 응답 DTO 조립
         return TagDetailResponse.builder()
-            .tagUuid(tagUuid)
-            .tagName(baseInfo.getTagName())
-            .tagType(baseInfo.getTagType())
-            .description(baseInfo.getDescription())
-            .projectCount(projectCount) // 2번 ZSET 결과
-            .usageTrend(usageTrend) // 3번 RDB 결과
-            .relatedTags(relatedTags) // 4번 RDB 결과
-            .build();
+                .tagUuid(tagUuid)
+                .tagName(baseInfo.getTagName())
+                .tagType(baseInfo.getTagType())
+                .description(baseInfo.getDescription())
+                .projectCount(projectCount) // 2번 ZSET 결과
+                .usageTrend(usageTrend) // 3번 RDB 결과
+                .relatedTags(relatedTags) // 4번 RDB 결과
+                .build();
     }
 
     private List<TagSummaryResponse> getTagInfosFromRedis(List<String> tagUuids,
-        Map<String, Integer> projectCounts) {
+                                                          Map<String, Integer> projectCounts) {
         List<Object> hashResults;
         try {
             hashResults = redisTemplate.executePipelined((RedisCallback<Object>) connection -> {
@@ -180,7 +180,7 @@ public class TagServiceImpl implements TagService {
             log.warn("[Cache Miss] RDB에서 {}개의 태그 정보를 조회합니다.", missingUuids.size());
 
             List<Tag> foundTags = tagRepository.findByUuidIn(
-                missingUuids.stream().map(UUID::fromString).toList()
+                    missingUuids.stream().map(UUID::fromString).toList()
             );
 
             for (Tag tag : foundTags) {
@@ -192,20 +192,20 @@ public class TagServiceImpl implements TagService {
         }
 
         tagSummaryResponses.sort(
-            Comparator.comparingInt(info -> tagUuids.indexOf(info.getTagUuid())));
+                Comparator.comparingInt(info -> tagUuids.indexOf(info.getTagUuid())));
 
         return tagSummaryResponses;
     }
 
     private TagSummaryResponse buildTagInfoFromHash(String uuid, Map<String, String> hash,
-        Integer count) {
+                                                    Integer count) {
         return TagSummaryResponse.builder()
-            .tagUuid(uuid)
-            .tagName(hash.get("name"))
-            .tagType(hash.get("type"))
-            .description(hash.get("description"))
-            .projectCount(count)
-            .build();
+                .tagUuid(uuid)
+                .tagName(hash.get("name"))
+                .tagType(hash.get("type"))
+                .description(hash.get("description"))
+                .projectCount(count)
+                .build();
     }
 
     private void repopulateCache(Tag tag) {
@@ -231,129 +231,46 @@ public class TagServiceImpl implements TagService {
      * - Redis 태그 카운트 업데이트
      *
      * @param projectId 프로젝트 UUID
-     * @param tags 태그 정보 (domain, feature, tech)
+     * @param projectTags 프로젝트 태그 정보 (domain, feature, tech)
+     * @param featureTags 기능 태그 정보 (featureId, tags 리스트)
      */
     @Override
-    public void processProjectTags(UUID projectId, ProjectTagsRequest tags) {
+    public void processProjectTags(UUID projectId,
+                                   ProjectTagsRequest projectTags,
+                                   List<ProjectFeatureTagsRequest> featureTags) {
         log.info("[Tag Processing] 프로젝트 태그 처리 시작: projectId={}", projectId);
 
-        // 모든 태그 이름 추출
-        Map<String, TagType> allTagNamesWithType = extractAllTagNamesWithType(tags);
+        // 1. TagExtractor로 모든 태그 정보 추출
+        ExtractedTagInfo tagInfo = tagExtractor.extractAllTags(projectTags, featureTags);
+        Map<String, TagType> allTagDetails = tagInfo.getAllTagDetails();
+        Set<String> projectTagNames = tagInfo.getProjectTagNames();
 
-        // DB에서 기존 태그 조회
-        List<Tag> existingTags = tagRepository.findByNameIn(allTagNamesWithType.keySet());
+        // 2. DB에서 기존 태그 조회 (모든 태그 이름 사용)
+        List<Tag> existingTags = tagRepository.findByNameIn(allTagDetails.keySet());
         Set<String> existingTagNames = existingTags.stream()
                 .map(Tag::getName)
                 .collect(Collectors.toSet());
 
-        // 신규 태그 이름 추출 (차집합 연산)
-        Set<String> newTagNames = new HashSet<>(allTagNamesWithType.keySet());
+        // 3. 신규 태그 이름 추출 (차집합 연산)
+        Set<String> newTagNames = new HashSet<>(allTagDetails.keySet());
         newTagNames.removeAll(existingTagNames);
 
-        // 신규 태그만 AI 서버 호출
+        // 4. 신규 태그만 AI 서버 호출 (트랜잭션 밖)
         Map<String, String> newTagDescriptions = aiServerClient.getTagDescriptions(newTagNames);
 
-        // 트랜잭션 내에서 DB만 처리
-        List<Tag> savedTags = saveTagsWithTransaction(projectId, allTagNamesWithType, existingTags, newTagDescriptions);
+        // 5. 트랜잭션 내에서 DB만 처리
+        List<Tag> savedTags = tagSaveService.saveTagsWithTransaction(
+                projectId,
+                featureTags,
+                existingTags,
+                newTagDescriptions,
+                allTagDetails,
+                projectTagNames
+        );
 
-        // 트랜잭션 밖에서 Redis 업데이트
+        // 6. 트랜잭션 밖에서 Redis 업데이트
         tagCacheRepository.incrementTagCounts(savedTags);
 
         log.info("[Tag Processing] 프로젝트 태그 처리 완료: projectId={}", projectId);
-    }
-
-    /**
-     * 모든 태그 이름과 타입 추출
-     */
-    private Map<String, TagType> extractAllTagNamesWithType(ProjectTagsRequest tags) {
-        Map<String, TagType> allTags = new HashMap<>();
-
-        // Domain 태그
-        if (tags.getDomain() != null) {
-            for (String tagName : tags.getDomain()) {
-                allTags.put(tagName, TagType.DOMAIN);
-            }
-        }
-
-        // Feature 태그
-        if (tags.getFeature() != null) {
-            for (String tagName : tags.getFeature()) {
-                allTags.put(tagName, TagType.FEATURE);
-            }
-        }
-
-        // Tech 태그
-        if (tags.getTech() != null) {
-            for (List<String> techTags : tags.getTech().values()) {
-                if (techTags != null) {
-                    for (String tagName : techTags) {
-                        allTags.put(tagName, TagType.TECH);
-                    }
-                }
-            }
-        }
-
-        return allTags;
-    }
-
-    @Transactional
-    private List<Tag> saveTagsWithTransaction(UUID projectId, Map<String, TagType> allTagNamesWithType,
-                                               List<Tag> existingTags, Map<String, String> newTagDescriptions) {
-        // 프로젝트 조회
-        Project project = projectRepository.findById(projectId)
-                .orElseThrow(() -> new IllegalArgumentException("프로젝트를 찾을 수 없습니다: " + projectId));
-
-        // 기존 태그를 Map으로 변환
-        Map<String, Tag> existingTagMap = existingTags.stream()
-                .collect(Collectors.toMap(Tag::getName, tag -> tag));
-
-        // 신규 태그 목록 생성 (DB에 없는 것만)
-        List<Tag> newTags = new ArrayList<>();
-        for (Map.Entry<String, TagType> entry : allTagNamesWithType.entrySet()) {
-            String tagName = entry.getKey();
-            TagType tagType = entry.getValue();
-
-            if (!existingTagMap.containsKey(tagName)) {
-                String description = newTagDescriptions.get(tagName);
-                Tag newTag = Tag.builder()
-                        .tagType(tagType)
-                        .name(tagName)
-                        .description(description)
-                        .build();
-                newTags.add(newTag);
-            }
-        }
-
-        // 신규 태그 일괄 저장
-        if (!newTags.isEmpty()) {
-            newTags = tagRepository.saveAll(newTags);
-            log.info("[Tag Processing] 신규 태그 일괄 저장 완료: {}개", newTags.size());
-
-            // 신규 태그도 Map에 추가
-            for (Tag newTag : newTags) {
-                existingTagMap.put(newTag.getName(), newTag);
-            }
-        }
-
-        // 프로젝트-태그 매핑 일괄 저장
-        List<ProjectTag> projectTags = new ArrayList<>();
-        List<Tag> savedTags = new ArrayList<>();
-
-        for (String tagName : allTagNamesWithType.keySet()) {
-            Tag tag = existingTagMap.get(tagName);
-
-            ProjectTag projectTag = ProjectTag.builder()
-                    .project(project)
-                    .tag(tag)
-                    .build();
-            projectTags.add(projectTag);
-            savedTags.add(tag);
-        }
-
-        // 매핑 일괄 저장 (DB Insert 1번)
-        projectTagRepository.saveAll(projectTags);
-        log.info("[Tag Processing] 프로젝트-태그 매핑 일괄 저장 완료: {}개", projectTags.size());
-
-        return savedTags;
     }
 }
