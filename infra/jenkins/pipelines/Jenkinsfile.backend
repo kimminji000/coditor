@@ -241,7 +241,7 @@ pipeline {
                 script {
                     echo "=== Deploying Backend to ${TARGET_ENVIRONMENT} environment ==="
 
-                    def composeFile = DEPLOY_ENV == 'prod' ? 'docker-compose.prod.yml' : 'docker-compose.dev.yml'
+                    def composeFile = DEPLOY_ENV == 'prod' ? 'infra/docker-compose.prod.yml' : 'infra/docker-compose.dev.yml'
 
                     sh """
                         cd ${WORKSPACE_PATH}
@@ -307,8 +307,8 @@ pipeline {
 
                     sh """
                         cd ${WORKSPACE_PATH}
-                        chmod +x nginx/scripts/switch-deployment.sh
-                        ./nginx/scripts/switch-deployment.sh ${TARGET_ENVIRONMENT} ${DEPLOY_ENV}
+                        chmod +x infra/nginx/scripts/switch-deployment.sh
+                        ./infra/nginx/scripts/switch-deployment.sh ${TARGET_ENVIRONMENT} ${DEPLOY_ENV}
                     """
                 }
             }
