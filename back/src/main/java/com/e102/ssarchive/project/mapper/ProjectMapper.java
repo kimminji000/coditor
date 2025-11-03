@@ -62,7 +62,6 @@ public class ProjectMapper {
                     originalRequest.getTechTags()
             ));
         }
-        System.out.println("[Mapper Debug] 생성된 FeatureTagsDto 크기: " + dtoList.size());
         return dtoList;
     }
 
