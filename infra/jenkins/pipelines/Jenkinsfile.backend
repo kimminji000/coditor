@@ -17,7 +17,7 @@ pipeline {
 
         // Docker Hub 사용자명 (Jenkins Global Environment에서 읽어옴)
         // Jenkins 관리 > System > Global properties > Environment variables에서 DOCKER_HUB_USERNAME 설정 필요
-        DOCKER_HUB_USER = "${DOCKER_HUB_USERNAME}"
+        DOCKER_HUB_USERNAME = "${DOCKER_HUB_USERNAME}"
     }
 
     parameters {
@@ -147,12 +147,12 @@ pipeline {
                             echo "=== Building Spring Boot Image ==="
                             dir('back') {
                                 def dockerfile = DEPLOY_ENV == 'prod' ? 'Dockerfile.prod' : 'Dockerfile'
-                                def imageName = "${DOCKER_HUB_USER}/spring-boot:${IMAGE_TAG}-${DEPLOY_ENV}"
+                                def imageName = "${DOCKER_HUB_USERNAME}/spring-boot:${IMAGE_TAG}-${DEPLOY_ENV}"
 
                                 sh """
                                     if [ -f ${dockerfile} ]; then
                                         docker build -t ${imageName} -f ${dockerfile} .
-                                        docker tag ${imageName} ${DOCKER_HUB_USER}/spring-boot:latest-${DEPLOY_ENV}
+                                        docker tag ${imageName} ${DOCKER_HUB_USERNAME}/spring-boot:latest-${DEPLOY_ENV}
                                         echo "✓ Built image: ${imageName}"
                                     else
                                         echo "Error: ${dockerfile} not found"
@@ -170,12 +170,12 @@ pipeline {
                             echo "=== Building FastAPI Image ==="
                             dir('ai') {
                                 def dockerfile = DEPLOY_ENV == 'prod' ? 'Dockerfile.prod' : 'Dockerfile.dev'
-                                def imageName = "${DOCKER_HUB_USER}/fastapi:${IMAGE_TAG}-${DEPLOY_ENV}"
+                                def imageName = "${DOCKER_HUB_USERNAME}/fastapi:${IMAGE_TAG}-${DEPLOY_ENV}"
 
                                 sh """
                                     if [ -f ${dockerfile} ]; then
                                         docker build -t ${imageName} -f ${dockerfile} .
-                                        docker tag ${imageName} ${DOCKER_HUB_USER}/fastapi:latest-${DEPLOY_ENV}
+                                        docker tag ${imageName} ${DOCKER_HUB_USERNAME}/fastapi:latest-${DEPLOY_ENV}
                                         echo "✓ Built image: ${imageName}"
                                     else
                                         echo "Error: ${dockerfile} not found"
@@ -208,13 +208,13 @@ pipeline {
                                 echo \${REGISTRY_PASS} | docker login -u \${REGISTRY_USER} --password-stdin
 
                                 # Push Spring Boot images
-                                docker push ${DOCKER_HUB_USER}/spring-boot:${IMAGE_TAG}-${DEPLOY_ENV}
-                                docker push ${DOCKER_HUB_USER}/spring-boot:latest-${DEPLOY_ENV}
+                                docker push ${DOCKER_HUB_USERNAME}/spring-boot:${IMAGE_TAG}-${DEPLOY_ENV}
+                                docker push ${DOCKER_HUB_USERNAME}/spring-boot:latest-${DEPLOY_ENV}
                                 echo "✓ Pushed Spring Boot images"
 
                                 # Push FastAPI images
-                                docker push ${DOCKER_HUB_USER}/fastapi:${IMAGE_TAG}-${DEPLOY_ENV}
-                                docker push ${DOCKER_HUB_USER}/fastapi:latest-${DEPLOY_ENV}
+                                docker push ${DOCKER_HUB_USERNAME}/fastapi:${IMAGE_TAG}-${DEPLOY_ENV}
+                                docker push ${DOCKER_HUB_USERNAME}/fastapi:latest-${DEPLOY_ENV}
                                 echo "✓ Pushed FastAPI images"
 
                                 docker logout
@@ -224,12 +224,12 @@ pipeline {
                         echo "⚠ Credentials not found, attempting push with existing login..."
                         sh """
                             # Push Spring Boot images
-                            docker push ${DOCKER_HUB_USER}/spring-boot:${IMAGE_TAG}-${DEPLOY_ENV}
-                            docker push ${DOCKER_HUB_USER}/spring-boot:latest-${DEPLOY_ENV}
+                            docker push ${DOCKER_HUB_USERNAME}/spring-boot:${IMAGE_TAG}-${DEPLOY_ENV}
+                            docker push ${DOCKER_HUB_USERNAME}/spring-boot:latest-${DEPLOY_ENV}
 
                             # Push FastAPI images
-                            docker push ${DOCKER_HUB_USER}/fastapi:${IMAGE_TAG}-${DEPLOY_ENV}
-                            docker push ${DOCKER_HUB_USER}/fastapi:latest-${DEPLOY_ENV}
+                            docker push ${DOCKER_HUB_USERNAME}/fastapi:${IMAGE_TAG}-${DEPLOY_ENV}
+                            docker push ${DOCKER_HUB_USERNAME}/fastapi:latest-${DEPLOY_ENV}
                         """
                     }
                 }
@@ -259,8 +259,8 @@ pipeline {
                         export DOCKER_MOUNT_PATH=/home/ubuntu/S13P31E102
 
                         # 새로 빌드된 이미지를 docker-compose가 기대하는 이름으로 태그
-                        docker tag ${DOCKER_HUB_USER}/spring-boot:latest-${DEPLOY_ENV} ${DEPLOY_ENV}-spring-boot-${TARGET_ENVIRONMENT}:latest
-                        docker tag ${DOCKER_HUB_USER}/fastapi:latest-${DEPLOY_ENV} ${DEPLOY_ENV}-fastapi-${TARGET_ENVIRONMENT}:latest
+                        docker tag ${DOCKER_HUB_USERNAME}/spring-boot:latest-${DEPLOY_ENV} ${DEPLOY_ENV}-spring-boot-${TARGET_ENVIRONMENT}:latest
+                        docker tag ${DOCKER_HUB_USERNAME}/fastapi:latest-${DEPLOY_ENV} ${DEPLOY_ENV}-fastapi-${TARGET_ENVIRONMENT}:latest
 
                         # 기존 컨테이너 중지 및 제거
                         docker-compose --env-file .env.${DEPLOY_ENV} -f ${composeFile} stop spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT} || true

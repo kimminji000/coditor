@@ -93,8 +93,9 @@ services:
   # ========================================
   spring-boot-blue:
     build:
-      context: ../back
+      context: ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/back
       dockerfile: Dockerfile
+    image: dev-spring-boot-blue:latest
     container_name: spring-boot-blue-dev
     restart: always
     ports:
@@ -129,8 +130,9 @@ services:
   # ========================================
   spring-boot-green:
     build:
-      context: ../back
+      context: ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/back
       dockerfile: Dockerfile
+    image: dev-spring-boot-green:latest
     container_name: spring-boot-green-dev
     restart: always
     ports:
@@ -165,8 +167,9 @@ services:
   # ========================================
   fastapi-blue:
     build:
-      context: ../ai
+      context: ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/ai
       dockerfile: Dockerfile.dev
+    image: dev-fastapi-blue:latest
     container_name: fastapi-blue-dev
     restart: always
     ports:
@@ -175,7 +178,7 @@ services:
       FASTAPI_ENV: ${FASTAPI_ENV:-development}
       DATABASE_URL: ${FASTAPI_DB_URL}
     volumes:
-      - ../ai/app:/app/app
+      - ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/ai/app:/app/app
     networks:
       - devops-network-dev
       - backend-network-dev
@@ -193,8 +196,9 @@ services:
   # ========================================
   fastapi-green:
     build:
-      context: ../ai
+      context: ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/ai
       dockerfile: Dockerfile.dev
+    image: dev-fastapi-green:latest
     container_name: fastapi-green-dev
     restart: always
     ports:
@@ -203,7 +207,7 @@ services:
       FASTAPI_ENV: ${FASTAPI_ENV:-development}
       DATABASE_URL: ${FASTAPI_DB_URL}
     volumes:
-      - ../ai/app:/app/app
+      - ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/ai/app:/app/app
     networks:
       - devops-network-dev
       - backend-network-dev
@@ -221,14 +225,15 @@ services:
   # ========================================
   react-blue:
     build:
-      context: ../front
+      context: ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/front
       dockerfile: Dockerfile
+    image: dev-react-blue:latest
     container_name: react-blue-dev
     restart: always
     ports:
       - "${REACT_BLUE_PORT}:5173"
     volumes:
-      - ../front:/app
+      - ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/front:/app
       - /app/node_modules
     networks:
       - devops-network-dev
@@ -241,14 +246,15 @@ services:
   # ========================================
   react-green:
     build:
-      context: ../front
+      context: ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/front
       dockerfile: Dockerfile
+    image: dev-react-green:latest
     container_name: react-green-dev
     restart: always
     ports:
       - "${REACT_GREEN_PORT}:5173"
     volumes:
-      - ../front:/app
+      - ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/front:/app
       - /app/node_modules
     networks:
       - devops-network-dev

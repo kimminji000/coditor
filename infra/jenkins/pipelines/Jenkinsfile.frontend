@@ -17,7 +17,7 @@ pipeline {
 
         // Docker Hub 사용자명 (Jenkins Global Environment에서 읽어옴)
         // Jenkins 관리 > System > Global properties > Environment variables에서 DOCKER_HUB_USERNAME 설정 필요
-        DOCKER_HUB_USER = "${DOCKER_HUB_USERNAME}"
+        DOCKER_HUB_USERNAME = "${DOCKER_HUB_USERNAME}"
     }
 
     parameters {
@@ -188,7 +188,7 @@ pipeline {
 
                     dir('front') {
                         def dockerfile = DEPLOY_ENV == 'prod' ? 'Dockerfile.prod' : 'Dockerfile'
-                        def imageName = "${DOCKER_HUB_USER}/react:${IMAGE_TAG}-${DEPLOY_ENV}"
+                        def imageName = "${DOCKER_HUB_USERNAME}/react:${IMAGE_TAG}-${DEPLOY_ENV}"
 
                         sh """
                             if [ -f ${dockerfile} ]; then
@@ -196,7 +196,7 @@ pipeline {
                                 DOCKER_BUILDKIT=1 docker build -t ${imageName} -f ${dockerfile} .
 
                                 # Tag as latest
-                                docker tag ${imageName} ${DOCKER_HUB_USER}/react:latest-${DEPLOY_ENV}
+                                docker tag ${imageName} ${DOCKER_HUB_USERNAME}/react:latest-${DEPLOY_ENV}
 
                                 echo "✓ Built image: ${imageName}"
                             else
@@ -248,8 +248,8 @@ pipeline {
                                 echo \${REGISTRY_PASS} | docker login -u \${REGISTRY_USER} --password-stdin
 
                                 # Push React images
-                                docker push ${DOCKER_HUB_USER}/react:${IMAGE_TAG}-${DEPLOY_ENV}
-                                docker push ${DOCKER_HUB_USER}/react:latest-${DEPLOY_ENV}
+                                docker push ${DOCKER_HUB_USERNAME}/react:${IMAGE_TAG}-${DEPLOY_ENV}
+                                docker push ${DOCKER_HUB_USERNAME}/react:latest-${DEPLOY_ENV}
                                 echo "✓ Pushed React images"
 
                                 docker logout
@@ -259,8 +259,8 @@ pipeline {
                         echo "⚠ Credentials not found, attempting push with existing login..."
                         sh """
                             # Push React images
-                            docker push ${DOCKER_HUB_USER}/react:${IMAGE_TAG}-${DEPLOY_ENV}
-                            docker push ${DOCKER_HUB_USER}/react:latest-${DEPLOY_ENV}
+                            docker push ${DOCKER_HUB_USERNAME}/react:${IMAGE_TAG}-${DEPLOY_ENV}
+                            docker push ${DOCKER_HUB_USERNAME}/react:latest-${DEPLOY_ENV}
                         """
                     }
                 }
@@ -275,14 +275,17 @@ pipeline {
                     def composeFile = DEPLOY_ENV == 'prod' ? 'infra/docker-compose.prod.yml' : 'infra/docker-compose.dev.yml'
 
                     sh """
-                        cd ${WORKSPACE_PATH}
+                        # 실제 호스트 경로로 이동 (docker-compose는 호스트에서 실행됨)
+                        cd /home/ubuntu/S13P31E102
 
-                        # 환경 변수 파일 존재 확인
-                        if [ ! -f .env.${DEPLOY_ENV} ]; then
-                            echo "Error: .env.${DEPLOY_ENV} not found in workspace"
-                            ls -la | grep env || echo "No .env files found"
-                            exit 1
-                        fi
+                        # 환경 변수 파일 복사 (Jenkins workspace에서 실제 호스트 경로로)
+                        cp ${WORKSPACE_PATH}/.env.${DEPLOY_ENV} /home/ubuntu/S13P31E102/.env.${DEPLOY_ENV} || {
+                            echo "Warning: Could not copy .env file, checking if already exists..."
+                            if [ ! -f /home/ubuntu/S13P31E102/.env.${DEPLOY_ENV} ]; then
+                                echo "Error: .env.${DEPLOY_ENV} not found"
+                                exit 1
+                            fi
+                        }
 
                         echo "Using environment file: .env.${DEPLOY_ENV}"
 
@@ -293,9 +296,12 @@ pipeline {
                         export DOCKER_BUILDKIT=1
                         export COMPOSE_DOCKER_CLI_BUILD=1
 
+                        # 새로 빌드된 이미지를 docker-compose가 기대하는 이름으로 태그
+                        docker tag ${DOCKER_HUB_USERNAME}/react:latest-${DEPLOY_ENV} ${DEPLOY_ENV}-react-${TARGET_ENVIRONMENT}:latest || true
+
                         # React 컨테이너 배포 (docker-compose가 --env-file로 환경 변수 로드)
-                        # --build 플래그로 항상 최신 이미지 빌드
-                        docker-compose --env-file .env.${DEPLOY_ENV} -f ${composeFile} up -d --build react-${TARGET_ENVIRONMENT}
+                        # --no-build 플래그로 이미 빌드된 이미지 사용
+                        docker-compose --env-file .env.${DEPLOY_ENV} -f ${composeFile} up -d --no-build react-${TARGET_ENVIRONMENT}
 
                         echo "Frontend deployed to ${TARGET_ENVIRONMENT} environment"
                     """
