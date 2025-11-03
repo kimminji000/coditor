@@ -292,23 +292,28 @@ pipeline {
         stage('Switch Traffic') {
             when {
                 expression {
-                    params.AUTO_SWITCH == true && DEPLOY_ENV == 'prod'
+                    params.AUTO_SWITCH == true
                 }
             }
             steps {
                 script {
                     echo "=== Switching Traffic to ${TARGET_ENVIRONMENT} ==="
 
-                    // 수동 승인 단계 (운영 환경)
-                    timeout(time: 30, unit: 'MINUTES') {
-                        input message: "Switch traffic to ${TARGET_ENVIRONMENT}?",
-                              ok: 'Switch Traffic'
+                    // 운영 환경에서만 수동 승인 단계
+                    if (DEPLOY_ENV == 'prod') {
+                        timeout(time: 30, unit: 'MINUTES') {
+                            input message: "Switch traffic to ${TARGET_ENVIRONMENT}?",
+                                  ok: 'Switch Traffic'
+                        }
                     }
 
                     sh """
                         cd ${WORKSPACE_PATH}
-                        chmod +x infra/nginx/scripts/switch-deployment.sh
-                        ./infra/nginx/scripts/switch-deployment.sh ${TARGET_ENVIRONMENT} ${DEPLOY_ENV}
+                        chmod +x infra/nginx/scripts/switch-blue-green.sh
+                        # Blue/Green 전환 실행
+                        ./infra/nginx/scripts/switch-blue-green.sh ${TARGET_ENVIRONMENT} ${DEPLOY_ENV}
+
+                        echo "✓ Traffic switched to ${TARGET_ENVIRONMENT} in ${DEPLOY_ENV} environment"
                     """
                 }
             }
