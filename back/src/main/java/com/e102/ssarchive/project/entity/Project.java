@@ -1,7 +1,6 @@
 package com.e102.ssarchive.project.entity;
 
 import com.e102.ssarchive.common.entity.BaseEntity;
-import com.e102.ssarchive.project.dto.common.Award;
 import com.e102.ssarchive.project.dto.common.Track;
 import jakarta.persistence.*;
 import lombok.*;
@@ -34,9 +33,8 @@ public class Project extends BaseEntity {
     @Column(name = "planning_background", columnDefinition = "TEXT")
     private String planningBackground;
 
-    @Enumerated(EnumType.STRING)
     @Column(name = "award")
-    private Award award;
+    private Boolean award;
 
     @Column(name = "link", length = 255)
     private String link;
