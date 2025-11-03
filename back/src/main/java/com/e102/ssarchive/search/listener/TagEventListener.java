@@ -21,7 +21,7 @@ public class TagEventListener {
     @EventListener
     public void handleTagSavedEvent(TagSavedEvent event) {
         tagRepository.findById(event.tagId()).ifPresent(tag ->
-            tagSearchRepository.save(TagDocumentMapper.toDocument(tag))
+            tagSearchRepository.save(TagDocumentMapper.toDocument(tag, 0))
         );
     }
 

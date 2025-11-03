@@ -1,6 +1,5 @@
 package com.e102.ssarchive.search.entity;
 
-import java.time.Instant;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.data.annotation.Id;
@@ -30,9 +29,6 @@ public class TagDocument {
     @CompletionField(analyzer = "ko_nori", searchAnalyzer = "ko_nori")
     private String nameSuggest; // 자동완성용
 
-    @Field(type = FieldType.Date)
-    private Instant createdAt;
-
-    @Field(type = FieldType.Date)
-    private Instant updatedAt;
+    @Field(type = FieldType.Integer)
+    private Integer projectCount; // 정렬용
 }

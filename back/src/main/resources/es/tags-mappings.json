@@ -15,6 +15,9 @@
       "type": "completion",
       "analyzer": "ko_nori",
       "search_analyzer": "ko_nori"
+    },
+    "projectCount": {
+      "type": "integer"
     }
   }
 }

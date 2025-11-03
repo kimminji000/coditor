@@ -1,13 +1,16 @@
 package com.e102.ssarchive.tag.service;
 
+import com.e102.ssarchive.common.client.AiServerClient;
+import com.e102.ssarchive.common.exception.BusinessException;
+import com.e102.ssarchive.common.exception.ErrorCode;
 import com.e102.ssarchive.project.dto.request.ProjectTagsRequest;
 import com.e102.ssarchive.project.entity.Project;
 import com.e102.ssarchive.project.entity.ProjectTag;
 import com.e102.ssarchive.project.repository.ProjectRepository;
 import com.e102.ssarchive.project.repository.ProjectTagRepository;
-import com.e102.ssarchive.common.client.AiServerClient;
-import com.e102.ssarchive.common.exception.BusinessException;
-import com.e102.ssarchive.common.exception.ErrorCode;
+import com.e102.ssarchive.search.entity.TagDocument;
+import com.e102.ssarchive.search.mapper.TagDocumentMapper;
+import com.e102.ssarchive.search.repository.TagSearchRepository;
 import com.e102.ssarchive.tag.dto.response.RelatedTagResponse;
 import com.e102.ssarchive.tag.dto.response.TagDetailResponse;
 import com.e102.ssarchive.tag.dto.response.TagListResponse;
@@ -49,6 +52,7 @@ public class TagServiceImpl implements TagService {
     private final ProjectRepository projectRepository;
     private final ProjectTagRepository projectTagRepository;
     private final AiServerClient aiServerClient;
+    private final TagSearchRepository tagSearchRepository;
 
     private static final String ZSET_KEY_ALL = "tag:project:count";
     private static final String ZSET_KEY_PREFIX = "tag:project:count:";
@@ -225,13 +229,11 @@ public class TagServiceImpl implements TagService {
     }
 
     /**
-     * 프로젝트 태그를 처리합니다. (비동기 이벤트에서 호출)
-     * - 태그가 DB에 없으면: AI 서버에 설명 요청 → tags 테이블 insert → project_tags 테이블 insert
-     * - 태그가 DB에 있으면: project_tags 테이블 insert만
-     * - Redis 태그 카운트 업데이트
+     * 프로젝트 태그를 처리합니다. (비동기 이벤트에서 호출) - 태그가 DB에 없으면: AI 서버에 설명 요청 → tags 테이블 insert → project_tags
+     * 테이블 insert - 태그가 DB에 있으면: project_tags 테이블 insert만 - Redis 태그 카운트 업데이트
      *
      * @param projectId 프로젝트 UUID
-     * @param tags 태그 정보 (domain, feature, tech)
+     * @param tags      태그 정보 (domain, feature, tech)
      */
     @Override
     public void processProjectTags(UUID projectId, ProjectTagsRequest tags) {
@@ -243,8 +245,8 @@ public class TagServiceImpl implements TagService {
         // DB에서 기존 태그 조회
         List<Tag> existingTags = tagRepository.findByNameIn(allTagNamesWithType.keySet());
         Set<String> existingTagNames = existingTags.stream()
-                .map(Tag::getName)
-                .collect(Collectors.toSet());
+            .map(Tag::getName)
+            .collect(Collectors.toSet());
 
         // 신규 태그 이름 추출 (차집합 연산)
         Set<String> newTagNames = new HashSet<>(allTagNamesWithType.keySet());
@@ -254,10 +256,14 @@ public class TagServiceImpl implements TagService {
         Map<String, String> newTagDescriptions = aiServerClient.getTagDescriptions(newTagNames);
 
         // 트랜잭션 내에서 DB만 처리
-        List<Tag> savedTags = saveTagsWithTransaction(projectId, allTagNamesWithType, existingTags, newTagDescriptions);
+        List<Tag> savedTags = saveTagsWithTransaction(projectId, allTagNamesWithType, existingTags,
+            newTagDescriptions);
 
         // 트랜잭션 밖에서 Redis 업데이트
         tagCacheRepository.incrementTagCounts(savedTags);
+
+        // ES에 태그들 upsert
+        upsertTagsToEs(savedTags);
 
         log.info("[Tag Processing] 프로젝트 태그 처리 완료: projectId={}", projectId);
     }
@@ -297,15 +303,16 @@ public class TagServiceImpl implements TagService {
     }
 
     @Transactional
-    private List<Tag> saveTagsWithTransaction(UUID projectId, Map<String, TagType> allTagNamesWithType,
-                                               List<Tag> existingTags, Map<String, String> newTagDescriptions) {
+    private List<Tag> saveTagsWithTransaction(UUID projectId,
+        Map<String, TagType> allTagNamesWithType,
+        List<Tag> existingTags, Map<String, String> newTagDescriptions) {
         // 프로젝트 조회
         Project project = projectRepository.findById(projectId)
-                .orElseThrow(() -> new IllegalArgumentException("프로젝트를 찾을 수 없습니다: " + projectId));
+            .orElseThrow(() -> new IllegalArgumentException("프로젝트를 찾을 수 없습니다: " + projectId));
 
         // 기존 태그를 Map으로 변환
         Map<String, Tag> existingTagMap = existingTags.stream()
-                .collect(Collectors.toMap(Tag::getName, tag -> tag));
+            .collect(Collectors.toMap(Tag::getName, tag -> tag));
 
         // 신규 태그 목록 생성 (DB에 없는 것만)
         List<Tag> newTags = new ArrayList<>();
@@ -316,10 +323,10 @@ public class TagServiceImpl implements TagService {
             if (!existingTagMap.containsKey(tagName)) {
                 String description = newTagDescriptions.get(tagName);
                 Tag newTag = Tag.builder()
-                        .tagType(tagType)
-                        .name(tagName)
-                        .description(description)
-                        .build();
+                    .tagType(tagType)
+                    .name(tagName)
+                    .description(description)
+                    .build();
                 newTags.add(newTag);
             }
         }
@@ -343,9 +350,9 @@ public class TagServiceImpl implements TagService {
             Tag tag = existingTagMap.get(tagName);
 
             ProjectTag projectTag = ProjectTag.builder()
-                    .project(project)
-                    .tag(tag)
-                    .build();
+                .project(project)
+                .tag(tag)
+                .build();
             projectTags.add(projectTag);
             savedTags.add(tag);
         }
@@ -356,4 +363,38 @@ public class TagServiceImpl implements TagService {
 
         return savedTags;
     }
+
+    private void upsertTagsToEs(List<Tag> tags) {
+        if (tags == null || tags.isEmpty()) {
+            return;
+        }
+
+        List<TagDocument> docs = new ArrayList<>(tags.size());
+
+        for (Tag t : tags) {
+            String id = t.getUuid().toString();
+
+            // ZSET 전체 카운트에서 점수 가져오기 (없으면 0)
+            Double score = null;
+            try {
+                score = redisTemplate.opsForZSet().score(ZSET_KEY_ALL, id);
+            } catch (DataAccessException e) {
+                log.error("[Tag ES] Redis score 조회 실패: {}", id, e);
+            }
+            int projectCount = (score == null) ? 0 : score.intValue();
+
+            TagDocument doc = TagDocumentMapper.toDocument(t, projectCount);
+
+            docs.add(doc);
+        }
+
+        try {
+            tagSearchRepository.saveAll(docs); // 필요시 BulkOperations로 교체 가능
+            log.info("[Tag ES] {}건 업서트 완료", docs.size());
+        } catch (Exception e) {
+            log.error("[Tag ES] saveAll 실패: {}건, 예: {}", docs.size(), e.getMessage(), e);
+            // 필요 시 재시도 등
+        }
+    }
+
 }
