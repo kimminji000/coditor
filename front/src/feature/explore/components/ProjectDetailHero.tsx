@@ -34,41 +34,41 @@ export const ProjectDetailHero: React.FC<ProjectDetailHeroProps> = ({
   return (
     <section
       aria-labelledby="project-hero-heading"
-      className="relative overflow-hidden rounded-3xl border border-white/20 bg-white/10 p-10 backdrop-blur-2xl shadow-2xl shadow-blue-500/20"
+      className="relative overflow-hidden rounded-3xl border border-gray-200 dark:border-border-dark bg-white dark:bg-background-dark-card p-10 shadow-xl"
     >
       <div
-        className="absolute inset-0 bg-gradient-to-br from-blue-500/20 via-transparent to-indigo-500/20 opacity-80"
+        className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-primary-100/40 to-secondary-100/30 dark:from-primary-900/20 dark:to-secondary-900/15 rounded-full blur-3xl"
         aria-hidden="true"
       />
 
       <div className="relative z-10 flex flex-col gap-10">
         <header className="space-y-6">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-white/80">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-3 py-1.5">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-primary-500 to-primary-600 text-white px-3 py-1.5 shadow-md">
               <FaGraduationCap className="h-4 w-4" aria-hidden="true" />
               {project.cohort}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-3 py-1.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-secondary-500 to-secondary-600 text-white px-3 py-1.5 shadow-md">
               <FaLayerGroup className="h-4 w-4" aria-hidden="true" />
               {project.track}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-3 py-1.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 dark:bg-background-dark-elevated text-gray-700 dark:text-text-dark-secondary px-3 py-1.5 border border-gray-200 dark:border-border-dark">
               <FaEye className="h-4 w-4" aria-hidden="true" />
               {project.views.toLocaleString()} views
             </span>
           </div>
 
           <div className="space-y-3">
-            <p className="text-xs font-medium uppercase tracking-[0.4em] text-white/60">
+            <p className="text-xs font-semibold uppercase tracking-[0.4em] text-gray-500 dark:text-text-dark-tertiary">
               Project Detail
             </p>
             <h1
               id="project-hero-heading"
-              className="text-3xl font-bold tracking-tight text-white sm:text-4xl"
+              className="text-3xl font-bold tracking-tight text-gray-900 dark:text-text-dark-primary sm:text-4xl"
             >
               {project.title}
             </h1>
-            <p className="max-w-3xl text-base leading-relaxed text-white/80 sm:text-lg">
+            <p className="max-w-3xl text-base leading-relaxed text-gray-700 dark:text-text-dark-secondary sm:text-lg font-medium">
               {project.summary}
             </p>
           </div>
@@ -79,7 +79,7 @@ export const ProjectDetailHero: React.FC<ProjectDetailHeroProps> = ({
             {visibleTags.map((tag) => (
               <span
                 key={tag}
-                className="inline-flex items-center rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-xs font-semibold text-white"
+                className="inline-flex items-center rounded-full bg-accent-50 dark:bg-accent-900/20 text-accent-700 dark:text-accent-400 px-3 py-1.5 text-xs font-semibold border border-accent-100 dark:border-accent-800"
               >
                 #{tag}
               </span>
@@ -88,7 +88,7 @@ export const ProjectDetailHero: React.FC<ProjectDetailHeroProps> = ({
               <button
                 type="button"
                 onClick={onToggleTags}
-                className="inline-flex items-center rounded-full border border-white/30 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/80 transition-all duration-300 hover:bg-white/20 hover:text-white focus:outline-none focus:ring-2 focus:ring-blue-300/70"
+                className="inline-flex items-center rounded-full border border-gray-300 dark:border-border-dark bg-white dark:bg-background-dark-elevated px-3 py-1.5 text-xs font-semibold text-gray-700 dark:text-text-dark-secondary transition-all duration-300 hover:bg-gray-50 dark:hover:bg-background-dark-card focus:outline-none focus:ring-2 focus:ring-primary-400"
                 aria-label={`${project.title} 태그 ${remainingTagCount}개 더 보기`}
               >
                 +{remainingTagCount} 더보기
@@ -98,7 +98,7 @@ export const ProjectDetailHero: React.FC<ProjectDetailHeroProps> = ({
               <button
                 type="button"
                 onClick={onToggleTags}
-                className="inline-flex items-center rounded-full border border-white/30 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/80 transition-all duration-300 hover:bg-white/20 hover:text-white focus:outline-none focus:ring-2 focus:ring-blue-300/70"
+                className="inline-flex items-center rounded-full border border-gray-300 dark:border-border-dark bg-white dark:bg-background-dark-elevated px-3 py-1.5 text-xs font-semibold text-gray-700 dark:text-text-dark-secondary transition-all duration-300 hover:bg-gray-50 dark:hover:bg-background-dark-card focus:outline-none focus:ring-2 focus:ring-primary-400"
               >
                 접기
               </button>
@@ -106,10 +106,10 @@ export const ProjectDetailHero: React.FC<ProjectDetailHeroProps> = ({
           </div>
 
           {(gitLabLink || presentationLink) && (
-            <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-white/80">
+            <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
               {gitLabLink && (
                 <a
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 transition-colors duration-300 hover:bg-white/20 hover:text-white focus:outline-none focus:ring-2 focus:ring-blue-300/70"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-gray-300 dark:border-border-dark bg-white dark:bg-background-dark-elevated px-3 py-1.5 text-gray-700 dark:text-text-dark-secondary transition-colors duration-300 hover:bg-gray-50 dark:hover:bg-background-dark-card focus:outline-none focus:ring-2 focus:ring-primary-400"
                   href={gitLabLink.url}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -121,7 +121,7 @@ export const ProjectDetailHero: React.FC<ProjectDetailHeroProps> = ({
               )}
               {presentationLink && (
                 <a
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 transition-colors duration-300 hover:bg-white/20 hover:text-white focus:outline-none focus:ring-2 focus:ring-blue-300/70"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-gray-300 dark:border-border-dark bg-white dark:bg-background-dark-elevated px-3 py-1.5 text-gray-700 dark:text-text-dark-secondary transition-colors duration-300 hover:bg-gray-50 dark:hover:bg-background-dark-card focus:outline-none focus:ring-2 focus:ring-primary-400"
                   href={presentationLink.url}
                   target="_blank"
                   rel="noopener noreferrer"

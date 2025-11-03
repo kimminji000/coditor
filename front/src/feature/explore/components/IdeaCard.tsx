@@ -31,33 +31,33 @@ export const IdeaCard: React.FC<IdeaCardProps> = ({ item }) => {
 
   return (
     <article
-      className="group bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl p-6 transition-all duration-500 hover:bg-white/20 hover:border-white/40 hover:-translate-y-2 hover:shadow-2xl hover:shadow-blue-500/20 flex flex-col h-full relative overflow-hidden"
+      className="group bg-white dark:bg-background-dark-card rounded-2xl p-6 transition-all duration-500 border border-gray-200 dark:border-border-dark shadow-md hover:shadow-xl hover:-translate-y-2 hover:border-primary-300 dark:hover:border-primary-600 flex flex-col h-full relative overflow-hidden cursor-pointer"
       aria-label={item.title}
       role="button"
       tabIndex={0}
       onClick={onNavigateDetail}
       onKeyDown={onKeyNavigateDetail}
     >
-      {/* Background Gradient Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-indigo-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl"></div>
+      {/* Subtle Background Accent */}
+      <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-primary-100/40 to-secondary-100/30 dark:from-primary-900/20 dark:to-secondary-900/15 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
 
       {/* Content */}
       <div className="relative z-10">
         {/* Meta Info - Top */}
         <div className="flex items-center justify-between text-xs mb-4">
           <div className="flex items-center gap-2">
-            {/* 왼쪽 상단: 기수 → 트랙 순서 */}
-            <span className="px-3 py-1.5 bg-gradient-to-r from-blue-500/20 to-indigo-500/20 backdrop-blur-sm text-white rounded-full font-medium border border-white/30">
+            {/* 왼쪽 상단: 기수 → 트랙 - 쨍한 색상 */}
+            <span className="px-3 py-1.5 bg-gradient-to-r from-primary-500 to-primary-600 text-white rounded-full font-bold shadow-md">
               {item.cohort}
             </span>
-            <span className="px-3 py-1.5 bg-white/10 backdrop-blur-sm text-white/80 rounded-full font-medium border border-white/20">
+            <span className="px-3 py-1.5 bg-gradient-to-r from-secondary-500 to-secondary-600 text-white rounded-full font-bold shadow-md">
               {item.track}
             </span>
           </div>
           <div className="flex items-center gap-2">
             {/* 오른쪽 상단: 조회수 + 별 토글 */}
             <div
-              className="flex items-center gap-1 text-white/60"
+              className="flex items-center gap-1 text-text-light-tertiary dark:text-text-dark-tertiary"
               aria-label={`조회수 ${item.views}`}
             >
               <span className="text-[11px] font-medium">{item.views}</span>
@@ -67,7 +67,7 @@ export const IdeaCard: React.FC<IdeaCardProps> = ({ item }) => {
               onClick={onToggleStar}
               aria-pressed={starred}
               aria-label={starred ? '즐겨찾기 해제' : '즐겨찾기 추가'}
-              className="p-2 rounded-full transition-all duration-300 hover:bg-white/10 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-yellow-400/50"
+              className="p-2 rounded-full transition-all duration-300 hover:bg-yellow-100 dark:hover:bg-yellow-900/20 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-yellow-400/50"
             >
               {starred ? (
                 <FaStar
@@ -76,7 +76,7 @@ export const IdeaCard: React.FC<IdeaCardProps> = ({ item }) => {
                 />
               ) : (
                 <FaRegStar
-                  className="w-5 h-5 text-white/40 hover:text-yellow-400 transition-colors duration-300"
+                  className="w-5 h-5 text-text-light-tertiary dark:text-text-dark-tertiary hover:text-yellow-400 transition-colors duration-300"
                   aria-hidden="true"
                 />
               )}
@@ -85,44 +85,44 @@ export const IdeaCard: React.FC<IdeaCardProps> = ({ item }) => {
         </div>
 
         {/* Title - Prominent */}
-        <h3 className="text-xl font-bold text-white line-clamp-2 mb-3 tracking-tight group-hover:text-white transition-colors duration-300">
+        <h3 className="text-xl font-bold text-gray-900 dark:text-text-dark-primary line-clamp-2 mb-3 tracking-tight group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors duration-300">
           {item.title}
         </h3>
 
         {/* Description - Body */}
-        <p className="text-sm text-white/80 line-clamp-3 mb-4 leading-relaxed">
+        <p className="text-sm text-gray-700 dark:text-text-dark-secondary line-clamp-3 mb-4 leading-relaxed font-medium">
           {item.summary}
         </p>
 
-        {/* Topics */}
+        {/* Topics - 기술스택 (연한 파란색) */}
         <div className="flex flex-wrap gap-2 mb-4">
           {item.topics.slice(0, 3).map((topic) => (
             <span
               key={topic}
-              className="px-3 py-1.5 text-xs font-medium bg-white/10 backdrop-blur-sm text-white/90 rounded-full border border-white/20"
+              className="px-3 py-1.5 text-xs font-medium bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-400 rounded-full border border-primary-100 dark:border-primary-800"
             >
               {topic}
             </span>
           ))}
           {item.topics.length > 3 && (
-            <span className="px-3 py-1.5 text-xs font-medium text-white/60">
+            <span className="px-3 py-1.5 text-xs font-medium text-gray-500 dark:text-text-dark-tertiary bg-gray-50 dark:bg-background-dark-elevated rounded-full border border-gray-100 dark:border-border-dark">
               +{item.topics.length - 3}
             </span>
           )}
         </div>
 
-        {/* Tags */}
+        {/* Tags - 기능/특징 (연한 연두색) */}
         <div className="flex flex-wrap gap-2">
           {item.tags.slice(0, 3).map((tag) => (
             <span
               key={tag}
-              className="px-3 py-1.5 text-xs font-medium bg-gradient-to-r from-cyan-500/20 to-blue-500/20 backdrop-blur-sm text-white rounded-full border border-white/30"
+              className="px-3 py-1.5 text-xs font-medium bg-accent-50 dark:bg-accent-900/20 text-accent-700 dark:text-accent-400 rounded-full border border-accent-100 dark:border-accent-800"
             >
               {tag}
             </span>
           ))}
           {item.tags.length > 3 && (
-            <span className="px-3 py-1.5 text-xs font-medium text-white/60">
+            <span className="px-3 py-1.5 text-xs font-medium text-gray-500 dark:text-text-dark-tertiary bg-gray-50 dark:bg-background-dark-elevated rounded-full border border-gray-100 dark:border-border-dark">
               +{item.tags.length - 3}
             </span>
           )}

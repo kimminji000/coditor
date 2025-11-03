@@ -10,29 +10,29 @@ export const ProjectDescriptionSection: React.FC<
 > = ({ description, background }) => {
   return (
     <section className="grid gap-6 md:grid-cols-2">
-      <article className="relative overflow-hidden rounded-2xl border border-white/15 bg-white/8 p-6 shadow-lg shadow-blue-500/15 backdrop-blur-xl">
+      <article className="relative overflow-hidden rounded-2xl border border-gray-200 dark:border-border-dark bg-white dark:bg-background-dark-card p-6 shadow-md">
         <div
-          className="absolute inset-0 bg-gradient-to-br from-blue-400/10 via-transparent to-indigo-500/10"
+          className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-primary-100/30 to-secondary-100/20 dark:from-primary-900/15 dark:to-secondary-900/10 rounded-full blur-3xl"
           aria-hidden="true"
         />
         <div className="relative z-10 space-y-4">
-          <h2 className="text-xl font-semibold tracking-tight text-white/90">
+          <h2 className="text-xl font-bold tracking-tight text-gray-900 dark:text-text-dark-primary">
             프로젝트 상세 설명
           </h2>
-          <p className="text-sm leading-relaxed text-white/75">{description}</p>
+          <p className="text-sm leading-relaxed text-gray-700 dark:text-text-dark-secondary font-medium">{description}</p>
         </div>
       </article>
 
-      <article className="relative overflow-hidden rounded-2xl border border-white/15 bg-white/8 p-6 shadow-lg shadow-indigo-500/15 backdrop-blur-xl">
+      <article className="relative overflow-hidden rounded-2xl border border-gray-200 dark:border-border-dark bg-white dark:bg-background-dark-card p-6 shadow-md">
         <div
-          className="absolute inset-0 bg-gradient-to-br from-indigo-400/10 via-transparent to-blue-500/10"
+          className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-accent-100/30 to-accent-100/20 dark:from-accent-900/15 dark:to-accent-900/10 rounded-full blur-3xl"
           aria-hidden="true"
         />
         <div className="relative z-10 space-y-4">
-          <h2 className="text-xl font-semibold tracking-tight text-white/90">
+          <h2 className="text-xl font-bold tracking-tight text-gray-900 dark:text-text-dark-primary">
             기획 배경
           </h2>
-          <p className="text-sm leading-relaxed text-white/75">{background}</p>
+          <p className="text-sm leading-relaxed text-gray-700 dark:text-text-dark-secondary font-medium">{background}</p>
         </div>
       </article>
     </section>
