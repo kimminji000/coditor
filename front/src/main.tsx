@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 
 import { App } from '@/App'
+import { AIFeedbackPage } from '@/feature/ai-feedback/pages/AIFeedbackPage'
+import { FeedbackDetailPage } from '@/feature/ai-feedback/pages/FeedbackDetailPage'
 import { ExplorePage } from '@/feature/explore/pages/ExplorePage'
 import { ProjectDetailPage } from '@/feature/explore/pages/ProjectDetailPage'
 import { ProfilePage } from '@/feature/profile/pages/ProfilePage'
@@ -37,6 +39,14 @@ const router = createBrowserRouter([
       {
         path: 'tags/:tagId',
         element: <TagDetailPage />,
+      },
+      {
+        path: 'ai-feedback',
+        element: <AIFeedbackPage />,
+      },
+      {
+        path: 'ai-feedback/:feedbackId',
+        element: <FeedbackDetailPage />,
       },
       {
         path: 'profile',
