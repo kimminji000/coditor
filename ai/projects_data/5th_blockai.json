@@ -1,0 +1,87 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "BlockAi",
+  "ordinal_num": "5",
+  "summary": "생체인식을 활용한 본인 인증 솔루션",
+  "description": "BlockAi는 블록체인과 AI 기술을 결합한 탈중앙화 신원인증 플랫폼입니다. 사용자의 얼굴과 음성 생체정보를 RSA 알고리즘으로 암호화하여 이더리움 블록체인에 안전하게 저장하고, AI 기반 생체인식 기술로 본인 여부를 검증합니다. 기존의 복잡한 공인인증서나 개인정보 유출 위험이 있는 간편인증을 대체하여, 안전하고 편리한 DID(Decentralized Identity) 기반 신원인증 서비스를 제공합니다. 키오스크 등 다양한 환경에서 전화번호와 생체정보만으로 간편하게 본인인증이 가능합니다.",
+  "planning_background": "기존 본인인증 방식은 공인인증서의 복잡한 절차와 관리의 어려움, 간편인증의 개인정보 중앙 집중화로 인한 대규모 유출 위험이라는 문제를 가지고 있었습니다. 특히 키오스크나 무인 매장 등에서는 신분증 없이 성인인증이 어려워 불편함이 컸습니다. 이에 블록체인의 탈중앙화 특성과 AI의 정확한 생체인식 기술을 결합하여, 개인정보를 안전하게 보호하면서도 편리하게 본인인증을 할 수 있는 새로운 방식의 디지털 신원인증 시스템을 개발하게 되었습니다.",
+  "project_features": [
+    {
+      "name": "DID 신원증명 발급",
+      "description": "사용자의 얼굴과 음성을 등록하여 블록체인 기반 디지털 신원증명을 발급받습니다. 카메라로 얼굴을 촬영하고 마이크로 음성을 녹음한 후, 생체정보를 RSA로 암호화하여 이더리움 블록체인에 영구 저장합니다.",
+      "tech": ["Web3j", "RSA", "Ethereum", "AWS S3", "AWS Rekognition"],
+      "tech_description": "Web3j로 이더리움 스마트 컨트랙트와 통신하고, RSA 1024bit로 생체데이터를 암호화합니다. AWS S3에 원본 생체데이터를 저장하고 블록체인에는 암호화된 참조값을 기록합니다."
+    },
+    {
+      "name": "AI 기반 생체인증",
+      "description": "등록된 DID와 실시간으로 입력받은 생체정보를 AI로 비교하여 본인 여부를 확인합니다. 얼굴인식과 음성인식을 동시에 수행하여 정확도를 높이고, 일치율이 기준치 이상일 때만 인증을 승인합니다.",
+      "tech": ["AWS Rekognition", "TensorFlow.js", "Blazeface", "Musicg"],
+      "tech_description": "AWS Rekognition API로 얼굴 유사도를 측정하고, Musicg 라이브러리로 음성 지문을 비교합니다. TensorFlow.js와 Blazeface로 브라우저에서 실시간 얼굴 감지를 수행합니다."
+    },
+    {
+      "name": "키오스크 결제 연동",
+      "description": "무인 키오스크에서 주류 구매 등 성인인증이 필요한 결제 시, 전화번호 입력 후 얼굴과 음성으로 간편하게 본인인증을 수행할 수 있습니다. 인증 성공 시 자동으로 결제 화면으로 전환됩니다.",
+      "tech": [],
+      "tech_description": ""
+    },
+    {
+      "name": "인증 이력 관리",
+      "description": "사용자가 언제 어디서 본인인증을 수행했는지 이력을 조회할 수 있습니다. 인증 요청 기관명과 인증 시간이 기록되어 부정 사용을 방지하고 투명성을 제공합니다.",
+      "tech": [],
+      "tech_description": ""
+    }
+  ],
+  "character": ["블록체인 기반 탈중앙화 신원인증", "얼굴+음성 다중 생체인증", "RSA 암호화로 생체정보 보호", "키오스크 무인결제 연동", "1년 유효기간의 DID 자동 만료"],
+  "award": true,
+  "git_link": "https://lab.ssafy.com/ssafy_opensource/5th_blockai.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108364",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108374",
+  "target": "성인",
+  "limitation": "현재 시스템은 AWS Rekognition과 S3에 의존하여 완전한 탈중앙화를 달성하지 못했습니다. 음성인식의 정확도가 얼굴인식에 비해 낮아 실제로는 음성 유사도 기준을 0%로 설정하여 사실상 얼굴인증만으로 동작합니다. 블록체인 트랜잭션 처리 시간이 길어 DID 발급에 시간이 소요되며, 이더리움 가스비가 발생합니다. 또한 생체정보 변화(노화, 성형 등)에 대한 대응책이 부족하고, DID 재발급 시 기존 데이터와의 연계가 미흡합니다.",
+  "extensibility": "단기적으로는 홍채, 지문 등 추가 생체인증 방식을 도입하여 보안성을 강화할 수 있습니다. IPFS 등 분산 스토리지를 활용하여 AWS 의존성을 제거하고 완전한 탈중앙화를 구현할 수 있습니다. 중장기적으로는 정부 신분증과 연동하여 공식 DID 플랫폼으로 발전시키고, 은행, 병원, 관공서 등 다양한 기관과 연동하여 범용 신원인증 서비스로 확장 가능합니다. 영지식 증명 기술을 도입하여 신원 정보를 노출하지 않고도 특정 조건(성인 여부 등)만 증명하는 선택적 정보공개 기능도 추가할 수 있습니다.",
+  "tags": {
+    "domain": ["블록체인", "AI", "보안"],
+    "feature": ["생체인증", "얼굴인식", "음성인식", "DID발급", "본인인증", "키오스크결제", "SMS인증", "인증이력조회", "암호화", "스마트컨트랙트"],
+    "tech": {
+      "FE": ["Vue", "Vue Router", "Vuex", "Vuex-persistedstate", "TensorFlow.js", "Blazeface", "Sass"],
+      "BE": ["Spring Boot", "Spring Security", "JPA", "Lombok", "JWT", "Swagger"],
+      "DB": ["MySQL", "H2"],
+      "AI_ML": ["TensorFlow.js", "Blazeface", "Musicg"],
+      "Mobile": [],
+      "Infra_DevOps": ["Docker", "Nginx", "AWS S3", "AWS Rekognition", "AWS SDK"],
+      "IoT_Hardware": [],
+      "Tool": ["GitLab"],
+      "Etc": ["Web3j", "Ethereum", "Solidity", "RSA", "UUID", "Naver Cloud Platform SENS"]
+    }
+  },
+  "_분석_메타": {
+    "파일수": 99,
+    "총코드라인수": 6871,
+    "실제읽은파일수": 26,
+    "읽은파일목록": [
+      "README.md",
+      "backend/build.gradle",
+      "backend/src/main/java/com/a506/blockai/api/controller/UserController.java",
+      "backend/src/main/java/com/a506/blockai/api/controller/IssueController.java",
+      "backend/src/main/java/com/a506/blockai/api/controller/CertificationController.java",
+      "backend/src/main/java/com/a506/blockai/api/controller/AiController.java",
+      "backend/src/main/java/com/a506/blockai/api/service/DIDIssueService.java",
+      "backend/src/main/java/com/a506/blockai/api/service/AiService.java",
+      "backend/src/main/java/com/a506/blockai/api/service/EthereumService.java",
+      "backend/src/main/java/com/a506/blockai/api/service/CertificationService.java",
+      "backend/src/main/java/com/a506/blockai/api/service/UserService.java",
+      "backend/src/main/java/com/a506/blockai/api/service/RSAService.java",
+      "backend/src/main/java/com/a506/blockai/api/service/VoiceService.java",
+      "backend/src/main/java/com/a506/blockai/api/service/SmsService.java",
+      "backend/src/main/java/com/a506/blockai/db/entity/User.java",
+      "frontend/package.json",
+      "frontend/src/router/index.js",
+      "frontend/src/views/Issue.vue",
+      "frontend/src/views/KioskHome.vue",
+      "frontend/src/store/index.js",
+      "frontend/src/store/modules/users.js",
+      "frontend/src/components/Certification.vue",
+      "smart-contract/Blockai.sol"
+    ]
+  }
+}
