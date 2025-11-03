@@ -1,5 +1,11 @@
 package com.e102.ssarchive.tag.service;
 
+import com.e102.ssarchive.project.dto.request.ProjectTagsRequest;
+import com.e102.ssarchive.project.entity.Project;
+import com.e102.ssarchive.project.entity.ProjectTag;
+import com.e102.ssarchive.project.repository.ProjectRepository;
+import com.e102.ssarchive.project.repository.ProjectTagRepository;
+import com.e102.ssarchive.common.client.AiServerClient;
 import com.e102.ssarchive.common.exception.BusinessException;
 import com.e102.ssarchive.common.exception.ErrorCode;
 import com.e102.ssarchive.tag.dto.response.RelatedTagResponse;
@@ -9,11 +15,13 @@ import com.e102.ssarchive.tag.dto.response.TagSummaryResponse;
 import com.e102.ssarchive.tag.dto.response.UsageTrendResponse;
 import com.e102.ssarchive.tag.entity.Tag;
 import com.e102.ssarchive.tag.entity.TagType;
+import com.e102.ssarchive.tag.repository.TagCacheRepository;
 import com.e102.ssarchive.tag.repository.TagRepository;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -36,7 +44,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class TagServiceImpl implements TagService {
 
     private final StringRedisTemplate redisTemplate;
-    private final TagRepository tagRepository; // Cache Miss 대비 RDB 조회용
+    private final TagRepository tagRepository;
+    private final TagCacheRepository tagCacheRepository;
+    private final ProjectRepository projectRepository;
+    private final ProjectTagRepository projectTagRepository;
+    private final AiServerClient aiServerClient;
 
     private static final String ZSET_KEY_ALL = "tag:project:count";
     private static final String ZSET_KEY_PREFIX = "tag:project:count:";
@@ -210,5 +222,138 @@ public class TagServiceImpl implements TagService {
         } catch (DataAccessException e) {
             log.error("[Cache Repopulate] Redis 적재 실패: {}", tag.getUuid(), e);
         }
+    }
+
+    /**
+     * 프로젝트 태그를 처리합니다. (비동기 이벤트에서 호출)
+     * - 태그가 DB에 없으면: AI 서버에 설명 요청 → tags 테이블 insert → project_tags 테이블 insert
+     * - 태그가 DB에 있으면: project_tags 테이블 insert만
+     * - Redis 태그 카운트 업데이트
+     *
+     * @param projectId 프로젝트 UUID
+     * @param tags 태그 정보 (domain, feature, tech)
+     */
+    @Override
+    public void processProjectTags(UUID projectId, ProjectTagsRequest tags) {
+        log.info("[Tag Processing] 프로젝트 태그 처리 시작: projectId={}", projectId);
+
+        // 모든 태그 이름 추출
+        Map<String, TagType> allTagNamesWithType = extractAllTagNamesWithType(tags);
+
+        // DB에서 기존 태그 조회
+        List<Tag> existingTags = tagRepository.findByNameIn(allTagNamesWithType.keySet());
+        Set<String> existingTagNames = existingTags.stream()
+                .map(Tag::getName)
+                .collect(Collectors.toSet());
+
+        // 신규 태그 이름 추출 (차집합 연산)
+        Set<String> newTagNames = new HashSet<>(allTagNamesWithType.keySet());
+        newTagNames.removeAll(existingTagNames);
+
+        // 신규 태그만 AI 서버 호출
+        Map<String, String> newTagDescriptions = aiServerClient.getTagDescriptions(newTagNames);
+
+        // 트랜잭션 내에서 DB만 처리
+        List<Tag> savedTags = saveTagsWithTransaction(projectId, allTagNamesWithType, existingTags, newTagDescriptions);
+
+        // 트랜잭션 밖에서 Redis 업데이트
+        tagCacheRepository.incrementTagCounts(savedTags);
+
+        log.info("[Tag Processing] 프로젝트 태그 처리 완료: projectId={}", projectId);
+    }
+
+    /**
+     * 모든 태그 이름과 타입 추출
+     */
+    private Map<String, TagType> extractAllTagNamesWithType(ProjectTagsRequest tags) {
+        Map<String, TagType> allTags = new HashMap<>();
+
+        // Domain 태그
+        if (tags.getDomain() != null) {
+            for (String tagName : tags.getDomain()) {
+                allTags.put(tagName, TagType.DOMAIN);
+            }
+        }
+
+        // Feature 태그
+        if (tags.getFeature() != null) {
+            for (String tagName : tags.getFeature()) {
+                allTags.put(tagName, TagType.FEATURE);
+            }
+        }
+
+        // Tech 태그
+        if (tags.getTech() != null) {
+            for (List<String> techTags : tags.getTech().values()) {
+                if (techTags != null) {
+                    for (String tagName : techTags) {
+                        allTags.put(tagName, TagType.TECH);
+                    }
+                }
+            }
+        }
+
+        return allTags;
+    }
+
+    @Transactional
+    private List<Tag> saveTagsWithTransaction(UUID projectId, Map<String, TagType> allTagNamesWithType,
+                                               List<Tag> existingTags, Map<String, String> newTagDescriptions) {
+        // 프로젝트 조회
+        Project project = projectRepository.findById(projectId)
+                .orElseThrow(() -> new IllegalArgumentException("프로젝트를 찾을 수 없습니다: " + projectId));
+
+        // 기존 태그를 Map으로 변환
+        Map<String, Tag> existingTagMap = existingTags.stream()
+                .collect(Collectors.toMap(Tag::getName, tag -> tag));
+
+        // 신규 태그 목록 생성 (DB에 없는 것만)
+        List<Tag> newTags = new ArrayList<>();
+        for (Map.Entry<String, TagType> entry : allTagNamesWithType.entrySet()) {
+            String tagName = entry.getKey();
+            TagType tagType = entry.getValue();
+
+            if (!existingTagMap.containsKey(tagName)) {
+                String description = newTagDescriptions.get(tagName);
+                Tag newTag = Tag.builder()
+                        .tagType(tagType)
+                        .name(tagName)
+                        .description(description)
+                        .build();
+                newTags.add(newTag);
+            }
+        }
+
+        // 신규 태그 일괄 저장
+        if (!newTags.isEmpty()) {
+            newTags = tagRepository.saveAll(newTags);
+            log.info("[Tag Processing] 신규 태그 일괄 저장 완료: {}개", newTags.size());
+
+            // 신규 태그도 Map에 추가
+            for (Tag newTag : newTags) {
+                existingTagMap.put(newTag.getName(), newTag);
+            }
+        }
+
+        // 프로젝트-태그 매핑 일괄 저장
+        List<ProjectTag> projectTags = new ArrayList<>();
+        List<Tag> savedTags = new ArrayList<>();
+
+        for (String tagName : allTagNamesWithType.keySet()) {
+            Tag tag = existingTagMap.get(tagName);
+
+            ProjectTag projectTag = ProjectTag.builder()
+                    .project(project)
+                    .tag(tag)
+                    .build();
+            projectTags.add(projectTag);
+            savedTags.add(tag);
+        }
+
+        // 매핑 일괄 저장 (DB Insert 1번)
+        projectTagRepository.saveAll(projectTags);
+        log.info("[Tag Processing] 프로젝트-태그 매핑 일괄 저장 완료: {}개", projectTags.size());
+
+        return savedTags;
     }
 }

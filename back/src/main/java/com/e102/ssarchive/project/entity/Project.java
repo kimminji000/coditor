@@ -1,6 +1,8 @@
 package com.e102.ssarchive.project.entity;
 
 import com.e102.ssarchive.common.entity.BaseEntity;
+import com.e102.ssarchive.project.dto.common.Award;
+import com.e102.ssarchive.project.dto.common.Track;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -15,7 +17,7 @@ public class Project extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "track", nullable = false)
-    private TrackType track;
+    private Track track;
 
     @Column(name = "title", length = 40, nullable = false)
     private String title;
@@ -34,11 +36,12 @@ public class Project extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "award")
-    private AwardType award;
+    private Award award;
 
     @Column(name = "link", length = 255)
     private String link;
 
+    @Builder.Default
     @Column(name = "view_count", nullable = false)
     private Integer viewCount = 0;
 

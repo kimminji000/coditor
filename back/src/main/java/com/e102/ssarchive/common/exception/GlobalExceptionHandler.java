@@ -12,6 +12,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 
 @Slf4j
 @RestControllerAdvice
@@ -67,7 +68,25 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(errorResponse.status()).body(errorResponse);
     }
 
-    /* 5) 그밖의 모든 예외 */
+    /* 5) JSON 파싱 오류 */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    protected ResponseEntity<ErrorResponse> handleHttpMessageNotReadable(
+        HttpMessageNotReadableException e) {
+
+        // 원인이 BusinessException인지 확인
+        Throwable cause = e.getCause();
+        if (cause != null && cause.getCause() instanceof BusinessException) {
+            // @JsonCreator에서 던진 BusinessException을 그대로 처리
+            BusinessException businessException = (BusinessException) cause.getCause();
+            return handleBusinessException(businessException);
+        }
+
+        // 그 외의 JSON 파싱 오류는 BAD_REQUEST로 처리
+        BusinessException businessException = new BusinessException(ErrorCode.BAD_REQUEST);
+        return handleBusinessException(businessException);
+    }
+
+    /* 6) 그밖의 모든 예외 */
     @ExceptionHandler(Exception.class)
     protected ResponseEntity<ErrorResponse> handleException(Exception e) {
         ErrorResponse errorResponse = ErrorResponse.of(ErrorCode.INTERNAL_SERVER_ERROR);
