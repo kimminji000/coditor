@@ -16,10 +16,10 @@ public interface TagRepositoryCustom {
     List<UsageTrendResponse> findTagUsageTrend(UUID tagUuid);
 
     /**
-     * 특정 태그와 함께 사용된 '기술(TECH)' 태그 목록을 사용 횟수 순으로 조회합니다. (Top 5)
+     * 특정 태그와 함께 사용된 태그 목록을 사용 횟수 순으로 조회합니다. (Top 5)
      *
      * @param tagUuid 기준이 되는 태그의 UUID
-     * @return 연관 기술 태그 리스트 (최대 5개)
+     * @return 연관 태그 리스트 (최대 5개)
      */
-    List<RelatedTagResponse> findRelatedTechTags(UUID tagUuid);
+    List<RelatedTagResponse> findRelatedTags(UUID tagUuid); // ⭐️ 메서드 이름 수정
 }
