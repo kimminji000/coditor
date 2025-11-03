@@ -1,5 +1,6 @@
 package com.e102.ssarchive.project.entity;
 
+import com.e102.ssarchive.common.entity.BaseEntity;
 import com.e102.ssarchive.tag.entity.Tag;
 import jakarta.persistence.*;
 import lombok.*;
@@ -11,7 +12,7 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class ProjectFeatureTags {
+public class ProjectFeatureTags extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "tag_uuid", nullable = false)
     private Tag tag;
