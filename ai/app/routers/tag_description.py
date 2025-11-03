@@ -13,7 +13,7 @@ router = APIRouter(prefix="/tags", tags=["Tag Description"])
 DESCRIPTION_URL = f"{CLAUDE_URL}/messages"
 
 
-@router.post("/")
+@router.post("")
 def generate_tag_description(request: TagRequest):
     tag = request.tag
 
@@ -24,6 +24,7 @@ def generate_tag_description(request: TagRequest):
     1. 길이 제한: 띄어쓰기 포함하여 정확히 15자 이하
     2. 형식: 명사 또는 명사구로 종결
     3. 제약: '{tag}'라는 단어 자체는 사용 금지
+    4. 개발 기술, IT 관련 용어 및 도구 내에서 가장 적절한 의미로 해석
 
     검증 프로세스:
     - 작성한 설명의 모든 글자를 세어 확인

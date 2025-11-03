@@ -1,6 +1,6 @@
 #!/bin/bash
 # Blue-Green 배포 헬스체크 스크립트
-# 사용법: ./health-check.sh [blue|green] [dev|prod]
+# 사용법: ./health-check.sh [blue|green] [dev|prod] [BE|FE|ALL]
 
 set -e
 
@@ -13,6 +13,7 @@ NC='\033[0m' # No Color
 # 환경 변수
 TARGET_ENV=$1
 DEPLOY_ENV=${2:-dev}  # 기본값은 dev
+CHECK_TYPE=${3:-ALL}  # 기본값은 ALL (BE/FE/ALL)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
@@ -28,11 +29,14 @@ fi
 
 # 사용법 출력
 usage() {
-    echo "Usage: $0 [blue|green] [dev|prod]"
+    echo "Usage: $0 [blue|green] [dev|prod] [BE|FE|ALL]"
     echo "  blue   - Check Blue environment health"
     echo "  green  - Check Green environment health"
     echo "  dev    - Development environment (default)"
     echo "  prod   - Production environment"
+    echo "  BE     - Check Backend only (Spring Boot + FastAPI)"
+    echo "  FE     - Check Frontend only (React)"
+    echo "  ALL    - Check all services (default)"
     echo "  (no arg) - Check currently active environment"
     exit 1
 }
@@ -43,8 +47,16 @@ if [ "$TARGET_ENV" != "blue" ] && [ "$TARGET_ENV" != "green" ]; then
     usage
 fi
 
+# 체크 타입 검증
+CHECK_TYPE=$(echo "$CHECK_TYPE" | tr '[:lower:]' '[:upper:]')  # 대문자로 변환
+if [ "$CHECK_TYPE" != "BE" ] && [ "$CHECK_TYPE" != "FE" ] && [ "$CHECK_TYPE" != "ALL" ]; then
+    echo -e "${RED}Error: Invalid check type. Must be 'BE', 'FE', or 'ALL'${NC}"
+    usage
+fi
+
 echo -e "${YELLOW}========================================${NC}"
 echo -e "${YELLOW}Health Check for ${TARGET_ENV} environment (${DEPLOY_ENV})${NC}"
+echo -e "${YELLOW}Check Type: ${CHECK_TYPE}${NC}"
 echo -e "${YELLOW}========================================${NC}"
 echo ""
 
@@ -102,65 +114,78 @@ check_service() {
 }
 
 # 1. Spring Boot 헬스체크 (최대 12회 재시도, 약 2분)
-SPRING_CONTAINER="spring-boot-${TARGET_ENV}${CONTAINER_SUFFIX}"
-check_service "Spring Boot" "$SPRING_CONTAINER" \
-    "docker exec $SPRING_CONTAINER wget --quiet --tries=1 --spider http://localhost:8080/actuator/health" \
-    12
+if [ "$CHECK_TYPE" = "BE" ] || [ "$CHECK_TYPE" = "ALL" ]; then
+    SPRING_CONTAINER="spring-boot-${TARGET_ENV}${CONTAINER_SUFFIX}"
+    check_service "Spring Boot" "$SPRING_CONTAINER" \
+        "docker exec $SPRING_CONTAINER wget --quiet --tries=1 --spider http://localhost:8080/actuator/health" \
+        12
 
-# 추가 정보 출력 (Spring Boot)
-if docker ps --format '{{.Names}}' | grep -q "^${SPRING_CONTAINER}$"; then
-    # 상세 헬스 정보 (실패해도 계속 진행)
-    SPRING_HEALTH=$(docker exec "$SPRING_CONTAINER" wget -qO- http://localhost:8080/actuator/health 2>/dev/null || echo "")
-    if [ -n "$SPRING_HEALTH" ]; then
-        echo "  Details: $SPRING_HEALTH"
+    # 추가 정보 출력 (Spring Boot)
+    if docker ps --format '{{.Names}}' | grep -q "^${SPRING_CONTAINER}$"; then
+        # 상세 헬스 정보 (실패해도 계속 진행)
+        SPRING_HEALTH=$(docker exec "$SPRING_CONTAINER" wget -qO- http://localhost:8080/actuator/health 2>/dev/null || echo "")
+        if [ -n "$SPRING_HEALTH" ]; then
+            echo "  Details: $SPRING_HEALTH"
+        fi
     fi
-fi
 
-echo ""
+    echo ""
+fi
 
 # 2. FastAPI 헬스체크 (최대 6회 재시도, 약 1분)
-FASTAPI_CONTAINER="fastapi-${TARGET_ENV}${CONTAINER_SUFFIX}"
-check_service "FastAPI" "$FASTAPI_CONTAINER" \
-    "docker exec $FASTAPI_CONTAINER curl -sf http://localhost:8000/health" \
-    6
+if [ "$CHECK_TYPE" = "BE" ] || [ "$CHECK_TYPE" = "ALL" ]; then
+    FASTAPI_CONTAINER="fastapi-${TARGET_ENV}${CONTAINER_SUFFIX}"
+    check_service "FastAPI" "$FASTAPI_CONTAINER" \
+        "docker exec $FASTAPI_CONTAINER curl -sf http://localhost:8000/health" \
+        6
 
-# 추가 정보 출력 (FastAPI)
-if docker ps --format '{{.Names}}' | grep -q "^${FASTAPI_CONTAINER}$"; then
-    FASTAPI_HEALTH=$(docker exec "$FASTAPI_CONTAINER" curl -s http://localhost:8000/health 2>/dev/null || echo "")
-    if [ -n "$FASTAPI_HEALTH" ]; then
-        echo "  Details: $FASTAPI_HEALTH"
+    # 추가 정보 출력 (FastAPI)
+    if docker ps --format '{{.Names}}' | grep -q "^${FASTAPI_CONTAINER}$"; then
+        FASTAPI_HEALTH=$(docker exec "$FASTAPI_CONTAINER" curl -s http://localhost:8000/health 2>/dev/null || echo "")
+        if [ -n "$FASTAPI_HEALTH" ]; then
+            echo "  Details: $FASTAPI_HEALTH"
+        fi
     fi
+
+    echo ""
 fi
 
-echo ""
-
 # 3. React 헬스체크 (최대 3회 재시도, 약 30초)
-REACT_CONTAINER="react-${TARGET_ENV}${CONTAINER_SUFFIX}"
-check_service "React Frontend" "$REACT_CONTAINER" \
-    "docker exec $REACT_CONTAINER wget --quiet --tries=1 --spider http://localhost:${REACT_PORT}" \
-    3
+if [ "$CHECK_TYPE" = "FE" ] || [ "$CHECK_TYPE" = "ALL" ]; then
+    REACT_CONTAINER="react-${TARGET_ENV}${CONTAINER_SUFFIX}"
+    check_service "React Frontend" "$REACT_CONTAINER" \
+        "docker exec $REACT_CONTAINER wget --quiet --tries=1 --spider http://localhost:${REACT_PORT}" \
+        3
 
-# React는 정적 파일이므로 상세 정보 없음
+    # React는 정적 파일이므로 상세 정보 없음
 
-echo ""
+    echo ""
+fi
 
 # 4. 추가 체크: 컨테이너 리소스 사용량
 echo -e "${YELLOW}Container Resource Usage:${NC}"
 echo ""
 
-if docker ps --format '{{.Names}}' | grep -q "^${SPRING_CONTAINER}$"; then
-    echo "Spring Boot:"
-    docker stats --no-stream --format "  CPU: {{.CPUPerc}}\tMemory: {{.MemUsage}}" "$SPRING_CONTAINER" 2>/dev/null || echo "  Unable to get stats"
+if [ "$CHECK_TYPE" = "BE" ] || [ "$CHECK_TYPE" = "ALL" ]; then
+    SPRING_CONTAINER="spring-boot-${TARGET_ENV}${CONTAINER_SUFFIX}"
+    if docker ps --format '{{.Names}}' | grep -q "^${SPRING_CONTAINER}$"; then
+        echo "Spring Boot:"
+        docker stats --no-stream --format "  CPU: {{.CPUPerc}}\tMemory: {{.MemUsage}}" "$SPRING_CONTAINER" 2>/dev/null || echo "  Unable to get stats"
+    fi
+
+    FASTAPI_CONTAINER="fastapi-${TARGET_ENV}${CONTAINER_SUFFIX}"
+    if docker ps --format '{{.Names}}' | grep -q "^${FASTAPI_CONTAINER}$"; then
+        echo "FastAPI:"
+        docker stats --no-stream --format "  CPU: {{.CPUPerc}}\tMemory: {{.MemUsage}}" "$FASTAPI_CONTAINER" 2>/dev/null || echo "  Unable to get stats"
+    fi
 fi
 
-if docker ps --format '{{.Names}}' | grep -q "^${FASTAPI_CONTAINER}$"; then
-    echo "FastAPI:"
-    docker stats --no-stream --format "  CPU: {{.CPUPerc}}\tMemory: {{.MemUsage}}" "$FASTAPI_CONTAINER" 2>/dev/null || echo "  Unable to get stats"
-fi
-
-if docker ps --format '{{.Names}}' | grep -q "^${REACT_CONTAINER}$"; then
-    echo "React:"
-    docker stats --no-stream --format "  CPU: {{.CPUPerc}}\tMemory: {{.MemUsage}}" "$REACT_CONTAINER" 2>/dev/null || echo "  Unable to get stats"
+if [ "$CHECK_TYPE" = "FE" ] || [ "$CHECK_TYPE" = "ALL" ]; then
+    REACT_CONTAINER="react-${TARGET_ENV}${CONTAINER_SUFFIX}"
+    if docker ps --format '{{.Names}}' | grep -q "^${REACT_CONTAINER}$"; then
+        echo "React:"
+        docker stats --no-stream --format "  CPU: {{.CPUPerc}}\tMemory: {{.MemUsage}}" "$REACT_CONTAINER" 2>/dev/null || echo "  Unable to get stats"
+    fi
 fi
 
 echo ""
@@ -169,21 +194,25 @@ echo ""
 echo -e "${YELLOW}Recent Error Logs:${NC}"
 echo ""
 
-if docker ps --format '{{.Names}}' | grep -q "^${SPRING_CONTAINER}$"; then
-    SPRING_ERRORS=$(docker logs "$SPRING_CONTAINER" --tail 50 2>&1 | grep -i "error\|exception\|failed" | tail -3 || echo "")
-    if [ -n "$SPRING_ERRORS" ]; then
-        echo "Spring Boot errors (last 3):"
-        echo "$SPRING_ERRORS"
-        echo ""
+if [ "$CHECK_TYPE" = "BE" ] || [ "$CHECK_TYPE" = "ALL" ]; then
+    SPRING_CONTAINER="spring-boot-${TARGET_ENV}${CONTAINER_SUFFIX}"
+    if docker ps --format '{{.Names}}' | grep -q "^${SPRING_CONTAINER}$"; then
+        SPRING_ERRORS=$(docker logs "$SPRING_CONTAINER" --tail 50 2>&1 | grep -i "error\|exception\|failed" | tail -3 || echo "")
+        if [ -n "$SPRING_ERRORS" ]; then
+            echo "Spring Boot errors (last 3):"
+            echo "$SPRING_ERRORS"
+            echo ""
+        fi
     fi
-fi
 
-if docker ps --format '{{.Names}}' | grep -q "^${FASTAPI_CONTAINER}$"; then
-    FASTAPI_ERRORS=$(docker logs "$FASTAPI_CONTAINER" --tail 50 2>&1 | grep -i "error\|exception\|failed" | tail -3 || echo "")
-    if [ -n "$FASTAPI_ERRORS" ]; then
-        echo "FastAPI errors (last 3):"
-        echo "$FASTAPI_ERRORS"
-        echo ""
+    FASTAPI_CONTAINER="fastapi-${TARGET_ENV}${CONTAINER_SUFFIX}"
+    if docker ps --format '{{.Names}}' | grep -q "^${FASTAPI_CONTAINER}$"; then
+        FASTAPI_ERRORS=$(docker logs "$FASTAPI_CONTAINER" --tail 50 2>&1 | grep -i "error\|exception\|failed" | tail -3 || echo "")
+        if [ -n "$FASTAPI_ERRORS" ]; then
+            echo "FastAPI errors (last 3):"
+            echo "$FASTAPI_ERRORS"
+            echo ""
+        fi
     fi
 fi
 
