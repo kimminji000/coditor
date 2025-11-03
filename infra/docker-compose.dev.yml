@@ -24,7 +24,7 @@ services:
   # ========================================
   nginx:
     build:
-      context: ${DOCKER_MOUNT_PATH:-.}/nginx
+      context: ./nginx
       dockerfile: Dockerfile
     container_name: nginx-dev
     restart: always
@@ -32,10 +32,10 @@ services:
       - "80:80"
       - "443:443"
     volumes:
-      - ${DOCKER_MOUNT_PATH:-.}/nginx/templates:/etc/nginx/templates:ro
-      - ${DOCKER_MOUNT_PATH:-.}/nginx/conf.d:/etc/nginx/conf.d:rw
-      - ${DOCKER_MOUNT_PATH:-.}/nginx/certs:/etc/letsencrypt:rw
-      - ${DOCKER_MOUNT_PATH:-.}/nginx/certs/www:/var/www/certbot:rw
+      - ./nginx/templates:/etc/nginx/templates:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:rw
+      - ./nginx/certs:/etc/letsencrypt:rw
+      - ./nginx/certs/www:/var/www/certbot:rw
     environment:
       - DOMAIN_FRONTEND=${DOMAIN_FRONTEND}
       - DOMAIN_API=${DOMAIN_API}
@@ -56,8 +56,8 @@ services:
     image: certbot/certbot:latest
     container_name: certbot-dev
     volumes:
-      - ${DOCKER_MOUNT_PATH:-.}/nginx/certs:/etc/letsencrypt:rw
-      - ${DOCKER_MOUNT_PATH:-.}/nginx/certs/www:/var/www/certbot:rw
+      - ./nginx/certs:/etc/letsencrypt:rw
+      - ./nginx/certs/www:/var/www/certbot:rw
     entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
     networks:
       - devops-network-dev
@@ -78,7 +78,7 @@ services:
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
     volumes:
       - mysql_data_dev:/var/lib/mysql
-      - ${DOCKER_MOUNT_PATH:-.}/database/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./database/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     networks:
       - backend-network-dev
     command: --default-authentication-plugin=mysql_native_password
@@ -93,7 +93,7 @@ services:
   # ========================================
   spring-boot-blue:
     build:
-      context: ${DOCKER_MOUNT_PATH:-.}/back
+      context: ../back
       dockerfile: Dockerfile
     container_name: spring-boot-blue-dev
     restart: always
@@ -129,7 +129,7 @@ services:
   # ========================================
   spring-boot-green:
     build:
-      context: ${DOCKER_MOUNT_PATH:-.}/back
+      context: ../back
       dockerfile: Dockerfile
     container_name: spring-boot-green-dev
     restart: always
@@ -165,7 +165,7 @@ services:
   # ========================================
   fastapi-blue:
     build:
-      context: ${DOCKER_MOUNT_PATH:-.}/ai
+      context: ../ai
       dockerfile: Dockerfile.dev
     container_name: fastapi-blue-dev
     restart: always
@@ -175,7 +175,7 @@ services:
       FASTAPI_ENV: ${FASTAPI_ENV:-development}
       DATABASE_URL: ${FASTAPI_DB_URL}
     volumes:
-      - ${DOCKER_MOUNT_PATH:-.}/ai/app:/app/app
+      - ../ai/app:/app/app
     networks:
       - devops-network-dev
       - backend-network-dev
@@ -193,7 +193,7 @@ services:
   # ========================================
   fastapi-green:
     build:
-      context: ${DOCKER_MOUNT_PATH:-.}/ai
+      context: ../ai
       dockerfile: Dockerfile.dev
     container_name: fastapi-green-dev
     restart: always
@@ -203,7 +203,7 @@ services:
       FASTAPI_ENV: ${FASTAPI_ENV:-development}
       DATABASE_URL: ${FASTAPI_DB_URL}
     volumes:
-      - ${DOCKER_MOUNT_PATH:-.}/ai/app:/app/app
+      - ../ai/app:/app/app
     networks:
       - devops-network-dev
       - backend-network-dev
@@ -221,14 +221,14 @@ services:
   # ========================================
   react-blue:
     build:
-      context: ${DOCKER_MOUNT_PATH:-.}/front
+      context: ../front
       dockerfile: Dockerfile
     container_name: react-blue-dev
     restart: always
     ports:
       - "${REACT_BLUE_PORT}:5173"
     volumes:
-      - ${DOCKER_MOUNT_PATH:-.}/front:/app
+      - ../front:/app
       - /app/node_modules
     networks:
       - devops-network-dev
@@ -241,14 +241,14 @@ services:
   # ========================================
   react-green:
     build:
-      context: ${DOCKER_MOUNT_PATH:-.}/front
+      context: ../front
       dockerfile: Dockerfile
     container_name: react-green-dev
     restart: always
     ports:
       - "${REACT_GREEN_PORT}:5173"
     volumes:
-      - ${DOCKER_MOUNT_PATH:-.}/front:/app
+      - ../front:/app
       - /app/node_modules
     networks:
       - devops-network-dev
@@ -261,7 +261,7 @@ services:
   # ========================================
   jenkins:
     build:
-      context: ${DOCKER_MOUNT_PATH:-.}/jenkins
+      context: ./jenkins
       dockerfile: Dockerfile
     container_name: jenkins-dev
     restart: always
@@ -275,7 +275,7 @@ services:
     volumes:
       - jenkins_home_dev:/var/jenkins_home
       - /var/run/docker.sock:/var/run/docker.sock
-      - ${DOCKER_MOUNT_PATH:-.}:/workspace
+      - /home/ubuntu/S13P31E102:/workspace
     networks:
       - devops-network-dev
       - backend-network-dev
@@ -368,8 +368,8 @@ services:
       - ELASTICSEARCH_HOST=${LOGSTASH_ELASTICSEARCH_HOST}
     volumes:
       - logstash_data_dev:/usr/share/logstash/data
-      - ${DOCKER_MOUNT_PATH:-.}/monitoring/logstash/pipeline:/usr/share/logstash/pipeline:ro
-      - ${DOCKER_MOUNT_PATH:-.}/monitoring/logstash/config/logstash.yml:/usr/share/logstash/config/logstash.yml:ro
+      - ./monitoring/logstash/pipeline:/usr/share/logstash/pipeline:ro
+      - ./monitoring/logstash/config/logstash.yml:/usr/share/logstash/config/logstash.yml:ro
     networks:
       - backend-network-dev
     depends_on:
@@ -396,7 +396,7 @@ services:
       - i18n.locale=${KIBANA_LOCALE}
     volumes:
       - kibana_data_dev:/usr/share/kibana/data
-      - ${DOCKER_MOUNT_PATH:-.}/monitoring/kibana/config/kibana.yml:/usr/share/kibana/config/kibana.yml:ro
+      - ./monitoring/kibana/config/kibana.yml:/usr/share/kibana/config/kibana.yml:ro
     networks:
       - backend-network-dev
     depends_on:

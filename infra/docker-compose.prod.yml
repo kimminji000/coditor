@@ -149,7 +149,7 @@ services:
   # ========================================
   spring-boot-blue:
     build:
-      context: ./back
+      context: ../back
       dockerfile: Dockerfile.prod
     container_name: spring-boot-blue
     restart: always
@@ -183,7 +183,7 @@ services:
   # ========================================
   spring-boot-green:
     build:
-      context: ./back
+      context: ../back
       dockerfile: Dockerfile.prod
     container_name: spring-boot-green
     restart: always
@@ -217,7 +217,7 @@ services:
   # ========================================
   fastapi-blue:
     build:
-      context: ./ai
+      context: ../ai
       dockerfile: Dockerfile.prod
     container_name: fastapi-blue
     restart: always
@@ -246,7 +246,7 @@ services:
   # ========================================
   fastapi-green:
     build:
-      context: ./ai
+      context: ../ai
       dockerfile: Dockerfile.prod
     container_name: fastapi-green
     restart: always
@@ -275,7 +275,7 @@ services:
   # ========================================
   react-blue:
     build:
-      context: ./front
+      context: ../front
       dockerfile: Dockerfile.prod
     container_name: react-blue
     restart: always
@@ -297,7 +297,7 @@ services:
   # ========================================
   react-green:
     build:
-      context: ./front
+      context: ../front
       dockerfile: Dockerfile.prod
     container_name: react-green
     restart: always
@@ -408,16 +408,20 @@ services:
       - discovery.type=${ELASTICSEARCH_DISCOVERY_TYPE}
       - xpack.security.enabled=${ELASTICSEARCH_SECURITY_ENABLED}
       - ES_JAVA_OPTS=${ELASTICSEARCH_JAVA_OPTS}
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
     volumes:
       - elasticsearch_data:/usr/share/elasticsearch/data
+      - ./monitoring/elasticsearch/config/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml:ro
+      - elasticsearch_certs:/usr/share/elasticsearch/config/certificates
     networks:
       - backend-network
       - monitoring-network
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
+      test: ["CMD-SHELL", "curl -fk -u elastic:${ELASTIC_PASSWORD} https://localhost:9200/_cluster/health || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 5
+      start_period: 60s
     logging:
       driver: "json-file"
       options:
@@ -431,23 +435,28 @@ services:
     restart: always
     environment:
       - LS_JAVA_OPTS=${LOGSTASH_JAVA_OPTS}
-      - xpack.monitoring.enabled=${LOGSTASH_XPACK_MONITORING_ENABLED}
-      - xpack.monitoring.elasticsearch.hosts=${LOGSTASH_XPACK_MONITORING_ES_HOSTS}
       - ELASTICSEARCH_HOST=${LOGSTASH_ELASTICSEARCH_HOST}
+      - ELASTICSEARCH_USERNAME=${ELASTICSEARCH_USERNAME}
+      - ELASTICSEARCH_PASSWORD=${ELASTICSEARCH_PASSWORD}
+      - ELASTICSEARCH_MONITORING_HOSTS=${LOGSTASH_XPACK_MONITORING_ES_HOSTS}
     volumes:
       - logstash_data:/usr/share/logstash/data
+      - logstash_logs:/usr/share/logstash/logs
       - ./monitoring/logstash/pipeline:/usr/share/logstash/pipeline:ro
       - ./monitoring/logstash/config/logstash.yml:/usr/share/logstash/config/logstash.yml:ro
+      - elasticsearch_certs:/usr/share/logstash/config/certificates:ro
     networks:
       - backend-network
       - monitoring-network
     depends_on:
-      - elasticsearch
+      elasticsearch:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:9600"]
       interval: 30s
       timeout: 10s
       retries: 5
+      start_period: 60s
     logging:
       driver: "json-file"
       options:

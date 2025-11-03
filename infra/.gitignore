@@ -1,0 +1,69 @@
+# Environment files
+.env.dev
+.env.prod
+.env.local
+.env*.local
+.env
+!.env*.example
+*.pem
+
+# Scripts
+restart-docker.sh
+
+# SSL Certificates
+nginx/certs/
+
+# Backup files
+*.bak
+*.backup
+
+# Documentation
+docs/personal/
+docs/draft/
+docs/*.draft.md
+JENKINS_CREDENTIALS_SETUP.md
+
+# Monitoring runtime data
+monitoring/grafana/data/
+monitoring/grafana/*.db
+monitoring/grafana/*.log
+monitoring/prometheus/data/
+monitoring/kibana/data/
+monitoring/logstash/data/
+monitoring/logs/
+monitoring/**/*.log
+monitoring/**/data/
+!monitoring/**/config/
+!monitoring/**/*.yml
+!monitoring/**/*.yaml
+!monitoring/**/*.conf
+!monitoring/**/*.json
+!monitoring/**/dashboards/
+!monitoring/**/datasources/
+
+# Docker volumes data
+**/volumes/data/*
+!**/volumes/data/.gitkeep
+
+# Jenkins workspace
+jenkins/workspace/
+jenkins_home/
+jenkins/logs/
+!jenkins/docs/
+!jenkins/pipelines/
+!jenkins/job-configs/
+
+# GitLab data
+gitlab/data/
+gitlab/logs/
+gitlab/config/secrets.yml
+
+# Database data
+database/data/
+database/logs/
+
+# Elasticsearch data
+elasticsearch/data/
+
+# Active environment marker
+.active-env
