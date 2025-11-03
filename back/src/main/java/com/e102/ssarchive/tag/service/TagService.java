@@ -1,8 +1,8 @@
-// ssarchive/tag/service/TagService.java
 package com.e102.ssarchive.tag.service;
 
 import com.e102.ssarchive.project.dto.request.ProjectFeatureTagsRequest;
 import com.e102.ssarchive.project.dto.request.ProjectTagsRequest;
+import com.e102.ssarchive.project.dto.response.ProjectListByTagResponse;
 import com.e102.ssarchive.tag.dto.response.TagDetailResponse;
 import com.e102.ssarchive.tag.dto.response.TagListResponse;
 import com.e102.ssarchive.tag.entity.TagType;
@@ -20,4 +20,6 @@ public interface TagService {
     void processProjectTags(UUID projectId,
                             ProjectTagsRequest projectTags,
                             List<ProjectFeatureTagsRequest> featureTags);
+
+    ProjectListByTagResponse getProjectsByTag(UUID tagUuid, Pageable pageable);
 }

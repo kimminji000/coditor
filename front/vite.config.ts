@@ -17,6 +17,7 @@ export default defineConfig({
       'dev.ssarchive.site',
       'localhost',
       '.ssarchive.site', // 와일드카드로 모든 서브도메인 허용
+      'k13e102.p.ssafy.io',
     ],
   },
 })

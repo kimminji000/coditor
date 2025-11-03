@@ -2,10 +2,8 @@
 # 포트 오프셋을 사용하여 운영 환경과 충돌 방지
 
 networks:
-  devops-network-dev:
-    driver: bridge
-  backend-network-dev:
-    driver: bridge
+  unified-dev-network:
+    external: true
 
 volumes:
   mysql_data_dev:
@@ -32,7 +30,7 @@ services:
       - "80:80"
       - "443:443"
     volumes:
-      - ./nginx/templates:/etc/nginx/templates:ro
+      # - ./nginx/templates:/etc/nginx/templates:ro  # 템플릿 사용 안함
       - ./nginx/conf.d:/etc/nginx/conf.d:rw
       - ./nginx/certs:/etc/letsencrypt:rw
       - ./nginx/certs/www:/var/www/certbot:rw
@@ -41,7 +39,7 @@ services:
       - DOMAIN_API=${DOMAIN_API}
       - ACTIVE_ENVIRONMENT=${ACTIVE_ENVIRONMENT:-blue}
     networks:
-      - devops-network-dev
+      - unified-dev-network
     depends_on:
       - spring-boot-blue
       - spring-boot-green
@@ -60,7 +58,7 @@ services:
       - ./nginx/certs/www:/var/www/certbot:rw
     entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
     networks:
-      - devops-network-dev
+      - unified-dev-network
 
   # ========================================
   # MySQL - 데이터베이스 (개발)
@@ -80,7 +78,7 @@ services:
       - mysql_data_dev:/var/lib/mysql
       - ./database/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     networks:
-      - backend-network-dev
+      - unified-dev-network
     command: --default-authentication-plugin=mysql_native_password
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
@@ -112,14 +110,13 @@ services:
       SPRING_ELASTICSEARCH_URIS: ${SPRING_ELASTICSEARCH_URIS}
       WEBCLIENT_AI_SERVER_BASE_URL: ${WEBCLIENT_AI_SERVER_BASE_URL_BLUE}
     networks:
-      - devops-network-dev
-      - backend-network-dev
+      - unified-dev-network
     depends_on:
       - mysql-dev
       - redis-dev
       - fastapi-blue
     healthcheck:
-      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/actuator/health"]
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/api/actuator/health"]
       interval: 30s
       timeout: 5s
       retries: 3
@@ -149,14 +146,13 @@ services:
       SPRING_ELASTICSEARCH_URIS: ${SPRING_ELASTICSEARCH_URIS}
       WEBCLIENT_AI_SERVER_BASE_URL: ${WEBCLIENT_AI_SERVER_BASE_URL_GREEN}
     networks:
-      - devops-network-dev
-      - backend-network-dev
+      - unified-dev-network
     depends_on:
       - mysql-dev
       - redis-dev
       - fastapi-green
     healthcheck:
-      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/actuator/health"]
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/api/actuator/health"]
       interval: 30s
       timeout: 5s
       retries: 3
@@ -180,8 +176,7 @@ services:
     volumes:
       - ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/ai/app:/app/app
     networks:
-      - devops-network-dev
-      - backend-network-dev
+      - unified-dev-network
     depends_on:
       - mysql-dev
     healthcheck:
@@ -209,8 +204,7 @@ services:
     volumes:
       - ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/ai/app:/app/app
     networks:
-      - devops-network-dev
-      - backend-network-dev
+      - unified-dev-network
     depends_on:
       - mysql-dev
     healthcheck:
@@ -236,7 +230,7 @@ services:
       - ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/front:/app
       - /app/node_modules
     networks:
-      - devops-network-dev
+      - unified-dev-network
     environment:
       - CHOKIDAR_USEPOLLING=true
       - REACT_APP_API_URL=${REACT_APP_API_URL_BLUE}
@@ -257,7 +251,7 @@ services:
       - ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/front:/app
       - /app/node_modules
     networks:
-      - devops-network-dev
+      - unified-dev-network
     environment:
       - CHOKIDAR_USEPOLLING=true
       - REACT_APP_API_URL=${REACT_APP_API_URL_GREEN}
@@ -283,8 +277,7 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - /home/ubuntu/S13P31E102:/workspace
     networks:
-      - devops-network-dev
-      - backend-network-dev
+      - unified-dev-network
 
   # ========================================
   # Adminer - 데이터베이스 관리 도구 (개발 전용)
@@ -296,7 +289,7 @@ services:
     ports:
       - "${ADMINER_PORT}:8080"
     networks:
-      - backend-network-dev
+      - unified-dev-network
     depends_on:
       - mysql-dev
     environment:
@@ -314,7 +307,7 @@ services:
     volumes:
       - redis_data_dev:/data
     networks:
-      - backend-network-dev
+      - unified-dev-network
     command: redis-server --appendonly yes
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
@@ -327,12 +320,13 @@ services:
     image: redis/redisinsight:latest
     container_name: redis-insight-dev
     restart: always
+    user: "0:0"  # Run as root to avoid permission issues
     ports:
       - "${REDIS_INSIGHT_PORT}:5540"
     volumes:
       - redis_data_dev:/data
     networks:
-      - backend-network-dev
+      - unified-dev-network
     depends_on:
       - redis-dev
 
@@ -354,7 +348,7 @@ services:
     volumes:
       - elasticsearch_data_dev:/usr/share/elasticsearch/data
     networks:
-      - backend-network-dev
+      - unified-dev-network
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
       interval: 30s
@@ -377,7 +371,7 @@ services:
       - ./monitoring/logstash/pipeline:/usr/share/logstash/pipeline:ro
       - ./monitoring/logstash/config/logstash.yml:/usr/share/logstash/config/logstash.yml:ro
     networks:
-      - backend-network-dev
+      - unified-dev-network
     depends_on:
       - elasticsearch-dev
     healthcheck:
@@ -404,7 +398,7 @@ services:
       - kibana_data_dev:/usr/share/kibana/data
       - ./monitoring/kibana/config/kibana.yml:/usr/share/kibana/config/kibana.yml:ro
     networks:
-      - backend-network-dev
+      - unified-dev-network
     depends_on:
       - elasticsearch-dev
     healthcheck:
@@ -429,7 +423,7 @@ services:
     volumes:
       - rabbitmq_data_dev:/var/lib/rabbitmq
     networks:
-      - backend-network-dev
+      - unified-dev-network
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 30s
@@ -449,7 +443,7 @@ services:
     volumes:
       - qdrant_data_dev:/qdrant/storage
     networks:
-      - backend-network-dev
+      - unified-dev-network
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:6333/health"]
       interval: 30s
@@ -476,8 +470,7 @@ services:
       - N8N_REDIS_HOST=${N8N_REDIS_HOST}
       - N8N_REDIS_PORT=${N8N_REDIS_PORT}
     networks:
-      - backend-network-dev
-      - devops-network-dev
+      - unified-dev-network
     depends_on:
       - redis-dev
     healthcheck:

@@ -332,7 +332,7 @@ pipeline {
                                     # Spring Boot 헬스체크 (포트 8080)
                                     echo "Checking Spring Boot container: \${SPRING_CONTAINER}"
                                     for i in \$(seq 1 30); do
-                                        if docker exec \${SPRING_CONTAINER} curl -f http://localhost:8080/actuator/health > /dev/null 2>&1; then
+                                        if docker exec \${SPRING_CONTAINER} curl -f http://localhost:8080/api/actuator/health > /dev/null 2>&1; then
                                             echo "✓ Spring Boot is healthy"
                                             break
                                         fi
@@ -340,10 +340,10 @@ pipeline {
                                         sleep 3
                                     done
 
-                                    # FastAPI 헬스체크 (포트 8001)
+                                    # FastAPI 헬스체크 (포트 8000)
                                     echo "Checking FastAPI container: \${FASTAPI_CONTAINER}"
                                     for i in \$(seq 1 30); do
-                                        if docker exec \${FASTAPI_CONTAINER} curl -f http://localhost:8001/health > /dev/null 2>&1; then
+                                        if docker exec \${FASTAPI_CONTAINER} curl -f http://localhost:8000/health > /dev/null 2>&1; then
                                             echo "✓ FastAPI is healthy"
                                             break
                                         fi
