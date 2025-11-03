@@ -255,8 +255,8 @@ pipeline {
 
                         echo "Using environment file: .env.${DEPLOY_ENV}"
 
-                        # DOCKER_MOUNT_PATH 환경 변수 설정 (Jenkins 컨테이너의 환경 변수 사용)
-                        export DOCKER_MOUNT_PATH=${DOCKER_MOUNT_PATH}
+                        # DOCKER_MOUNT_PATH 환경 변수 설정 (호스트의 실제 경로로 설정)
+                        export DOCKER_MOUNT_PATH=/home/ubuntu/S13P31E102
 
                         # 새로 빌드된 이미지를 docker-compose가 기대하는 이름으로 태그
                         docker tag ${DOCKER_HUB_USER}/spring-boot:latest-${DEPLOY_ENV} ${DEPLOY_ENV}-spring-boot-${TARGET_ENVIRONMENT}:latest

@@ -286,8 +286,8 @@ pipeline {
 
                         echo "Using environment file: .env.${DEPLOY_ENV}"
 
-                        # DOCKER_MOUNT_PATH 환경 변수 설정 (Jenkins 컨테이너의 환경 변수 사용)
-                        export DOCKER_MOUNT_PATH=${DOCKER_MOUNT_PATH}
+                        # DOCKER_MOUNT_PATH 환경 변수 설정 (호스트의 실제 경로로 설정)
+                        export DOCKER_MOUNT_PATH=/home/ubuntu/S13P31E102
 
                         # BuildKit 활성화로 npm 캐시 사용
                         export DOCKER_BUILDKIT=1
