@@ -18,6 +18,11 @@ pipeline {
         // Docker Hub 사용자명 (Jenkins Global Environment에서 읽어옴)
         // Jenkins 관리 > System > Global properties > Environment variables에서 DOCKER_HUB_USERNAME 설정 필요
         DOCKER_HUB_USERNAME = "${DOCKER_HUB_USERNAME}"
+
+        // 배포 서버 정보 (Jenkins Global Environment 또는 파라미터로 설정)
+        DEPLOY_SERVER_HOST = "${params.DEPLOY_SERVER ?: env.DEPLOY_SERVER_HOST ?: 'k13e102.p.ssafy.io'}"
+        DEPLOY_SERVER_USER = "${params.DEPLOY_USER ?: env.DEPLOY_SERVER_USER ?: 'ubuntu'}"
+        DEPLOY_SERVER_PATH = "${params.DEPLOY_PATH ?: env.DEPLOY_SERVER_PATH ?: '/home/ubuntu/S13P31E102'}"
     }
 
     parameters {
@@ -25,6 +30,21 @@ pipeline {
             name: 'DOCKER_HUB_USER',
             defaultValue: 'your-dockerhub-username',
             description: 'Docker Hub 사용자명 (또는 Jenkins 환경변수 DOCKER_HUB_USERNAME 설정)'
+        )
+        string(
+            name: 'DEPLOY_SERVER',
+            defaultValue: '',
+            description: '배포 서버 호스트 (비어있으면 환경변수 또는 기본값 사용)'
+        )
+        string(
+            name: 'DEPLOY_USER',
+            defaultValue: '',
+            description: '배포 서버 사용자 (비어있으면 환경변수 또는 기본값 사용)'
+        )
+        string(
+            name: 'DEPLOY_PATH',
+            defaultValue: '',
+            description: '배포 경로 (비어있으면 환경변수 또는 기본값 사용)'
         )
         choice(
             name: 'TARGET_ENV',
@@ -271,40 +291,46 @@ pipeline {
             steps {
                 script {
                     echo "=== Deploying Frontend to ${TARGET_ENVIRONMENT} environment ==="
+                    echo "Deployment Server: ${DEPLOY_SERVER_USER}@${DEPLOY_SERVER_HOST}"
+                    echo "Deployment Path: ${DEPLOY_SERVER_PATH}"
 
                     def composeFile = DEPLOY_ENV == 'prod' ? 'infra/docker-compose.prod.yml' : 'infra/docker-compose.dev.yml'
 
-                    sh """
-                        # 실제 호스트 경로로 이동 (docker-compose는 호스트에서 실행됨)
-                        cd /home/ubuntu/S13P31E102
+                    // SSH Agent를 사용한 원격 배포
+                    sshagent(['deploy-server-ssh']) {
+                        sh """
+                            # 환경 변수 파일 원격 서버로 복사
+                            scp -o StrictHostKeyChecking=no ${WORKSPACE_PATH}/.env.${DEPLOY_ENV} ${DEPLOY_SERVER_USER}@${DEPLOY_SERVER_HOST}:${DEPLOY_SERVER_PATH}/.env.${DEPLOY_ENV} || {
+                                echo "Warning: Could not copy .env file, checking if already exists..."
+                            }
 
-                        # 환경 변수 파일 복사 (Jenkins workspace에서 실제 호스트 경로로)
-                        cp ${WORKSPACE_PATH}/.env.${DEPLOY_ENV} /home/ubuntu/S13P31E102/.env.${DEPLOY_ENV} || {
-                            echo "Warning: Could not copy .env file, checking if already exists..."
-                            if [ ! -f /home/ubuntu/S13P31E102/.env.${DEPLOY_ENV} ]; then
-                                echo "Error: .env.${DEPLOY_ENV} not found"
-                                exit 1
-                            fi
-                        }
+                            # SSH를 통한 원격 명령 실행
+                            ssh -o StrictHostKeyChecking=no ${DEPLOY_SERVER_USER}@${DEPLOY_SERVER_HOST} "
+                                cd ${DEPLOY_SERVER_PATH}
 
-                        echo "Using environment file: .env.${DEPLOY_ENV}"
+                                echo 'Using environment file: .env.${DEPLOY_ENV}'
 
-                        # DOCKER_MOUNT_PATH 환경 변수 설정 (호스트의 실제 경로로 설정)
-                        export DOCKER_MOUNT_PATH=/home/ubuntu/S13P31E102
+                                # DOCKER_MOUNT_PATH 환경 변수 설정
+                                export DOCKER_MOUNT_PATH=${DEPLOY_SERVER_PATH}
 
-                        # BuildKit 활성화로 npm 캐시 사용
-                        export DOCKER_BUILDKIT=1
-                        export COMPOSE_DOCKER_CLI_BUILD=1
+                                # BuildKit 활성화로 npm 캐시 사용
+                                export DOCKER_BUILDKIT=1
+                                export COMPOSE_DOCKER_CLI_BUILD=1
 
-                        # 새로 빌드된 이미지를 docker-compose가 기대하는 이름으로 태그
-                        docker tag ${DOCKER_HUB_USERNAME}/react:latest-${DEPLOY_ENV} ${DEPLOY_ENV}-react-${TARGET_ENVIRONMENT}:latest || true
+                                # Docker Hub에서 최신 이미지 pull
+                                docker pull ${DOCKER_HUB_USERNAME}/react:latest-${DEPLOY_ENV}
 
-                        # React 컨테이너 배포 (docker-compose가 --env-file로 환경 변수 로드)
-                        # --no-build 플래그로 이미 빌드된 이미지 사용
-                        docker-compose --env-file .env.${DEPLOY_ENV} -f ${composeFile} up -d --no-build react-${TARGET_ENVIRONMENT}
+                                # 새로 pull한 이미지를 docker-compose가 기대하는 이름으로 태그
+                                docker tag ${DOCKER_HUB_USERNAME}/react:latest-${DEPLOY_ENV} ${DEPLOY_ENV}-react-${TARGET_ENVIRONMENT}:latest || true
 
-                        echo "Frontend deployed to ${TARGET_ENVIRONMENT} environment"
-                    """
+                                # React 컨테이너 배포 (docker-compose가 --env-file로 환경 변수 로드)
+                                # --no-build 플래그로 이미 빌드된 이미지 사용
+                                docker-compose --env-file .env.${DEPLOY_ENV} -f ${composeFile} up -d --no-build react-${TARGET_ENVIRONMENT}
+
+                                echo 'Frontend deployed to ${TARGET_ENVIRONMENT} environment'
+                            "
+                        """
+                    }
                 }
             }
         }
@@ -321,45 +347,50 @@ pipeline {
                     // 환경에 따른 React 포트 결정 (dev: 5173, prod: 80)
                     def reactPort = DEPLOY_ENV == 'prod' ? '80' : '5173'
 
-                    sh """
-                        # React 컨테이너 헬스체크
-                        MAX_RETRIES=60
-                        RETRY_INTERVAL=3
+                    // SSH를 통한 원격 헬스 체크
+                    sshagent(['deploy-server-ssh']) {
+                        sh """
+                            ssh -o StrictHostKeyChecking=no ${DEPLOY_SERVER_USER}@${DEPLOY_SERVER_HOST} '
+                                # React 컨테이너 헬스체크
+                                MAX_RETRIES=60
+                                RETRY_INTERVAL=3
 
-                        echo "Checking health of container: ${containerName} on port ${reactPort}"
-                        echo "Note: First build may take longer due to npm install and Vite startup"
+                                echo "Checking health of container: ${containerName} on port ${reactPort}"
+                                echo "Note: First build may take longer due to npm install and Vite startup"
 
-                        for i in \$(seq 1 \$MAX_RETRIES); do
-                            # 컨테이너가 실행 중인지 먼저 확인
-                            if ! docker ps --format '{{.Names}}' | grep -q "^${containerName}\$"; then
-                                echo "Container ${containerName} is not running!"
-                                docker ps -a --filter "name=${containerName}"
+                                for i in \$(seq 1 \$MAX_RETRIES); do
+                                    # 컨테이너가 실행 중인지 먼저 확인
+                                    if ! docker ps --format "{{.Names}}" | grep -q "^${containerName}\$"; then
+                                        echo "Container ${containerName} is not running!"
+                                        docker ps -a --filter "name=${containerName}"
+                                        exit 1
+                                    fi
+
+                                    # Health check 시도 (curl 사용, dev 환경에서만 설치됨)
+                                    if docker exec ${containerName} sh -c "curl -f http://localhost:${reactPort} > /dev/null 2>&1 || wget --quiet --tries=1 --spider http://localhost:${reactPort}"; then
+                                        echo "✓ React container is healthy"
+                                        exit 0
+                                    fi
+
+                                    # 진행 상황 표시 (매 10번째 시도마다 로그 표시)
+                                    if [ \$((i % 10)) -eq 0 ]; then
+                                        echo "Still waiting... (attempt \$i/\$MAX_RETRIES)"
+                                        echo "Recent logs:"
+                                        docker logs ${containerName} --tail 5 2>&1 || true
+                                    else
+                                        echo "Health check attempt \$i/\$MAX_RETRIES failed, waiting..."
+                                    fi
+
+                                    sleep \$RETRY_INTERVAL
+                                done
+
+                                echo "✗ Health check failed after \$MAX_RETRIES attempts"
+                                echo "Final container logs:"
+                                docker logs ${containerName} --tail 30 2>&1
                                 exit 1
-                            fi
-
-                            # Health check 시도 (curl 사용, dev 환경에서만 설치됨)
-                            if docker exec ${containerName} sh -c "curl -f http://localhost:${reactPort} > /dev/null 2>&1 || wget --quiet --tries=1 --spider http://localhost:${reactPort}"; then
-                                echo "✓ React container is healthy"
-                                exit 0
-                            fi
-
-                            # 진행 상황 표시 (매 10번째 시도마다 로그 표시)
-                            if [ \$((i % 10)) -eq 0 ]; then
-                                echo "Still waiting... (attempt \$i/\$MAX_RETRIES)"
-                                echo "Recent logs:"
-                                docker logs ${containerName} --tail 5 2>&1 || true
-                            else
-                                echo "Health check attempt \$i/\$MAX_RETRIES failed, waiting..."
-                            fi
-
-                            sleep \$RETRY_INTERVAL
-                        done
-
-                        echo "✗ Health check failed after \$MAX_RETRIES attempts"
-                        echo "Final container logs:"
-                        docker logs ${containerName} --tail 30 2>&1
-                        exit 1
-                    """
+                            '
+                        """
+                    }
                 }
             }
         }
@@ -398,11 +429,16 @@ pipeline {
                               ok: 'Switch Traffic'
                     }
 
-                    sh """
-                        cd ${WORKSPACE_PATH}
-                        chmod +x infra/nginx/scripts/switch-deployment.sh
-                        ./infra/nginx/scripts/switch-deployment.sh ${TARGET_ENVIRONMENT} ${DEPLOY_ENV}
-                    """
+                    // SSH를 통한 트래픽 전환
+                    sshagent(['deploy-server-ssh']) {
+                        sh """
+                            ssh -o StrictHostKeyChecking=no ${DEPLOY_SERVER_USER}@${DEPLOY_SERVER_HOST} '
+                                cd ${DEPLOY_SERVER_PATH}
+                                chmod +x infra/nginx/scripts/switch-deployment.sh
+                                ./infra/nginx/scripts/switch-deployment.sh ${TARGET_ENVIRONMENT} ${DEPLOY_ENV}
+                            '
+                        """
+                    }
                 }
             }
         }
