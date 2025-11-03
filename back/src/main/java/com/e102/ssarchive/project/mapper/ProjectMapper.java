@@ -21,6 +21,8 @@ public class ProjectMapper {
                 .planningBackground(dto.getPlanningBackground())
                 .award(dto.getAward())
                 .link(dto.getLink())
+                .presentationLink(dto.getPresentationLink())
+                .uccLink(dto.getUccLink())
                 .viewCount(0)
                 .serviceTarget(dto.getTarget())
                 .limitation(dto.getLimitation())
@@ -36,6 +38,7 @@ public class ProjectMapper {
                 .map(featureDto -> ProjectFeature.builder()
                         .name(featureDto.getName())
                         .description(featureDto.getDescription())
+                        .techDescription(featureDto.getTechDescription())
                         .project(project)
                         .build())
                 .toList();

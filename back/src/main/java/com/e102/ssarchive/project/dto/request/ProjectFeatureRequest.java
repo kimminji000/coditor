@@ -3,6 +3,7 @@ package com.e102.ssarchive.project.dto.request;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import java.util.*;
 
 @Data
 @NoArgsConstructor
@@ -11,4 +12,8 @@ public class ProjectFeatureRequest {
     private String name;
 
     private String description;
+
+    private String techDescription;
+
+    private List<String> techTags;
 }
