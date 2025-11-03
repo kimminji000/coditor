@@ -243,43 +243,71 @@ pipeline {
                 script {
                     echo "=== Pushing Images to Docker Hub ==="
 
-                    // credentials가 설정되어 있으면 사용, 없으면 로컬 로그인 상태 사용
-                    def useCredentials = true
                     try {
-                        // credentials 존재 여부 확인
+                        // Jenkins credentials 사용
                         withCredentials([usernamePassword(
                             credentialsId: 'docker-registry-credentials',
                             usernameVariable: 'REGISTRY_USER',
                             passwordVariable: 'REGISTRY_PASS'
                         )]) {
                             sh """
+                                set -e  # 오류 발생 시 즉시 중단
+
                                 echo "✓ Using Docker Hub credentials from Jenkins"
-                                echo \${REGISTRY_PASS} | docker login -u \${REGISTRY_USER} --password-stdin
+                                echo "\${REGISTRY_PASS}" | docker login -u "\${REGISTRY_USER}" --password-stdin
 
-                                # Push Spring Boot images
-                                docker push ${DOCKER_HUB_USERNAME}/spring-boot:${IMAGE_TAG}-${DEPLOY_ENV}
-                                docker push ${DOCKER_HUB_USERNAME}/spring-boot:latest-${DEPLOY_ENV}
-                                echo "✓ Pushed Spring Boot images"
+                                # Push Spring Boot images with retry logic
+                                echo "Pushing Spring Boot images..."
+                                for i in 1 2 3; do
+                                    if docker push ${DOCKER_HUB_USERNAME}/spring-boot:${IMAGE_TAG}-${DEPLOY_ENV}; then
+                                        echo "✓ Pushed ${DOCKER_HUB_USERNAME}/spring-boot:${IMAGE_TAG}-${DEPLOY_ENV}"
+                                        break
+                                    else
+                                        echo "⚠ Retry \$i/3 for Spring Boot ${IMAGE_TAG}-${DEPLOY_ENV}"
+                                        sleep 5
+                                    fi
+                                done
 
-                                # Push FastAPI images
-                                docker push ${DOCKER_HUB_USERNAME}/fastapi:${IMAGE_TAG}-${DEPLOY_ENV}
-                                docker push ${DOCKER_HUB_USERNAME}/fastapi:latest-${DEPLOY_ENV}
-                                echo "✓ Pushed FastAPI images"
+                                for i in 1 2 3; do
+                                    if docker push ${DOCKER_HUB_USERNAME}/spring-boot:latest-${DEPLOY_ENV}; then
+                                        echo "✓ Pushed ${DOCKER_HUB_USERNAME}/spring-boot:latest-${DEPLOY_ENV}"
+                                        break
+                                    else
+                                        echo "⚠ Retry \$i/3 for Spring Boot latest-${DEPLOY_ENV}"
+                                        sleep 5
+                                    fi
+                                done
 
-                                docker logout
+                                # Push FastAPI images with retry logic
+                                echo "Pushing FastAPI images..."
+                                for i in 1 2 3; do
+                                    if docker push ${DOCKER_HUB_USERNAME}/fastapi:${IMAGE_TAG}-${DEPLOY_ENV}; then
+                                        echo "✓ Pushed ${DOCKER_HUB_USERNAME}/fastapi:${IMAGE_TAG}-${DEPLOY_ENV}"
+                                        break
+                                    else
+                                        echo "⚠ Retry \$i/3 for FastAPI ${IMAGE_TAG}-${DEPLOY_ENV}"
+                                        sleep 5
+                                    fi
+                                done
+
+                                for i in 1 2 3; do
+                                    if docker push ${DOCKER_HUB_USERNAME}/fastapi:latest-${DEPLOY_ENV}; then
+                                        echo "✓ Pushed ${DOCKER_HUB_USERNAME}/fastapi:latest-${DEPLOY_ENV}"
+                                        break
+                                    else
+                                        echo "⚠ Retry \$i/3 for FastAPI latest-${DEPLOY_ENV}"
+                                        sleep 5
+                                    fi
+                                done
+
+                                echo "✓ All images pushed successfully"
                             """
                         }
                     } catch (Exception e) {
-                        echo "⚠ Credentials not found, attempting push with existing login..."
-                        sh """
-                            # Push Spring Boot images
-                            docker push ${DOCKER_HUB_USERNAME}/spring-boot:${IMAGE_TAG}-${DEPLOY_ENV}
-                            docker push ${DOCKER_HUB_USERNAME}/spring-boot:latest-${DEPLOY_ENV}
-
-                            # Push FastAPI images
-                            docker push ${DOCKER_HUB_USERNAME}/fastapi:${IMAGE_TAG}-${DEPLOY_ENV}
-                            docker push ${DOCKER_HUB_USERNAME}/fastapi:latest-${DEPLOY_ENV}
-                        """
+                        error("Failed to push Docker images: ${e.message}")
+                    } finally {
+                        // 항상 로그아웃 실행
+                        sh 'docker logout || true'
                     }
                 }
             }
