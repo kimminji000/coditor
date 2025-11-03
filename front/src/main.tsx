@@ -1,10 +1,11 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
+import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 
 import { App } from '@/App'
 import { ExplorePage } from '@/feature/explore/pages/ExplorePage'
 import { ProjectDetailPage } from '@/feature/explore/pages/ProjectDetailPage'
+import { LandingPage } from '@/feature/home/pages/LandingPage'
 import { ProfilePage } from '@/feature/profile/pages/ProfilePage'
 import { TagDetailPage } from '@/feature/tag/pages/TagDetailPage'
 import { TagsPage } from '@/feature/tag/pages/TagsPage'
@@ -20,7 +21,7 @@ const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <Navigate to="/explore" replace />,
+        element: <LandingPage />,
       },
       {
         path: 'explore',
