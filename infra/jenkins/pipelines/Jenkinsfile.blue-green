@@ -190,7 +190,7 @@ pipeline {
                                 echo "Waiting for Spring Boot to be healthy..."
                                 for i in {1..30}; do
                                     if docker exec spring-boot-${params.TARGET_COLOR}\${CONTAINER_SUFFIX} \\
-                                        wget --quiet --tries=1 --spider http://localhost:8080/actuator/health; then
+                                        wget --quiet --tries=1 --spider http://localhost:8080/api/actuator/health; then
                                         echo "✓ Spring Boot is healthy"
                                         break
                                     fi
@@ -317,7 +317,7 @@ pipeline {
                         if [ "${params.DEPLOY_COMPONENT}" = "all" ] || [ "${params.DEPLOY_COMPONENT}" = "backend" ]; then
                             echo "Checking Spring Boot..."
                             if docker exec spring-boot-${params.TARGET_COLOR}\${SUFFIX} \\
-                                wget --quiet --tries=1 --spider http://localhost:8080/actuator/health; then
+                                wget --quiet --tries=1 --spider http://localhost:8080/api/actuator/health; then
                                 echo "✓ Spring Boot is healthy"
                             else
                                 echo "✗ Spring Boot health check failed"

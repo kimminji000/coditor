@@ -117,13 +117,13 @@ check_service() {
 if [ "$CHECK_TYPE" = "BE" ] || [ "$CHECK_TYPE" = "ALL" ]; then
     SPRING_CONTAINER="spring-boot-${TARGET_ENV}${CONTAINER_SUFFIX}"
     check_service "Spring Boot" "$SPRING_CONTAINER" \
-        "docker exec $SPRING_CONTAINER wget --quiet --tries=1 --spider http://localhost:8080/actuator/health" \
+        "docker exec $SPRING_CONTAINER wget --quiet --tries=1 --spider http://localhost:8080/api/actuator/health" \
         12
 
     # 추가 정보 출력 (Spring Boot)
     if docker ps --format '{{.Names}}' | grep -q "^${SPRING_CONTAINER}$"; then
         # 상세 헬스 정보 (실패해도 계속 진행)
-        SPRING_HEALTH=$(docker exec "$SPRING_CONTAINER" wget -qO- http://localhost:8080/actuator/health 2>/dev/null || echo "")
+        SPRING_HEALTH=$(docker exec "$SPRING_CONTAINER" wget -qO- http://localhost:8080/api/actuator/health 2>/dev/null || echo "")
         if [ -n "$SPRING_HEALTH" ]; then
             echo "  Details: $SPRING_HEALTH"
         fi
