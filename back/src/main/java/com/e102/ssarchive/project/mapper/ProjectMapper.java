@@ -2,6 +2,7 @@ package com.e102.ssarchive.project.mapper;
 
 import com.e102.ssarchive.project.dto.request.ProjectFeatureRequest;
 import com.e102.ssarchive.project.dto.request.ProjectCreateRequest;
+import com.e102.ssarchive.project.dto.request.ProjectFeatureTagsRequest;
 import com.e102.ssarchive.project.entity.*;
 import org.springframework.stereotype.Component;
 
@@ -42,6 +43,27 @@ public class ProjectMapper {
                         .project(project)
                         .build())
                 .toList();
+    }
+
+    public List<ProjectFeatureTagsRequest> toFeatureTagsDto(List<ProjectFeature> savedFeatures,
+                                                            List<ProjectFeatureRequest> originalRequests) {
+
+        if (savedFeatures == null || originalRequests == null || savedFeatures.size() != originalRequests.size()) {
+            return new ArrayList<>();
+        }
+
+        List<ProjectFeatureTagsRequest> dtoList = new ArrayList<>();
+        for(int i = 0; i < savedFeatures.size(); i++) {
+            ProjectFeature savedFeature = savedFeatures.get(i);
+            ProjectFeatureRequest originalRequest = originalRequests.get(i);
+
+            dtoList.add(new ProjectFeatureTagsRequest(
+                    savedFeature.getUuid(),
+                    originalRequest.getTechTags()
+            ));
+        }
+        System.out.println("[Mapper Debug] 생성된 FeatureTagsDto 크기: " + dtoList.size());
+        return dtoList;
     }
 
     public List<ProjectCharacteristic> toCharacteristicEntities(List<String> characteristics, Project project) {
