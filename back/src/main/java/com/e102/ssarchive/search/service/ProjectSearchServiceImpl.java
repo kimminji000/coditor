@@ -17,6 +17,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.elasticsearch.client.elc.NativeQuery;
 import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 import org.springframework.data.elasticsearch.core.SearchHit;
@@ -48,9 +49,16 @@ public class ProjectSearchServiceImpl implements ProjectSearchService {
 
         var pageable = PageRequest.of(Math.max(request.page(), 0), Math.max(request.size(), 1));
 
+        Sort sort = switch (request.sort()) {
+            case "asc" -> Sort.by(Sort.Order.asc("ordinalNum"));
+            case "desc" -> Sort.by(Sort.Order.desc("ordinalNum"));
+            default -> Sort.by(Sort.Order.desc("ordinalNum"));
+        };
+
         NativeQuery query = NativeQuery.builder()
             .withQuery(bool.build()._toQuery())
             .withPageable(pageable)
+            .withSort(sort)
             .withSourceFilter(new FetchSourceFilterBuilder()
                 .withIncludes("title", "summary", "track", "ordinalNum", "tags")
                 .build())
