@@ -39,7 +39,7 @@
   ],
   "character": ["SSAFY 교육생 특화 팀매칭 플랫폼", "MatterMost 메신저 완벽 연동", "프로젝트별 팀 이력 관리 시스템", "멀티미디어 포트폴리오 지원", "실시간 팀 가입신청 및 제안 시스템"],
   "award": true,
-  "git_link": "https://lab.ssafy.com/ssafy_opensource/5-_add-ssafy.git",
+  "link": "https://lab.ssafy.com/ssafy_opensource/5-_add-ssafy.git",
   "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108331",
   "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108349",
   "target": "싸피교육생",

@@ -33,7 +33,7 @@
   ],
   "character": ["블록체인 기반 탈중앙화 신원인증", "얼굴+음성 다중 생체인증", "RSA 암호화로 생체정보 보호", "키오스크 무인결제 연동", "1년 유효기간의 DID 자동 만료"],
   "award": true,
-  "git_link": "https://lab.ssafy.com/ssafy_opensource/5th_blockai.git",
+  "link": "https://lab.ssafy.com/ssafy_opensource/5th_blockai.git",
   "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108364",
   "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108374",
   "target": "성인",
