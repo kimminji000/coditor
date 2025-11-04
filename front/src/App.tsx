@@ -1,7 +1,13 @@
+import React from 'react'
 import { Outlet } from 'react-router-dom'
 
-function AppComponent() {
-  return <Outlet />
-}
+import { ScrollRestorationHandler } from '@/shared/layout/ScrollRestorationHandler'
 
-export const App = AppComponent
+export const App: React.FC = () => {
+  return (
+    <>
+      <ScrollRestorationHandler />
+      <Outlet />
+    </>
+  )
+}
