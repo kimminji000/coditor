@@ -1,0 +1,88 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "C;SAFY",
+  "ordinal_num": 6,
+  "summary": "학습 상황을 분석하고 제안하는 CS/기술 면접학습 서비스",
+  "description": "C;SAFY는 Computer Science Academy For Youth의 약자로, 개발자를 위한 종합 CS 교육 플랫폼입니다. 사용자는 자료구조, 운영체제, 네트워크 등 6개 분야의 인터넷 강의를 시청하고, 4지선다/OX퀴즈/키워드 학습을 통해 지식을 점검할 수 있습니다. 면접 대비 기능으로 기술/인성 면접 질문에 대한 답변을 녹음하고 피드백할 수 있으며, Unity 기반 메타버스 공간에서 다른 사용자들과 함께 스터디하거나 OX 퀴즈 서바이벌 게임을 즐길 수 있습니다. 웹과 모바일 앱을 모두 지원하여 언제 어디서나 학습이 가능합니다.",
+  "planning_background": "IT 업계 취업 준비생들은 방대한 CS 지식을 체계적으로 학습하기 어려워하고, 기술 면접 준비에 막막함을 느낍니다. 기존 온라인 강의 플랫폼은 단순 동영상 시청에 그치고, 면접 대비나 실시간 피드백 기능이 부족했습니다. 또한 혼자 공부하는 환경에서 동기부여가 떨어지고 지속적인 학습이 어려웠습니다. C;SAFY는 체계적인 CS 학습 콘텐츠와 실전 면접 대비, 게이미피케이션 요소, 메타버스 기반 협업 학습 공간을 제공하여 효과적이고 재미있는 CS 학습 환경을 구축하고자 했습니다.",
+  "project_features": [
+    {
+      "name": "메타버스 가상 학습 공간",
+      "description": "Unity WebGL 기반의 3D 가상 공간에서 아바타로 접속하여 다른 사용자들과 실시간 소통하며 학습할 수 있습니다. 단체학습실에서 함께 강의를 시청하고, 칠판 기능으로 내용을 공유하며, OX퀴즈 서바이벌 게임을 즐길 수 있습니다.",
+      "tech": ["Unity WebGL", "WebSocket", "Redis"],
+      "tech_description": "Unity WebGL로 3D 메타버스 환경을 구현하고, WebSocket을 통해 실시간 다중 사용자 동기화를 처리합니다. Redis를 활용하여 채팅 메시지와 사용자 상태를 관리합니다."
+    },
+    {
+      "name": "AI 기반 면접 대비 시스템",
+      "description": "실제 기업 면접에서 자주 나오는 기술/인성 면접 질문을 제공하고, 사용자의 답변을 녹음하여 스스로 피드백할 수 있습니다. 시간 제한 모드로 실전처럼 연습할 수 있고, 다른 사용자들과 답변을 공유하고 댓글로 소통할 수 있습니다.",
+      "tech": ["Web Audio API", "Spring Kafka"],
+      "tech_description": "Web Audio API로 브라우저에서 직접 음성을 녹음/재생하고, Kafka를 통해 대용량 음성 데이터를 비동기적으로 처리합니다."
+    },
+    {
+      "name": "적응형 학습 분석 시스템",
+      "description": "사용자의 모든 학습 활동을 추적하여 과목별 취약점을 분석합니다. 육각 그래프로 6개 CS 분야별 실력을 시각화하고, 틀린 문제 위주로 복습할 수 있는 오답노트를 제공합니다. 최근 모의고사 점수 추이를 그래프로 보여줍니다.",
+      "tech": ["Chart.js", "QueryDSL"],
+      "tech_description": "Chart.js로 육각 그래프와 선 그래프를 렌더링하고, QueryDSL을 사용하여 복잡한 학습 데이터 쿼리를 효율적으로 처리합니다."
+    },
+    {
+      "name": "게이미피케이션 학습 동기부여",
+      "description": "매일 학습하면 GitHub 잔디처럼 학습일지가 채워지고, 특정 조건 달성 시 뱃지를 획득할 수 있습니다. 경험치 시스템으로 Bronze부터 Platinum까지 티어가 올라가며, 프로필 카드를 SVG로 생성하여 GitHub README에 공유할 수 있습니다.",
+      "tech": ["Flask", "SQLAlchemy", "SVG Generation"],
+      "tech_description": "Flask 서버에서 SQLAlchemy로 사용자 통계를 조회하고, 동적 SVG 생성 로직으로 GitHub 프로필 카드를 실시간으로 만들어 제공합니다."
+    },
+    {
+      "name": "실시간 협업 채팅 시스템",
+      "description": "관리자와 실시간 1:1 문의가 가능한 챗봇을 제공하고, 메타버스 내에서 같은 공간의 사용자들과 채팅할 수 있습니다. STOMP 프로토콜 기반으로 안정적인 실시간 메시징을 지원합니다.",
+      "tech": ["Spring WebSocket", "STOMP", "Redis Pub/Sub"],
+      "tech_description": "Spring WebSocket과 STOMP로 실시간 양방향 통신을 구현하고, Redis Pub/Sub을 통해 분산 환경에서도 메시지를 동기화합니다."
+    }
+  ],
+  "character": [
+    "Unity 기반 3D 메타버스 학습 공간 제공",
+    "GitHub 프로필 카드 자동 생성 기능",
+    "6개 CS 분야 체계적 커리큘럼",
+    "실시간 음성 녹음 기반 면접 연습",
+    "게이미피케이션으로 지속적 학습 유도"
+  ],
+  "award": true,
+  "git_link": "https://lab.ssafy.com/ssafy_opensource/6th_csafy.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108365",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108377",
+  "target": "개발자 취준생",
+  "limitation": "Unity WebGL 기반 메타버스는 브라우저 성능에 따라 렌더링 품질과 프레임이 제한됩니다. 음성 녹음 기반 면접 연습은 STT나 음성 분석 없이 단순 녹음/재생만 제공하여 객관적 피드백이 부족합니다. 학습 콘텐츠가 YouTube 임베드 방식이라 자체 콘텐츠 제작과 관리가 어렵습니다. 모바일 앱이 네이티브가 아닌 WebView 기반이라 성능과 UX가 제한적입니다. 사용자 간 실시간 화상 통화나 화면 공유 기능이 없어 협업 학습에 한계가 있습니다.",
+  "extensibility": "단기적으로는 OpenAI API를 연동하여 면접 답변에 대한 AI 피드백을 제공하고, 사용자 학습 패턴을 분석하여 맞춤형 문제를 추천하는 기능을 추가할 수 있습니다. 중장기적으로는 기업별 면접 기출문제 데이터베이스를 구축하고, WebRTC를 도입하여 실시간 모의 면접과 스터디를 지원할 수 있습니다. 코딩 테스트 연습 기능을 추가하고, 기업과 연계하여 채용 연계 서비스로 확장 가능합니다. VR 기기 지원으로 더욱 몰입감 있는 메타버스 학습 경험을 제공할 수 있습니다.",
+  "tags": {
+    "domain": ["교육", "메타버스", "게이미피케이션"],
+    "feature": ["강의시청", "퀴즈", "면접연습", "음성녹음", "채팅", "학습분석", "프로필생성", "오답노트", "실시간협업", "뱃지시스템"],
+    "tech": {
+      "FE": ["React", "Recoil", "Chart.js", "Styled-components", "MUI", "Axios", "React Router", "Unity WebGL", "WebSocket", "STOMP"],
+      "BE": ["Spring Boot", "Spring Cloud", "Spring Security", "QueryDSL", "JPA", "OAuth2", "JWT", "Kafka", "OpenFeign", "Flask", "SQLAlchemy"],
+      "DB": ["MariaDB", "Redis"],
+      "AI_ML": [],
+      "Mobile": ["Kotlin", "Retrofit", "Glide", "MPAndroidChart"],
+      "Infra_DevOps": ["AWS EC2", "Nginx", "Docker", "Eureka", "Spring Cloud Gateway", "Zipkin", "Sleuth"],
+      "IoT_Hardware": [],
+      "Tool": ["GitLab"],
+      "Etc": ["WebSocket", "STOMP", "OAuth2", "JWT", "Swagger"]
+    }
+  },
+  "_분석_메타": {
+    "파일수": 960,
+    "총코드라인수": 21724,
+    "실제읽은파일수": 20,
+    "읽은파일목록": [
+      "README.md",
+      "backend/auth-service/build.gradle",
+      "frontend/package.json",
+      "backend-flask/requirements.txt",
+      "backend/cs-service/src/main/java/csafy/csservice/controller/StudyController.java",
+      "backend/cs-service/src/main/java/csafy/csservice/controller/TestController.java",
+      "backend/cs-service/src/main/java/csafy/csservice/controller/InterviewController.java",
+      "frontend/src/App.js",
+      "backend-flask/app.py",
+      "android/app/build.gradle",
+      "backend/chat-service/src/main/java/csafy/chatservice/api/ChatController.java",
+      "backend/pay-service/src/main/java/csafy/payservice/controller/KakaoApiController.java"
+    ]
+  }
+}

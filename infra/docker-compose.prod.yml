@@ -15,7 +15,9 @@ volumes:
   # prometheus_data:  # 주석 처리 - ELK만 사용
   # grafana_data:     # 주석 처리 - ELK만 사용
   elasticsearch_data:
+  elasticsearch_certs:
   logstash_data:
+  logstash_logs:
   kibana_data:
   rabbitmq_data:
   qdrant_data:
@@ -100,36 +102,33 @@ services:
         max-file: "3"
 
   # ========================================
-  # MySQL - 데이터베이스
+  # MySQL - 데이터베이스 (External RDS 사용)
   # ========================================
-  mysql-prod:
-    build:
-      context: ./database/mysql
-      dockerfile: Dockerfile
-    container_name: mysql-prod
-    restart: always
-    environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-      MYSQL_DATABASE: ${MYSQL_DATABASE}
-      MYSQL_USER: ${MYSQL_USER}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
-    volumes:
-      - mysql_data:/var/lib/mysql
-      - ./database/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
-      - ./database/mysql/my.cnf:/etc/mysql/conf.d/my.cnf:ro
-    networks:
-      - backend-network
-    command: --default-authentication-plugin=mysql_native_password
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
+  # mysql-prod:
+  #   image: mysql:8.0
+  #   container_name: mysql-prod
+  #   restart: always
+  #   environment:
+  #     MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+  #     MYSQL_DATABASE: ${MYSQL_DATABASE}
+  #     MYSQL_USER: ${MYSQL_USER}
+  #     MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+  #   volumes:
+  #     - mysql_data:/var/lib/mysql
+  #     - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+  #   networks:
+  #     - backend-network
+  #   command: --default-authentication-plugin=mysql_native_password
+  #   healthcheck:
+  #     test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 5
+  #   logging:
+  #     driver: "json-file"
+  #     options:
+  #       max-size: "10m"
+  #       max-file: "3"
 
   # MySQL Exporter (Prometheus) - 주석 처리 - ELK만 사용
   # mysql-exporter:
@@ -154,6 +153,7 @@ services:
     container_name: spring-boot-blue
     restart: always
     environment:
+      SERVER_PORT: 8080
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILE}
       SPRING_DATASOURCE_URL: ${SPRING_DB_URL}
       SPRING_DATASOURCE_USERNAME: ${SPRING_DB_USERNAME}
@@ -161,17 +161,19 @@ services:
       REDIS_HOST: ${ELASTICACHE_ENDPOINT}
       REDIS_PORT: ${ELASTICACHE_PORT}
       REDIS_PASSWORD: ${REDIS_PASSWORD}
+      SPRING_ELASTICSEARCH_URIS: ${SPRING_ELASTICSEARCH_URIS}
+      WEBCLIENT_AI_SERVER_BASE_URL: ${WEBCLIENT_AI_SERVER_BASE_URL_BLUE}
     networks:
       - devops-network
       - backend-network
     depends_on:
-      - mysql-prod
+      - fastapi-blue
     healthcheck:
       test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/api/actuator/health"]
-      interval: 30s
+      interval: 10s
       timeout: 5s
       retries: 3
-      start_period: 60s
+      start_period: 30s
     logging:
       driver: "json-file"
       options:
@@ -188,6 +190,7 @@ services:
     container_name: spring-boot-green
     restart: always
     environment:
+      SERVER_PORT: 8080
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILE}
       SPRING_DATASOURCE_URL: ${SPRING_DB_URL}
       SPRING_DATASOURCE_USERNAME: ${SPRING_DB_USERNAME}
@@ -195,17 +198,19 @@ services:
       REDIS_HOST: ${ELASTICACHE_ENDPOINT}
       REDIS_PORT: ${ELASTICACHE_PORT}
       REDIS_PASSWORD: ${REDIS_PASSWORD}
+      SPRING_ELASTICSEARCH_URIS: ${SPRING_ELASTICSEARCH_URIS}
+      WEBCLIENT_AI_SERVER_BASE_URL: ${WEBCLIENT_AI_SERVER_BASE_URL_GREEN}
     networks:
       - devops-network
       - backend-network
     depends_on:
-      - mysql-prod
+      - fastapi-green
     healthcheck:
       test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/api/actuator/health"]
-      interval: 30s
+      interval: 10s
       timeout: 5s
       retries: 3
-      start_period: 60s
+      start_period: 30s
     logging:
       driver: "json-file"
       options:
@@ -227,14 +232,12 @@ services:
     networks:
       - devops-network
       - backend-network
-    depends_on:
-      - mysql-prod
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
-      interval: 30s
+      interval: 10s
       timeout: 5s
       retries: 3
-      start_period: 30s
+      start_period: 20s
     logging:
       driver: "json-file"
       options:
@@ -256,14 +259,12 @@ services:
     networks:
       - devops-network
       - backend-network
-    depends_on:
-      - mysql-prod
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
-      interval: 30s
+      interval: 10s
       timeout: 5s
       retries: 3
-      start_period: 30s
+      start_period: 20s
     logging:
       driver: "json-file"
       options:
@@ -400,24 +401,24 @@ services:
   # ELK Stack - 로그 수집 및 분석
   # ========================================
   # Elasticsearch
-  elasticsearch:
+  elasticsearch-prod:
     image: docker.elastic.co/elasticsearch/elasticsearch:9.2.0
     container_name: elasticsearch-prod
     restart: always
+    ports:
+      - "${ELASTICSEARCH_PORT}:9200"
+      - "${ELASTICSEARCH_GRPC_PORT}:9300"
     environment:
       - discovery.type=${ELASTICSEARCH_DISCOVERY_TYPE}
       - xpack.security.enabled=${ELASTICSEARCH_SECURITY_ENABLED}
       - ES_JAVA_OPTS=${ELASTICSEARCH_JAVA_OPTS}
-      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
     volumes:
       - elasticsearch_data:/usr/share/elasticsearch/data
-      - ./monitoring/elasticsearch/config/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml:ro
-      - elasticsearch_certs:/usr/share/elasticsearch/config/certificates
     networks:
       - backend-network
       - monitoring-network
     healthcheck:
-      test: ["CMD-SHELL", "curl -fk -u elastic:${ELASTIC_PASSWORD} https://localhost:9200/_cluster/health || exit 1"]
+      test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 5
@@ -429,28 +430,26 @@ services:
         max-file: "3"
 
   # Logstash
-  logstash:
+  logstash-prod:
     image: docker.elastic.co/logstash/logstash:9.2.0
     container_name: logstash-prod
     restart: always
+    ports:
+      - "${LOGSTASH_PORT}:5000"
+      - "${LOGSTASH_API_PORT}:9600"
     environment:
       - LS_JAVA_OPTS=${LOGSTASH_JAVA_OPTS}
       - ELASTICSEARCH_HOST=${LOGSTASH_ELASTICSEARCH_HOST}
-      - ELASTICSEARCH_USERNAME=${ELASTICSEARCH_USERNAME}
-      - ELASTICSEARCH_PASSWORD=${ELASTICSEARCH_PASSWORD}
-      - ELASTICSEARCH_MONITORING_HOSTS=${LOGSTASH_XPACK_MONITORING_ES_HOSTS}
+      - xpack.monitoring.enabled=true
+      - xpack.monitoring.elasticsearch.hosts=http://${LOGSTASH_ELASTICSEARCH_HOST}:9200
     volumes:
       - logstash_data:/usr/share/logstash/data
-      - logstash_logs:/usr/share/logstash/logs
       - ./monitoring/logstash/pipeline:/usr/share/logstash/pipeline:ro
-      - ./monitoring/logstash/config/logstash.yml:/usr/share/logstash/config/logstash.yml:ro
-      - elasticsearch_certs:/usr/share/logstash/config/certificates:ro
     networks:
       - backend-network
       - monitoring-network
     depends_on:
-      elasticsearch:
-        condition: service_healthy
+      - elasticsearch-prod
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:9600"]
       interval: 30s
@@ -464,13 +463,24 @@ services:
         max-file: "3"
 
   # Kibana
-  kibana:
+  kibana-prod:
     image: docker.elastic.co/kibana/kibana:9.2.0
     container_name: kibana-prod
     restart: always
+    ports:
+      - "${KIBANA_PORT}:5601"
     environment:
       - ELASTICSEARCH_HOSTS=${KIBANA_ELASTICSEARCH_HOSTS}
       - SERVER_NAME=${KIBANA_SERVER_NAME}
+      - SERVER_HOST=0.0.0.0
+      - SERVER_PORT=5601
+      - monitoring.enabled=${KIBANA_MONITORING_ENABLED}
+      - monitoring.ui.enabled=${KIBANA_MONITORING_ENABLED}
+      - monitoring.kibana.collection.enabled=${KIBANA_MONITORING_ENABLED}
+      - monitoring.ui.container.elasticsearch.enabled=${KIBANA_MONITORING_ENABLED}
+      - i18n.locale=${KIBANA_LOCALE}
+      - TELEMETRY_ENABLED=false
+      - TELEMETRY_OPTIN=false
     volumes:
       - kibana_data:/usr/share/kibana/data
     networks:
@@ -478,12 +488,13 @@ services:
       - monitoring-network
       - devops-network
     depends_on:
-      - elasticsearch
+      - elasticsearch-prod
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:5601/api/status"]
       interval: 30s
       timeout: 10s
       retries: 5
+      start_period: 60s
     logging:
       driver: "json-file"
       options:
@@ -493,10 +504,13 @@ services:
   # ========================================
   # RabbitMQ - 메시지 브로커
   # ========================================
-  rabbitmq:
+  rabbitmq-prod:
     image: rabbitmq:3-management-alpine
     container_name: rabbitmq-prod
     restart: always
+    ports:
+      - "${RABBITMQ_PORT}:5672"
+      - "${RABBITMQ_MANAGEMENT_PORT}:15672"
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
@@ -518,10 +532,13 @@ services:
   # ========================================
   # Qdrant - 벡터 데이터베이스
   # ========================================
-  qdrant:
+  qdrant-prod:
     image: qdrant/qdrant:latest
     container_name: qdrant-prod
     restart: always
+    ports:
+      - "${QDRANT_PORT}:6333"
+      - "${QDRANT_GRPC_PORT}:6334"
     volumes:
       - qdrant_data:/qdrant/storage
     networks:
@@ -541,10 +558,12 @@ services:
   # n8n - 워크플로우 자동화
   # Note: Redis uses AWS ElastiCache in production
   # ========================================
-  n8n:
+  n8n-prod:
     image: n8nio/n8n:latest
     container_name: n8n-prod
     restart: always
+    ports:
+      - "${N8N_PORT}:5678"
     volumes:
       - n8n_data:/home/node/.n8n
     environment:

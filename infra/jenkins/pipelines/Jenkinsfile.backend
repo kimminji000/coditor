@@ -243,43 +243,71 @@ pipeline {
                 script {
                     echo "=== Pushing Images to Docker Hub ==="
 
-                    // credentials가 설정되어 있으면 사용, 없으면 로컬 로그인 상태 사용
-                    def useCredentials = true
                     try {
-                        // credentials 존재 여부 확인
+                        // Jenkins credentials 사용
                         withCredentials([usernamePassword(
                             credentialsId: 'docker-registry-credentials',
                             usernameVariable: 'REGISTRY_USER',
                             passwordVariable: 'REGISTRY_PASS'
                         )]) {
                             sh """
+                                set -e  # 오류 발생 시 즉시 중단
+
                                 echo "✓ Using Docker Hub credentials from Jenkins"
-                                echo \${REGISTRY_PASS} | docker login -u \${REGISTRY_USER} --password-stdin
+                                echo "\${REGISTRY_PASS}" | docker login -u "\${REGISTRY_USER}" --password-stdin
 
-                                # Push Spring Boot images
-                                docker push ${DOCKER_HUB_USERNAME}/spring-boot:${IMAGE_TAG}-${DEPLOY_ENV}
-                                docker push ${DOCKER_HUB_USERNAME}/spring-boot:latest-${DEPLOY_ENV}
-                                echo "✓ Pushed Spring Boot images"
+                                # Push Spring Boot images with retry logic
+                                echo "Pushing Spring Boot images..."
+                                for i in 1 2 3; do
+                                    if docker push ${DOCKER_HUB_USERNAME}/spring-boot:${IMAGE_TAG}-${DEPLOY_ENV}; then
+                                        echo "✓ Pushed ${DOCKER_HUB_USERNAME}/spring-boot:${IMAGE_TAG}-${DEPLOY_ENV}"
+                                        break
+                                    else
+                                        echo "⚠ Retry \$i/3 for Spring Boot ${IMAGE_TAG}-${DEPLOY_ENV}"
+                                        sleep 5
+                                    fi
+                                done
 
-                                # Push FastAPI images
-                                docker push ${DOCKER_HUB_USERNAME}/fastapi:${IMAGE_TAG}-${DEPLOY_ENV}
-                                docker push ${DOCKER_HUB_USERNAME}/fastapi:latest-${DEPLOY_ENV}
-                                echo "✓ Pushed FastAPI images"
+                                for i in 1 2 3; do
+                                    if docker push ${DOCKER_HUB_USERNAME}/spring-boot:latest-${DEPLOY_ENV}; then
+                                        echo "✓ Pushed ${DOCKER_HUB_USERNAME}/spring-boot:latest-${DEPLOY_ENV}"
+                                        break
+                                    else
+                                        echo "⚠ Retry \$i/3 for Spring Boot latest-${DEPLOY_ENV}"
+                                        sleep 5
+                                    fi
+                                done
 
-                                docker logout
+                                # Push FastAPI images with retry logic
+                                echo "Pushing FastAPI images..."
+                                for i in 1 2 3; do
+                                    if docker push ${DOCKER_HUB_USERNAME}/fastapi:${IMAGE_TAG}-${DEPLOY_ENV}; then
+                                        echo "✓ Pushed ${DOCKER_HUB_USERNAME}/fastapi:${IMAGE_TAG}-${DEPLOY_ENV}"
+                                        break
+                                    else
+                                        echo "⚠ Retry \$i/3 for FastAPI ${IMAGE_TAG}-${DEPLOY_ENV}"
+                                        sleep 5
+                                    fi
+                                done
+
+                                for i in 1 2 3; do
+                                    if docker push ${DOCKER_HUB_USERNAME}/fastapi:latest-${DEPLOY_ENV}; then
+                                        echo "✓ Pushed ${DOCKER_HUB_USERNAME}/fastapi:latest-${DEPLOY_ENV}"
+                                        break
+                                    else
+                                        echo "⚠ Retry \$i/3 for FastAPI latest-${DEPLOY_ENV}"
+                                        sleep 5
+                                    fi
+                                done
+
+                                echo "✓ All images pushed successfully"
                             """
                         }
                     } catch (Exception e) {
-                        echo "⚠ Credentials not found, attempting push with existing login..."
-                        sh """
-                            # Push Spring Boot images
-                            docker push ${DOCKER_HUB_USERNAME}/spring-boot:${IMAGE_TAG}-${DEPLOY_ENV}
-                            docker push ${DOCKER_HUB_USERNAME}/spring-boot:latest-${DEPLOY_ENV}
-
-                            # Push FastAPI images
-                            docker push ${DOCKER_HUB_USERNAME}/fastapi:${IMAGE_TAG}-${DEPLOY_ENV}
-                            docker push ${DOCKER_HUB_USERNAME}/fastapi:latest-${DEPLOY_ENV}
-                        """
+                        error("Failed to push Docker images: ${e.message}")
+                    } finally {
+                        // 항상 로그아웃 실행
+                        sh 'docker logout || true'
                     }
                 }
             }
@@ -346,39 +374,61 @@ pipeline {
                                 cd ${DEPLOY_SERVER_PATH}
 
                                 # 헬스체크 스크립트가 있는 경우 실행
-                                if [ -f scripts/health-check.sh ]; then
-                                    chmod +x scripts/health-check.sh
-                                    ./scripts/health-check.sh ${TARGET_ENVIRONMENT} ${DEPLOY_ENV} BE || exit 1
+                                if [ -f infra/scripts/health-check.sh ]; then
+                                    chmod +x infra/scripts/health-check.sh
+                                    ./infra/scripts/health-check.sh ${TARGET_ENVIRONMENT} ${DEPLOY_ENV} BE || exit 1
                                 else
                                     # 헬스체크 스크립트가 없는 경우 직접 체크
                                     echo "Performing direct health check..."
 
                                     # 환경에 따른 컨테이너 이름 설정
-                                    CONTAINER_SUFFIX="${DEPLOY_ENV == 'prod' ? '-prod' : '-dev'}"
+                                    # Dev: spring-boot-blue-dev, Prod: spring-boot-blue
+                                    if [ "${DEPLOY_ENV}" = "prod" ]; then
+                                        CONTAINER_SUFFIX=""
+                                    else
+                                        CONTAINER_SUFFIX="-dev"
+                                    fi
+
                                     SPRING_CONTAINER="spring-boot-${TARGET_ENVIRONMENT}\${CONTAINER_SUFFIX}"
                                     FASTAPI_CONTAINER="fastapi-${TARGET_ENVIRONMENT}\${CONTAINER_SUFFIX}"
 
-                                    # Spring Boot 헬스체크 (포트 8080)
+                                    # Spring Boot 헬스체크 (최대 12회, 3초 간격 = 약 36초)
                                     echo "Checking Spring Boot container: \${SPRING_CONTAINER}"
-                                    for i in \$(seq 1 30); do
-                                        if docker exec \${SPRING_CONTAINER} curl -f http://localhost:8080/api/actuator/health > /dev/null 2>&1; then
-                                            echo "✓ Spring Boot is healthy"
+                                    SPRING_HEALTHY=false
+                                    for i in \$(seq 1 12); do
+                                        if docker exec \${SPRING_CONTAINER} wget --quiet --tries=1 --spider http://localhost:8080/api/actuator/health > /dev/null 2>&1; then
+                                            echo "✓ Spring Boot is healthy (attempt \$i/12)"
+                                            SPRING_HEALTHY=true
                                             break
                                         fi
-                                        echo "Waiting for Spring Boot... (\$i/30)"
+                                        echo "Waiting for Spring Boot... (\$i/12)"
                                         sleep 3
                                     done
 
-                                    # FastAPI 헬스체크 (포트 8000)
+                                    if [ "\${SPRING_HEALTHY}" = "false" ]; then
+                                        echo "❌ Spring Boot health check failed after 12 attempts"
+                                        docker logs --tail 50 \${SPRING_CONTAINER}
+                                        exit 1
+                                    fi
+
+                                    # FastAPI 헬스체크 (최대 8회, 3초 간격 = 약 24초)
                                     echo "Checking FastAPI container: \${FASTAPI_CONTAINER}"
-                                    for i in \$(seq 1 30); do
-                                        if docker exec \${FASTAPI_CONTAINER} curl -f http://localhost:8000/health > /dev/null 2>&1; then
-                                            echo "✓ FastAPI is healthy"
+                                    FASTAPI_HEALTHY=false
+                                    for i in \$(seq 1 8); do
+                                        if docker exec \${FASTAPI_CONTAINER} curl -sf http://localhost:8000/health > /dev/null 2>&1; then
+                                            echo "✓ FastAPI is healthy (attempt \$i/8)"
+                                            FASTAPI_HEALTHY=true
                                             break
                                         fi
-                                        echo "Waiting for FastAPI... (\$i/30)"
+                                        echo "Waiting for FastAPI... (\$i/8)"
                                         sleep 3
                                     done
+
+                                    if [ "\${FASTAPI_HEALTHY}" = "false" ]; then
+                                        echo "❌ FastAPI health check failed after 8 attempts"
+                                        docker logs --tail 50 \${FASTAPI_CONTAINER}
+                                        exit 1
+                                    fi
                                 fi
                             '
                         """

@@ -1,0 +1,97 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "반숙이",
+  "ordinal_num": 12,
+  "summary": "모바일, 웨어러블 센서를 활용한 나의 생활 습관 개선 친구, 반숙이",
+  "description": "반숙이는 갤럭시 워치와 스마트폰 센서를 활용해 사용자의 일상 데이터를 실시간으로 감지하고, 즉각적인 피드백과 보상으로 건강한 루틴 형성을 돕는 서비스입니다. 30분 이상 앉거나 스마트폰을 사용할 경우, 귀여운 캐릭터가 알림과 함께 행동 변화를 유도하고, 변화된 행동에는 에너지 보상을 제공합니다. 사용자의 상태(앉음/누움/걷기 등)를 실시간으로 캐릭터 애니메이션에 반영하여 감정적 유대감을 형성하고, 에너지 누적에 따라 다양한 반숙이를 수집할 수 있습니다.",
+  "planning_background": "대한민국 국민은 하루 평균 9시간 이상 좌식, 5시간 이상의 스마트폰 사용 시간을 기록하고 있으며, 이로 인해 비만, 디스크, 무기력증 등 다양한 질환이 발생하고 있습니다. WHO와 ACS 연구에 따르면 30분 앉기 후 5분 걷기만으로도 건강 증진 효과가 있지만, 스스로 주기적으로 움직이는 습관 형성은 매우 어렵습니다. 단순한 리마인더 알림만으로는 행동 변화를 만들기 어려워, 게임 요소와 귀여운 캐릭터를 활용해 사용자가 자발적으로 움직이도록 유도하는 서비스를 기획했습니다.",
+  "project_features": [
+    {
+      "name": "실시간 활동 감지 및 알림",
+      "description": "갤럭시 워치의 가속도계와 PPG 센서를 통해 사용자의 자세(앉음/누움/서있음)를 실시간으로 감지하고, 30분 이상 좌식이나 스마트폰 사용 시 즉각 알림을 발송합니다.",
+      "tech": ["LightGBM", "TensorFlow Lite", "Samsung Health Sensor SDK", "BLE", "GATT"],
+      "tech_description": "LightGBM과 TFLite로 센서 데이터를 실시간 분석하여 사용자 자세를 분류하고, BLE GATT 통신으로 워치와 모바일 간 저전력 실시간 동기화를 구현했습니다."
+    },
+    {
+      "name": "캐릭터 상태 동기화",
+      "description": "사용자의 실제 활동 상태가 반숙이 캐릭터에 실시간으로 반영되어, 걷기/뛰기/앉기/눕기 등 7가지 애니메이션으로 표현되며 사용자와 감정적 유대감을 형성합니다.",
+      "tech": ["Jetpack Compose", "Coil", "SpriteSheet Animation"],
+      "tech_description": "Jetpack Compose의 애니메이션 API와 Coil 라이브러리로 GIF 및 스프라이트 시트를 효율적으로 렌더링하여 부드러운 캐릭터 애니메이션을 구현했습니다."
+    },
+    {
+      "name": "에너지 보상 시스템",
+      "description": "움직임, 식사, 취침 등 긍정적 행동 시 에너지를 획득하고, 하루 최대 100점까지 축적할 수 있으며, 누적 에너지에 따라 다양한 특별 반숙이를 획득합니다.",
+      "tech": ["Realm", "DataStore"],
+      "tech_description": "Realm 로컬 DB로 에너지 데이터를 영속적으로 관리하고, DataStore로 사용자 설정을 동기화하여 오프라인에서도 안정적으로 작동합니다."
+    },
+    {
+      "name": "근거리 친구 찾기",
+      "description": "Nearby Connections API를 활용해 주변 반숙이 사용자를 자동으로 탐색하고, 친구가 오래 앉아있을 때 서로 알림을 보내 함께 건강한 습관을 만들어갑니다.",
+      "tech": ["Google Nearby Connections API", "P2P"],
+      "tech_description": "Nearby Connections API의 P2P 클러스터 전략으로 블루투스/Wi-Fi를 통한 근거리 통신을 구현하여 인터넷 없이도 친구와 상호작용이 가능합니다."
+    },
+    {
+      "name": "수면 및 식사 루틴 관리",
+      "description": "Samsung Health Data SDK와 연동하여 수면 패턴을 분석하고, 설정된 식사 시간에 알림을 보내 규칙적인 생활 습관 형성을 돕습니다.",
+      "tech": ["Samsung Health Data SDK", "WorkManager", "AlarmManager"],
+      "tech_description": "Samsung Health Data SDK로 수면 데이터를 수집하고, WorkManager와 AlarmManager로 정확한 시간에 알림을 예약하여 생활 루틴을 관리합니다."
+    }
+  ],
+  "character": [
+    "웨어러블 기기와 모바일의 실시간 양방향 통신",
+    "센서 데이터 기반 머신러닝 자세 분류",
+    "게이미피케이션을 통한 행동 변화 유도",
+    "30가지 이상의 수집 가능한 캐릭터 도감",
+    "오프라인 환경에서도 작동하는 로컬 우선 아키텍처"
+  ],
+  "award": true,
+  "git_link": "https://lab.ssafy.com/ssafy_opensource/12th_bansoogi.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108450",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108464",
+  "target": "직장인",
+  "limitation": "이 프로젝트는 갤럭시 워치와 삼성 헬스 SDK에 의존적이어서 다른 웨어러블 기기 사용자는 서비스를 이용할 수 없다는 한계가 있습니다. 또한 단순히 알림과 보상만으로는 장기적인 행동 변화를 유지하기 어려울 수 있으며, 사용자가 알림을 무시하거나 앱을 삭제하면 효과가 없습니다. 수익 모델이 불명확하여 서비스의 지속 가능성에 의문이 있으며, 센서 데이터 수집과 처리로 인한 배터리 소모 문제도 실제 서비스화의 걸림돌이 될 수 있습니다.",
+  "extensibility": "향후 다양한 웨어러블 기기를 지원하도록 확장하여 더 많은 사용자층을 확보할 수 있으며, 수집된 활동 데이터를 바탕으로 개인 맞춤형 건강 코칭 서비스로 발전시킬 수 있습니다. 기업 B2B 시장으로 진출하여 직원 건강 관리 솔루션으로 제공하거나, 보험사와 연계하여 건강한 생활 습관에 대한 보험료 할인 혜택을 제공하는 비즈니스 모델도 가능합니다. AI 기술을 접목하여 사용자의 행동 패턴을 학습하고 최적의 운동 시간과 강도를 추천하는 개인화된 헬스케어 플랫폼으로 진화할 수 있습니다.",
+  "tags": {
+    "domain": ["헬스케어", "웨어러블", "게이미피케이션"],
+    "feature": ["실시간 알림", "활동 추적", "캐릭터 수집", "근거리 통신", "수면 분석", "에너지 시스템", "자세 감지", "루틴 관리", "친구 찾기", "보상 시스템"],
+    "tech": {
+      "FE": ["Jetpack Compose", "Kotlin", "Coil", "Navigation Compose", "Accompanist"],
+      "BE": [],
+      "DB": ["Realm", "DataStore"],
+      "AI_ML": ["LightGBM", "TensorFlow Lite"],
+      "Mobile": ["Wear OS", "Android SDK", "Samsung Health SDK", "Samsung Health Sensor SDK"],
+      "Infra_DevOps": [],
+      "IoT_Hardware": ["BLE", "GATT", "SensorManager", "Accelerometer", "PPG Sensor"],
+      "Tool": ["GitLab"],
+      "Etc": ["Google Nearby Connections API", "WorkManager", "AlarmManager", "Gson", "Coroutines", "Flow"]
+    }
+  },
+  "_분석_메타": {
+    "파일수": 200,
+    "총코드라인수": 15000,
+    "실제읽은파일수": 21,
+    "읽은파일목록": [
+      "README.md",
+      "12th_bansoogi.wiki/기획-배경.md",
+      "12th_bansoogi.wiki/주요-기능.md",
+      "android/mobile/build.gradle.kts",
+      "android/gradle/libs.versions.toml",
+      "android/mobile/src/main/java/com/ddc/bansoogi/MyApplication.kt",
+      "android/mobile/src/main/java/com/ddc/bansoogi/main/ui/MainActivity.kt",
+      "android/mobile/src/main/java/com/ddc/bansoogi/common/util/health/SAMSUNGHealthDataSDK.kt",
+      "android/wear/src/main/java/com/ddc/bansoogi/sensor/AndroidSensorManager.kt",
+      "android/mobile/src/main/java/com/ddc/bansoogi/common/foreground/ForegroundService.kt",
+      "android/mobile/src/main/java/com/ddc/bansoogi/phoneUsage/PhoneUsageMonitor.kt",
+      "android/wear/src/main/java/com/ddc/bansoogi/activity/StaticClassifier.kt",
+      "android/mobile/src/main/java/com/ddc/bansoogi/common/util/health/EnergyManager.kt",
+      "android/mobile/src/main/java/com/ddc/bansoogi/nearby/NearbyConnectionManager.kt",
+      "android/mobile/src/main/java/com/ddc/bansoogi/calendar/controller/CalendarController.kt",
+      "android/mobile/src/main/java/com/ddc/bansoogi/collection/controller/CollectionController.kt",
+      "android/mobile/src/main/java/com/ddc/bansoogi/common/data/local/RealmManager.kt",
+      "android/mobile/src/main/java/com/ddc/bansoogi/common/navigation/AppNavGraph.kt",
+      "android/mobile/src/main/java/com/ddc/bansoogi/main/ui/HomeScreen.kt",
+      "android/wear/src/main/java/com/ddc/bansoogi/presentation/MainActivity.kt",
+      "android/wear/src/main/java/com/ddc/bansoogi/sensor/SensorForegroundService.kt"
+    ]
+  }
+}

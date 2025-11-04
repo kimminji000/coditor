@@ -21,11 +21,12 @@ app = FastAPI(
     description="싸카이브 AI API 서버",
     version="1.0.0",
     lifespan=lifespan,
+    root_path="/api/ai"
 )
 
 
-app.include_router(tag_description.router, prefix="/ai")
-app.include_router(similar_projects.router, prefix="/ai")
+app.include_router(tag_description.router)
+app.include_router(similar_projects.router)
 
 
 @app.get("/")

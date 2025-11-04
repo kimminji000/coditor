@@ -33,7 +33,7 @@ public class SecurityConfig {
                     "/actuator/health",
                     "/user/signup",
                     "/auth/**",
-                    "**"
+                    "/**"
                 ).permitAll()
                 .anyRequest().authenticated()
             )

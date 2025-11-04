@@ -1,6 +1,8 @@
 package com.e102.ssarchive.common.client;
 
 import com.e102.ssarchive.common.util.WebClientUtil;
+import com.e102.ssarchive.idea.dto.ai.AiIdeaRequest;
+import com.e102.ssarchive.idea.dto.ai.AiIdeaResponse;
 import com.e102.ssarchive.tag.dto.request.TagDescriptionRequest;
 import com.e102.ssarchive.tag.dto.response.TagDescriptionResponse;
 
@@ -22,6 +24,28 @@ public class AiServerClient {
     private final WebClientUtil webClientUtil;
 
     private static final String TAG_DESCRIPTION_URL = "/tags";
+    private static final String IDEA_ANALYSIS_URL = "/ideas";
+
+    /**
+     * AI 서버에 아이디어 분석을 비동기로 요청합니다.
+     *
+     * @param request 아이디어 제목/설명
+     * @return 아이디어 분석 응답 Mono
+     */
+    public Mono<AiIdeaResponse> getIdeaAnalysis(AiIdeaRequest request) {
+        log.info("[AI Server] 아이디어 분석 요청: title={}", request.getTitle());
+
+        return webClientUtil
+            .post(IDEA_ANALYSIS_URL, request, AiIdeaResponse.class)
+            .doOnSuccess(response -> {
+                if (response == null) {
+                    log.error("[AI Server] 아이디어 분석 응답이 null입니다.");
+                } else {
+                    log.info("[AI Server] 아이디어 분석 응답: title={}", response.getIdea().getTitle());
+                }
+            })
+            .doOnError(error -> log.error("[AI Server] 아이디어 분석 요청 실패: {}", request.getTitle(), error));
+    }
 
     /**
      * AI 서버에 태그 설명을 비동기로 요청합니다.

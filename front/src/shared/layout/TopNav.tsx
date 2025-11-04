@@ -41,7 +41,7 @@ export const TopNav: React.FC<TopNavProps> = ({
         <div className="flex items-center justify-between gap-8">
           {/* Logo / Brand */}
           <NavLink
-            to="/explore"
+            to="/"
             className="group flex items-center gap-3"
             aria-label="SSArchive home"
           >
