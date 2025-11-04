@@ -155,16 +155,35 @@ pipeline {
 
                                 # 현재 활성 색상 확인
                                 CONFIG_FILE="infra/nginx/conf.d/${DEPLOY_ENV}.conf"
-                                if grep -q "server react-blue" \${CONFIG_FILE} 2>/dev/null; then
-                                    echo "blue"
+
+                                # DEPLOY_ENV에 따른 suffix 결정
+                                if [ "${DEPLOY_ENV}" = "prod" ]; then
+                                    SUFFIX=""
                                 else
+                                    SUFFIX="-${DEPLOY_ENV}"
+                                fi
+
+                                # upstream 설정에서 현재 활성 환경 찾기
+                                if grep -q "server react-blue\${SUFFIX}" \${CONFIG_FILE} 2>/dev/null; then
+                                    echo "blue"
+                                elif grep -q "server react-green\${SUFFIX}" \${CONFIG_FILE} 2>/dev/null; then
                                     echo "green"
+                                else
+                                    # 기본값: blue
+                                    echo "blue"
                                 fi
                             ' > current_active.txt
                         """
                     }
 
                     env.CURRENT_ACTIVE = readFile('current_active.txt').trim()
+
+                    // CURRENT_ACTIVE가 비어있으면 기본값 설정
+                    if (!env.CURRENT_ACTIVE || env.CURRENT_ACTIVE == '') {
+                        env.CURRENT_ACTIVE = 'blue'
+                        echo "⚠️  Could not detect active environment, defaulting to: blue"
+                    }
+
                     echo "Current Active Environment: ${env.CURRENT_ACTIVE}"
 
                     // TARGET_ENV에 따라 배포 대상 결정
