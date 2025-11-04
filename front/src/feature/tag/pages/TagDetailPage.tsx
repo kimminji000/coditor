@@ -39,6 +39,15 @@ export const TagDetailPage: React.FC = () => {
   return (
     <AppLayout>
       <div className="space-y-8">
+        <div>
+          <Link
+            to="/tags"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 dark:text-text-dark-secondary transition-colors duration-300 hover:text-primary-600 dark:hover:text-primary-400"
+          >
+            ← 태그 목록으로 돌아가기
+          </Link>
+        </div>
+
         {/* 태그 헤더 */}
         <div className="text-center">
           <div className="mb-6">
@@ -160,22 +169,6 @@ export const TagDetailPage: React.FC = () => {
               </p>
             </div>
           )}
-        </div>
-
-        {/* 액션 버튼들 */}
-        <div className="flex justify-center gap-4 pt-8">
-          <Link
-            to="/tags"
-            className="rounded-xl glass-frosted px-8 py-3 text-sm font-semibold text-gray-700 dark:text-text-dark-primary transition-all duration-300 hover:bg-secondary-200/50 dark:hover:bg-background-dark-elevated hover:scale-105"
-          >
-            ← 태그 목록으로 돌아가기
-          </Link>
-          <Link
-            to="/explore"
-            className="rounded-xl bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 px-8 py-3 text-sm font-semibold text-white transition-all duration-300 hover:scale-105 shadow-lg hover:shadow-glow-primary"
-          >
-            프로젝트 탐색하기
-          </Link>
         </div>
       </div>
     </AppLayout>
