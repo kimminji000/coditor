@@ -13,7 +13,8 @@ public record ProjectSearchResponse(
         String summary,
         Integer ordinalNum,
         String track,
-        List<Tag> tags
+        List<Tag> tags,
+        Integer bookmarks
     ) {
 
         public record Tag(String type, String name) {

@@ -24,6 +24,8 @@ public class ProjectDocumentMapper {
             doc.setLinks(List.of(project.getLink()));
         }
 
+        doc.setBookmarks(0);
+
         if (project.getProjectTags() != null && !project.getProjectTags().isEmpty()) {
             List<Tag> tagDocs = project.getProjectTags().stream()
                 .map(ProjectDocumentMapper::toTagDocument)

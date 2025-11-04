@@ -60,7 +60,7 @@ public class ProjectSearchServiceImpl implements ProjectSearchService {
             .withPageable(pageable)
             .withSort(sort)
             .withSourceFilter(new FetchSourceFilterBuilder()
-                .withIncludes("title", "summary", "track", "ordinalNum", "tags")
+                .withIncludes("title", "summary", "track", "ordinalNum", "tags", "bookmarks")
                 .build())
             .build();
 
@@ -156,7 +156,8 @@ public class ProjectSearchServiceImpl implements ProjectSearchService {
             src.getSummary(),
             src.getOrdinalNum(),
             src.getTrack(),
-            tags
+            tags,
+            src.getBookmarks()
         );
     }
 
