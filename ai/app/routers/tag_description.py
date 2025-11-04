@@ -1,11 +1,7 @@
 from fastapi import APIRouter, HTTPException
 import requests
-from pydantic import BaseModel
 from app.config.settings import CLAUDE_URL, GMS_API_KEY, TAG_MODEL
-
-
-class TagRequest(BaseModel):
-    tag: str
+from app.schemas.tag_description import TagRequest
 
 
 router = APIRouter(prefix="/tags", tags=["Tag Description"])

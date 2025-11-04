@@ -1,0 +1,285 @@
+# ========================================
+# 운영 환경 Nginx 설정
+# Blue-Green 배포를 위한 Upstream 설정
+# ========================================
+
+# Docker 내부 DNS resolver
+resolver 127.0.0.11 valid=30s ipv6=off;
+
+# Blue Environment Upstreams
+upstream backend-api-blue-prod {
+    server spring-boot-blue:8080;
+}
+
+upstream ai-api-blue-prod {
+    server fastapi-blue:8000;
+}
+
+upstream frontend-blue-prod {
+    server react-blue:80;
+}
+
+# Green Environment Upstreams
+upstream backend-api-green-prod {
+    server spring-boot-green:8080;
+}
+
+upstream ai-api-green-prod {
+    server fastapi-green:8000;
+}
+
+upstream frontend-green-prod {
+    server react-green:80;
+}
+
+# Active Environment Upstreams (Blue/Green 전환용)
+upstream backend-api-active-prod {
+    server spring-boot-blue:8080;  # 기본값: Blue
+}
+
+upstream ai-api-active-prod {
+    server fastapi-blue:8000;  # 기본값: Blue
+}
+
+upstream frontend-active-prod {
+    server react-blue:80;  # 기본값: Blue
+}
+
+# HTTP -> HTTPS 리다이렉트
+server {
+    listen 80;
+    server_name ssarchive.site www.ssarchive.site;
+
+    # Let's Encrypt ACME 챌린지
+    location ^~ /.well-known/acme-challenge/ {
+        allow all;
+        root /var/www/certbot;
+        try_files $uri =404;
+    }
+
+    # 나머지 모든 요청은 HTTPS로 리다이렉트
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+# HTTPS - 운영 환경 (프론트엔드 + API 통합)
+server {
+    listen 443 ssl http2;
+    server_name ssarchive.site www.ssarchive.site;
+
+    # SSL 인증서 설정 (운영 도메인용으로 변경 필요)
+    ssl_certificate /etc/letsencrypt/live/ssarchive.site/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/ssarchive.site/privkey.pem;
+
+    # SSL 설정 최적화
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers HIGH:!aNULL:!MD5;
+    ssl_prefer_server_ciphers on;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 10m;
+
+    # 보안 헤더
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-XSS-Protection "1; mode=block" always;
+
+    # 클라이언트 최대 업로드 크기
+    client_max_body_size 100M;
+
+    # ========================================
+    # AI API 엔드포인트 (우선순위 높음)
+    # ========================================
+    location /api/ai/ {
+        proxy_pass http://ai-api-active-prod/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        # 타임아웃 설정 (AI 처리 시간 고려)
+        proxy_connect_timeout 300;
+        proxy_send_timeout 300;
+        proxy_read_timeout 300;
+
+        # 프로덕션 캐싱 설정
+        proxy_cache_valid 200 302 10m;
+        proxy_cache_valid 404 1m;
+    }
+
+    # ========================================
+    # Spring Boot API 엔드포인트
+    # ========================================
+    location /api/ {
+        proxy_pass http://backend-api-active-prod/api/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        # 타임아웃 설정
+        proxy_connect_timeout 60;
+        proxy_send_timeout 60;
+        proxy_read_timeout 60;
+
+        # 프로덕션 캐싱 설정
+        proxy_cache_valid 200 302 10m;
+        proxy_cache_valid 404 1m;
+    }
+
+    # ========================================
+    # Spring Boot Actuator (헬스체크용) - 접근 제한
+    # ========================================
+    location /actuator/ {
+        # 내부 네트워크에서만 접근 가능
+        allow 172.16.0.0/12;
+        allow 10.0.0.0/8;
+        allow 127.0.0.1;
+        deny all;
+
+        proxy_pass http://backend-api-active-prod/actuator/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # ========================================
+    # Jenkins CI/CD (운영 환경 - 접근 제한)
+    # ========================================
+    location /jenkins/ {
+        # 내부 네트워크에서만 접근 가능
+        allow 172.16.0.0/12;
+        allow 10.0.0.0/8;
+        allow 127.0.0.1;
+        deny all;
+
+        proxy_pass http://jenkins-prod:8080/jenkins/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        # Jenkins WebSocket 지원
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_cache_bypass $http_upgrade;
+
+        # Jenkins 관련 추가 헤더
+        proxy_max_temp_file_size 0;
+        proxy_request_buffering off;
+        client_max_body_size 10m;
+        client_body_buffer_size 128k;
+    }
+
+    # ========================================
+    # 모니터링 도구 (운영 환경 - 접근 제한)
+    # ========================================
+
+    # Kibana (ELK Stack) - 인증 필요
+    location /kibana/ {
+        # Basic Auth 또는 IP 제한 권장
+        # auth_basic "Kibana Access";
+        # auth_basic_user_file /etc/nginx/.htpasswd;
+
+        # 내부 네트워크에서만 접근 가능
+        allow 172.16.0.0/12;
+        allow 10.0.0.0/8;
+        allow 127.0.0.1;
+        deny all;
+
+        proxy_pass http://kibana-prod:5601/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # RabbitMQ Management - 접근 제한
+    location /rabbitmq/ {
+        # 내부 네트워크에서만 접근 가능
+        allow 172.16.0.0/12;
+        allow 10.0.0.0/8;
+        allow 127.0.0.1;
+        deny all;
+
+        proxy_pass http://rabbitmq-prod:15672/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # n8n Workflow Automation - 접근 제한
+    location /n8n/ {
+        # 내부 네트워크에서만 접근 가능
+        allow 172.16.0.0/12;
+        allow 10.0.0.0/8;
+        allow 127.0.0.1;
+        deny all;
+
+        proxy_pass http://n8n-prod:5678/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_cache_bypass $http_upgrade;
+    }
+
+    # ========================================
+    # 헬스체크 엔드포인트
+    # ========================================
+    location /health {
+        access_log off;
+        return 200 "healthy\n";
+        add_header Content-Type text/plain;
+    }
+
+    # ========================================
+    # 정적 파일 캐싱 설정
+    # ========================================
+    location ~* \.(jpg|jpeg|png|gif|ico|css|js|svg|woff|woff2|ttf|eot)$ {
+        proxy_pass http://frontend-active-prod;
+        expires 30d;
+        add_header Cache-Control "public, immutable";
+        proxy_cache_valid 200 30d;
+    }
+
+    # ========================================
+    # 프론트엔드 (React) - 가장 마지막에 매칭
+    # ========================================
+    location / {
+        proxy_pass http://frontend-active-prod;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        # 프로덕션 환경은 WebSocket 불필요 (빌드된 정적 파일)
+        proxy_cache_bypass $http_upgrade;
+    }
+}
+
+# 헬스체크 전용 서버 (localhost)
+server {
+    listen 80;
+    listen [::]:80;
+    server_name localhost;
+
+    location /health {
+        access_log off;
+        return 200 "healthy\n";
+        add_header Content-Type text/plain;
+    }
+}

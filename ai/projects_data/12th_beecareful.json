@@ -1,0 +1,90 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "BeeCareful",
+  "ordinal_num": 12,
+  "summary": "컴퓨터 비전 기반 꿀벌 질병 탐지 및 말벌 요격 시스템",
+  "description": "Bee Careful은 꿀벌 보호를 위한 통합 솔루션으로, AI 기반 질병 진단과 레이저 요격 시스템을 제공합니다. 양봉가는 모바일 앱을 통해 벌통 상태를 실시간으로 모니터링하고, 사진 촬영으로 질병을 진단받을 수 있습니다. 말벌이 접근하면 자동으로 레이저로 요격하여 벌통을 보호하며, FCM 푸시 알림으로 즉시 상황을 전달받습니다. 벌통별 질병 통계와 진단 이력을 시각화하여 제공하며, PWA 기반으로 모바일에 최적화된 사용자 경험을 제공합니다.",
+  "planning_background": "세계 식량의 90%를 차지하는 100대 농작물 중 약 70%가 꿀벌의 수분활동에 의존하며, 꿀벌은 전세계 식량 안보에 큰 영향을 미칩니다. 그러나 2023년 국내에서만 약 230억 마리의 꿀벌이 폐사하는 등 전 세계적으로 꿀벌 실종 사태가 발생하고 있습니다. 주요 원인은 기후변화, 말벌 피해, 병충해 피해입니다. 특히 말벌의 공격과 바로아응애, 부저병 등의 질병은 벌통을 단시간에 전멸시킬 수 있어 신속한 대응이 필요합니다. 이에 IoT 기술과 AI를 결합한 스마트 양봉 솔루션을 통해 말벌 퇴치와 질병 조기 진단을 동시에 해결하고자 합니다.",
+  "project_features": [
+    {
+      "name": "AI 기반 꿀벌 질병 진단",
+      "description": "양봉가가 벌통 내부 사진을 촬영하여 업로드하면 AI가 자동으로 질병을 분석합니다. 유충과 성충을 구분하여 바로아응애, 부저병, 백묵병, DWV 등을 탐지하고, 감염된 개체 수와 위치를 표시한 분석 이미지와 함께 상세 레포트를 제공합니다.",
+      "tech": ["YOLOv8", "ONNX", "OpenCV", "Ultralytics", "S3"],
+      "tech_description": "YOLOv8로 꿀벌 개체와 질병을 실시간 탐지하고, ONNX로 모델을 최적화하여 추론 속도를 향상시켰습니다. OpenCV로 이미지 전처리와 어노테이션을 수행하며, S3를 통해 원본/분석 이미지를 관리합니다."
+    },
+    {
+      "name": "레이저 말벌 요격 시스템",
+      "description": "벌통 주변에 설치된 카메라가 말벌을 실시간으로 감지하면, 3D 좌표를 계산하여 레이저 터렛이 자동으로 조준하고 요격합니다. 말벌이 감지되면 양봉가에게 즉시 푸시 알림을 전송하여 벌통 상황을 알립니다.",
+      "tech": ["Hailo-8", "HailoRT", "Depth Camera", "ByteTrack", "Kalman Filter", "Firebase"],
+      "tech_description": "Hailo-8 NPU에서 On-Device AI로 말벌을 실시간 탐지하고, Depth Camera로 3D 좌표를 계산합니다. ByteTrack으로 다중 객체를 추적하고 Kalman Filter로 움직임을 예측하여 정확도를 높였으며, Firebase로 즉시 알림을 전송합니다."
+    },
+    {
+      "name": "벌통 상태 모니터링 대시보드",
+      "description": "양봉가는 모바일 앱에서 보유한 모든 벌통의 위치와 상태를 한눈에 확인할 수 있습니다. 드래그 앤 드롭으로 벌통 위치를 관리하고, 각 벌통별 질병 감염률 추이를 6개월/1년 단위 그래프로 확인하며, 진단 이력을 시간순으로 조회할 수 있습니다.",
+      "tech": ["Recharts", "Framer Motion", "Zustand"],
+      "tech_description": "Recharts로 질병 통계를 시각화하여 시계열 그래프와 파이 차트를 제공합니다. Framer Motion으로 부드러운 애니메이션 효과를 구현하고, Zustand로 벌통 상태를 전역적으로 관리합니다."
+    },
+    {
+      "name": "실시간 푸시 알림 시스템",
+      "description": "말벌이 감지되거나 질병 진단이 완료되면 양봉가의 모바일 기기로 즉시 푸시 알림을 전송합니다. 알림 내역을 시간순으로 확인할 수 있으며, 알림 타입별로 필터링하여 중요한 정보를 놓치지 않도록 합니다.",
+      "tech": ["Firebase", "FCM", "Redis", "WebFlux"],
+      "tech_description": "Firebase FCM으로 크로스 플랫폼 푸시 알림을 구현하고, Redis로 디바이스 토큰을 캐싱하여 성능을 최적화했습니다. WebFlux로 비동기 처리하여 대량의 알림도 빠르게 전송합니다."
+    },
+    {
+      "name": "PWA 기반 모바일 최적화",
+      "description": "Progressive Web App으로 구현하여 앱 설치 없이도 네이티브 앱과 같은 경험을 제공합니다. 오프라인에서도 기본 기능이 작동하며, 홈 화면에 추가하여 일반 앱처럼 사용할 수 있습니다.",
+      "tech": ["PWA", "Service Worker", "Capacitor"],
+      "tech_description": "PWA와 Service Worker로 오프라인 지원과 백그라운드 동기화를 구현했습니다. Capacitor로 네이티브 기능에 접근하여 카메라, 푸시 알림 등을 웹 기술로 제어합니다."
+    }
+  ],
+  "character": [
+    "On-Device AI로 엣지 컴퓨팅 기반 실시간 말벌 탐지",
+    "3D 좌표 계산과 예측 알고리즘으로 높은 요격 정확도",
+    "유충/성충 구분 및 다중 질병 동시 진단 가능",
+    "드래그 앤 드롭 방식의 직관적인 벌통 배치 관리",
+    "6개월/1년 단위 질병 통계 시각화 제공"
+  ],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/12th_beecareful.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108449",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108463",
+  "target": "양봉가",
+  "limitation": "현재 시스템은 높은 초기 하드웨어 투자 비용(Hailo-8, Depth Camera, 레이저 터렛 등)이 필요하여 소규모 양봉가의 접근성이 제한적입니다. 또한 야외 환경에서의 내구성과 전원 공급 문제가 해결되지 않아 실제 양봉장 적용에 한계가 있습니다. 질병 진단 AI의 정확도가 데이터셋 부족으로 아직 상용 수준에 미치지 못하며, 레이저 요격 시스템의 안전성 인증과 법적 규제 검토가 필요합니다. 마지막으로 꿀벌과 말벌을 정확히 구분하는 알고리즘의 오탐률 개선이 요구됩니다.",
+  "extensibility": "향후 드론을 활용한 광역 양봉장 모니터링 시스템으로 확장하여 여러 벌통을 동시에 감시할 수 있습니다. AI 진단 범위를 응애, 백묵병 외에도 노제마병, 낭충봉아부패병 등으로 확대하고, 질병 예측 모델을 추가하여 예방적 관리가 가능하도록 발전시킬 수 있습니다. 또한 온도, 습도, 소음 센서를 통합하여 벌통 내부 환경을 종합적으로 모니터링하고, 빅데이터 분석을 통해 지역별 질병 발생 패턴을 파악하여 양봉 협회와 공유하는 플랫폼으로 발전 가능합니다. 장기적으로는 블록체인 기반 꿀 이력 추적 시스템과 연계하여 소비자 신뢰를 높일 수 있습니다.",
+  "tags": {
+    "domain": ["농업", "IoT", "AI"],
+    "feature": ["객체탐지", "질병진단", "실시간모니터링", "푸시알림", "데이터시각화", "이미지분석", "위치추적", "통계분석", "자동제어"],
+    "tech": {
+      "FE": ["TypeScript", "React", "React Router", "Zustand", "React Hook Form", "Tanstack Query", "Tailwind CSS", "Framer Motion", "Recharts", "Axios", "Vite", "PWA", "Capacitor"],
+      "BE": ["Spring Boot", "Spring Security", "Spring Data JPA", "WebFlux", "JWT", "Lombok"],
+      "DB": ["MySQL", "Redis"],
+      "AI_ML": ["YOLOv8", "PyTorch", "ONNX", "OpenCV", "Ultralytics", "Hailo Compiler", "HailoRT", "ByteTrack", "Kalman Filter"],
+      "Mobile": ["PWA", "Capacitor", "Firebase", "FCM"],
+      "Infra_DevOps": ["Docker", "Jenkins", "Nginx", "AWS S3"],
+      "IoT_Hardware": ["Raspberry Pi", "Hailo-8", "Depth Camera"],
+      "Tool": ["GitLab"],
+      "Etc": ["FastAPI", "Uvicorn", "httpx", "boto3"]
+    }
+  },
+  "_분석_메타": {
+    "파일수": 200,
+    "총코드라인수": 20000,
+    "실제읽은파일수": 20,
+    "읽은파일목록": [
+      "README.md",
+      "BE/beecareful/src/main/java/com/worldbeesion/beecareful/beehive/controller/BeehiveController.java",
+      "BE/beecareful/build.gradle",
+      "FE/beecareful/package.json",
+      "AI/diagnosis/requirements.txt",
+      "AI/diagnosis/main.py",
+      "HW/main.py",
+      "FE/beecareful/src/App.tsx",
+      "FE/beecareful/src/routes/index.ts",
+      "BE/beecareful/src/main/java/com/worldbeesion/beecareful/beehive/service/DiagnosisServiceImpl.java",
+      "BE/beecareful/src/main/java/com/worldbeesion/beecareful/notification/service/FCMService.java",
+      "FE/beecareful/src/pages/diagnosis/DiagnosisCreatePage.tsx",
+      "FE/beecareful/src/pages/beehive/BeehiveDetailPage.tsx",
+      "infra/docker-compose.app.yaml"
+    ]
+  }
+}

@@ -12,8 +12,10 @@ export interface NavItem {
  * 여기서 네비게이션 목록을 한 곳에서 관리합니다
  */
 export const navItems: readonly NavItem[] = [
+  { to: '/', label: 'HOME' },
   { to: '/explore', label: 'PROJECTS' },
   { to: '/tags', label: 'TAGS' },
+  { to: '/ai-feedback', label: 'AI FEEDBACK' },
   { to: '/profile', label: 'PROFILE' },
   // 추가 네비게이션 아이템은 여기에 추가
   // { to: '/registration', label: '등록' },

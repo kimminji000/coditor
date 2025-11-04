@@ -1,6 +1,7 @@
 package com.e102.ssarchive.project.service;
 
 import com.e102.ssarchive.project.dto.request.ProjectCreateRequest;
+import com.e102.ssarchive.project.dto.request.ProjectFeatureTagsRequest;
 import com.e102.ssarchive.project.dto.response.ProjectCreateResponse;
 import com.e102.ssarchive.project.entity.Project;
 import com.e102.ssarchive.project.entity.ProjectCharacteristic;
@@ -44,7 +45,7 @@ public class ProjectServiceImpl implements ProjectService {
             projectCreateRequest.getCharacteristics(), project);
         projectCharacteristicRepository.saveAll(characteristics);
 
-        // TODO: redis 프로젝트 목록에 캐시 => Tag 처리가 완료 되지 않아 어려움
+        List<ProjectFeatureTagsRequest> featureTagList = projectMapper.toFeatureTagsDto(features, projectCreateRequest.getProjectFeatures());
         // Tag 처리를 위한 비동기 이벤트 발행
         eventPublisher.publishEvent(
             new ProjectTagEvent(project.getUuid(), projectCreateRequest.getTags()));

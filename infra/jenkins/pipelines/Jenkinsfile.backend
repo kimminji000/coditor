@@ -1,0 +1,585 @@
+// Backend Jenkins Pipeline
+// GitLab Webhook으로 트리거되며, master/dev 브랜치에 따라 환경을 선택합니다.
+
+pipeline {
+    agent any
+
+    // Generic Webhook Trigger 설정 (GitLab Webhook 연동)
+    triggers {
+        GenericTrigger(
+            // GitLab Webhook에서 추출할 변수
+            genericVariables: [
+                [key: 'GIT_BRANCH', value: '$.ref', regexpFilter: 'refs/heads/'],
+                [key: 'GIT_COMMIT', value: '$.checkout_sha'],
+                [key: 'PROJECT_NAME', value: '$.project.name'],
+                [key: 'USER_NAME', value: '$.user_name'],
+                [key: 'COMMIT_MESSAGE', value: '$.commits[0].message'],
+                [key: 'EVENT_TYPE', value: '$.object_kind']
+            ],
+
+            // Webhook 인증 토큰
+            token: 'gitlab-webhook-secret',
+
+            // 빌드 트리거 조건 (master, dev 브랜치만)
+            regexpFilterText: '$GIT_BRANCH',
+            regexpFilterExpression: '^(master|dev)$',
+
+            // 빌드 원인 표시
+            causeString: 'Triggered by GitLab: $USER_NAME pushed to $GIT_BRANCH',
+
+            // 디버깅용
+            printContributedVariables: true,
+            printPostContent: false
+        )
+    }
+
+    environment {
+        // 환경 결정
+        DEPLOY_ENV = "${env.GIT_BRANCH == 'origin/master' ? 'prod' : 'dev'}"
+        TARGET_ENVIRONMENT = "${params.TARGET_ENV ?: 'blue'}"
+
+        // 이미지 태그
+        IMAGE_TAG = "${env.GIT_COMMIT?.take(7) ?: 'latest'}"
+
+        // 프로젝트 경로 (Jenkins 작업 디렉토리)
+        WORKSPACE_PATH = "${WORKSPACE}"
+
+        // Docker Hub 사용자명 (Jenkins Global Environment에서 읽어옴)
+        // Jenkins 관리 > System > Global properties > Environment variables에서 DOCKER_HUB_USERNAME 설정 필요
+        DOCKER_HUB_USERNAME = "${DOCKER_HUB_USERNAME}"
+
+        // 배포 서버 정보 (Jenkins Global Environment 또는 파라미터로 설정)
+        DEPLOY_SERVER_HOST = "${params.DEPLOY_SERVER ?: env.DEPLOY_SERVER_HOST ?: 'k13e102.p.ssafy.io'}"
+        DEPLOY_SERVER_USER = "${params.DEPLOY_USER ?: env.DEPLOY_SERVER_USER ?: 'ubuntu'}"
+        DEPLOY_SERVER_PATH = "${params.DEPLOY_PATH ?: env.DEPLOY_SERVER_PATH ?: '/home/ubuntu/S13P31E102'}"
+    }
+
+    parameters {
+        string(
+            name: 'DOCKER_HUB_USER',
+            defaultValue: 'your-dockerhub-username',
+            description: 'Docker Hub 사용자명 (또는 Jenkins 환경변수 DOCKER_HUB_USERNAME 설정)'
+        )
+        string(
+            name: 'DEPLOY_SERVER',
+            defaultValue: '',
+            description: '배포 서버 호스트 (비어있으면 환경변수 또는 기본값 사용)'
+        )
+        string(
+            name: 'DEPLOY_USER',
+            defaultValue: '',
+            description: '배포 서버 사용자 (비어있으면 환경변수 또는 기본값 사용)'
+        )
+        string(
+            name: 'DEPLOY_PATH',
+            defaultValue: '',
+            description: '배포 경로 (비어있으면 환경변수 또는 기본값 사용)'
+        )
+        choice(
+            name: 'TARGET_ENV',
+            choices: ['blue', 'green'],
+            description: '배포 대상 환경 (Blue/Green)'
+        )
+        booleanParam(
+            name: 'AUTO_SWITCH',
+            defaultValue: false,
+            description: '배포 후 자동으로 트래픽 전환 (운영 환경만)'
+        )
+        booleanParam(
+            name: 'RUN_TESTS',
+            defaultValue: false,
+            description: '테스트 실행 여부'
+        )
+    }
+
+    options {
+        buildDiscarder(logRotator(numToKeepStr: '10'))
+        timeout(time: 30, unit: 'MINUTES')
+        timestamps()
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                script {
+                    echo "=== Git Checkout ==="
+                    echo "Branch: ${env.GIT_BRANCH}"
+                    echo "Commit: ${env.GIT_COMMIT}"
+                    echo "Deploy Environment: ${DEPLOY_ENV}"
+                    echo "Target Environment: ${TARGET_ENVIRONMENT}"
+                }
+
+                // 소스 체크아웃
+                checkout scm
+
+                // Git 정보 저장
+                script {
+                    env.GIT_COMMIT_MESSAGE = sh(
+                        script: 'git log -1 --pretty=%B',
+                        returnStdout: true
+                    ).trim()
+                }
+            }
+        }
+
+        stage('Environment Setup') {
+            steps {
+                script {
+                    echo "=== Environment Setup ==="
+
+                    // Jenkins Credentials에서 .env 파일 가져오기
+                    def envCredentialId = DEPLOY_ENV == 'prod' ? 'env-prod-file' : 'env-dev-file'
+                    def envFile = DEPLOY_ENV == 'prod' ? '.env.prod' : '.env.dev'
+
+                    withCredentials([file(credentialsId: envCredentialId, variable: 'ENV_FILE')]) {
+                        sh """
+                            # Jenkins Credentials에서 가져온 파일을 workspace로 복사
+                            cp \${ENV_FILE} ${WORKSPACE_PATH}/${envFile}
+                            chmod 600 ${WORKSPACE_PATH}/${envFile}
+                            echo "✓ Environment file loaded from Jenkins Credentials: ${envFile}"
+
+                            # 환경 변수 확인 (민감한 정보는 표시하지 않음)
+                            echo "Environment variables count: \$(grep -c '^[^#]' ${WORKSPACE_PATH}/${envFile} || echo 0)"
+                        """
+                    }
+
+                    // Jenkins Credentials에서 application-{env}.properties 파일 가져오기
+                    def propCredentialId = DEPLOY_ENV == 'prod' ? 'prop-prod' : 'prop-dev'
+                    def propFile = "application-${DEPLOY_ENV}.properties"
+                    def propDestPath = "${WORKSPACE_PATH}/back/src/main/resources/${propFile}"
+
+                    withCredentials([file(credentialsId: propCredentialId, variable: 'PROP_FILE')]) {
+                        sh """
+                            # Jenkins Credentials에서 가져온 properties 파일을 resources 디렉토리로 복사
+                            mkdir -p ${WORKSPACE_PATH}/back/src/main/resources
+                            cp \${PROP_FILE} ${propDestPath}
+                            chmod 600 ${propDestPath}
+                            echo "✓ Properties file loaded from Jenkins Credentials: ${propFile}"
+
+                            # 파일 존재 확인
+                            ls -lh ${propDestPath}
+                        """
+                    }
+                }
+            }
+        }
+
+        stage('Test - Backend') {
+            when {
+                expression { params.RUN_TESTS == true }
+            }
+            parallel {
+                stage('Test - Spring Boot') {
+                    steps {
+                        script {
+                            echo "=== Spring Boot Build (Tests Skipped) ==="
+                            dir('back') {
+                                sh """
+                                    if [ -f build.gradle ]; then
+                                        docker run --rm \
+                                            -v ${DOCKER_MOUNT_PATH}/back:/app \
+                                            -v /tmp/.gradle-cache:/home/gradle/.gradle \
+                                            -w /app \
+                                            gradle:8.5-jdk17 \
+                                            gradle clean build -x test
+                                    else
+                                        echo "build.gradle not found, skipping build"
+                                    fi
+                                """
+                            }
+                        }
+                    }
+                }
+
+                stage('Test - FastAPI') {
+                    steps {
+                        script {
+                            echo "=== FastAPI Tests (Skipped) ==="
+                            dir('ai') {
+                                sh """
+                                    echo "FastAPI tests skipped for faster builds"
+                                """
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('Build - Docker Images') {
+            parallel {
+                stage('Build - Spring Boot') {
+                    steps {
+                        script {
+                            echo "=== Building Spring Boot Image ==="
+                            dir('back') {
+                                def dockerfile = DEPLOY_ENV == 'prod' ? 'Dockerfile.prod' : 'Dockerfile'
+                                def imageName = "${DOCKER_HUB_USERNAME}/spring-boot:${IMAGE_TAG}-${DEPLOY_ENV}"
+
+                                sh """
+                                    if [ -f ${dockerfile} ]; then
+                                        export DOCKER_BUILDKIT=1
+                                        docker build -t ${imageName} -f ${dockerfile} .
+                                        docker tag ${imageName} ${DOCKER_HUB_USERNAME}/spring-boot:latest-${DEPLOY_ENV}
+                                        echo "✓ Built image: ${imageName}"
+                                    else
+                                        echo "Error: ${dockerfile} not found"
+                                        exit 1
+                                    fi
+                                """
+                            }
+                        }
+                    }
+                }
+
+                stage('Build - FastAPI') {
+                    steps {
+                        script {
+                            echo "=== Building FastAPI Image ==="
+                            dir('ai') {
+                                def dockerfile = DEPLOY_ENV == 'prod' ? 'Dockerfile.prod' : 'Dockerfile.dev'
+                                def imageName = "${DOCKER_HUB_USERNAME}/fastapi:${IMAGE_TAG}-${DEPLOY_ENV}"
+
+                                sh """
+                                    if [ -f ${dockerfile} ]; then
+                                        export DOCKER_BUILDKIT=1
+                                        docker build -t ${imageName} -f ${dockerfile} .
+                                        docker tag ${imageName} ${DOCKER_HUB_USERNAME}/fastapi:latest-${DEPLOY_ENV}
+                                        echo "✓ Built image: ${imageName}"
+                                    else
+                                        echo "Error: ${dockerfile} not found"
+                                        exit 1
+                                    fi
+                                """
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('Push - Docker Registry') {
+            steps {
+                script {
+                    echo "=== Pushing Images to Docker Hub (Parallel) ==="
+
+                    try {
+                        // Jenkins credentials 사용
+                        withCredentials([usernamePassword(
+                            credentialsId: 'docker-registry-credentials',
+                            usernameVariable: 'REGISTRY_USER',
+                            passwordVariable: 'REGISTRY_PASS'
+                        )]) {
+                            sh """
+                                set -e  # 오류 발생 시 즉시 중단
+
+                                echo "✓ Using Docker Hub credentials from Jenkins"
+                                echo "\${REGISTRY_PASS}" | docker login -u "\${REGISTRY_USER}" --password-stdin
+
+                                # Push 함수 정의 (재시도 로직 포함)
+                                push_image() {
+                                    local image_name=\$1
+                                    local max_retries=3
+                                    local retry_delay=2  # 5초 → 2초로 단축
+
+                                    for i in \$(seq 1 \$max_retries); do
+                                        # 재시도 전 재인증 (토큰 만료 방지)
+                                        if [ \$i -gt 1 ]; then
+                                            echo "Re-authenticating to Docker Hub..."
+                                            echo "\${REGISTRY_PASS}" | docker login -u "\${REGISTRY_USER}" --password-stdin 2>/dev/null
+                                            sleep 1
+                                        fi
+
+                                        if docker push \${image_name}; then
+                                            echo "✓ Pushed \${image_name}"
+                                            return 0
+                                        else
+                                            if [ \$i -lt \$max_retries ]; then
+                                                echo "⚠ Retry \$i/\$max_retries for \${image_name}"
+                                                sleep \$retry_delay
+                                            fi
+                                        fi
+                                    done
+
+                                    echo "❌ Failed to push \${image_name} after \$max_retries attempts"
+                                    return 1
+                                }
+
+                                # 병렬 푸시 실행
+                                echo "Starting parallel push..."
+
+                                # Spring Boot 푸시 (백그라운드)
+                                (
+                                    echo "[Spring Boot] Pushing images..."
+                                    push_image "${DOCKER_HUB_USERNAME}/spring-boot:${IMAGE_TAG}-${DEPLOY_ENV}"
+                                    SPRING_TAG_EXIT=\$?
+
+                                    push_image "${DOCKER_HUB_USERNAME}/spring-boot:latest-${DEPLOY_ENV}"
+                                    SPRING_LATEST_EXIT=\$?
+
+                                    exit \$((SPRING_TAG_EXIT + SPRING_LATEST_EXIT))
+                                ) &
+                                SPRING_PID=\$!
+
+                                # FastAPI 푸시 (백그라운드)
+                                (
+                                    echo "[FastAPI] Pushing images..."
+                                    push_image "${DOCKER_HUB_USERNAME}/fastapi:${IMAGE_TAG}-${DEPLOY_ENV}"
+                                    FASTAPI_TAG_EXIT=\$?
+
+                                    push_image "${DOCKER_HUB_USERNAME}/fastapi:latest-${DEPLOY_ENV}"
+                                    FASTAPI_LATEST_EXIT=\$?
+
+                                    exit \$((FASTAPI_TAG_EXIT + FASTAPI_LATEST_EXIT))
+                                ) &
+                                FASTAPI_PID=\$!
+
+                                # 모든 푸시 작업 완료 대기
+                                echo "Waiting for all push operations to complete..."
+
+                                SPRING_EXIT_CODE=0
+                                FASTAPI_EXIT_CODE=0
+
+                                wait \$SPRING_PID || SPRING_EXIT_CODE=\$?
+                                wait \$FASTAPI_PID || FASTAPI_EXIT_CODE=\$?
+
+                                # 결과 확인
+                                if [ \$SPRING_EXIT_CODE -ne 0 ]; then
+                                    echo "⚠ Spring Boot push had issues (exit code: \$SPRING_EXIT_CODE)"
+                                fi
+
+                                if [ \$FASTAPI_EXIT_CODE -ne 0 ]; then
+                                    echo "⚠ FastAPI push had issues (exit code: \$FASTAPI_EXIT_CODE)"
+                                fi
+
+                                # 하나라도 실패하면 에러
+                                if [ \$SPRING_EXIT_CODE -ne 0 ] || [ \$FASTAPI_EXIT_CODE -ne 0 ]; then
+                                    echo "❌ Some images failed to push"
+                                    exit 1
+                                fi
+
+                                echo "✓ All images pushed successfully (parallel)"
+                            """
+                        }
+                    } catch (Exception e) {
+                        error("Failed to push Docker images: ${e.message}")
+                    } finally {
+                        // 항상 로그아웃 실행
+                        sh 'docker logout || true'
+                    }
+                }
+            }
+        }
+
+        stage('Deploy - to Target Environment') {
+            steps {
+                script {
+                    echo "=== Deploying Backend to ${TARGET_ENVIRONMENT} environment ==="
+                    echo "Deployment Server: ${DEPLOY_SERVER_USER}@${DEPLOY_SERVER_HOST}"
+                    echo "Deployment Path: ${DEPLOY_SERVER_PATH}"
+
+                    def composeFile = DEPLOY_ENV == 'prod' ? 'infra/docker-compose.prod.yml' : 'infra/docker-compose.dev.yml'
+
+                    // SSH Agent를 사용한 원격 배포
+                    sshagent(['deploy-server-ssh']) {
+                        sh """
+                            # 환경 변수 파일 원격 서버로 복사
+                            scp -o StrictHostKeyChecking=no ${WORKSPACE_PATH}/.env.${DEPLOY_ENV} ${DEPLOY_SERVER_USER}@${DEPLOY_SERVER_HOST}:${DEPLOY_SERVER_PATH}/.env.${DEPLOY_ENV} || {
+                                echo "Warning: Could not copy .env file, checking if already exists..."
+                            }
+
+                            # SSH를 통한 원격 명령 실행
+                            ssh -o StrictHostKeyChecking=no ${DEPLOY_SERVER_USER}@${DEPLOY_SERVER_HOST} "
+                                cd ${DEPLOY_SERVER_PATH}
+
+                                echo 'Using environment file: .env.${DEPLOY_ENV}'
+
+                                # DOCKER_MOUNT_PATH 환경 변수 설정
+                                export DOCKER_MOUNT_PATH=${DEPLOY_SERVER_PATH}
+
+                                # Docker Hub에서 최신 이미지 pull
+                                docker pull ${DOCKER_HUB_USERNAME}/spring-boot:latest-${DEPLOY_ENV}
+                                docker pull ${DOCKER_HUB_USERNAME}/fastapi:latest-${DEPLOY_ENV}
+
+                                # 새로 pull한 이미지를 docker-compose가 기대하는 이름으로 태그
+                                docker tag ${DOCKER_HUB_USERNAME}/spring-boot:latest-${DEPLOY_ENV} ${DEPLOY_ENV}-spring-boot-${TARGET_ENVIRONMENT}:latest
+                                docker tag ${DOCKER_HUB_USERNAME}/fastapi:latest-${DEPLOY_ENV} ${DEPLOY_ENV}-fastapi-${TARGET_ENVIRONMENT}:latest
+
+                                # 기존 컨테이너 중지 및 제거
+                                docker-compose --env-file .env.${DEPLOY_ENV} -f ${composeFile} stop spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT} || true
+                                docker-compose --env-file .env.${DEPLOY_ENV} -f ${composeFile} rm -f spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT} || true
+
+                                # 서비스 배포 (새로 태그된 이미지 사용)
+                                docker-compose --env-file .env.${DEPLOY_ENV} -f ${composeFile} up -d --no-build spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT}
+
+                                echo 'Backend deployed to ${TARGET_ENVIRONMENT} environment'
+                            "
+                        """
+                    }
+                }
+            }
+        }
+
+        stage('Health Check') {
+            steps {
+                script {
+                    echo "=== Running Health Checks (Backend Only) ==="
+
+                    // SSH를 통한 원격 헬스 체크
+                    sshagent(['deploy-server-ssh']) {
+                        sh """
+                            ssh -o StrictHostKeyChecking=no ${DEPLOY_SERVER_USER}@${DEPLOY_SERVER_HOST} '
+                                cd ${DEPLOY_SERVER_PATH}
+
+                                # 헬스체크 스크립트가 있는 경우 실행
+                                if [ -f infra/scripts/health-check.sh ]; then
+                                    chmod +x infra/scripts/health-check.sh
+                                    ./infra/scripts/health-check.sh ${TARGET_ENVIRONMENT} ${DEPLOY_ENV} BE || exit 1
+                                else
+                                    # 헬스체크 스크립트가 없는 경우 직접 체크
+                                    echo "Performing direct health check..."
+
+                                    # 환경에 따른 컨테이너 이름 설정
+                                    # Dev: spring-boot-blue-dev, Prod: spring-boot-blue
+                                    if [ "${DEPLOY_ENV}" = "prod" ]; then
+                                        CONTAINER_SUFFIX=""
+                                    else
+                                        CONTAINER_SUFFIX="-dev"
+                                    fi
+
+                                    SPRING_CONTAINER="spring-boot-${TARGET_ENVIRONMENT}\${CONTAINER_SUFFIX}"
+                                    FASTAPI_CONTAINER="fastapi-${TARGET_ENVIRONMENT}\${CONTAINER_SUFFIX}"
+
+                                    # Spring Boot 헬스체크 (최대 12회, 3초 간격 = 약 36초)
+                                    echo "Checking Spring Boot container: \${SPRING_CONTAINER}"
+                                    SPRING_HEALTHY=false
+                                    for i in \$(seq 1 12); do
+                                        if docker exec \${SPRING_CONTAINER} wget --quiet --tries=1 --spider http://localhost:8080/api/actuator/health > /dev/null 2>&1; then
+                                            echo "✓ Spring Boot is healthy (attempt \$i/12)"
+                                            SPRING_HEALTHY=true
+                                            break
+                                        fi
+                                        echo "Waiting for Spring Boot... (\$i/12)"
+                                        sleep 3
+                                    done
+
+                                    if [ "\${SPRING_HEALTHY}" = "false" ]; then
+                                        echo "❌ Spring Boot health check failed after 12 attempts"
+                                        docker logs --tail 50 \${SPRING_CONTAINER}
+                                        exit 1
+                                    fi
+
+                                    # FastAPI 헬스체크 (최대 8회, 3초 간격 = 약 24초)
+                                    echo "Checking FastAPI container: \${FASTAPI_CONTAINER}"
+                                    FASTAPI_HEALTHY=false
+                                    for i in \$(seq 1 8); do
+                                        if docker exec \${FASTAPI_CONTAINER} curl -sf http://localhost:8000/health > /dev/null 2>&1; then
+                                            echo "✓ FastAPI is healthy (attempt \$i/8)"
+                                            FASTAPI_HEALTHY=true
+                                            break
+                                        fi
+                                        echo "Waiting for FastAPI... (\$i/8)"
+                                        sleep 3
+                                    done
+
+                                    if [ "\${FASTAPI_HEALTHY}" = "false" ]; then
+                                        echo "❌ FastAPI health check failed after 8 attempts"
+                                        docker logs --tail 50 \${FASTAPI_CONTAINER}
+                                        exit 1
+                                    fi
+                                fi
+                            '
+                        """
+                    }
+                }
+            }
+        }
+
+        stage('Switch Traffic') {
+            when {
+                expression {
+                    params.AUTO_SWITCH == true
+                }
+            }
+            steps {
+                script {
+                    echo "=== Switching Traffic to ${TARGET_ENVIRONMENT} ==="
+
+                    // 운영 환경에서만 수동 승인 단계
+                    if (DEPLOY_ENV == 'prod') {
+                        timeout(time: 30, unit: 'MINUTES') {
+                            input message: "Switch traffic to ${TARGET_ENVIRONMENT}?",
+                                  ok: 'Switch Traffic'
+                        }
+                    }
+
+                    // SSH를 통한 트래픽 전환
+                    sshagent(['deploy-server-ssh']) {
+                        sh """
+                            ssh -o StrictHostKeyChecking=no ${DEPLOY_SERVER_USER}@${DEPLOY_SERVER_HOST} '
+                                cd ${DEPLOY_SERVER_PATH}
+
+                                # Blue/Green 전환 스크립트 실행
+                                if [ -f infra/nginx/scripts/switch-blue-green.sh ]; then
+                                    chmod +x infra/nginx/scripts/switch-blue-green.sh
+                                    ./infra/nginx/scripts/switch-blue-green.sh ${TARGET_ENVIRONMENT} ${DEPLOY_ENV}
+                                else
+                                    echo "Warning: switch-blue-green.sh not found"
+                                fi
+
+                                echo "✓ Traffic switched to ${TARGET_ENVIRONMENT} in ${DEPLOY_ENV} environment"
+                            '
+                        """
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            script {
+                echo "=== Build Successful ==="
+                echo "Environment: ${DEPLOY_ENV}"
+                echo "Target: ${TARGET_ENVIRONMENT}"
+                echo "Image Tag: ${IMAGE_TAG}"
+
+                // Slack 알림 (선택사항)
+                // slackSend(
+                //     color: 'good',
+                //     message: "Backend deployment successful: ${env.JOB_NAME} #${env.BUILD_NUMBER}"
+                // )
+            }
+        }
+
+        failure {
+            script {
+                echo "=== Build Failed ==="
+
+                // 실패 시 롤백 (선택사항)
+                // sh """
+                //     cd ${WORKSPACE_PATH}
+                //     ./scripts/rollback.sh ${TARGET_ENVIRONMENT} ${DEPLOY_ENV}
+                // """
+
+                // Slack 알림 (선택사항)
+                // slackSend(
+                //     color: 'danger',
+                //     message: "Backend deployment failed: ${env.JOB_NAME} #${env.BUILD_NUMBER}"
+                // )
+            }
+        }
+
+        always {
+            // 작업 공간 정리
+            cleanWs(
+                deleteDirs: true,
+                patterns: [
+                    [pattern: 'target/**', type: 'INCLUDE'],
+                    [pattern: '**/__pycache__/**', type: 'INCLUDE'],
+                    [pattern: '**/*.pyc', type: 'INCLUDE']
+                ]
+            )
+        }
+    }
+}

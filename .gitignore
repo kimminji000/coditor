@@ -1,19 +1,28 @@
 .idea
 
 # Environment files
+# Root directory
+.env
 .env.dev
 .env.prod
 .env.local
 .env*.local
-.env
 !.env*.example
+
+# Infra directory
+infra/.env.dev
+infra/.env.prod
+infra/.env.local
+infra/.env*.local
+infra/.env
+!infra/.env*.example
 *.pem
 
-# Scripts
-restart-docker.sh
+# Scripts (moved to infra/)
+infra/restart-docker.sh
 
 # SSL Certificates
-nginx/certs/
+infra/nginx/certs/
 
 # Backup files
 *.bak
@@ -27,31 +36,31 @@ nginx/certs/
 *~
 
 # Documentation - Personal notes only
-docs/personal/
-docs/draft/
-docs/*.draft.md
-jenkins-setup-guide.md
-jenkins-build-triggers-guide.md
-docs/
-JENKINS_CREDENTIALS_SETUP.md
+infra/docs/personal/
+infra/docs/draft/
+infra/docs/*.draft.md
+infra/jenkins-setup-guide.md
+infra/jenkins-build-triggers-guide.md
+infra/docs/
+infra/JENKINS_CREDENTIALS_SETUP.md
 
 # Monitoring runtime data (keep config files, ignore runtime data)
-monitoring/grafana/data/
-monitoring/grafana/*.db
-monitoring/grafana/*.log
-monitoring/prometheus/data/
-monitoring/kibana/data/
-monitoring/logstash/data/
-monitoring/logs/
-monitoring/**/*.log
-monitoring/**/data/
-!monitoring/**/config/
-!monitoring/**/*.yml
-!monitoring/**/*.yaml
-!monitoring/**/*.conf
-!monitoring/**/*.json
-!monitoring/**/dashboards/
-!monitoring/**/datasources/
+infra/monitoring/grafana/data/
+infra/monitoring/grafana/*.db
+infra/monitoring/grafana/*.log
+infra/monitoring/prometheus/data/
+infra/monitoring/kibana/data/
+infra/monitoring/logstash/data/
+infra/monitoring/logs/
+infra/monitoring/**/*.log
+infra/monitoring/**/data/
+!infra/monitoring/**/config/
+!infra/monitoring/**/*.yml
+!infra/monitoring/**/*.yaml
+!infra/monitoring/**/*.conf
+!infra/monitoring/**/*.json
+!infra/monitoring/**/dashboards/
+!infra/monitoring/**/datasources/
 
 # ========================================
 # Build Artifacts & Cache
@@ -214,12 +223,12 @@ secrets/
 
 # Jenkins workspace (keep config and docs, ignore workspace and data)
 .jenkins/
-jenkins/workspace/
-jenkins_home/
-jenkins/logs/
-!jenkins/docs/
-!jenkins/pipelines/
-!jenkins/job-configs/
+infra/jenkins/workspace/
+infra/jenkins_home/
+infra/jenkins/logs/
+!infra/jenkins/docs/
+!infra/jenkins/pipelines/
+!infra/jenkins/job-configs/
 
 # Test results
 test-results/
@@ -231,9 +240,9 @@ coverage/
 # ========================================
 
 # GitLab data (keep structure, ignore data)
-gitlab/data/
-gitlab/logs/
-gitlab/config/secrets.yml
+infra/gitlab/data/
+infra/gitlab/logs/
+infra/gitlab/config/secrets.yml
 
 # RabbitMQ data
 rabbitmq/data/

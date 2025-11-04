@@ -6,8 +6,6 @@ load_dotenv()
 SPRING_BASE_URL = os.getenv("SPRING_BASE_URL")
 
 QDRANT_URL = os.getenv("QDRANT_URL")
-QDRANT_PORT = os.getenv("QDRANT_PORT")
-QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")
 
 GPT_URL = os.getenv("GPT_URL")
 CLAUDE_URL = os.getenv("CLAUDE_URL")

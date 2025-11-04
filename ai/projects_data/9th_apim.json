@@ -1,0 +1,101 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "APIM",
+  "ordinal_num": 9,
+  "summary": "기업을 위한 API 통합 관리 시스템",
+  "description": "APIM은 기업 내부의 복잡한 API 생태계를 효율적으로 관리하기 위한 통합 API 관리 플랫폼입니다. 개발팀들이 API 문서를 통해 손쉽게 API를 등록하고, 자동화된 테스트 환경에서 검증할 수 있으며, 팀 단위 토큰 기반 인증으로 안전한 API 접근을 보장합니다. 관리자는 실시간 대시보드를 통해 서버 상태와 API 사용량을 모니터링하고, 카테고리별 상세 통계를 확인할 수 있습니다. 특히 API 상태 변화를 자동으로 감지하여 알림을 제공함으로써 안정적인 서비스 운영을 지원합니다.",
+  "planning_background": "마이크로서비스 아키텍처의 보편화로 기업 내 API 수가 급증하면서, 수많은 API를 체계적으로 관리하는 것이 중요한 과제가 되었습니다. 개발팀들은 필요한 API를 찾기 어려워하고, API 제공팀은 누가 어떻게 사용하는지 파악하기 힘들며, 운영팀은 API 상태와 성능을 실시간으로 모니터링하기 어려운 상황이었습니다. APIM은 API의 등록부터 사용 승인, 모니터링, 통계까지 전 생명주기를 통합 관리하여 이러한 문제들을 해결하고자 개발되었습니다.",
+  "project_features": [
+    {
+      "name": "API 제공 신청 및 자동 테스트",
+      "description": "개발팀이 API 문서(OpenAPI Spec)를 업로드하면 자동으로 API 정보를 파싱하고 테스트를 수행합니다. 테스트 결과를 즉시 확인할 수 있어 API 품질을 보장할 수 있습니다.",
+      "tech": ["OpenAPI", "RestTemplate"],
+      "tech_description": "OpenAPI 스펙을 파싱하여 API 메타데이터를 추출하고, RestTemplate을 통해 실제 API 엔드포인트를 호출하여 응답 시간과 상태를 자동으로 검증합니다."
+    },
+    {
+      "name": "팀 단위 토큰 기반 API 접근 제어",
+      "description": "팀별로 고유한 API 접근 토큰을 발급하여 인가되지 않은 사용을 차단합니다. 카테고리별로 사용 권한을 세밀하게 관리할 수 있어 보안성을 높였습니다.",
+      "tech": ["JWT", "Spring Security", "Redis"],
+      "tech_description": "JWT로 팀별 토큰을 생성하고, Spring Security로 API 접근을 제어합니다. Redis를 활용해 토큰 정보를 캐싱하여 인증 성능을 최적화했습니다."
+    },
+    {
+      "name": "실시간 서버 및 API 상태 모니터링",
+      "description": "CPU, 메모리, 디스크 사용률 등 서버 리소스와 API 응답시간, 에러율을 실시간으로 모니터링합니다. 임계치 초과 시 자동으로 알림을 발송합니다.",
+      "tech": ["Grafana", "Prometheus", "Kafka", "Elasticsearch"],
+      "tech_description": "Prometheus로 메트릭을 수집하고 Grafana로 시각화합니다. Kafka를 통해 실시간 이벤트를 처리하고, Elasticsearch에 로그를 저장하여 빠른 검색과 분석을 지원합니다."
+    },
+    {
+      "name": "API 사용량 통계 및 분석",
+      "description": "시간대별, 일별, 월별로 API 사용량을 집계하고, 응답 코드 분포, 평균 응답 시간 등 다양한 통계를 제공합니다. 카테고리별, API별로 상세 분석이 가능합니다.",
+      "tech": ["MongoDB", "Elasticsearch", "ECharts"],
+      "tech_description": "MongoDB에 원시 사용 데이터를 저장하고, Elasticsearch로 집계 쿼리를 수행합니다. ECharts를 활용하여 인터랙티브한 차트로 통계를 시각화합니다."
+    },
+    {
+      "name": "API 상태 자동 감지 및 알림",
+      "description": "배치 작업으로 주기적으로 모든 API를 테스트하여 정상/점검/오류 상태를 자동으로 판별합니다. 상태 변화 시 관련 팀에게 즉시 알림을 발송합니다.",
+      "tech": ["Spring Batch", "SSE (Server-Sent Events)", "RabbitMQ"],
+      "tech_description": "Spring Batch로 주기적인 헬스체크를 수행하고, SSE를 통해 실시간으로 상태 변화를 클라이언트에 푸시합니다. RabbitMQ로 알림 큐를 관리하여 안정적인 메시지 전달을 보장합니다."
+    }
+  ],
+  "character": [
+    "마이크로서비스 간 API 통합 관리 및 거버넌스 플랫폼",
+    "팀 단위 토큰 기반의 세밀한 접근 제어 시스템",
+    "실시간 모니터링과 자동 알림으로 장애 대응 시간 단축",
+    "Kafka와 Elasticsearch 기반 대용량 로그 처리 아키텍처",
+    "Spring Cloud Gateway를 통한 API 라우팅 및 부하 분산"
+  ],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/9th_apim.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108425",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108417",
+  "target": "기업",
+  "limitation": "APIM 프로젝트는 기업 내부 API 관리에 특화되어 있어 퍼블릭 API 마켓플레이스로의 확장성이 제한적입니다. 또한 API 버전 관리나 API 문서 자동 생성 기능이 부족하여 개발자 경험 측면에서 개선이 필요합니다. 실시간 모니터링 시스템이 Grafana에 의존적이어서 커스터마이징에 한계가 있으며, 대규모 트래픽 환경에서의 성능 최적화 검증이 부족합니다. API 수익화나 과금 체계 등 비즈니스 모델 관련 기능이 없어 상용화 시 추가 개발이 필요할 것으로 보입니다.",
+  "extensibility": "이 프로젝트는 AI 기반 API 추천 시스템을 도입하여 개발자가 필요한 API를 자동으로 제안받을 수 있도록 확장할 수 있습니다. GraphQL 지원을 추가하여 REST API뿐만 아니라 다양한 프로토콜을 통합 관리하는 플랫폼으로 발전시킬 수 있으며, API 마켓플레이스 기능을 구현하여 외부 개발자들도 참여하는 생태계를 구축할 수 있습니다. 또한 컨테이너 오케스트레이션과 연동하여 API 서비스의 자동 스케일링과 무중단 배포를 지원하고, 블록체인 기반 API 사용 이력 관리로 투명성과 신뢰성을 강화할 수 있을 것입니다.",
+  "tags": {
+    "domain": ["API 관리", "모니터링", "기업 솔루션"],
+    "feature": ["API 등록", "토큰 인증", "실시간 모니터링", "사용량 통계", "자동 테스트", "알림", "접근 제어", "대시보드", "상태 감지", "로그 분석"],
+    "tech": {
+      "FE": ["Next.js", "React", "TypeScript", "Zustand", "Tailwind", "ECharts", "Monaco Editor", "Framer Motion", "NextUI"],
+      "BE": ["Spring Boot", "Spring Cloud Gateway", "Spring Security", "Spring Batch", "JPA", "QueryDSL", "OpenFeign"],
+      "DB": ["MySQL", "MongoDB", "Redis", "Elasticsearch"],
+      "AI_ML": [],
+      "Mobile": [],
+      "Infra_DevOps": ["Docker", "Eureka", "Prometheus", "Grafana", "Spring Cloud Config"],
+      "IoT_Hardware": [],
+      "Tool": ["Swagger", "Storybook"],
+      "Etc": ["Kafka", "RabbitMQ", "JWT", "SSE", "WebSocket"]
+    }
+  },
+  "_분석_메타": {
+    "파일수": 500,
+    "총코드라인수": 25000,
+    "실제읽은파일수": 25,
+    "읽은파일목록": [
+      "./README.md",
+      "./apiService/src/main/java/com/lego/apiservice/api/controller/ApiController.java",
+      "./apiService/src/main/java/com/lego/apiservice/api/controller/TestController.java",
+      "./apiService/src/main/java/com/lego/apiservice/usage/controller/UsageController.java",
+      "./apiService/src/main/java/com/lego/apiservice/server/controller/ServerController.java",
+      "./apiService/src/main/java/com/lego/apiservice/usage/controller/ElasticUsageController.java",
+      "./apiService/build.gradle",
+      "./front-end/package.json",
+      "./front-end/src/pages/index.tsx",
+      "./front-end/src/pages/monitoring/server.tsx",
+      "./apiService/src/main/java/com/lego/apiservice/api/service/ApiService.java",
+      "./apiService/src/main/java/com/lego/apiservice/api/entity/domain/Api.java",
+      "./apiService/src/main/java/com/lego/apiservice/messageQueue/KafkaProducer.java",
+      "./memberService/build.gradle",
+      "./submitService/build.gradle",
+      "./itdaGateway/build.gradle",
+      "./apiService/src/main/java/com/lego/apiservice/category/controller/CategoryController.java",
+      "./apiService/src/main/java/com/lego/apiservice/redis/controller/RedisController.java",
+      "./apiService/src/main/java/com/lego/apiservice/useCheck/controller/UseCheckController.java",
+      "./apiService/src/main/java/com/lego/apiservice/api/service/ApiBatchService.java",
+      "./apiService/src/main/java/com/lego/apiservice/usage/service/ElasticUsageService.java",
+      "./front-end/src/pages/apis/search.tsx",
+      "./front-end/src/pages/statistics/api/admin/[apiId].tsx",
+      "./front-end/src/pages/team/token.tsx",
+      "./front-end/src/components/organisms/AdminMainBox/index.tsx"
+    ]
+  }
+}

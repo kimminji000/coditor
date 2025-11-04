@@ -1,0 +1,27 @@
+# Logstash 설정 파일
+
+# HTTP API 설정
+http.host: "0.0.0.0"
+http.port: 9600
+
+# 모니터링 설정
+xpack.monitoring.enabled: true
+xpack.monitoring.elasticsearch.hosts: ["${ELASTICSEARCH_MONITORING_HOSTS}"]
+xpack.monitoring.elasticsearch.username: "${ELASTICSEARCH_USERNAME}"
+xpack.monitoring.elasticsearch.password: "${ELASTICSEARCH_PASSWORD}"
+xpack.monitoring.elasticsearch.ssl.certificate_authority: "/usr/share/logstash/config/certificates/ca/ca.crt"
+xpack.monitoring.elasticsearch.ssl.verification_mode: certificate
+
+# 로그 설정
+log.level: info
+path.logs: /usr/share/logstash/logs
+
+# 파이프라인 설정
+path.config: /usr/share/logstash/pipeline
+
+# Dead Letter Queue 설정
+dead_letter_queue.enable: true
+dead_letter_queue.max_bytes: 1024mb
+
+# 보안 설정
+xpack.management.enabled: false

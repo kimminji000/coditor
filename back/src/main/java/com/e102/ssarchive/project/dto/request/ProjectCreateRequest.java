@@ -1,7 +1,7 @@
 package com.e102.ssarchive.project.dto.request;
 
-import com.e102.ssarchive.project.dto.common.Award;
 import com.e102.ssarchive.project.dto.common.Track;
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
@@ -20,12 +20,14 @@ public class ProjectCreateRequest {
     @NotBlank(message = "제목은 필수 항목입니다.")
     private String title;
 
+    @JsonProperty("ordinal_num")
     private Integer ordinalNum;
 
     private String summary;
 
     private String description;
 
+    @JsonProperty("planning_background")
     private String planningBackground;
 
     @Valid
@@ -34,10 +36,18 @@ public class ProjectCreateRequest {
 
     private List<String> characteristics;
 
-    private Award award;
+    private Boolean award;
 
     @Size(max = 255, message = "외부 링크는 최대 255자까지 입력 가능합니다.")
     private String link;
+
+    @JsonProperty("presentation_link")
+    @Size(max = 255, message = "발표 링크는 최대 255자까지 입력 가능합니다.")
+    private String presentationLink;
+
+    @JsonProperty("ucc_link")
+    @Size(max = 255, message = "ucc 링크는 최대 255자까지 입력 가능합니다.")
+    private String uccLink;
 
     private String limitation;
 
@@ -48,7 +58,5 @@ public class ProjectCreateRequest {
 
     @Valid
     private ProjectTagsRequest tags;
-
-
 
 }

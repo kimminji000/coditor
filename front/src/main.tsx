@@ -1,10 +1,13 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
+import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 
 import { App } from '@/App'
+import { AIFeedbackPage } from '@/feature/ai-feedback/pages/AIFeedbackPage'
+import { FeedbackDetailPage } from '@/feature/ai-feedback/pages/FeedbackDetailPage'
 import { ExplorePage } from '@/feature/explore/pages/ExplorePage'
 import { ProjectDetailPage } from '@/feature/explore/pages/ProjectDetailPage'
+import { LandingPage } from '@/feature/home/pages/LandingPage'
 import { ProfilePage } from '@/feature/profile/pages/ProfilePage'
 import { TagDetailPage } from '@/feature/tag/pages/TagDetailPage'
 import { TagsPage } from '@/feature/tag/pages/TagsPage'
@@ -20,7 +23,7 @@ const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <Navigate to="/explore" replace />,
+        element: <LandingPage />,
       },
       {
         path: 'explore',
@@ -37,6 +40,14 @@ const router = createBrowserRouter([
       {
         path: 'tags/:tagId',
         element: <TagDetailPage />,
+      },
+      {
+        path: 'ai-feedback',
+        element: <AIFeedbackPage />,
+      },
+      {
+        path: 'ai-feedback/:feedbackId',
+        element: <FeedbackDetailPage />,
       },
       {
         path: 'profile',

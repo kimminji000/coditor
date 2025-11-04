@@ -3,6 +3,7 @@ import json
 from app.services.spring_service import save_to_spring
 from app.services.embedding_service import create_embedding
 from app.services.qdrant_service import ensure_collection_exists, save_to_qdrant
+from app.utils.text_converter import project_to_text
 
 
 def ingest_projects_from_folder(projects_dir: str = "projects"):
@@ -22,7 +23,8 @@ def ingest_projects_from_folder(projects_dir: str = "projects"):
 
             project_uuid = save_to_spring(project)
 
-            text = f"{project.get('title', '')} {project.get('description', '')}"
+            text = project_to_text(project)
+
             vector = create_embedding(text)
 
             save_to_qdrant(project_uuid, vector)
