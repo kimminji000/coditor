@@ -200,6 +200,7 @@ pipeline {
 
                                 sh """
                                     if [ -f ${dockerfile} ]; then
+                                        export DOCKER_BUILDKIT=1
                                         docker build -t ${imageName} -f ${dockerfile} .
                                         docker tag ${imageName} ${DOCKER_HUB_USERNAME}/spring-boot:latest-${DEPLOY_ENV}
                                         echo "✓ Built image: ${imageName}"
@@ -223,6 +224,7 @@ pipeline {
 
                                 sh """
                                     if [ -f ${dockerfile} ]; then
+                                        export DOCKER_BUILDKIT=1
                                         docker build -t ${imageName} -f ${dockerfile} .
                                         docker tag ${imageName} ${DOCKER_HUB_USERNAME}/fastapi:latest-${DEPLOY_ENV}
                                         echo "✓ Built image: ${imageName}"

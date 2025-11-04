@@ -4,22 +4,26 @@ FROM gradle:8-jdk17 AS build
 WORKDIR /app
 
 # Gradle 설정 파일 복사 (캐싱 최적화)
-COPY build.gradle settings.gradle ./
+COPY build.gradle settings.gradle gradle.properties ./
 COPY gradle ./gradle
 
-# 의존성 다운로드
-RUN gradle dependencies --no-daemon
+# 의존성 다운로드 (BuildKit 캐시 마운트 사용)
+RUN --mount=type=cache,target=/root/.gradle \
+    gradle dependencies --no-daemon
 
-# 소스 복사 및 빌드
+# 소스 복사 및 빌드 (BuildKit 캐시 마운트로 증분 컴파일)
 COPY src ./src
-RUN gradle bootJar -x test --no-daemon
+RUN --mount=type=cache,target=/root/.gradle \
+    --mount=type=cache,target=/app/build \
+    gradle bootJar -x test --no-daemon && \
+    cp build/libs/*.jar app.jar
 
 FROM eclipse-temurin:17-jre-alpine
 
 WORKDIR /app
 
 # 빌드된 JAR 파일 복사
-COPY --from=build /app/build/libs/*.jar app.jar
+COPY --from=build /app/app.jar app.jar
 
 # 헬스체크
 HEALTHCHECK --interval=30s --timeout=3s \
