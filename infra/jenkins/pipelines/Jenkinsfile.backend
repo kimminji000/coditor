@@ -142,6 +142,24 @@ pipeline {
                             echo "Environment variables count: \$(grep -c '^[^#]' ${WORKSPACE_PATH}/${envFile} || echo 0)"
                         """
                     }
+
+                    // Jenkins Credentials에서 application-{env}.properties 파일 가져오기
+                    def propCredentialId = DEPLOY_ENV == 'prod' ? 'prop-prod' : 'prop-dev'
+                    def propFile = "application-${DEPLOY_ENV}.properties"
+                    def propDestPath = "${WORKSPACE_PATH}/back/src/main/resources/${propFile}"
+
+                    withCredentials([file(credentialsId: propCredentialId, variable: 'PROP_FILE')]) {
+                        sh """
+                            # Jenkins Credentials에서 가져온 properties 파일을 resources 디렉토리로 복사
+                            mkdir -p ${WORKSPACE_PATH}/back/src/main/resources
+                            cp \${PROP_FILE} ${propDestPath}
+                            chmod 600 ${propDestPath}
+                            echo "✓ Properties file loaded from Jenkins Credentials: ${propFile}"
+
+                            # 파일 존재 확인
+                            ls -lh ${propDestPath}
+                        """
+                    }
                 }
             }
         }
