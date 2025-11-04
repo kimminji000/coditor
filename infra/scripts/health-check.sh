@@ -72,13 +72,12 @@ else
     REACT_PORT="5173"
 fi
 
-# 헬스체크 함수 (재시도 로직 포함)
+# 헬스체크 함수 (Exponential Backoff 적용)
 check_service() {
     local service_name=$1
     local container_name=$2
     local health_command=$3
-    local max_retries=${4:-12}  # 기본값 12회 (약 2분)
-    local retry_interval=10     # 10초 간격
+    local max_retries=${4:-10}  # 12회 → 10회로 감소
 
     echo -n "Checking ${service_name} (${container_name})... "
 
@@ -88,6 +87,10 @@ check_service() {
         HEALTH_CHECK_FAILED=1
         return 1
     fi
+
+    # Exponential Backoff 간격 배열 (초 단위)
+    # 2초 → 3초 → 5초 → 5초 → 10초 → 10초 → 10초 → 10초 → 10초 → 10초
+    local intervals=(2 3 5 5 10 10 10 10 10 10)
 
     # 헬스체크 실행 (재시도)
     local retry_count=0
@@ -104,6 +107,12 @@ check_service() {
         retry_count=$((retry_count + 1))
         if [ $retry_count -lt $max_retries ]; then
             echo -n "."
+            # Exponential Backoff: 인덱스가 배열 크기를 넘으면 마지막 값 사용
+            local interval_index=$((retry_count - 1))
+            if [ $interval_index -ge ${#intervals[@]} ]; then
+                interval_index=$((${#intervals[@]} - 1))
+            fi
+            local retry_interval=${intervals[$interval_index]}
             sleep $retry_interval
         fi
     done
@@ -113,12 +122,13 @@ check_service() {
     return 1
 }
 
-# 1. Spring Boot 헬스체크 (최대 12회 재시도, 약 2분)
+# 1. Spring Boot 헬스체크 (최대 10회 재시도, Exponential Backoff 적용)
+# 예상 최대 대기 시간: 2+3+5+5+10+10+10+10+10+10 = 75초
 if [ "$CHECK_TYPE" = "BE" ] || [ "$CHECK_TYPE" = "ALL" ]; then
     SPRING_CONTAINER="spring-boot-${TARGET_ENV}${CONTAINER_SUFFIX}"
     check_service "Spring Boot" "$SPRING_CONTAINER" \
         "docker exec $SPRING_CONTAINER wget --quiet --tries=1 --spider http://localhost:8080/api/actuator/health" \
-        12
+        10
 
     # 추가 정보 출력 (Spring Boot)
     if docker ps --format '{{.Names}}' | grep -q "^${SPRING_CONTAINER}$"; then
@@ -132,12 +142,13 @@ if [ "$CHECK_TYPE" = "BE" ] || [ "$CHECK_TYPE" = "ALL" ]; then
     echo ""
 fi
 
-# 2. FastAPI 헬스체크 (최대 6회 재시도, 약 1분)
+# 2. FastAPI 헬스체크 (최대 5회 재시도, Exponential Backoff 적용)
+# 예상 최대 대기 시간: 2+3+5+5+10 = 25초
 if [ "$CHECK_TYPE" = "BE" ] || [ "$CHECK_TYPE" = "ALL" ]; then
     FASTAPI_CONTAINER="fastapi-${TARGET_ENV}${CONTAINER_SUFFIX}"
     check_service "FastAPI" "$FASTAPI_CONTAINER" \
         "docker exec $FASTAPI_CONTAINER curl -sf http://localhost:8000/health" \
-        6
+        5
 
     # 추가 정보 출력 (FastAPI)
     if docker ps --format '{{.Names}}' | grep -q "^${FASTAPI_CONTAINER}$"; then

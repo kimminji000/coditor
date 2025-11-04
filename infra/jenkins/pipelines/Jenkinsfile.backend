@@ -243,7 +243,7 @@ pipeline {
         stage('Push - Docker Registry') {
             steps {
                 script {
-                    echo "=== Pushing Images to Docker Hub ==="
+                    echo "=== Pushing Images to Docker Hub (Parallel) ==="
 
                     try {
                         // Jenkins credentials 사용
@@ -258,95 +258,89 @@ pipeline {
                                 echo "✓ Using Docker Hub credentials from Jenkins"
                                 echo "\${REGISTRY_PASS}" | docker login -u "\${REGISTRY_USER}" --password-stdin
 
-                                # Push Spring Boot images with retry logic
-                                echo "Pushing Spring Boot images..."
-                                SPRING_TAG_PUSHED=false
-                                for i in 1 2 3; do
-                                    if docker push ${DOCKER_HUB_USERNAME}/spring-boot:${IMAGE_TAG}-${DEPLOY_ENV}; then
-                                        echo "✓ Pushed ${DOCKER_HUB_USERNAME}/spring-boot:${IMAGE_TAG}-${DEPLOY_ENV}"
-                                        SPRING_TAG_PUSHED=true
-                                        break
-                                    else
-                                        echo "⚠ Retry \$i/3 for Spring Boot ${IMAGE_TAG}-${DEPLOY_ENV}"
-                                        sleep 5
-                                    fi
-                                done
+                                # Push 함수 정의 (재시도 로직 포함)
+                                push_image() {
+                                    local image_name=\$1
+                                    local max_retries=3
+                                    local retry_delay=2  # 5초 → 2초로 단축
 
-                                if [ "\${SPRING_TAG_PUSHED}" = "false" ]; then
-                                    echo "❌ Failed to push ${DOCKER_HUB_USERNAME}/spring-boot:${IMAGE_TAG}-${DEPLOY_ENV} after 3 attempts"
+                                    for i in \$(seq 1 \$max_retries); do
+                                        # 재시도 전 재인증 (토큰 만료 방지)
+                                        if [ \$i -gt 1 ]; then
+                                            echo "Re-authenticating to Docker Hub..."
+                                            echo "\${REGISTRY_PASS}" | docker login -u "\${REGISTRY_USER}" --password-stdin 2>/dev/null
+                                            sleep 1
+                                        fi
+
+                                        if docker push \${image_name}; then
+                                            echo "✓ Pushed \${image_name}"
+                                            return 0
+                                        else
+                                            if [ \$i -lt \$max_retries ]; then
+                                                echo "⚠ Retry \$i/\$max_retries for \${image_name}"
+                                                sleep \$retry_delay
+                                            fi
+                                        fi
+                                    done
+
+                                    echo "❌ Failed to push \${image_name} after \$max_retries attempts"
+                                    return 1
+                                }
+
+                                # 병렬 푸시 실행
+                                echo "Starting parallel push..."
+
+                                # Spring Boot 푸시 (백그라운드)
+                                (
+                                    echo "[Spring Boot] Pushing images..."
+                                    push_image "${DOCKER_HUB_USERNAME}/spring-boot:${IMAGE_TAG}-${DEPLOY_ENV}"
+                                    SPRING_TAG_EXIT=\$?
+
+                                    push_image "${DOCKER_HUB_USERNAME}/spring-boot:latest-${DEPLOY_ENV}"
+                                    SPRING_LATEST_EXIT=\$?
+
+                                    exit \$((SPRING_TAG_EXIT + SPRING_LATEST_EXIT))
+                                ) &
+                                SPRING_PID=\$!
+
+                                # FastAPI 푸시 (백그라운드)
+                                (
+                                    echo "[FastAPI] Pushing images..."
+                                    push_image "${DOCKER_HUB_USERNAME}/fastapi:${IMAGE_TAG}-${DEPLOY_ENV}"
+                                    FASTAPI_TAG_EXIT=\$?
+
+                                    push_image "${DOCKER_HUB_USERNAME}/fastapi:latest-${DEPLOY_ENV}"
+                                    FASTAPI_LATEST_EXIT=\$?
+
+                                    exit \$((FASTAPI_TAG_EXIT + FASTAPI_LATEST_EXIT))
+                                ) &
+                                FASTAPI_PID=\$!
+
+                                # 모든 푸시 작업 완료 대기
+                                echo "Waiting for all push operations to complete..."
+
+                                SPRING_EXIT_CODE=0
+                                FASTAPI_EXIT_CODE=0
+
+                                wait \$SPRING_PID || SPRING_EXIT_CODE=\$?
+                                wait \$FASTAPI_PID || FASTAPI_EXIT_CODE=\$?
+
+                                # 결과 확인
+                                if [ \$SPRING_EXIT_CODE -ne 0 ]; then
+                                    echo "⚠ Spring Boot push had issues (exit code: \$SPRING_EXIT_CODE)"
+                                fi
+
+                                if [ \$FASTAPI_EXIT_CODE -ne 0 ]; then
+                                    echo "⚠ FastAPI push had issues (exit code: \$FASTAPI_EXIT_CODE)"
+                                fi
+
+                                # 하나라도 실패하면 에러
+                                if [ \$SPRING_EXIT_CODE -ne 0 ] || [ \$FASTAPI_EXIT_CODE -ne 0 ]; then
+                                    echo "❌ Some images failed to push"
                                     exit 1
                                 fi
 
-                                SPRING_LATEST_PUSHED=false
-                                for i in 1 2 3; do
-                                    if docker push ${DOCKER_HUB_USERNAME}/spring-boot:latest-${DEPLOY_ENV}; then
-                                        echo "✓ Pushed ${DOCKER_HUB_USERNAME}/spring-boot:latest-${DEPLOY_ENV}"
-                                        SPRING_LATEST_PUSHED=true
-                                        break
-                                    else
-                                        echo "⚠ Retry \$i/3 for Spring Boot latest-${DEPLOY_ENV}"
-                                        sleep 5
-                                    fi
-                                done
-
-                                if [ "\${SPRING_LATEST_PUSHED}" = "false" ]; then
-                                    echo "❌ Failed to push ${DOCKER_HUB_USERNAME}/spring-boot:latest-${DEPLOY_ENV} after 3 attempts"
-                                    exit 1
-                                fi
-
-                                # Push FastAPI images with retry logic and re-login
-                                echo "Pushing FastAPI images..."
-                                FASTAPI_TAG_PUSHED=false
-                                for i in 1 2 3; do
-                                    # Re-login before retry to refresh token
-                                    if [ \$i -gt 1 ]; then
-                                        echo "Re-authenticating to Docker Hub..."
-                                        echo "\${REGISTRY_PASS}" | docker login -u "\${REGISTRY_USER}" --password-stdin
-                                        sleep 3
-                                    fi
-
-                                    if docker push ${DOCKER_HUB_USERNAME}/fastapi:${IMAGE_TAG}-${DEPLOY_ENV}; then
-                                        echo "✓ Pushed ${DOCKER_HUB_USERNAME}/fastapi:${IMAGE_TAG}-${DEPLOY_ENV}"
-                                        FASTAPI_TAG_PUSHED=true
-                                        break
-                                    else
-                                        echo "⚠ Retry \$i/3 for FastAPI ${IMAGE_TAG}-${DEPLOY_ENV}"
-                                        sleep 5
-                                    fi
-                                done
-
-                                if [ "\${FASTAPI_TAG_PUSHED}" = "false" ]; then
-                                    echo "❌ Failed to push ${DOCKER_HUB_USERNAME}/fastapi:${IMAGE_TAG}-${DEPLOY_ENV} after 3 attempts"
-                                    echo "Checking if image already exists in registry..."
-                                    # Continue anyway as layers may already exist
-                                fi
-
-                                FASTAPI_LATEST_PUSHED=false
-                                for i in 1 2 3; do
-                                    # Re-login before retry to refresh token
-                                    if [ \$i -gt 1 ]; then
-                                        echo "Re-authenticating to Docker Hub..."
-                                        echo "\${REGISTRY_PASS}" | docker login -u "\${REGISTRY_USER}" --password-stdin
-                                        sleep 3
-                                    fi
-
-                                    if docker push ${DOCKER_HUB_USERNAME}/fastapi:latest-${DEPLOY_ENV}; then
-                                        echo "✓ Pushed ${DOCKER_HUB_USERNAME}/fastapi:latest-${DEPLOY_ENV}"
-                                        FASTAPI_LATEST_PUSHED=true
-                                        break
-                                    else
-                                        echo "⚠ Retry \$i/3 for FastAPI latest-${DEPLOY_ENV}"
-                                        sleep 5
-                                    fi
-                                done
-
-                                if [ "\${FASTAPI_LATEST_PUSHED}" = "false" ]; then
-                                    echo "❌ Failed to push ${DOCKER_HUB_USERNAME}/fastapi:latest-${DEPLOY_ENV} after 3 attempts"
-                                    echo "Checking if image already exists in registry..."
-                                    # Continue anyway as layers may already exist
-                                fi
-
-                                echo "✓ Image push process completed"
+                                echo "✓ All images pushed successfully (parallel)"
                             """
                         }
                     } catch (Exception e) {
