@@ -6,7 +6,10 @@
           "type": "edge_ngram",
           "min_gram": 2,
           "max_gram": 25,
-          "token_chars": ["letter", "digit"]
+          "token_chars": [
+            "letter",
+            "digit"
+          ]
         }
       },
       "analyzer": {
@@ -22,4 +25,12 @@
       "normalizer": {
         "lower_kw": {
           "type": "custom",
-          "filter": ["lowercase", "asciifolding"]
+          "filter": [
+            "lowercase",
+            "asciifolding"
+          ]
+        }
+      }
+    }
+  }
+}
