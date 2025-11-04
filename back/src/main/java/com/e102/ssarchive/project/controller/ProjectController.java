@@ -1,7 +1,7 @@
 package com.e102.ssarchive.project.controller;
 
 import com.e102.ssarchive.project.dto.request.ProjectCreateRequest;
-import com.e102.ssarchive.project.dto.response.ProjectBookmarkCreateResponse;
+import com.e102.ssarchive.project.dto.response.ProjectBookmarkResponse;
 import com.e102.ssarchive.project.dto.response.ProjectCreateResponse;
 import com.e102.ssarchive.project.service.ProjectService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -11,7 +11,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @Tag(name = "Project", description = "프로젝트 관련 API")
@@ -31,10 +30,19 @@ public class ProjectController {
 
     @Operation(summary = "프로젝트 북마크 생성 API", description = "프로젝트에 대한 북마크를 생성합니다.")
     @PostMapping("/bookmarks")
-    public ResponseEntity<ProjectBookmarkCreateResponse> createProjectBookmark(@Parameter(description = "북마크 할 프로젝트 UUID") @PathVariable String projectUuid,
-                                                  @Parameter(hidden = true) Authentication authentication) {
+    public ResponseEntity<ProjectBookmarkResponse> createProjectBookmark(@Parameter(description = "북마크 할 프로젝트 UUID") @PathVariable String projectUuid,
+                                                                         @Parameter(hidden = true) Authentication authentication) {
         String userUuid = authentication.getPrincipal().toString();
-        ProjectBookmarkCreateResponse response = projectService.insertProjectBookmark(projectUuid, userUuid);
+        ProjectBookmarkResponse response = projectService.insertProjectBookmark(projectUuid, userUuid);
+        return ResponseEntity.ok(response);
+    }
+
+    @Operation(summary = "프로젝트 북마크 삭제 API", description = "프로젝트에 대한 북마크를 삭제합니다")
+    @DeleteMapping("/bookmarks")
+    public ResponseEntity<ProjectBookmarkResponse> deleteProjectBookmark(@Parameter(description = "북마크 할 프로젝트 UUID") @PathVariable String projectUuid,
+                                                                         @Parameter(hidden = true) Authentication authentication) {
+        String userUuid = authentication.getPrincipal().toString();
+        ProjectBookmarkResponse response = projectService.deleteProjectBookmark(projectUuid, userUuid);
         return ResponseEntity.ok(response);
     }
 

@@ -4,7 +4,7 @@ import com.e102.ssarchive.common.exception.BusinessException;
 import com.e102.ssarchive.common.exception.ErrorCode;
 import com.e102.ssarchive.project.dto.request.ProjectCreateRequest;
 import com.e102.ssarchive.project.dto.request.ProjectFeatureTagsRequest;
-import com.e102.ssarchive.project.dto.response.ProjectBookmarkCreateResponse;
+import com.e102.ssarchive.project.dto.response.ProjectBookmarkResponse;
 import com.e102.ssarchive.project.dto.response.ProjectCreateResponse;
 import com.e102.ssarchive.project.entity.Project;
 import com.e102.ssarchive.project.entity.ProjectBookmark;
@@ -59,7 +59,7 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public ProjectBookmarkCreateResponse insertProjectBookmark(String projectId, String userId) {
+    public ProjectBookmarkResponse insertProjectBookmark(String projectId, String userId) {
         UUID projectUuid = UUID.fromString(projectId);
         UUID userUuid = UUID.fromString(userId);
 
@@ -79,6 +79,22 @@ public class ProjectServiceImpl implements ProjectService {
                 .build();
         projectBookmarkRepository.save(newBookmark);
 
-        return ProjectBookmarkCreateResponse.createBookmark(projectUuid);
+        return ProjectBookmarkResponse.createBookmark(projectUuid);
+    }
+
+    @Override
+    public ProjectBookmarkResponse deleteProjectBookmark(String projectId, String userId) {
+        UUID projectUuid = UUID.fromString(projectId);
+        UUID userUuid = UUID.fromString(userId);
+
+        User user = userRepository.findById(userUuid)
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+        Project project = projectRepository.findById(projectUuid)
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND_PROJECT));
+
+        ProjectBookmark projectBookmark = projectBookmarkRepository.findByUserAndProject(user, project)
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND_PROJECT_BOOKMARK));
+        projectBookmarkRepository.delete(projectBookmark);
+        return ProjectBookmarkResponse.deleteBookmark(projectUuid);
     }
 }
