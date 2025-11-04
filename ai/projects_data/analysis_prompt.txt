@@ -72,7 +72,7 @@
   //   - 동일 도메인 대비 구조적/기능적 장점
   //   - 특별한 기술 스택 조합이나 통합
   "award": true, // 수상 내역
-  "git_link": "", // gitlab 링크
+  "link": "", // gitlab 링크
   // 공란
   "presentation_link": "", // 발표영상 링크
   // 공란

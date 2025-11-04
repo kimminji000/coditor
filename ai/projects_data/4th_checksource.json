@@ -39,7 +39,7 @@
   ],
   "character": ["오픈소스 라이선스 자동 검증", "부서별 통합 대시보드 제공", "Git 저장소 직접 연동", "라이선스 위험도 실시간 분석", "다중 GitLab 서버 지원"],
   "award": true,
-  "git_link": "https://lab.ssafy.com/ssafy_opensource/checksource.git",
+  "link": "https://lab.ssafy.com/ssafy_opensource/checksource.git",
   "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108361",
   "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108340",
   "target": "개발자",
