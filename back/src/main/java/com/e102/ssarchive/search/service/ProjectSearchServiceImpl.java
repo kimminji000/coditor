@@ -82,8 +82,9 @@ public class ProjectSearchServiceImpl implements ProjectSearchService {
                 .bool(b -> b
                     .should(s -> s
                         .prefix(p -> p
-                            .field("name")
-                            .value(prefix) // 사용자 입력 prefix
+                            .field("name.keyword")
+                            .value(prefix)
+                            .caseInsensitive(true)
                         )
                     )
                 )

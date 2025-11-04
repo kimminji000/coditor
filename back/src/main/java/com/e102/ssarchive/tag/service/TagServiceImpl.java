@@ -298,12 +298,11 @@ public class TagServiceImpl implements TagService {
             .distinct()
             .toList();
 
+        tagCacheRepository.incrementTagCounts(toUpsert);
         // ES에 태그들 upsert
         upsertTagsToEs(toUpsert);
 
         log.info("[Tag Processing] 프로젝트 태그 처리 완료: projectId={}", projectId);
-
-        tagCacheRepository.incrementTagCounts(toUpsert);
     }
 
     /**
