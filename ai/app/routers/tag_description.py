@@ -1,6 +1,5 @@
 from fastapi import APIRouter, HTTPException
 import requests
-from pydantic import BaseModel
 from app.config.settings import CLAUDE_URL, GMS_API_KEY, TAG_MODEL
 from app.schemas.tag_description import TagRequest
 

@@ -1,12 +1,10 @@
 from qdrant_client import QdrantClient
-from app.config.settings import QDRANT_URL, QDRANT_PORT, QDRANT_API_KEY
+from app.config.settings import QDRANT_URL
 
 
 def get_qdrant_client():
     try:
-        qdrant_client = QdrantClient(
-            url=f"http://{QDRANT_URL}:{QDRANT_PORT}", api_key=QDRANT_API_KEY
-        )
+        qdrant_client = QdrantClient(url=QDRANT_URL)
 
         qdrant_client.get_collections()
         print("Qdrant connection successful!")

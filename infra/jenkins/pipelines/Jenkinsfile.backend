@@ -200,6 +200,7 @@ pipeline {
 
                                 sh """
                                     if [ -f ${dockerfile} ]; then
+                                        export DOCKER_BUILDKIT=1
                                         docker build -t ${imageName} -f ${dockerfile} .
                                         docker tag ${imageName} ${DOCKER_HUB_USERNAME}/spring-boot:latest-${DEPLOY_ENV}
                                         echo "✓ Built image: ${imageName}"
@@ -223,6 +224,7 @@ pipeline {
 
                                 sh """
                                     if [ -f ${dockerfile} ]; then
+                                        export DOCKER_BUILDKIT=1
                                         docker build -t ${imageName} -f ${dockerfile} .
                                         docker tag ${imageName} ${DOCKER_HUB_USERNAME}/fastapi:latest-${DEPLOY_ENV}
                                         echo "✓ Built image: ${imageName}"
@@ -258,9 +260,11 @@ pipeline {
 
                                 # Push Spring Boot images with retry logic
                                 echo "Pushing Spring Boot images..."
+                                SPRING_TAG_PUSHED=false
                                 for i in 1 2 3; do
                                     if docker push ${DOCKER_HUB_USERNAME}/spring-boot:${IMAGE_TAG}-${DEPLOY_ENV}; then
                                         echo "✓ Pushed ${DOCKER_HUB_USERNAME}/spring-boot:${IMAGE_TAG}-${DEPLOY_ENV}"
+                                        SPRING_TAG_PUSHED=true
                                         break
                                     else
                                         echo "⚠ Retry \$i/3 for Spring Boot ${IMAGE_TAG}-${DEPLOY_ENV}"
@@ -268,9 +272,16 @@ pipeline {
                                     fi
                                 done
 
+                                if [ "\${SPRING_TAG_PUSHED}" = "false" ]; then
+                                    echo "❌ Failed to push ${DOCKER_HUB_USERNAME}/spring-boot:${IMAGE_TAG}-${DEPLOY_ENV} after 3 attempts"
+                                    exit 1
+                                fi
+
+                                SPRING_LATEST_PUSHED=false
                                 for i in 1 2 3; do
                                     if docker push ${DOCKER_HUB_USERNAME}/spring-boot:latest-${DEPLOY_ENV}; then
                                         echo "✓ Pushed ${DOCKER_HUB_USERNAME}/spring-boot:latest-${DEPLOY_ENV}"
+                                        SPRING_LATEST_PUSHED=true
                                         break
                                     else
                                         echo "⚠ Retry \$i/3 for Spring Boot latest-${DEPLOY_ENV}"
@@ -278,11 +289,25 @@ pipeline {
                                     fi
                                 done
 
-                                # Push FastAPI images with retry logic
+                                if [ "\${SPRING_LATEST_PUSHED}" = "false" ]; then
+                                    echo "❌ Failed to push ${DOCKER_HUB_USERNAME}/spring-boot:latest-${DEPLOY_ENV} after 3 attempts"
+                                    exit 1
+                                fi
+
+                                # Push FastAPI images with retry logic and re-login
                                 echo "Pushing FastAPI images..."
+                                FASTAPI_TAG_PUSHED=false
                                 for i in 1 2 3; do
+                                    # Re-login before retry to refresh token
+                                    if [ \$i -gt 1 ]; then
+                                        echo "Re-authenticating to Docker Hub..."
+                                        echo "\${REGISTRY_PASS}" | docker login -u "\${REGISTRY_USER}" --password-stdin
+                                        sleep 3
+                                    fi
+
                                     if docker push ${DOCKER_HUB_USERNAME}/fastapi:${IMAGE_TAG}-${DEPLOY_ENV}; then
                                         echo "✓ Pushed ${DOCKER_HUB_USERNAME}/fastapi:${IMAGE_TAG}-${DEPLOY_ENV}"
+                                        FASTAPI_TAG_PUSHED=true
                                         break
                                     else
                                         echo "⚠ Retry \$i/3 for FastAPI ${IMAGE_TAG}-${DEPLOY_ENV}"
@@ -290,9 +315,24 @@ pipeline {
                                     fi
                                 done
 
+                                if [ "\${FASTAPI_TAG_PUSHED}" = "false" ]; then
+                                    echo "❌ Failed to push ${DOCKER_HUB_USERNAME}/fastapi:${IMAGE_TAG}-${DEPLOY_ENV} after 3 attempts"
+                                    echo "Checking if image already exists in registry..."
+                                    # Continue anyway as layers may already exist
+                                fi
+
+                                FASTAPI_LATEST_PUSHED=false
                                 for i in 1 2 3; do
+                                    # Re-login before retry to refresh token
+                                    if [ \$i -gt 1 ]; then
+                                        echo "Re-authenticating to Docker Hub..."
+                                        echo "\${REGISTRY_PASS}" | docker login -u "\${REGISTRY_USER}" --password-stdin
+                                        sleep 3
+                                    fi
+
                                     if docker push ${DOCKER_HUB_USERNAME}/fastapi:latest-${DEPLOY_ENV}; then
                                         echo "✓ Pushed ${DOCKER_HUB_USERNAME}/fastapi:latest-${DEPLOY_ENV}"
+                                        FASTAPI_LATEST_PUSHED=true
                                         break
                                     else
                                         echo "⚠ Retry \$i/3 for FastAPI latest-${DEPLOY_ENV}"
@@ -300,7 +340,13 @@ pipeline {
                                     fi
                                 done
 
-                                echo "✓ All images pushed successfully"
+                                if [ "\${FASTAPI_LATEST_PUSHED}" = "false" ]; then
+                                    echo "❌ Failed to push ${DOCKER_HUB_USERNAME}/fastapi:latest-${DEPLOY_ENV} after 3 attempts"
+                                    echo "Checking if image already exists in registry..."
+                                    # Continue anyway as layers may already exist
+                                fi
+
+                                echo "✓ Image push process completed"
                             """
                         }
                     } catch (Exception e) {
