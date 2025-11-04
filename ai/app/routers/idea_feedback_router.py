@@ -6,7 +6,7 @@ from app.schemas.idea_feedback_schema import IdeaRequest, IdeaFeedbackResponse
 router = APIRouter(prefix="/ideas", tags=["Idea Feedback"])
 
 
-@router.post("/feedback")
+@router.post("/feedback", response_model=IdeaFeedbackResponse)
 def generate_idea_feedback(request: IdeaRequest):
     prompt = f"""
     다음은 사용자가 제안한 아이디어입니다.
