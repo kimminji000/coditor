@@ -263,7 +263,7 @@ public class TagServiceImpl implements TagService {
         tagCacheRepository.incrementTagCounts(savedTags);
 
         // ES에 태그들 upsert
-        upsertTagsToEs(savedTags);
+        upsertTagsToEs(existingTags);
 
         log.info("[Tag Processing] 프로젝트 태그 처리 완료: projectId={}", projectId);
     }
