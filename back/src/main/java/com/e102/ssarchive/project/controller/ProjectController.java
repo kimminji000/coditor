@@ -29,7 +29,7 @@ public class ProjectController {
     }
 
     @Operation(summary = "프로젝트 북마크 생성 API", description = "프로젝트에 대한 북마크를 생성합니다.")
-    @PostMapping("/bookmarks")
+    @PostMapping("/{projectUuid}/bookmarks")
     public ResponseEntity<ProjectBookmarkResponse> createProjectBookmark(@Parameter(description = "북마크 할 프로젝트 UUID") @PathVariable String projectUuid,
                                                                          @Parameter(hidden = true) Authentication authentication) {
         String userUuid = authentication.getPrincipal().toString();
@@ -38,7 +38,7 @@ public class ProjectController {
     }
 
     @Operation(summary = "프로젝트 북마크 삭제 API", description = "프로젝트에 대한 북마크를 삭제합니다")
-    @DeleteMapping("/bookmarks")
+    @DeleteMapping("/{projectUuid}/bookmarks")
     public ResponseEntity<ProjectBookmarkResponse> deleteProjectBookmark(@Parameter(description = "북마크 할 프로젝트 UUID") @PathVariable String projectUuid,
                                                                          @Parameter(hidden = true) Authentication authentication) {
         String userUuid = authentication.getPrincipal().toString();

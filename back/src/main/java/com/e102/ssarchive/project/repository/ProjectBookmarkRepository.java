@@ -11,7 +11,4 @@ import java.util.UUID;
 
 public interface ProjectBookmarkRepository extends JpaRepository<ProjectBookmark, UUID> {
     Optional<ProjectBookmark> findByUserAndProject(User user, Project project);
-
-    @Modifying
-    int deleteByUserAndProject(User user, Project project);
 }
