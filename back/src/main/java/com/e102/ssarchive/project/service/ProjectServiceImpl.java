@@ -15,6 +15,7 @@ import com.e102.ssarchive.project.repository.ProjectBookmarkRepository;
 import com.e102.ssarchive.project.repository.ProjectCharacteristicRepository;
 import com.e102.ssarchive.project.repository.ProjectFeatureRepository;
 import com.e102.ssarchive.project.repository.ProjectRepository;
+import com.e102.ssarchive.project.repository.*;
 import com.e102.ssarchive.project.event.ProjectTagEvent;
 import com.e102.ssarchive.user.entity.User;
 import com.e102.ssarchive.user.repository.UserRepository;
@@ -22,6 +23,8 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.util.List;
 import java.util.UUID;
@@ -32,8 +35,10 @@ public class ProjectServiceImpl implements ProjectService {
     private final ProjectRepository projectRepository;
     private final ProjectFeatureRepository projectFeatureRepository;
     private final ProjectCharacteristicRepository projectCharacteristicRepository;
+
     private final ProjectBookmarkRepository projectBookmarkRepository;
     private final UserRepository userRepository;
+    private final ProjectCacheRepository projectCacheRepository;
 
     private final ProjectMapper projectMapper;
     private final ApplicationEventPublisher eventPublisher;
@@ -59,6 +64,7 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
+    @Transactional
     public ProjectBookmarkResponse insertProjectBookmark(String projectId, String userId) {
         UUID projectUuid = UUID.fromString(projectId);
         UUID userUuid = UUID.fromString(userId);
@@ -77,12 +83,21 @@ public class ProjectServiceImpl implements ProjectService {
                 .project(project)
                 .user(user)
                 .build();
-        projectBookmarkRepository.save(newBookmark);
+        projectBookmarkRepository.save(newBookmark); // db 저장
+
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                // DB 커밋 성공 시에만 Redis 카운트 증가
+                projectCacheRepository.incrementBookCount(projectId);
+            }
+        });
 
         return ProjectBookmarkResponse.createBookmark(projectUuid);
     }
 
     @Override
+    @Transactional
     public ProjectBookmarkResponse deleteProjectBookmark(String projectId, String userId) {
         UUID projectUuid = UUID.fromString(projectId);
         UUID userUuid = UUID.fromString(userId);
@@ -95,6 +110,13 @@ public class ProjectServiceImpl implements ProjectService {
         ProjectBookmark projectBookmark = projectBookmarkRepository.findByUserAndProject(user, project)
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND_PROJECT_BOOKMARK));
         projectBookmarkRepository.delete(projectBookmark);
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                // DB 커밋 성공 시에만 Redis 카운트 증가
+                projectCacheRepository.decrementBookCount(projectId);
+            }
+        });
         return ProjectBookmarkResponse.deleteBookmark(projectUuid);
     }
 }
