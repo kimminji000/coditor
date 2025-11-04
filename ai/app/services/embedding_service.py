@@ -9,7 +9,7 @@ def create_embedding(text: str) -> list[float]:
         "Content-Type": "application/json",
         "Authorization": f"Bearer {GMS_API_KEY}",
     }
-    
+
     data = {"model": EMBEDDING_MODEL, "input": text}
 
     try:

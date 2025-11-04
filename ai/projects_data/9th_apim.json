@@ -45,7 +45,7 @@
     "Spring Cloud Gateway를 통한 API 라우팅 및 부하 분산"
   ],
   "award": true,
-  "git_link": "https://lab.ssafy.com/ssafy_opensource/9th_apim.git",
+  "link": "https://lab.ssafy.com/ssafy_opensource/9th_apim.git",
   "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108425",
   "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108417",
   "target": "기업",
