@@ -92,7 +92,7 @@ export const SimilarProjectsSection: React.FC<SimilarProjectsSectionProps> = ({
               </h4>
 
               {/* 설명 */}
-              <p className="text-base text-gray-800 dark:text-gray-200 mb-4 line-clamp-2 font-semibold">
+              <p className="text-base text-gray-800 dark:text-gray-200 mb-4 line-clamp-2 font-medium">
                 {project.summary}
               </p>
 
