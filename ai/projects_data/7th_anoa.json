@@ -1,0 +1,96 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "ANOA",
+  "ordinal_num": 7,
+  "summary": "오브(깃발)을 쟁탈하는 팀 대항 게임 서비스",
+  "description": "ANOA는 언리얼 엔진 4 기반으로 개발된 3인칭 팀 대항 액션 게임입니다. 깃발 뺏기와 훈련 모드 두 가지 게임 모드를 제공하며, 최대 6명이 레드팀과 블루팀으로 나뉘어 오브(깃발)를 쟁탈하는 멀티플레이어 게임입니다. 빠른 속도감과 전략적 요소가 특징으로, 플레이어는 캐릭터별 고유 스킬을 활용하여 팀 전략을 수립하고 실시간으로 변화하는 전장에서 깃발을 차지하기 위해 경쟁합니다. 상단 네비게이션 시스템으로 깃발 위치를 실시간으로 파악할 수 있으며, 벽타기 같은 다이나믹한 움직임 메커니즘을 통해 입체적인 전투를 경험할 수 있습니다.",
+  "planning_background": "기존 멀티플레이어 게임들은 대부분 높은 진입장벽과 복잡한 메커니즘으로 인해 캐주얼 유저들이 쉽게 접근하기 어려운 문제가 있었습니다. 특히 팀 기반 경쟁 게임에서는 개인의 실력 차이가 게임 결과에 지나치게 큰 영향을 미쳐 초보자들이 게임을 포기하는 경우가 많았습니다. 이러한 문제를 해결하기 위해 간단한 규칙의 깃발 뺏기 게임 모드를 중심으로, 누구나 쉽게 이해하고 즐길 수 있는 팀 대항 액션 게임을 기획했습니다. 언리얼 엔진의 강력한 네트워킹 기능과 물리 엔진을 활용하여 부드럽고 반응성 좋은 멀티플레이 환경을 구현하고자 했습니다.",
+  "project_features": [
+    {
+      "name": "깃발 뺏기 모드",
+      "description": "레드팀과 블루팀으로 나뉘어 맵 중앙의 깃발을 차지하기 위해 경쟁하는 핵심 게임 모드입니다. 팀원들과 협력하여 전략적으로 깃발을 획득하고 방어해야 합니다.",
+      "tech": ["Unreal Engine Networking", "TCP Socket Plugin", "Docker"],
+      "tech_description": "언리얼 엔진의 네트워킹 시스템으로 실시간 멀티플레이를 구현하고, TCP 소켓 플러그인으로 매칭 서버와 통신하며, Docker 컨테이너로 게임 서버를 자동 배포합니다."
+    },
+    {
+      "name": "벽타기(Wall Running) 시스템",
+      "description": "캐릭터가 벽면을 따라 달릴 수 있는 다이나믹한 이동 시스템입니다. 벽에서 점프하거나 방향을 전환하여 입체적인 전투와 이동이 가능합니다.",
+      "tech": ["Custom Character Movement Component", "Blueprint Visual Scripting"],
+      "tech_description": "언리얼 엔진의 Character Movement를 커스터마이징하여 벽 감지, 중력 조절, 카메라 틸팅 등 복잡한 물리 연산을 구현했습니다."
+    },
+    {
+      "name": "실시간 매칭 시스템",
+      "description": "빠른 매칭과 사용자 대전 두 가지 매칭 방식을 제공합니다. 방 생성, 팀 선택, 준비 상태 확인 등 매칭에 필요한 모든 기능을 지원합니다.",
+      "tech": ["Boost.Asio", "C++ Socket Programming"],
+      "tech_description": "Boost.Asio 라이브러리로 비동기 소켓 서버를 구현하여 다수의 클라이언트 연결을 효율적으로 관리하고 실시간으로 방 정보를 동기화합니다."
+    },
+    {
+      "name": "훈련 모드",
+      "description": "실제 게임 전에 조작법을 익히고 캐릭터 스킬을 연습할 수 있는 멀티플레이 훈련장입니다. 다른 플레이어와 함께 자유롭게 연습할 수 있습니다.",
+      "tech": [],
+      "tech_description": ""
+    },
+    {
+      "name": "캐릭터별 고유 스킬",
+      "description": "각 캐릭터마다 특성을 반영한 고유한 게임 스킬을 보유하고 있어 다양한 전략과 플레이 스타일을 선택할 수 있습니다.",
+      "tech": ["Blueprint Visual Scripting"],
+      "tech_description": "언리얼 엔진의 블루프린트 시스템을 활용하여 각 캐릭터의 고유 능력과 스킬 메커니즘을 시각적으로 구현했습니다."
+    }
+  ],
+  "character": [
+    "벽타기 메커니즘을 통한 입체적 전투 시스템",
+    "HLOD 기법으로 GPU 부하를 최소화한 최적화",
+    "Docker 기반 게임 서버 자동 배포 시스템",
+    "비동기 소켓 프로그래밍으로 효율적인 매칭 서버 구현",
+    "언리얼 엔진 블루프린트로 구현된 직관적 게임플레이"
+  ],
+  "award": true,
+  "git_link": "https://lab.ssafy.com/ssafy_opensource/7th_anoa.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108380",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108390",
+  "target": "게이머",
+  "limitation": "이 프로젝트는 언리얼 엔진 기반 멀티플레이어 게임으로서 기술적 완성도는 높으나, 시장성 측면에서 몇 가지 한계점이 있습니다. 첫째, 현재 게임 시장에서 깃발 뺏기 류의 단순한 게임 모드만으로는 장기적인 사용자 유지가 어려울 수 있습니다. 둘째, 콘텐츠 업데이트와 라이브 서비스 운영을 위한 구체적인 수익 모델이나 운영 전략이 부재합니다. 셋째, 캐릭터별 스킬 밸런싱과 매치메이킹 알고리즘의 고도화가 필요하며, 이는 실제 서비스에서 지속적인 데이터 수집과 조정이 요구됩니다. 넷째, 언리얼 엔진 라이선스 비용과 서버 운영 비용을 고려할 때 소규모 팀이 지속적으로 운영하기에는 경제적 부담이 클 수 있습니다.",
+  "extensibility": "이 프로젝트는 기본적인 멀티플레이어 프레임워크가 잘 구축되어 있어 다양한 방향으로 확장이 가능합니다. 첫째, 배틀로얄이나 점령전 같은 추가 게임 모드를 도입하여 게임의 다양성을 높일 수 있습니다. 둘째, 캐릭터 커스터마이징 시스템과 진행도 기반 보상 시스템을 추가하여 사용자 참여도를 향상시킬 수 있습니다. 셋째, 랭킹 시스템과 시즌제를 도입하고 e스포츠 대회 지원 기능을 추가하여 경쟁적 게임으로 발전시킬 수 있습니다. 넷째, AI 봇 시스템을 구현하여 플레이어가 부족할 때도 게임을 즐길 수 있도록 하고, 신규 유저를 위한 튜토리얼을 강화할 수 있습니다. 다섯째, 모바일 크로스 플랫폼 지원을 통해 더 넓은 사용자층에게 접근할 수 있습니다.",
+  "tags": {
+    "domain": ["게임", "멀티플레이어", "액션"],
+    "feature": ["실시간 대전", "팀 협동", "매칭", "캐릭터 스킬", "벽타기", "깃발 뺏기", "훈련 모드", "방 생성", "채팅"],
+    "tech": {
+      "FE": [],
+      "BE": ["C++", "Boost.Asio"],
+      "DB": [],
+      "AI_ML": [],
+      "Mobile": [],
+      "Infra_DevOps": ["Docker", "Ubuntu"],
+      "IoT_Hardware": [],
+      "Tool": ["Unreal Engine 4", "Blueprint Visual Scripting"],
+      "Etc": ["TCP Socket Plugin", "Async Loading Screen Plugin", "HLOD"]
+    }
+  },
+  "_분석_메타": {
+    "파일수": 60,
+    "총코드라인수": 3500,
+    "실제읽은파일수": 20,
+    "읽은파일목록": [
+      "README.md",
+      "UE4sourcefiles/Bastion.uproject",
+      "UE4sourcefiles/Config/DefaultEngine.ini",
+      "UE4sourcefiles/Config/DefaultInput.ini",
+      "UE4sourcefiles/Source/Bastion/Bastion.Build.cs",
+      "UE4sourcefiles/Source/Bastion/BastionCharacter.cpp",
+      "UE4sourcefiles/Source/Bastion/BastionCharacter.h",
+      "UE4sourcefiles/Source/Bastion/BastionGameMode.cpp",
+      "UE4sourcefiles/Source/Bastion/BastionGameMode.h",
+      "UE4sourcefiles/Source/Bastion/Bastion.cpp",
+      "UE4sourcefiles/Source/Bastion/Bastion.h",
+      "UE4sourcefiles/Source/Bastion/MyCharacter.cpp",
+      "UE4sourcefiles/Source/Bastion/MyCharacter.h",
+      "UE4sourcefiles/Source/Bastion/CustomMCCharacterMovement.cpp",
+      "UE4sourcefiles/Source/Bastion/CustomMCCharacterMovement.h",
+      "UE4sourcefiles/Source/Bastion/CustomMCMovementReplication.cpp",
+      "UE4sourcefiles/Source/Bastion/CustomMCMovementReplication.h",
+      "UE4sourcefiles/Source/Bastion/IOText.cpp",
+      "socketserverfiles/socket_1.0.cpp",
+      "socketserverfiles/Dockerfile"
+    ]
+  }
+}
