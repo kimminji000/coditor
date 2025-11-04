@@ -31,6 +31,7 @@ public enum ErrorCode {
     // PROJECT
     BAD_REQUEST_AWARD_TYPE("PROJECT_001", HttpStatus.BAD_REQUEST, "존재하지 않는 AWARD 타입"),
     BAD_REQUEST_TRACK_TYPE("PROJECT_002",HttpStatus.BAD_REQUEST, "존재하지 않는 TRACK 타입" ),
+    NOT_FOUND_PROJECT("PROJECT_003", HttpStatus.NOT_FOUND, "존재하지 않는 프로젝트" ),
 
     // USER
     USER_NOT_FOUND("USER_001", HttpStatus.NOT_FOUND, "사용자를 찾을 수 없습니다."),

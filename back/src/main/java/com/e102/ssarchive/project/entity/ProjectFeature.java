@@ -19,6 +19,9 @@ public class ProjectFeature extends BaseEntity {
     @Column(columnDefinition = "TEXT")
     private String description;
 
+    @Column(name = "tech_description", columnDefinition = "TEXT")
+    private String techDescription;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "project_uuid", nullable = false)
     private Project project;
