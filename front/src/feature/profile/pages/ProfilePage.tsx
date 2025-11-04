@@ -1,29 +1,7 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { AppLayout } from '@/shared/layout/AppLayout'
-import { SearchModal } from '@/feature/explore/components/SearchModal'
-import type { Tag } from '@/feature/explore/types'
 
 export const ProfilePage: React.FC = () => {
-  const [isSearchModalOpen, setIsSearchModalOpen] = useState<boolean>(false)
-  const [searchQuery, setSearchQuery] = useState<string>('')
-  const [selectedTags, setSelectedTags] = useState<Tag[]>([])
-
-  const handleSearchClick = () => {
-    setIsSearchModalOpen(true)
-  }
-
-  const handleSearchModalClose = () => {
-    setIsSearchModalOpen(false)
-  }
-
-  const handleSearchApply = (tags: Tag[], query: string) => {
-    setSelectedTags(tags)
-    setSearchQuery(query)
-  }
-
-  const handleTagRemove = (tagId: string) => {
-    setSelectedTags((prev) => prev.filter((tag) => tag.id !== tagId))
-  }
 
   // 목업 사용자 데이터
   const userData = {
@@ -66,13 +44,7 @@ export const ProfilePage: React.FC = () => {
   ]
 
   return (
-    <AppLayout
-      searchQuery={searchQuery}
-      selectedTags={selectedTags}
-      onSearchClick={handleSearchClick}
-      onTagRemove={handleTagRemove}
-      showSearch
-    >
+    <AppLayout>
       <div className="space-y-8">
         {/* 프로필 헤더 */}
         <div className="bg-white dark:bg-background-dark-card rounded-xl border border-gray-200 dark:border-border-dark shadow-lg p-8">
@@ -207,15 +179,6 @@ export const ProfilePage: React.FC = () => {
           )}
         </div>
       </div>
-
-      {/* 검색 모달 */}
-      <SearchModal
-        isOpen={isSearchModalOpen}
-        onClose={handleSearchModalClose}
-        selectedTags={selectedTags}
-        searchQuery={searchQuery}
-        onApply={handleSearchApply}
-      />
     </AppLayout>
   )
 }

@@ -1,0 +1,99 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "불량Zero",
+  "ordinal_num": 11,
+  "summary": "AI 기반 너트 품질 선별 스마트 팩토리 시스템",
+  "description": "불량Zero는 AI 기반 품질 선별 스마트 팩토리 시스템입니다. YOLOv11n을 활용한 실시간 영상 인식으로 생산 라인의 제품을 정상, 불량, 재사용 가능 여부로 자동 분류하며, 로봇팔을 통해 불량품을 자동으로 제거합니다. 사용자는 웹 대시보드를 통해 실시간 생산 현황, 목표 대비 생산량, 불량률, OEE 등의 데이터를 한눈에 확인할 수 있으며, 주간 기록과 실시간 로그를 통해 생산 효율성을 지속적으로 개선할 수 있습니다.",
+  "planning_background": "제조업 현장에서는 여전히 많은 품질 검사가 육안에 의존하고 있어 작업자의 피로도 증가와 품질 판정의 일관성 부족 문제가 발생하고 있습니다. 특히 중소 제조기업은 높은 초기 투자 비용으로 인해 자동화 시스템 도입이 어려운 실정입니다. 불량Zero는 비교적 저렴한 비용으로 구축 가능한 AI 기반 품질 검사 시스템을 통해 작업자의 부담을 줄이고, 일관된 품질 판정으로 불량률을 최소화하며, 실시간 데이터 분석으로 공정 효율성을 극대화하고자 개발되었습니다.",
+  "project_features": [
+    {
+      "name": "AI 영상 인식 품질 판별",
+      "description": "YOLOv11n 모델을 활용하여 생산 라인 위 제품을 실시간으로 촬영하고 분석합니다. 카메라로 5프레임을 캡처 후 가장 많이 감지된 객체로 품질을 결정하며, 정상/불량/재사용 가능으로 분류합니다.",
+      "tech": ["YOLOv11", "OpenCV", "MQTT"],
+      "tech_description": "YOLOv11n으로 실시간 객체 탐지, OpenCV로 영상 처리 및 시각화, MQTT로 라즈베리파이와 서버 간 품질 데이터를 실시간 전송하여 즉각적인 분류 결과 공유"
+    },
+    {
+      "name": "로봇팔 자동 분류 시스템",
+      "description": "AI가 판별한 품질 결과에 따라 로봇팔이 자동으로 작동합니다. 정상 제품은 다음 공정으로, 불량품과 재사용 가능품은 각각 지정된 위치로 이동시킵니다. 전자석 그리퍼로 제품을 안전하게 집어 이동합니다.",
+      "tech": ["Arduino", "PyQt5"],
+      "tech_description": "Arduino로 서보 모터와 전자석 그리퍼를 제어하며, PyQt5 기반 시뮬레이션으로 로봇팔 동작을 사전 검증하고 최적화된 경로를 계산"
+    },
+    {
+      "name": "실시간 생산 모니터링 대시보드",
+      "description": "웹 기반 대시보드를 통해 현재 생산 현황을 실시간으로 확인할 수 있습니다. 목표 생산량 대비 실적, 불량률(DPO), 스크랩 비율, 설비 종합 효율(OEE) 등 핵심 KPI를 시각적으로 표시합니다.",
+      "tech": ["Chart.js", "WebSocket", "Pinia"],
+      "tech_description": "Chart.js로 생산 데이터를 차트로 시각화하고, WebSocket을 통해 실시간 데이터 업데이트, Pinia로 Vue 애플리케이션의 상태를 효율적으로 관리"
+    },
+    {
+      "name": "주간 생산 분석 리포트",
+      "description": "일주일간의 생산 데이터를 집계하여 트렌드를 분석합니다. 일별 생산량과 OEE 변화를 차트로 확인하고, 품질 이슈 패턴을 파악하여 공정 개선점을 도출할 수 있습니다.",
+      "tech": ["Chart.js", "JPA"],
+      "tech_description": "JPA로 일별 생산 데이터를 효율적으로 집계 및 조회하고, Chart.js로 막대-라인 복합 차트를 생성하여 생산량과 효율성 트렌드를 동시에 표현"
+    },
+    {
+      "name": "실시간 로그 및 이벤트 관리",
+      "description": "생산 과정에서 발생하는 모든 이벤트를 실시간으로 기록합니다. 불량품 감지, 설비 가동/정지, 목표 달성 등의 이벤트를 타임스탬프와 함께 저장하여 추후 분석에 활용할 수 있습니다.",
+      "tech": ["MQTT", "Spring Integration"],
+      "tech_description": "Spring Integration MQTT로 IoT 디바이스의 이벤트를 실시간 수신하고, 비동기 처리로 대용량 로그 데이터를 효율적으로 저장 및 관리"
+    }
+  ],
+  "character": [
+    "YOLOv11n 모델로 초당 30FPS 실시간 품질 검사 구현",
+    "MQTT 프로토콜로 0.1초 이내 디바이스 간 데이터 동기화",
+    "전자석 그리퍼로 제품 손상 없는 안전한 자동 분류",
+    "OEE 자동 계산으로 설비 효율성 실시간 모니터링",
+    "5개 제품마다 품질 리포트 자동 생성 및 전송"
+  ],
+  "award": true,
+  "git_link": "https://lab.ssafy.com/ssafy_opensource/11th_losszero.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108300",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108300",
+  "target": "제조업 관리자",
+  "limitation": "이 프로젝트는 단일 생산 라인과 특정 제품(너트)에 최적화되어 있어 다양한 제품이나 복잡한 생산 공정에 적용하기 어렵습니다. YOLOv11n 모델 학습에 필요한 대량의 양질의 데이터 확보가 현실적으로 어려워 초기 정확도가 낮을 수 있습니다. 또한 라즈베리파이와 아두이노 기반 시스템은 산업 현장의 열악한 환경(분진, 진동, 온도)에서 안정성이 보장되지 않으며, 24시간 연속 가동 시 하드웨어 신뢰성 문제가 발생할 가능성이 높습니다. 투자 대비 효과 측면에서도 중소기업이 도입하기에는 여전히 부담스러운 초기 비용이 필요합니다.",
+  "extensibility": "향후 다양한 제품군에 대한 AI 모델을 추가 학습시켜 범용성을 높이고, 여러 생산 라인을 통합 관리하는 중앙 관제 시스템으로 확장할 수 있습니다. 엣지 컴퓨팅 도입으로 처리 속도를 개선하고, 예측 유지보수 기능을 추가하여 설비 고장을 사전에 방지할 수 있습니다. 또한 ERP/MES 시스템과 연동하여 생산-재고-출하를 통합 관리하고, 블록체인 기술을 활용한 품질 이력 추적 시스템으로 발전시킬 수 있습니다. AR 글래스를 활용한 작업자 지원 시스템과 디지털 트윈 기술을 접목하여 가상 공장 시뮬레이션도 가능할 것입니다.",
+  "tags": {
+    "domain": ["제조업", "AI", "IoT"],
+    "feature": ["품질검사", "자동분류", "실시간모니터링", "데이터분석", "대시보드", "로그관리", "생산관리", "효율분석", "시각화", "이벤트추적"],
+    "tech": {
+      "FE": ["Vue", "Chart.js", "Pinia", "Axios", "Vite", "Pinia-plugin-persistedstate", "Sweetalert2", "Vue-router"],
+      "BE": ["Spring Boot", "Spring Security", "Spring Integration", "JPA", "JWT", "Lombok", "Gson"],
+      "DB": ["MySQL", "H2"],
+      "AI_ML": ["YOLOv11", "OpenCV", "Ultralytics", "TensorFlow", "PyTorch"],
+      "Mobile": [],
+      "Infra_DevOps": ["Docker", "Jenkins", "Nginx"],
+      "IoT_Hardware": ["Raspberry Pi", "Arduino", "MQTT"],
+      "Tool": ["GitLab", "Jira", "Figma", "Notion"],
+      "Etc": ["WebSocket", "Paho-mqtt", "FastAPI", "PyQt5", "Matplotlib", "Pandas", "NumPy"]
+    }
+  },
+  "_분석_메타": {
+    "파일수": 200,
+    "총코드라인수": 15000,
+    "실제읽은파일수": 22,
+    "읽은파일목록": [
+      "README.md",
+      "FE/package.json",
+      "BE/losszero/build.gradle",
+      "BE/losszero/src/main/java/losszero/losszero/controller/line/LineController.java",
+      "BE/losszero/src/main/java/losszero/losszero/controller/realtime/RealtimeProdController.java",
+      "BE/losszero/src/main/java/losszero/losszero/controller/mqtt/MqttController.java",
+      "BE/losszero/src/main/java/losszero/losszero/controller/weekly/WeeklyController.java",
+      "BE/losszero/src/main/java/losszero/losszero/controller/operation/OperationTimeController.java",
+      "BE/losszero/src/main/java/losszero/losszero/controller/date/DateController.java",
+      "BE/losszero/src/main/java/losszero/losszero/service/realtime/RealtimeProductService.java",
+      "BE/losszero/src/main/java/losszero/losszero/service/weekly/WeeklyProdService.java",
+      "FE/src/views/HomeView.vue",
+      "FE/src/components/main-data/MainData.vue",
+      "FE/src/main.js",
+      "FE/src/mqttClient.js",
+      "FE/src/components/main-data/OEE.vue",
+      "FE/src/components/sub-data/WeeklyRecord.vue",
+      "AI/app/main.py",
+      "AI/app/classification.py",
+      "EM/ARM/robot_arm_arduino/main/main.ino",
+      "EM/BELT/ardu_test/app/main.py",
+      "EM/ARM/robot_arm_simulation/requirements.txt",
+      "exec/losszero_porting_manual.md"
+    ]
+  }
+}

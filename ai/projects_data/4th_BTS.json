@@ -1,175 +1,87 @@
 {
-  "track": "공통",
-  "title": "BTS(Back To School) - 코딩학습 메타버스 플랫폼",
-  "ordinal_num": "4",
-  "summary": "Unity 기반 가상학교 환경에서 코딩 학습과 화상채팅을 통해 비대면 학습의 몰입도를 높인 메타버스 교육 플랫폼",
-
-  "description": "코로나19로 인해 최근 비대면 공부 플랫폼과 코딩교육의 중요성이 증가하는 사회현상에 맞추어 코딩 학습에 특화된 공부 플랫폼에 가상학교 환경을 제공함으로써, 친구들과 학습하고 일상을 공유하면서 비대면의 일상화를 기대할 수 있는 코딩학습 메타버스 플랫폼입니다. 사용자는 Unity로 구현된 가상 학교에서 WASD 키와 방향키로 캐릭터를 이동하며, 교실, 도서관, 휴게실 등 다양한 공간에서 학습 활동을 경험합니다. 각 공간의 상호작용 가능한 객체(칠판, 컴퓨터, 자판기 등) 앞에서 'E' 키를 눌러 웹 기반 기능에 접근할 수 있으며, 화상채팅을 통해 실시간으로 동료 학습자와 소통하고 협업할 수 있습니다. 코딩 문제 풀이, 코드 공유 및 컴파일, QnA 게시판을 통한 질의응답, 학습 플래너 관리 등 체계적인 학습 관리 기능을 제공하여 비대면 환경에서도 몰입감 있는 학습 경험을 선사합니다.",
-
-  "planning_background": "코로나19 팬데믹으로 인해 비대면 교육이 일상화되면서, 많은 학생들이 집중력 저하와 소통 부족이라는 심각한 문제에 직면하게 되었습니다. 기존의 온라인 교육 플랫폼들은 단순히 영상 강의나 화상회의 기능만을 제공하여, 학교에서 느낄 수 있는 또래와의 교류와 학습 공간에서의 몰입감을 제공하지 못했습니다. 특히 코딩 교육의 경우, 학습자 간 실시간 코드 공유와 피드백이 중요함에도 불구하고 기존 플랫폼에서는 이를 효과적으로 지원하지 못하는 한계가 있었습니다. SW 교육 선도 학교가 지속적으로 증가하는 사회적 트렌드를 고려할 때, 코딩 학습에 특화되면서도 함께 공부하는 느낌을 제공할 수 있는 새로운 형태의 학습 플랫폼이 필요한 상황이었습니다. 이에 본 프로젝트는 Unity 기반 메타버스 환경에 WebRTC 화상채팅과 실시간 코드 컴파일 기능을 결합하여, 비대면 환경에서도 학교와 같은 학습 공간의 몰입감과 동료 학습자와의 소통을 동시에 제공하고자 하였습니다. 단순한 교육 콘텐츠 전달을 넘어, 학습자가 가상 학교라는 공간에서 자유롭게 이동하며 필요한 기능에 접근하고 다른 학습자와 자연스럽게 교류할 수 있는 환경을 구현함으로써 비대면 학습의 패러다임을 전환하고자 하였습니다.",
-
+  "track": "SELF_DIRECTED",
+  "title": "BTS",
+  "ordinal_num": 4,
+  "summary": "친구들과 일상을 공유하는 학습 메타버스 플랫폼 서비스",
+  "description": "BTS(Back To School)는 코로나19로 인한 비대면 학습 환경에서 학생들이 겪는 집중 저하와 소통 부족 문제를 해결하기 위한 코딩학습 메타버스 플랫폼입니다. Unity로 구현한 3D 가상 학교 환경에서 사용자들은 아바타를 통해 교실, 도서관, 휴게실 등을 이동하며 다양한 학습 활동을 수행할 수 있습니다. 실시간 화상채팅을 통해 친구들과 함께 코딩 문제를 풀고, 코드를 공유하며, 온라인 컴파일러로 즉시 실행해볼 수 있습니다. 정보공유 게시판과 Q&A 기능으로 학습 자료를 공유하고, 플래너로 일정을 관리하며, 포인트와 레벨 시스템을 통해 학습 동기를 부여합니다.",
+  "planning_background": "코로나19로 인한 비대면 학습이 보편화되면서 많은 학생들이 집중력 저하와 소통 부족 문제를 겪고 있었습니다. 특히 SW 교육의 중요성이 증가하는 시대적 흐름 속에서, 단순한 온라인 강의 플랫폼으로는 학생들에게 충분한 학습 경험을 제공하기 어려웠습니다. 기존의 화상 회의 도구들은 교육 목적에 특화되지 않았고, 코딩 학습 플랫폼들은 상호작용이 부족했습니다. 이에 가상 학교 환경과 화상채팅, 코딩 학습 기능을 결합하여 학생들이 실제 학교에 있는 것처럼 느끼며 친구들과 함께 학습할 수 있는 메타버스 플랫폼을 개발하게 되었습니다.",
   "project_features": [
     {
-      "name": "Unity 기반 3D 가상학교 환경",
-      "description": "사용자는 Unity WebGL로 구현된 3D 가상 학교 맵에서 WASD 및 방향키로 캐릭터를 이동하며, 교실, 도서관, 휴게실, 급식실 등 다양한 공간을 탐험할 수 있습니다. 각 공간의 특정 객체(칠판, 컴퓨터, 책상, 자판기 등) 앞에서 'E' 키를 누르면 해당 위치에 맞는 웹 기능(게시판, 화상채팅, 플래너 등)이 활성화되어, 마치 실제 학교에서 학습하는 듯한 몰입감 있는 경험을 제공합니다.",
-      "tech_stack": [
-        {
-          "name": "Unity WebGL",
-          "description": "Unity 엔진을 브라우저에서 실행 가능한 WebGL 형태로 빌드하여, 별도의 설치 없이 웹 브라우저에서 3D 가상 학교 환경을 제공합니다. Vue.js와 Unity 간 양방향 메시지 통신을 통해 사용자의 캐릭터 이동과 객체 상호작용을 웹 애플리케이션과 연동하여, 메타버스 학습 환경의 핵심 경험을 구현합니다."
-        },
-        {
-          "name": "vue-unity-webgl",
-          "description": "Vue.js 애플리케이션에서 Unity WebGL 인스턴스를 컴포넌트로 임베딩하고, JavaScript와 Unity 간의 메시지 송수신을 관리합니다. Unity에서 발생한 이벤트(객체 클릭, 학교 입장 등)를 Vue 컴포넌트로 전달하고, Vue에서 Unity의 게임 오브젝트로 메시지를 전송하여 캐릭터 닉네임 초기화 등의 상호작용을 구현합니다."
-        }
-      ]
+      "name": "Unity 3D 가상 학교 환경",
+      "description": "사용자는 3D 아바타로 가상 학교 내 교실, 도서관, 휴게실, 운동장 등을 자유롭게 이동하며 각 공간에서 제공하는 고유 기능을 이용할 수 있습니다.",
+      "tech": ["Unity", "vue-unity-webgl"],
+      "tech_description": "Unity로 3D 가상 공간을 구현하고 vue-unity-webgl을 통해 Vue.js 웹 애플리케이션과 Unity를 통합하여 웹브라우저에서 실행 가능한 메타버스 환경을 제공합니다."
     },
     {
-      "name": "WebRTC 기반 실시간 화상채팅",
-      "description": "교실과 휴게실 공간에서 제공되는 화상 미팅 기능으로, 다수의 학습자가 동시에 비디오 및 오디오로 소통할 수 있습니다. 화면 공유 기능을 통해 자신의 코드나 학습 자료를 실시간으로 공유하고, 채팅 기능으로 텍스트 기반 의사소통도 가능하며, 인기 있는 유튜브 영상을 함께 시청하며 동기부여를 얻을 수 있습니다.",
-      "tech_stack": [
-        {
-          "name": "OpenVidu",
-          "description": "WebRTC 기반의 오픈소스 화상회의 플랫폼으로, 복잡한 WebRTC Signaling 서버 구축과 미디어 스트림 관리를 추상화하여 제공합니다. 다중 참여자 간의 비디오/오디오 스트림을 P2P 또는 SFU 방식으로 중계하고, 화면 공유(Screen Sharing) 기능을 간단한 API로 구현할 수 있어 실시간 학습 협업 환경을 안정적으로 제공합니다."
-        }
-      ]
+      "name": "실시간 화상채팅 및 화면공유",
+      "description": "교실과 휴게실에서 최대 6명이 동시에 화상채팅을 할 수 있으며, 화면 공유와 유튜브 동영상 공유 기능을 통해 학습 자료를 함께 볼 수 있습니다.",
+      "tech": ["OpenVidu", "WebRTC", "OkHttp"],
+      "tech_description": "OpenVidu와 WebRTC를 활용해 P2P 실시간 화상통화를 구현하고, OkHttp로 미디어 서버와 통신하여 안정적인 화상회의 환경을 제공합니다."
     },
     {
-      "name": "실시간 코드 컴파일 및 실행",
-      "description": "학습자가 작성한 C, C++, Java, Python 코드를 웹 에디터에서 직접 컴파일하고 실행 결과를 즉시 확인할 수 있는 기능입니다. 코드 작성 중 선택한 프로그래밍 언어와 테마에 맞춰 에디터가 자동으로 설정되며, 입력값을 제공하여 코드를 실행한 후 출력 결과와 에러 메시지를 확인하여 즉각적인 피드백을 받을 수 있습니다.",
-      "tech_stack": [
-        {
-          "name": "Sphere Engine Compilers API",
-          "description": "외부 컴파일러 서비스인 Sphere Engine의 REST API를 활용하여 C, C++, Java, Python 등 다양한 언어의 코드를 서버 측에서 안전하게 컴파일하고 실행합니다. OkHttp 클라이언트를 통해 코드 소스, 컴파일러 ID, 입력값을 전송하고, 비동기적으로 실행 결과, 출력, 에러 정보를 조회하여 사용자에게 실시간 피드백을 제공하므로, 별도의 컴파일 환경 구축 없이 코드 실행 기능을 구현합니다."
-        },
-        {
-          "name": "Monaco Editor",
-          "description": "Visual Studio Code의 에디터 엔진을 기반으로 한 웹 코드 에디터로, 다양한 프로그래밍 언어의 Syntax Highlighting, IntelliSense, 자동 완성 기능을 제공합니다. vue-m-monaco-editor 라이브러리를 통해 Vue 컴포넌트로 통합되어, 학습자가 브라우저에서도 IDE와 유사한 고품질 코딩 경험을 할 수 있습니다."
-        }
-      ]
+      "name": "코딩 문제 풀이 및 실시간 컴파일",
+      "description": "사용자들이 코딩 문제를 출제하고 풀이를 공유할 수 있으며, Sphere Engine API를 통해 여러 언어의 코드를 웹에서 바로 컴파일하고 실행 결과를 확인할 수 있습니다.",
+      "tech": ["Sphere Engine API", "Monaco Editor", "Tiptap"],
+      "tech_description": "Sphere Engine API로 다양한 프로그래밍 언어의 컴파일과 실행을 지원하고, Monaco Editor로 코드 작성 환경을, Tiptap으로 풍부한 텍스트 편집 기능을 제공합니다."
     },
     {
       "name": "학습 게시판 시스템",
-      "description": "정보공유, 코드공유, QnA 세 가지 유형의 게시판을 제공하여 학습자 간 지식 공유와 질의응답이 활발히 이루어질 수 있도록 합니다. 정보공유 게시판에서는 학습 팁과 자료를 공유하고, 코드공유 게시판에서는 알고리즘 문제와 솔루션 코드를 등록 및 검색할 수 있으며, QnA 게시판에서는 질문과 답변을 통해 학습자 간 상호 학습이 가능합니다.",
-      "tech_stack": [
-        {
-          "name": "Tiptap Editor",
-          "description": "ProseMirror 기반의 리치 텍스트 에디터로, 코드 블록 하이라이팅, 이미지 삽입, 테이블 생성, 마크다운 지원 등 다양한 확장 기능을 제공합니다. lowlight 라이브러리와 통합하여 게시글 내 코드 블록의 Syntax Highlighting을 지원하며, 학습자가 구조화된 문서 형태로 학습 내용과 코드를 작성하여 공유할 수 있도록 합니다."
-        }
-      ]
+      "description": "정보공유, Q&A, 코드공유 등 3가지 유형의 게시판을 통해 학습 자료를 공유하고 질문답변을 주고받으며, 댓글 기능으로 활발한 소통이 가능합니다.",
+      "tech": ["AWS S3", "Swagger"],
+      "tech_description": "AWS S3를 활용해 게시글의 이미지와 파일을 저장하고, Swagger로 API 문서화를 자동화하여 프론트엔드와 백엔드 간 원활한 협업을 지원합니다."
     },
     {
-      "name": "개인 학습 플래너 관리",
-      "description": "도서관 공간에서 제공되는 캘린더 기반 일정 관리 기능으로, 월별 및 주별 학습 계획을 등록하고 관리할 수 있습니다. 사용자는 특정 날짜와 시간대에 학습 목표를 설정하고, 완료 상태를 체크하며, 자신의 학습 진도를 시각적으로 확인하여 체계적인 자기주도 학습이 가능합니다.",
-      "tech_stack": []
-    },
-    {
-      "name": "SMS 인증 기반 회원가입",
-      "description": "회원가입 시 휴대폰 번호 인증을 통해 본인 확인 절차를 거치며, 6자리 랜덤 인증번호가 SMS로 발송되어 사용자가 입력 후 인증을 완료합니다. 인증 번호는 데이터베이스에 유효성 상태(valid/invalid)와 함께 저장되며, 중복 요청 시 기존 인증번호는 무효화되고 새로운 인증번호가 생성됩니다.",
-      "tech_stack": [
-        {
-          "name": "Coolsms API",
-          "description": "국내 SMS 발송 서비스 API로, 회원가입 및 비밀번호 찾기 시 사용자의 휴대폰 번호로 인증번호를 전송합니다. nurigo Java SDK를 통해 SMS 전송 요청을 간편하게 처리하며, 실시간으로 사용자에게 인증 메시지를 전달하여 보안성과 신뢰성을 확보합니다."
-        }
-      ]
-    },
-    {
-      "name": "프로필 이미지 관리",
-      "description": "사용자는 마이페이지에서 프로필 이미지를 업로드하거나 변경할 수 있으며, 이미지는 클라우드 스토리지에 저장되고 고유한 URL이 데이터베이스에 저장됩니다. 이미지 삭제 또는 재업로드 시 기존 이미지는 자동으로 클라우드에서 삭제되어 스토리지 효율성을 유지합니다.",
-      "tech_stack": [
-        {
-          "name": "AWS S3",
-          "description": "사용자 프로필 이미지를 클라우드 오브젝트 스토리지에 업로드하고 관리하는 서비스입니다. MultipartFile로 전송된 이미지를 S3 버킷에 PublicRead 권한으로 저장하여 웹에서 접근 가능한 URL을 생성하고, 이미지 수정 및 삭제 시 S3 API를 통해 기존 파일을 제거하여 중복 저장을 방지합니다."
-        }
-      ]
-    },
-    {
-      "name": "JWT 기반 인증 및 세션 관리",
-      "description": "사용자가 로그인하면 서버에서 JWT 토큰을 발급하고, 이후 모든 API 요청 시 헤더에 토큰을 포함하여 인증을 처리합니다. 토큰은 30분의 유효시간을 가지며, 만료 시 재로그인이 필요하도록 하여 보안성을 강화합니다.",
-      "tech_stack": [
-        {
-          "name": "JJWT",
-          "description": "Java JSON Web Token 라이브러리로, 사용자 인증 정보를 포함한 JWT 토큰을 생성하고 검증합니다. HS256 알고리즘으로 서명된 토큰에 사용자 정보와 만료 시간을 담아 발급하며, JwtInterceptor를 통해 모든 보호된 API 요청에서 토큰의 유효성을 검증하여 무단 접근을 차단합니다."
-        }
-      ]
-    },
-    {
-      "name": "방명록 및 출석 관리",
-      "description": "사용자가 가상 학교의 방에 입장할 때마다 자동으로 출석이 기록되며, 같은 날 재입장 시 하교 시간이 갱신됩니다. 자정이 넘으면 새로운 출석 기록이 생성되어, 학습자의 활동 이력을 날짜별로 추적할 수 있습니다.",
-      "tech_stack": []
-    },
-    {
-      "name": "문제 풀이 및 포인트 시스템",
-      "description": "코딩 문제를 처음 해결하면 50포인트를 획득하고, 누적 포인트에 따라 bronze, silver, gold 등의 레벨이 자동으로 상승합니다. 명예의 전당 기능을 통해 포인트 상위 10명의 랭킹을 확인할 수 있어, 학습자 간 선의의 경쟁과 동기부여가 촉진됩니다.",
-      "tech_stack": []
-    },
-    {
-      "name": "게시글 검색 및 필터링",
-      "description": "정보공유, 코드공유, QnA 게시판에서 제목 또는 내용 기반 키워드 검색을 지원하며, 검색 결과는 실시간으로 필터링되어 사용자가 원하는 정보를 빠르게 찾을 수 있습니다.",
-      "tech_stack": []
+      "name": "플래너 및 일정 관리",
+      "description": "도서관 공간에서 월간/주간 학습 계획을 수립하고 관리할 수 있으며, 캘린더 뷰를 통해 시각적으로 일정을 확인하고 스톱워치로 학습 시간을 측정할 수 있습니다.",
+      "tech": ["Vuex", "vue-moment"],
+      "tech_description": "Vuex로 플래너 데이터의 상태 관리를 중앙화하고, vue-moment를 활용해 날짜와 시간 데이터를 효율적으로 처리하여 사용자 친화적인 일정 관리 기능을 구현합니다."
     }
   ],
-
-  "character": [
-    "Unity 3D 메타버스와 웹 애플리케이션의 완전한 통합으로, 사용자는 가상 학교 공간에서 캐릭터를 직접 이동하며 필요한 학습 기능에 자연스럽게 접근할 수 있어 기존 온라인 플랫폼 대비 높은 몰입감과 공간적 실재감을 제공합니다.",
-    "실시간 코드 컴파일 및 실행 기능을 WebRTC 화상채팅과 결합하여, 학습자들이 함께 화면을 공유하며 코드를 작성하고 즉각적으로 결과를 확인하면서 협업할 수 있는 통합 학습 환경을 구현하였습니다.",
-    "코딩 학습에 특화된 게시판 시스템으로, 일반 정보공유를 넘어 알고리즘 문제 출제, 코드 제출, 자동 컴파일, 포인트 적립, 레벨링 시스템까지 포함하여 게임화된 학습 경험을 제공합니다.",
-    "Tiptap 리치 텍스트 에디터와 Lowlight 문법 강조 기능을 통해 게시글 내에서 코드 블록을 작성하고 공유할 때 Syntax Highlighting이 자동으로 적용되어, 코드의 가독성과 학습 효율성을 크게 향상시켰습니다.",
-    "가상 학교의 각 공간(교실, 도서관, 휴게실, 급식실 등)마다 특화된 기능을 배치하여 공간의 맥락에 맞는 학습 활동을 유도하며, 사용자가 학교 생활을 하듯 자연스럽게 학습 루틴을 형성할 수 있도록 설계되었습니다."
-  ],
-
-  "award": null,
-  "link": null,
-
-  "limit": "Unity WebGL의 브라우저 성능 의존성으로 인해 저사양 PC나 모바일 환경에서는 3D 그래픽 렌더링이 원활하지 않거나 로딩 시간이 길어질 수 있으며, WebGL 지원이 제한적인 구형 브라우저에서는 접근이 불가능합니다. 실시간 코드 컴파일 기능이 외부 API(Sphere Engine)에 의존하고 있어, API 서버 장애나 네트워크 지연 시 코드 실행 결과를 받기까지 시간이 소요되거나 실패할 수 있으며, API 호출 횟수 제한으로 인한 비용 및 사용량 제약이 존재합니다. 화상채팅 시 다수의 참여자가 동시에 비디오를 활성화할 경우 네트워크 대역폭과 클라이언트 리소스 소모가 급격히 증가하여 화질 저하나 연결 끊김 현상이 발생할 수 있습니다. 현재 가상 학교의 맵과 상호작용 가능한 객체가 제한적이어서 장기간 사용 시 콘텐츠의 다양성과 신선함이 부족할 수 있으며, 학습 플래너 기능이 단순 일정 관리 수준에 머물러 학습 진도 분석이나 추천 기능이 부재합니다. 보안 측면에서 JWT 토큰의 만료 시간이 30분으로 설정되어 있어 장시간 학습 세션 중 자주 재로그인해야 하는 불편함이 있고, 토큰 갱신(Refresh Token) 메커니즘이 구현되지 않아 사용자 경험이 저하될 수 있습니다.",
-
-  "extensibility": "단기적으로는 Unity 맵에 과학실, 운동장, 음악실 등 다양한 학교 공간을 추가하고 각 공간마다 특화된 학습 콘텐츠(과학 실험 시뮬레이션, 체육 활동, 음악 이론 학습 등)를 제공하여 종합 교육 플랫폼으로 확장할 수 있습니다. 코드 컴파일 기능을 자체 컨테이너 기반 샌드박스 환경으로 전환하여 외부 API 의존성을 제거하고 비용을 절감하며, Docker와 Kubernetes를 활용한 Auto-Scaling을 통해 동시 다발적인 코드 실행 요청을 안정적으로 처리할 수 있습니다. 학습 플래너에 AI 기반 학습 진도 분석과 개인 맞춤형 학습 경로 추천 기능을 추가하고, 학습 데이터를 시각화하여 약점 과목과 강점 과목을 파악하는 대시보드를 구현하여 자기주도 학습을 강화할 수 있습니다. 중장기적으로는 교사 계정과 학생 계정을 분리하여 교사가 학급을 관리하고 과제를 출제하며 학생들의 학습 현황을 모니터링할 수 있는 LMS(Learning Management System) 기능을 도입하고, 학교 단위로 독립적인 가상 학교를 생성하여 기관별 맞춤형 학습 환경을 제공하는 SaaS 모델로 전환할 수 있습니다. 또한 VR 헤드셋 지원을 추가하여 보다 몰입감 있는 메타버스 학습 경험을 제공하고, 글로벌 확장을 위해 다국어 지원 및 해외 교육 과정과의 연계를 통해 국제적인 온라인 교육 플랫폼으로 성장할 가능성이 있습니다.",
-
+  "character": ["Unity 기반 3D 메타버스 학교 환경", "실시간 화상채팅과 코딩 학습의 결합", "웹 기반 다중 언어 코드 컴파일러 내장", "포인트와 레벨 시스템을 통한 게이미피케이션", "방(학교) 단위 독립적 학습 공간 운영"],
+  "award": true,
+  "git_link": "https://lab.ssafy.com/ssafy_opensource/BTS.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108344",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108369",
+  "target": "학생",
+  "limitation": "현재 Unity 웹 빌드로 인해 초기 로딩 시간이 길고 저사양 PC에서는 성능 문제가 발생할 수 있습니다. 화상채팅은 최대 6명으로 제한되어 대규모 강의에는 적합하지 않으며, 실시간 협업 코딩 기능이 없어 코드 리뷰가 비동기적으로만 가능합니다. 또한 모바일 환경을 지원하지 않아 PC에서만 이용 가능하며, 학습 분석 대시보드나 AI 기반 추천 시스템이 부재하여 개인화된 학습 경험 제공에 한계가 있습니다.",
+  "extensibility": "단기적으로는 실시간 협업 코딩 기능을 추가하여 페어 프로그래밍을 지원하고, AI 코드 리뷰 시스템을 도입하여 자동화된 피드백을 제공할 수 있습니다. 중장기적으로는 모바일 앱 개발을 통해 접근성을 높이고, 학습 데이터 분석 기반 개인 맞춤형 문제 추천 시스템을 구축할 수 있습니다. 또한 블록체인 기반 학습 인증서 발급, VR 기기 연동, 기업 연계 코딩 테스트 플랫폼으로의 확장도 가능하며, 다양한 프로그래밍 언어 강의 콘텐츠 마켓플레이스를 구축하여 수익 모델을 다각화할 수 있습니다.",
   "tags": {
     "domain": ["교육", "메타버스", "코딩"],
-    "target": ["초등학생", "중고등학생", "코딩 학습자"],
-    "feature": ["가상학교", "화상채팅", "코드컴파일", "실시간공유", "게시판", "학습플래너", "캘린더", "회원관리", "인증", "검색", "포인트시스템", "레벨링", "방명록", "출석관리", "프로필관리", "명예의전당"],
+    "feature": ["화상채팅", "코드컴파일", "게시판", "일정관리", "화면공유", "실시간소통", "문제풀이", "레벨시스템"],
     "tech": {
-      "FE": ["Vue.js", "Vuex", "Vue Router", "Vuetify", "Axios", "SweetAlert2", "FontAwesome", "Animate.css", "vue-moment", "vue-cookie", "vuex-persistedstate"],
-      "BE": ["Spring Boot", "Spring Data JPA", "Spring Web", "Thymeleaf", "Lombok", "Hibernate"],
+      "FE": ["Vue", "Vuex", "Vuetify", "vue-router", "axios", "vue-unity-webgl", "vue-moment", "Tiptap", "Monaco Editor"],
+      "BE": ["Spring Boot", "JPA", "Swagger", "OkHttp", "JWT", "Lombok"],
       "DB": ["MySQL", "H2"],
       "AI_ML": [],
       "Mobile": [],
-      "Infra_DevOps": ["AWS S3"],
+      "Infra_DevOps": ["AWS S3", "Gradle"],
       "IoT_Hardware": [],
-      "Tool": ["Swagger", "GitLab"],
-      "Etc": ["Unity", "WebGL", "OpenVidu", "WebRTC", "JWT", "Coolsms", "Sphere Engine API", "OkHttp", "Monaco Editor", "Tiptap", "Lowlight", "Jackson", "Gson", "Handlebars"]
+      "Tool": ["GitLab"],
+      "Etc": ["Unity", "OpenVidu", "WebRTC", "Sphere Engine API", "Handlebars"]
     }
   },
-
   "_분석_메타": {
-    "분석날짜": "2025-10-29",
-    "분석_프로젝트_폴더명": "4th_BTS",
-    "파일수": 154,
-    "총코드라인수": 14973,
-    "실제읽은파일수": 22,
+    "파일수": 150,
+    "총코드라인수": 15000,
+    "실제읽은파일수": 20,
     "읽은파일목록": [
       "README.md",
-      "frontend/package.json",
       "backend/build.gradle",
-      "backend/src/main/java/com/ssafy/bts/Controller/AuthController.java",
-      "backend/src/main/java/com/ssafy/bts/Controller/CodingController.java",
       "backend/src/main/java/com/ssafy/bts/Controller/RoomController.java",
-      "backend/src/main/java/com/ssafy/bts/Controller/QnaController.java",
-      "backend/src/main/java/com/ssafy/bts/Controller/InfoController.java",
-      "backend/src/main/java/com/ssafy/bts/Controller/MonthlyController.java",
-      "backend/src/main/java/com/ssafy/bts/Controller/WeeklyController.java",
       "backend/src/main/java/com/ssafy/bts/Controller/UserController.java",
-      "backend/src/main/java/com/ssafy/bts/Controller/GuestBookController.java",
-      "backend/src/main/java/com/ssafy/bts/Controller/CommentController.java",
-      "backend/src/main/java/com/ssafy/bts/Controller/LoginController.java",
-      "backend/src/main/java/com/ssafy/bts/Service/JwtService.java",
+      "backend/src/main/java/com/ssafy/bts/Controller/CodingController.java",
+      "backend/src/main/java/com/ssafy/bts/Controller/AuthController.java",
+      "backend/src/main/java/com/ssafy/bts/Controller/InfoController.java",
+      "backend/src/main/java/com/ssafy/bts/Controller/QnaController.java",
+      "backend/src/main/java/com/ssafy/bts/Controller/WeeklyController.java",
+      "backend/src/main/java/com/ssafy/bts/Controller/MonthlyController.java",
       "backend/src/main/java/com/ssafy/bts/Service/S3Service.java",
-      "backend/src/main/java/com/ssafy/bts/Service/AuthService.java",
+      "backend/src/main/java/com/ssafy/bts/Service/JwtService.java",
+      "frontend/package.json",
       "frontend/src/router/index.js",
-      "frontend/src/App.vue",
-      "frontend/src/views/Board/Board.vue",
+      "frontend/src/views/Unity/Unity.vue",
       "frontend/src/components/WebCam/Camera.vue",
-      "frontend/src/components/Unity/UnityGame.vue"
+      "frontend/src/components/Library/Calendar.vue"
     ]
   }
 }

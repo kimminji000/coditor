@@ -1,5 +1,6 @@
 package com.e102.ssarchive.tag.controller;
 
+import com.e102.ssarchive.project.dto.response.ProjectListByTagResponse;
 import com.e102.ssarchive.tag.dto.response.TagDetailResponse;
 import com.e102.ssarchive.tag.dto.response.TagListResponse;
 import com.e102.ssarchive.tag.entity.TagType;
@@ -10,6 +11,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -45,6 +47,17 @@ public class TagController {
         @Parameter(description = "태그의 UUID") @PathVariable UUID tagUuid
     ) {
         TagDetailResponse response = tagService.getTagDetail(tagUuid);
+        return ResponseEntity.ok(response);
+    }
+
+    @Operation(summary = "태그별 프로젝트 목록 조회",
+        description = "특정 태그가 사용된 프로젝트 목록을 페이지네이션하여 조회합니다.")
+    @GetMapping("/{tagUuid}/projects")
+    public ResponseEntity<ProjectListByTagResponse> getProjectsByTag(
+        @Parameter(description = "태그의 UUID") @PathVariable UUID tagUuid,
+        @PageableDefault(size = 20) Pageable pageable
+    ) {
+        ProjectListByTagResponse response = tagService.getProjectsByTag(tagUuid, pageable);
         return ResponseEntity.ok(response);
     }
 }

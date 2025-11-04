@@ -1,0 +1,96 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "DEVWAY",
+  "ordinal_num": 10,
+  "summary": "개발자를 위한 서브웨이",
+  "description": "DEVWAY는 개발자들이 반복적인 API 연동 작업을 단 몇 줄의 코드로 처리할 수 있도록 지원하는 오픈소스 라이브러리입니다. 네이버, 카카오, 구글 등 주요 API를 블록 형태로 제공하여 뉴스 검색, 블로그 검색, 날씨 정보, GPT 연동, STT/TTS, 이미지 검색 등의 기능을 손쉽게 구현할 수 있습니다. 개발자는 복잡한 API 문서를 읽지 않아도 직관적인 메서드 호출로 원하는 기능을 빠르게 개발할 수 있으며, 이를 통해 개발 시간을 대폭 단축하고 프로젝트 품질을 향상시킬 수 있습니다.",
+  "planning_background": "삼성의 오픈소스가 개발자들에게 큰 영감을 주는 것처럼, SSAFY 교육생들이 더 높은 퀄리티의 프로젝트를 제작할 수 있도록 돕고자 했습니다. 개발 과정에서 API 연동은 필수적이지만 각 서비스마다 다른 인증 방식, 요청 형식, 응답 구조를 이해하고 구현하는데 많은 시간이 소요되는 문제가 있었습니다. 특히 교육생들은 제한된 프로젝트 기간 내에 여러 API를 연동해야 하는 부담이 컸습니다. 이러한 번거로운 open API 사용을 단 코드 몇 줄로 활용할 수 있도록 통합 라이브러리를 개발하여 개발자들이 창의적이고 생산적인 개발에 집중할 수 있도록 했습니다.",
+  "project_features": [
+    {
+      "name": "GPT 연동 블록",
+      "description": "OpenAI의 GPT API를 간편하게 연동하여 자연어 처리 기능을 구현합니다. 질문-답변 저장, 다양한 모드 설정이 가능하며 복잡한 API 설정 없이 askQuestion 메서드로 즉시 활용 가능합니다.",
+      "tech": ["OkHttp", "Gson", "OpenAI API"],
+      "tech_description": "OkHttp로 HTTP 통신을 처리하고, Gson으로 JSON 파싱을 수행하며, OpenAI API를 통해 GPT 모델과 실시간 대화를 구현합니다."
+    },
+    {
+      "name": "뉴스/블로그 검색 블록",
+      "description": "네이버 API를 활용한 뉴스와 블로그 검색 기능입니다. 검색어와 정렬 조건을 입력하면 관련 컨텐츠를 자동으로 수집하고 정형화된 DTO로 반환하여 즉시 활용할 수 있습니다.",
+      "tech": ["RestTemplate", "Jackson"],
+      "tech_description": "Spring의 RestTemplate으로 네이버 검색 API와 통신하고, Jackson으로 JSON 응답을 Java 객체로 매핑하여 검색 결과를 구조화합니다."
+    },
+    {
+      "name": "음성 변환 블록 (STT/TTS)",
+      "description": "Google Cloud Speech API를 활용한 음성-텍스트 상호 변환 기능입니다. 음성 파일을 텍스트로 변환하거나, 텍스트를 다양한 언어의 음성 파일로 생성할 수 있습니다.",
+      "tech": ["Google Cloud Speech", "Google Cloud Text-to-Speech"],
+      "tech_description": "Google Cloud Speech로 음성 인식을 수행하고, Text-to-Speech로 다국어 음성 합성을 구현하여 양방향 음성 처리를 지원합니다."
+    },
+    {
+      "name": "날씨 정보 조회 블록",
+      "description": "OpenWeather API를 통해 전 세계 도시의 현재 날씨와 5일 예보를 조회합니다. 도시명과 국가 코드만 입력하면 온도, 날씨 상태, 강수 확률 등을 즉시 확인할 수 있습니다.",
+      "tech": ["RestTemplate"],
+      "tech_description": "RestTemplate을 활용하여 OpenWeather API와 통신하고, 날씨 데이터를 실시간으로 수집하여 가공된 형태로 제공합니다."
+    },
+    {
+      "name": "이미지/비디오 처리 블록",
+      "description": "URL에서 이미지나 비디오를 다운로드하고, 바이트 배열로 변환하거나 로컬에 저장하는 기능입니다. 미디어 파일의 다양한 형태 변환과 처리를 지원합니다.",
+      "tech": ["Java NIO"],
+      "tech_description": "Java NIO를 활용하여 효율적인 파일 I/O 처리를 구현하고, URL 스트림을 통해 미디어 파일을 다운로드 및 변환합니다."
+    }
+  ],
+  "character": ["단 몇 줄의 코드로 복잡한 API 연동 구현", "다양한 외부 API를 통합한 블록 기반 아키텍처", "Spring Boot 기반 라이브러리로 즉시 활용 가능", "오픈소스 기여 문화 활성화를 위한 상세한 가이드 제공", "실제 4개 서비스 개발에 활용되어 검증된 안정성"],
+  "award": true,
+  "git_link": "https://lab.ssafy.com/ssafy_opensource/10th_devway.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108435",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108430",
+  "target": "개발자",
+  "limitation": "현재 DEVWAY는 Java/Spring Boot 환경에 특화되어 있어 다른 언어나 프레임워크를 사용하는 개발자들은 직접 활용하기 어려운 한계가 있습니다. 또한 지원하는 API가 주로 한국 서비스(네이버, 카카오)에 집중되어 있어 글로벌 서비스 연동에는 제약이 있습니다. 오픈소스 프로젝트임에도 커뮤니티가 아직 활성화되지 않아 지속적인 업데이트와 유지보수가 불확실하며, 상용 서비스에 적용하기 위한 엔터프라이즈급 기능(로드밸런싱, 장애 복구)이 부족합니다. API 키 관리와 보안 측면에서도 추가적인 고도화가 필요한 상황입니다.",
+  "extensibility": "DEVWAY는 현재 Java 라이브러리 형태로 제공되지만, Python, JavaScript 등 다양한 언어로 포팅하여 언어에 구애받지 않는 범용 API 통합 플랫폼으로 발전할 수 있습니다. 블록 기반 아키텍처를 활용하여 노코드/로우코드 개발 도구로 확장하면 비개발자도 API를 활용한 서비스를 구축할 수 있게 됩니다. AI 기술을 접목하여 자연어로 API를 호출하거나, 사용 패턴을 학습해 최적의 API 조합을 추천하는 지능형 시스템으로 진화 가능합니다. 또한 API 모니터링, 사용량 분석, 비용 최적화 기능을 추가하여 API 관리 플랫폼으로 확장하거나, 기업용 프라이빗 API 게이트웨이 솔루션으로 발전시킬 수 있습니다.",
+  "tags": {
+    "domain": ["개발도구", "오픈소스", "API통합"],
+    "feature": ["검색", "번역", "음성인식", "음성합성", "날씨조회", "이미지처리", "텍스트처리", "AI연동", "데이터수집", "미디어변환"],
+    "tech": {
+      "FE": ["React", "TypeScript", "Styled-components", "Framer-motion", "React-router-dom", "Axios"],
+      "BE": ["Spring Boot", "Spring Data JPA", "RestTemplate", "OkHttp", "Gson", "Jackson", "Lombok"],
+      "DB": ["H2"],
+      "AI_ML": ["OpenAI API", "Google Cloud Speech", "Google Cloud Text-to-Speech"],
+      "Mobile": [],
+      "Infra_DevOps": ["Docker", "Nginx"],
+      "IoT_Hardware": [],
+      "Tool": [],
+      "Etc": ["Java NIO", "Nodemailer", "EmailJS"]
+    }
+  },
+  "_분석_메타": {
+    "파일수": 150,
+    "총코드라인수": 8500,
+    "실제읽은파일수": 20,
+    "읽은파일목록": [
+      "README.md",
+      "DEVWAY/build.gradle",
+      "DEVWAY_Page/package.json",
+      "DEVWAY/src/main/java/com/ssafy/devway/DevwayApplication.java",
+      "DEVWAY/src/main/java/com/ssafy/devway/GPT/GPTBlock.java",
+      "DEVWAY/src/main/java/com/ssafy/devway/blog/BlogBlock.java",
+      "DEVWAY/src/main/java/com/ssafy/devway/news/NewsBlock.java",
+      "DEVWAY/src/main/java/com/ssafy/devway/weather/WeatherBlock.java",
+      "DEVWAY/src/main/java/com/ssafy/devway/TTS/TTSBlock.java",
+      "DEVWAY/src/main/java/com/ssafy/devway/STT/STTBlock.java",
+      "DEVWAY/src/main/java/com/ssafy/devway/book/BookBlock.java",
+      "DEVWAY/src/main/java/com/ssafy/devway/imageSearch/ImageSearchBlock.java",
+      "DEVWAY/src/main/java/com/ssafy/devway/local/LocalBlock.java",
+      "DEVWAY/src/main/java/com/ssafy/devway/encyclopedia/EncyclopediaBlock.java",
+      "DEVWAY/src/main/java/com/ssafy/devway/exchangeRate/ExchangeRateBlock.java",
+      "DEVWAY/src/main/java/com/ssafy/devway/typoConversion/TypoConversionBlock.java",
+      "DEVWAY/src/main/java/com/ssafy/devway/video/VideoBlock.java",
+      "DEVWAY/src/main/java/com/ssafy/devway/image/ImageBlock.java",
+      "DEVWAY/src/main/java/com/ssafy/devway/text/TextBlock.java",
+      "DEVWAY_Page/Dockerfile",
+      "DEVWAY_Page/src/App.tsx",
+      "DEVWAY_Page/src/pages/home.tsx",
+      "DEVWAY_Page/src/pages/devway.tsx",
+      "DEVWAY_Page/src/pages/byDevway.tsx",
+      "DEVWAY_Page/src/pages/faq.tsx",
+      "DEVWAY_Page/src/components/landing/Landing1.tsx"
+    ]
+  }
+}

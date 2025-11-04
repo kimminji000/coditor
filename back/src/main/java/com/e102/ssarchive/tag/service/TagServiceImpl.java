@@ -1,6 +1,8 @@
 package com.e102.ssarchive.tag.service;
 
 import com.e102.ssarchive.project.dto.request.ProjectTagsRequest;
+import com.e102.ssarchive.project.dto.response.ProjectForTagResponse;
+import com.e102.ssarchive.project.dto.response.ProjectListByTagResponse;
 import com.e102.ssarchive.project.entity.Project;
 import com.e102.ssarchive.project.entity.ProjectTag;
 import com.e102.ssarchive.project.repository.ProjectRepository;
@@ -30,6 +32,7 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataAccessException;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.redis.connection.StringRedisConnection;
 import org.springframework.data.redis.core.RedisCallback;
@@ -142,6 +145,22 @@ public class TagServiceImpl implements TagService {
             .usageTrend(usageTrend) // 3번 RDB 결과
             .relatedTags(relatedTags) // 4번 RDB 결과
             .build();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ProjectListByTagResponse getProjectsByTag(UUID tagUuid, Pageable pageable) {
+        // 1. 태그가 존재하는지 간단히 확인 (존재하지 않으면 404)
+        if (!tagRepository.existsById(tagUuid)) {
+            throw new BusinessException(ErrorCode.NOT_FOUND);
+        }
+
+        // 2. ProjectRepository의 QueryDSL 메서드 호출
+        Page<ProjectForTagResponse> projectPage = projectRepository.findProjectsByTag(tagUuid,
+            pageable);
+
+        // 3. Page 객체를 최종 응답 DTO로 변환
+        return ProjectListByTagResponse.of(projectPage);
     }
 
     private List<TagSummaryResponse> getTagInfosFromRedis(List<String> tagUuids,
