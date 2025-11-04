@@ -96,6 +96,7 @@ services:
     image: dev-spring-boot-blue:latest
     container_name: spring-boot-blue-dev
     restart: always
+    stop_grace_period: 60s
     ports:
       - "${BLUE_BACKEND_PORT:-18080}:8080"
     environment:
@@ -132,6 +133,7 @@ services:
     image: dev-spring-boot-green:latest
     container_name: spring-boot-green-dev
     restart: always
+    stop_grace_period: 60s
     ports:
       - "${GREEN_BACKEND_PORT:-18081}:8080"
     environment:
@@ -168,6 +170,7 @@ services:
     image: dev-fastapi-blue:latest
     container_name: fastapi-blue-dev
     restart: always
+    stop_grace_period: 30s
     ports:
       - "${FASTAPI_PORT:-18000}:8000"
     environment:
@@ -204,6 +207,7 @@ services:
     image: dev-fastapi-green:latest
     container_name: fastapi-green-dev
     restart: always
+    stop_grace_period: 30s
     ports:
       - "${FASTAPI_GREEN_PORT}:8000"
     environment:
@@ -240,6 +244,7 @@ services:
     image: dev-react-blue:latest
     container_name: react-blue-dev
     restart: always
+    stop_grace_period: 20s
     ports:
       - "${REACT_BLUE_PORT}:5173"
     volumes:
@@ -261,6 +266,7 @@ services:
     image: dev-react-green:latest
     container_name: react-green-dev
     restart: always
+    stop_grace_period: 20s
     ports:
       - "${REACT_GREEN_PORT}:5173"
     volumes:

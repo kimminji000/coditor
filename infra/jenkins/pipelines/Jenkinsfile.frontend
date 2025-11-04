@@ -36,7 +36,9 @@ pipeline {
     environment {
         // 환경 결정
         DEPLOY_ENV = "${env.GIT_BRANCH == 'origin/master' ? 'prod' : 'dev'}"
-        TARGET_ENVIRONMENT = "${params.TARGET_ENV ?: 'blue'}"
+
+        // TARGET_ENVIRONMENT는 Preparation 스테이지에서 자동 설정됨
+        TARGET_ENVIRONMENT = ''
 
         // 이미지 태그
         IMAGE_TAG = "${env.GIT_COMMIT?.take(7) ?: 'latest'}"
@@ -52,6 +54,9 @@ pipeline {
         DEPLOY_SERVER_HOST = "${params.DEPLOY_SERVER ?: env.DEPLOY_SERVER_HOST ?: 'k13e102.p.ssafy.io'}"
         DEPLOY_SERVER_USER = "${params.DEPLOY_USER ?: env.DEPLOY_SERVER_USER ?: 'ubuntu'}"
         DEPLOY_SERVER_PATH = "${params.DEPLOY_PATH ?: env.DEPLOY_SERVER_PATH ?: '/home/ubuntu/S13P31E102'}"
+
+        // 현재 활성 환경 (Blue or Green) - Preparation 스테이지에서 설정됨
+        CURRENT_ACTIVE = ''
     }
 
     parameters {
@@ -77,8 +82,8 @@ pipeline {
         )
         choice(
             name: 'TARGET_ENV',
-            choices: ['blue', 'green'],
-            description: '배포 대상 환경 (Blue/Green)'
+            choices: ['auto', 'blue', 'green'],
+            description: '배포 대상 환경 (auto: 자동 선택, blue/green: 수동 선택)'
         )
         booleanParam(
             name: 'AUTO_SWITCH',
@@ -94,6 +99,11 @@ pipeline {
             name: 'RUN_TESTS',
             defaultValue: false,
             description: '테스트 실행 여부'
+        )
+        booleanParam(
+            name: 'ROLLBACK_ON_FAILURE',
+            defaultValue: true,
+            description: '실패 시 자동 롤백'
         )
     }
 
@@ -123,6 +133,95 @@ pipeline {
                         script: 'git log -1 --pretty=%B',
                         returnStdout: true
                     ).trim()
+                }
+            }
+        }
+
+        stage('Preparation') {
+            steps {
+                script {
+                    echo "========================================="
+                    echo "Blue-Green Frontend Deployment"
+                    echo "========================================="
+                    echo "Environment: ${DEPLOY_ENV}"
+                    echo "Target Selection: ${params.TARGET_ENV}"
+                    echo "Auto Switch: ${params.AUTO_SWITCH}"
+                    echo "========================================="
+
+                    // SSH를 통해 원격 서버에서 현재 활성 환경 확인
+                    sshagent(['deploy-server-ssh']) {
+                        sh """
+                            ssh -o StrictHostKeyChecking=no ${DEPLOY_SERVER_USER}@${DEPLOY_SERVER_HOST} '
+                                cd ${DEPLOY_SERVER_PATH}
+
+                                # 현재 활성 색상 확인
+                                CONFIG_FILE="infra/nginx/conf.d/${DEPLOY_ENV}.conf"
+                                if grep -q "server react-blue" \${CONFIG_FILE} 2>/dev/null; then
+                                    echo "blue"
+                                else
+                                    echo "green"
+                                fi
+                            ' > current_active.txt
+                        """
+                    }
+
+                    env.CURRENT_ACTIVE = readFile('current_active.txt').trim()
+                    echo "Current Active Environment: ${env.CURRENT_ACTIVE}"
+
+                    // TARGET_ENV에 따라 배포 대상 결정
+                    if (params.TARGET_ENV == 'auto') {
+                        // 자동 선택: 현재 활성 환경의 반대편으로
+                        env.TARGET_ENVIRONMENT = (env.CURRENT_ACTIVE == 'blue') ? 'green' : 'blue'
+                        echo "🎯 Auto-selected Target: ${env.TARGET_ENVIRONMENT} (switching from ${env.CURRENT_ACTIVE})"
+                    } else {
+                        // 수동 선택
+                        env.TARGET_ENVIRONMENT = params.TARGET_ENV
+                        echo "🎯 Manual Target: ${env.TARGET_ENVIRONMENT}"
+
+                        if (env.CURRENT_ACTIVE == env.TARGET_ENVIRONMENT) {
+                            echo "⚠️  WARNING: Target color is already active!"
+                        }
+                    }
+
+                    echo "========================================="
+                    echo "Deployment Plan:"
+                    echo "  Current Active: ${env.CURRENT_ACTIVE}"
+                    echo "  Deploy Target:  ${env.TARGET_ENVIRONMENT}"
+                    echo "========================================="
+                }
+            }
+        }
+
+        stage('Pre-Deployment Checks') {
+            steps {
+                script {
+                    echo "=== Running Pre-Deployment Checks ==="
+
+                    // SSH를 통해 원격 서버에서 사전 점검 수행
+                    sshagent(['deploy-server-ssh']) {
+                        sh """
+                            ssh -o StrictHostKeyChecking=no ${DEPLOY_SERVER_USER}@${DEPLOY_SERVER_HOST} '
+                                cd ${DEPLOY_SERVER_PATH}
+
+                                # Docker 서비스 확인
+                                docker ps > /dev/null 2>&1 || {
+                                    echo "Error: Docker is not running"
+                                    exit 1
+                                }
+
+                                # 필요한 스크립트 확인
+                                if [ ! -f infra/nginx/scripts/switch-blue-green.sh ]; then
+                                    echo "Error: switch-blue-green.sh not found"
+                                    exit 1
+                                fi
+
+                                # 권한 설정
+                                chmod +x infra/nginx/scripts/*.sh
+
+                                echo "✓ Pre-deployment checks passed"
+                            '
+                        """
+                    }
                 }
             }
         }
@@ -463,10 +562,61 @@ pipeline {
                         sh """
                             ssh -o StrictHostKeyChecking=no ${DEPLOY_SERVER_USER}@${DEPLOY_SERVER_HOST} '
                                 cd ${DEPLOY_SERVER_PATH}
-                                chmod +x infra/nginx/scripts/switch-deployment.sh
-                                ./infra/nginx/scripts/switch-deployment.sh ${TARGET_ENVIRONMENT} ${DEPLOY_ENV}
+                                chmod +x infra/nginx/scripts/switch-blue-green.sh
+                                ./infra/nginx/scripts/switch-blue-green.sh ${TARGET_ENVIRONMENT} ${DEPLOY_ENV}
+                                echo "✓ Traffic switched to ${TARGET_ENVIRONMENT} in ${DEPLOY_ENV} environment"
                             '
                         """
+                    }
+                }
+            }
+        }
+
+        stage('Cleanup Old Environment') {
+            when {
+                expression {
+                    params.AUTO_SWITCH == true &&
+                    env.CURRENT_ACTIVE != TARGET_ENVIRONMENT
+                }
+            }
+            steps {
+                script {
+                    echo "=== Cleanup Old Environment (${env.CURRENT_ACTIVE}) ==="
+
+                    timeout(time: 5, unit: 'MINUTES') {
+                        def userInput = input(
+                            message: "Stop old ${env.CURRENT_ACTIVE} frontend container?",
+                            ok: 'Stop Container',
+                            parameters: [
+                                booleanParam(
+                                    name: 'STOP_OLD',
+                                    defaultValue: false,
+                                    description: 'Stop old environment container to save resources'
+                                )
+                            ]
+                        )
+
+                        if (userInput) {
+                            sshagent(['deploy-server-ssh']) {
+                                sh """
+                                    ssh -o StrictHostKeyChecking=no ${DEPLOY_SERVER_USER}@${DEPLOY_SERVER_HOST} '
+                                        cd ${DEPLOY_SERVER_PATH}
+
+                                        # 컨테이너 suffix 설정
+                                        if [ "${DEPLOY_ENV}" = "dev" ]; then
+                                            SUFFIX="-dev"
+                                        else
+                                            SUFFIX=""
+                                        fi
+
+                                        echo "Stopping old ${env.CURRENT_ACTIVE} frontend container..."
+                                        docker stop react-${env.CURRENT_ACTIVE}\${SUFFIX} || true
+
+                                        echo "✓ Old frontend container stopped"
+                                    '
+                                """
+                            }
+                        }
                     }
                 }
             }
@@ -491,13 +641,29 @@ pipeline {
 
         failure {
             script {
-                echo "=== Build Failed ==="
+                echo "========================================="
+                echo "✗ Frontend Deployment Failed!"
+                echo "========================================="
 
-                // 실패 시 롤백 (선택사항)
-                // sh """
-                //     cd ${WORKSPACE_PATH}
-                //     ./scripts/rollback.sh ${TARGET_ENVIRONMENT} ${DEPLOY_ENV}
-                // """
+                // 자동 롤백 (트래픽이 전환된 경우에만)
+                if (params.ROLLBACK_ON_FAILURE && params.AUTO_SWITCH && env.CURRENT_ACTIVE) {
+                    echo "Attempting automatic rollback to ${env.CURRENT_ACTIVE}..."
+
+                    try {
+                        sshagent(['deploy-server-ssh']) {
+                            sh """
+                                ssh -o StrictHostKeyChecking=no ${DEPLOY_SERVER_USER}@${DEPLOY_SERVER_HOST} '
+                                    cd ${DEPLOY_SERVER_PATH}
+                                    # 이전 활성 환경으로 롤백
+                                    ./infra/nginx/scripts/switch-blue-green.sh ${env.CURRENT_ACTIVE} ${DEPLOY_ENV}
+                                    echo "✓ Rolled back to ${env.CURRENT_ACTIVE}"
+                                '
+                            """
+                        }
+                    } catch (Exception e) {
+                        echo "✗ Rollback failed: ${e.message}"
+                    }
+                }
 
                 // Slack 알림 (선택사항)
                 // slackSend(

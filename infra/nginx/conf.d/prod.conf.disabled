@@ -8,41 +8,56 @@ resolver 127.0.0.11 valid=30s ipv6=off;
 
 # Blue Environment Upstreams
 upstream backend-api-blue-prod {
-    server spring-boot-blue:8080;
+    server spring-boot-blue:8080 max_fails=3 fail_timeout=30s;
+    keepalive 64;
 }
 
 upstream ai-api-blue-prod {
-    server fastapi-blue:8000;
+    server fastapi-blue:8000 max_fails=3 fail_timeout=30s;
+    keepalive 64;
 }
 
 upstream frontend-blue-prod {
-    server react-blue:80;
+    server react-blue:80 max_fails=3 fail_timeout=30s;
+    keepalive 64;
 }
 
 # Green Environment Upstreams
 upstream backend-api-green-prod {
-    server spring-boot-green:8080;
+    server spring-boot-green:8080 max_fails=3 fail_timeout=30s;
+    keepalive 64;
 }
 
 upstream ai-api-green-prod {
-    server fastapi-green:8000;
+    server fastapi-green:8000 max_fails=3 fail_timeout=30s;
+    keepalive 64;
 }
 
 upstream frontend-green-prod {
-    server react-green:80;
+    server react-green:80 max_fails=3 fail_timeout=30s;
+    keepalive 64;
 }
 
 # Active Environment Upstreams (Blue/Green 전환용)
 upstream backend-api-active-prod {
-    server spring-boot-blue:8080;  # 기본값: Blue
+    server spring-boot-blue:8080 max_fails=3 fail_timeout=30s;  # 기본값: Blue
+    keepalive 64;
+    keepalive_requests 1000;
+    keepalive_timeout 75s;
 }
 
 upstream ai-api-active-prod {
-    server fastapi-blue:8000;  # 기본값: Blue
+    server fastapi-blue:8000 max_fails=3 fail_timeout=30s;  # 기본값: Blue
+    keepalive 64;
+    keepalive_requests 1000;
+    keepalive_timeout 75s;
 }
 
 upstream frontend-active-prod {
-    server react-blue:80;  # 기본값: Blue
+    server react-blue:80 max_fails=3 fail_timeout=30s;  # 기본값: Blue
+    keepalive 64;
+    keepalive_requests 1000;
+    keepalive_timeout 75s;
 }
 
 # HTTP -> HTTPS 리다이렉트
@@ -98,11 +113,17 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Connection "";
 
         # 타임아웃 설정 (AI 처리 시간 고려)
         proxy_connect_timeout 300;
         proxy_send_timeout 300;
         proxy_read_timeout 300;
+
+        # 장애 발생 시 재시도 설정
+        proxy_next_upstream error timeout invalid_header http_502 http_503 http_504;
+        proxy_next_upstream_tries 2;
+        proxy_next_upstream_timeout 10s;
 
         # 프로덕션 캐싱 설정
         proxy_cache_valid 200 302 10m;
@@ -119,11 +140,17 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Connection "";
 
         # 타임아웃 설정
         proxy_connect_timeout 60;
         proxy_send_timeout 60;
         proxy_read_timeout 60;
+
+        # 장애 발생 시 재시도 설정
+        proxy_next_upstream error timeout invalid_header http_502 http_503 http_504;
+        proxy_next_upstream_tries 2;
+        proxy_next_upstream_timeout 5s;
 
         # 프로덕션 캐싱 설정
         proxy_cache_valid 200 302 10m;
@@ -146,6 +173,12 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Connection "";
+
+        # 장애 발생 시 재시도 설정
+        proxy_next_upstream error timeout invalid_header http_502 http_503 http_504;
+        proxy_next_upstream_tries 2;
+        proxy_next_upstream_timeout 5s;
     }
 
     # ========================================
@@ -265,6 +298,12 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Connection "";
+
+        # 장애 발생 시 재시도 설정
+        proxy_next_upstream error timeout http_502 http_503 http_504;
+        proxy_next_upstream_tries 2;
+        proxy_next_upstream_timeout 5s;
 
         # 프로덕션 환경은 WebSocket 불필요 (빌드된 정적 파일)
         proxy_cache_bypass $http_upgrade;
