@@ -1,16 +1,16 @@
 from qdrant_client import QdrantClient, models
-from app.config.settings import QDRANT_URL, QDRANT_API_KEY
+from app.config.settings import QDRANT_URL
 
 COLLECTION_NAME = "projects"
 
-qdrant = QdrantClient(url=QDRANT_URL, api_key=QDRANT_API_KEY)
+qdrant_client = QdrantClient(url=QDRANT_URL)
 
 
 def ensure_collection_exists():
     try:
-        collections = [c.name for c in qdrant.get_collections().collections]
+        collections = [c.name for c in qdrant_client.get_collections().collections]
         if COLLECTION_NAME not in collections:
-            qdrant.create_collection(
+            qdrant_client.create_collection(
                 collection_name=COLLECTION_NAME,
                 vectors_config=models.VectorParams(
                     size=1536, distance=models.Distance.COSINE
@@ -26,7 +26,7 @@ def ensure_collection_exists():
 
 def save_to_qdrant(project_uuid: str, vector: list[float]):
     try:
-        qdrant.upsert(
+        qdrant_client.upsert(
             collection_name=COLLECTION_NAME,
             points=[models.PointStruct(id=project_uuid, vector=vector, payload=None)],
         )
