@@ -52,6 +52,9 @@ public class ProjectDocument {
     @Field(type = FieldType.Nested)
     private List<String> links;
 
+    @Field(type = FieldType.Integer)
+    private Integer bookmarks;
+
     @Getter
     @Setter
     public static class Tag {

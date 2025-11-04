@@ -9,6 +9,7 @@ import com.e102.ssarchive.search.dto.request.ProjectSearchRequest;
 import com.e102.ssarchive.search.dto.request.ProjectSearchRequest.TagChip;
 import com.e102.ssarchive.search.dto.response.ProjectSearchResponse;
 import com.e102.ssarchive.search.entity.ProjectDocument;
+import com.e102.ssarchive.search.entity.TagDocument;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -51,8 +52,8 @@ public class ProjectSearchServiceImpl implements ProjectSearchService {
             .withQuery(bool.build()._toQuery())
             .withPageable(pageable)
             .withSourceFilter(new FetchSourceFilterBuilder()
-                    .withIncludes("title", "summary", "track", "ordinalNum", "tags")
-                    .build())
+                .withIncludes("title", "summary", "track", "ordinalNum", "tags")
+                .build())
             .build();
 
         // 실행
@@ -66,6 +67,32 @@ public class ProjectSearchServiceImpl implements ProjectSearchService {
         return new ProjectSearchResponse(items, hits.getTotalHits());
     }
 
+    @Override
+    public List<TagDocument> suggest(String prefix) {
+        var query = NativeQuery.builder()
+            .withQuery(q -> q
+                .bool(b -> b
+                    .should(s -> s
+                        .prefix(p -> p
+                            .field("name")
+                            .value(prefix) // 사용자 입력 prefix
+                        )
+                    )
+                )
+            )
+            .withPageable(PageRequest.of(0, 10)) // 최대 10개 결과
+            .build();
+
+        // 실행
+        SearchHits<TagDocument> hits = operations.search(query, TagDocument.class);
+
+        // 결과 반환
+        return hits.getSearchHits().stream()
+            .map(hit -> hit.getContent())
+            .collect(Collectors.toList());
+    }
+
+
     private void addTagFilters(BoolQuery.Builder bool, List<TagChip> chips) {
         if (chips == null || chips.isEmpty()) {
             return;
@@ -75,20 +102,26 @@ public class ProjectSearchServiceImpl implements ProjectSearchService {
         List<ProjectSearchRequest.TagChip> valid = chips.stream()
             .filter(c -> hasText(c.type()) && hasText(c.name()))
             .toList();
-        if (valid.isEmpty()) return;
+        if (valid.isEmpty()) {
+            return;
+        }
 
         Map<String, List<TagChip>> byType = valid.stream()
             .collect(Collectors.groupingBy(c -> norm(c.type())));
 
         byType.forEach((type, sameTypeChips) -> {
-            if (!hasText(type) || sameTypeChips.isEmpty()) return;
+            if (!hasText(type) || sameTypeChips.isEmpty()) {
+                return;
+            }
 
             var names = sameTypeChips.stream()
                 .map(c -> norm(c.name()))
                 .filter(org.springframework.util.StringUtils::hasText)
                 .distinct()
                 .toList();
-            if (names.isEmpty()) return;
+            if (names.isEmpty()) {
+                return;
+            }
 
             names.forEach(name -> bool.filter(q -> q.nested(n -> n
                 .path("tags")
