@@ -45,10 +45,11 @@ public class ProjectServiceImpl implements ProjectService {
             projectCreateRequest.getCharacteristics(), project);
         projectCharacteristicRepository.saveAll(characteristics);
 
-        List<ProjectFeatureTagsRequest> featureTagList = projectMapper.toFeatureTagsDto(features, projectCreateRequest.getProjectFeatures());
+        List<ProjectFeatureTagsRequest> featureTagList = projectMapper.toFeatureTagsDto(features,
+            projectCreateRequest.getProjectFeatures());
         // Tag 처리를 위한 비동기 이벤트 발행
         eventPublisher.publishEvent(
-            new ProjectTagEvent(project.getUuid(), projectCreateRequest.getTags()));
+            new ProjectTagEvent(project.getUuid(), projectCreateRequest.getTags(), featureTagList));
 
         return ProjectCreateResponse.fromEntity(project);
     }
