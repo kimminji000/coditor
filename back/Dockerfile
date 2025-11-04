@@ -12,7 +12,7 @@ RUN gradle dependencies --no-daemon
 
 # 소스 복사 및 빌드
 COPY src ./src
-RUN gradle clean build -x test --no-daemon
+RUN gradle bootJar -x test --no-daemon
 
 FROM eclipse-temurin:17-jre-alpine
 
