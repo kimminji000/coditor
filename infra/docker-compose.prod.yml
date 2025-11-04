@@ -229,6 +229,14 @@ services:
     environment:
       FASTAPI_ENV: ${FASTAPI_ENV}
       DATABASE_URL: ${FASTAPI_DB_URL}
+      SPRING_BASE_URL: ${SPRING_BASE_URL}
+      QDRANT_URL: ${QDRANT_URL}
+      GPT_URL: ${GPT_URL}
+      CLAUDE_URL: ${CLAUDE_URL}
+      GMS_API_KEY: ${GMS_API_KEY}
+      FEEDBACK_MODEL: ${FEEDBACK_MODEL}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL}
+      TAG_MODEL: ${TAG_MODEL}
     networks:
       - devops-network
       - backend-network
@@ -256,6 +264,14 @@ services:
     environment:
       FASTAPI_ENV: ${FASTAPI_ENV}
       DATABASE_URL: ${FASTAPI_DB_URL}
+      SPRING_BASE_URL: ${SPRING_BASE_URL}
+      QDRANT_URL: ${QDRANT_URL}
+      GPT_URL: ${GPT_URL}
+      CLAUDE_URL: ${CLAUDE_URL}
+      GMS_API_KEY: ${GMS_API_KEY}
+      FEEDBACK_MODEL: ${FEEDBACK_MODEL}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL}
+      TAG_MODEL: ${TAG_MODEL}
     networks:
       - devops-network
       - backend-network
