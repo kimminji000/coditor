@@ -2,12 +2,10 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import {
   FiArrowRight,
-  FiBarChart2,
   FiCompass,
   FiCpu,
   FiLayers,
   FiMessageCircle,
-  FiTrendingUp,
 } from 'react-icons/fi'
 import type { IconType } from 'react-icons'
 
@@ -19,14 +17,6 @@ interface HeroHighlight {
   readonly description: string
 }
 
-interface FeatureHighlight {
-  readonly id: string
-  readonly title: string
-  readonly description: string
-  readonly badge: string
-  readonly icon: IconType
-}
-
 interface WorkflowStep {
   readonly id: string
   readonly title: string
@@ -34,12 +24,18 @@ interface WorkflowStep {
   readonly emphasis: string
 }
 
-interface AiPillar {
+interface AiStudioModule {
+  readonly id: string
+  readonly headline: string
+  readonly body: string
+  readonly icon: IconType
+}
+
+interface AiNarrative {
   readonly id: string
   readonly title: string
-  readonly description: string
-  readonly insight: string
-  readonly icon: IconType
+  readonly caption: string
+  readonly accent: 'primary' | 'secondary' | 'accent'
 }
 
 const heroHighlights: readonly HeroHighlight[] = [
@@ -57,32 +53,6 @@ const heroHighlights: readonly HeroHighlight[] = [
     id: 'highlight-3',
     label: '아이디어 등록',
     description: '아이디어를 등록하고 AI가 제목과 요약을 제안',
-  },
-]
-
-const featureHighlights: readonly FeatureHighlight[] = [
-  {
-    id: 'feature-1',
-    title: '프로젝트 탐색',
-    description: '다른 기수의 프로젝트를 탐색할 수 있습니다.',
-    badge: 'Similarity Intelligence',
-    icon: FiCompass,
-  },
-  {
-    id: 'feature-2',
-    title: 'AI 기반 자동 분석 및 지원',
-    description:
-      '문서에서 핵심 키워드와 태그를 추출하고 기술·도메인을 분류해 개선 가이드를 제안합니다.',
-    badge: 'AI Co-Pilot',
-    icon: FiCpu,
-  },
-  {
-    id: 'feature-3',
-    title: '커뮤니티 확장성과 협업 피드백',
-    description:
-      '댓글, 추천, 토론 기능으로 사용자 간 집단지성이 작동하여 아이디어 고도화를 돕습니다.',
-    badge: 'Collaborative Space',
-    icon: FiMessageCircle,
   },
 ]
 
@@ -119,32 +89,81 @@ const workflowSteps: readonly WorkflowStep[] = [
   },
 ]
 
-const aiPillars: readonly AiPillar[] = [
+const aiStudioModules: readonly AiStudioModule[] = [
   {
-    id: 'ai-1',
-    title: 'LLM 기반 유사도 분석',
-    description:
-      '프로젝트 텍스트, 기능, 태그를 학습해서 맥락 기반으로 유사도를 계산합니다. 단순 키워드 검색을 넘어, 목적과 구조까지 비교합니다.',
-    insight: '프로젝트 차별화 포인트 자동 발굴',
+    id: 'module-vision',
+    headline: '멀티모달 LLM 오케스트레이션',
+    body: '텍스트, 이미지, 시연 영상을 조합해 프로젝트의 의도와 맥락을 이해하고, 핵심 키워드를 자동 추출합니다.',
+    icon: FiCpu,
+  },
+  {
+    id: 'module-memory',
+    headline: '프로젝트 컨텍스트 메모리',
+    body: '과거 버전과 피드백 기록을 기억해 단계별 개선을 제안하고, 팀의 목소리를 잃지 않도록 돕습니다.',
     icon: FiLayers,
   },
   {
-    id: 'ai-2',
-    title: '지능형 태그 & 기술 매핑',
-    description:
-      '등록된 문서에서 핵심 키워드를 추출하고 기술·도메인 카테고리로 분류해 태그 생성을 자동화합니다.',
-    insight: '태그 관리 자동화로 큐레이션 시간 절약',
-    icon: FiTrendingUp,
+    id: 'module-coach',
+    headline: '실시간 아이디어 코치',
+    body: '문장 하나를 입력해도 AI가 즉시 톤을 다듬고 구조를 제안하며, 피칭을 위한 스크립트까지 완성합니다.',
+    icon: FiMessageCircle,
   },
   {
-    id: 'ai-3',
-    title: '데이터 드리븐 대시보드',
-    description:
-      '기수·트랙·수상 여부 데이터를 학습해 인기 도메인과 기술 트렌드를 실시간으로 시각화합니다.',
-    insight: '데이터 기반 의사결정으로 전략 수립 가속',
-    icon: FiBarChart2,
+    id: 'module-map',
+    headline: '탐색 패턴 맵',
+    body: '유사 프로젝트의 흐름과 차별화 지점을 지도처럼 시각화해 다음 스텝을 직관적으로 제안합니다.',
+    icon: FiCompass,
   },
 ]
+
+const aiNarratives: readonly AiNarrative[] = [
+  {
+    id: 'narrative-pattern',
+    title: 'Pattern Library',
+    caption:
+      '유사도 분석을 통해 반복적으로 등장하는 구조를 카드 형태로 축적해 팀이 바로 재사용할 수 있습니다.',
+    accent: 'primary',
+  },
+  {
+    id: 'narrative-insight',
+    title: 'Insight Pulse',
+    caption:
+      '대시보드가 실시간 KPI를 요약하고, 팀이 지금 집중해야 할 개선 포인트를 하이라이트합니다.',
+    accent: 'accent',
+  },
+  {
+    id: 'narrative-growth',
+    title: 'Growth Timeline',
+    caption:
+      'AI가 업데이트 히스토리를 스토리텔링으로 정리해 발표 자료와 포트폴리오에 즉시 활용할 수 있습니다.',
+    accent: 'secondary',
+  },
+]
+
+const aiSpotlightChips: readonly AiNarrative[] = [
+  {
+    id: 'spotlight-muse',
+    title: 'Creative Muse',
+    caption:
+      '톤, 메시지, 컬러 팔레트를 제안해 브랜드 정체성을 잃지 않도록 안내합니다.',
+    accent: 'primary',
+  },
+  {
+    id: 'spotlight-rhythm',
+    title: 'Rhythm Board',
+    caption: '프로젝트 흐름에 맞춰 인터랙션 리듬과 마이크로카피를 정리합니다.',
+    accent: 'accent',
+  },
+]
+
+const narrativeAccentClasses: Record<AiNarrative['accent'], string> = {
+  primary:
+    'border-primary-400/50 bg-primary-50/70 text-primary-700 dark:border-primary-400/40 dark:bg-primary-900/30 dark:text-primary-200',
+  accent:
+    'border-accent-400/50 bg-accent-50/70 text-accent-700 dark:border-accent-400/40 dark:bg-accent-900/30 dark:text-accent-200',
+  secondary:
+    'border-secondary-400/50 bg-secondary-50/70 text-secondary-700 dark:border-secondary-400/40 dark:bg-secondary-900/30 dark:text-secondary-200',
+}
 
 export const LandingPage: React.FC = () => {
   return (
@@ -225,54 +244,6 @@ export const LandingPage: React.FC = () => {
             </div>
           </div>
         </section>
-
-        <section>
-          <header className="max-w-3xl space-y-4">
-            <span className="inline-flex items-center rounded-full border border-secondary-300/40 bg-secondary-100/60 px-3 py-1 text-xs font-semibold tracking-wide text-secondary-700 dark:border-secondary-300/30 dark:bg-secondary-900/30 dark:text-secondary-200">
-              Platform Advantages
-            </span>
-            <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-text-dark-primary sm:text-4xl">
-              프로덕트 팀이 사랑할{' '}
-              <span className="text-primary-600 dark:text-primary-300">
-                핵심 기능
-              </span>
-            </h2>
-            <p className="text-base text-gray-600 dark:text-text-dark-secondary">
-              단순한 프로젝트 저장소를 넘어, AI가 기획을 도와주는 지능형
-              플랫폼입니다. 아이디어 발굴부터 전략 수립까지 필요한 모든 도구를
-              제공합니다.
-            </p>
-          </header>
-          <div className="mt-12 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
-            {featureHighlights.map((feature) => {
-              const Icon = feature.icon
-
-              return (
-                <article
-                  key={feature.id}
-                  className="glass-card rounded-2xl border border-secondary-300/30 p-8 shadow-elevated-light transition-transform duration-200 hover:-translate-y-1 hover:shadow-glow-primary dark:border-border-dark dark:shadow-elevated-dark"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="inline-flex items-center rounded-full border border-primary-300/40 bg-primary-50/80 px-3 py-1 text-xs font-semibold text-primary-700 dark:border-primary-400/30 dark:bg-primary-900/30 dark:text-primary-200">
-                      {feature.badge}
-                    </span>
-                    <Icon
-                      aria-hidden="true"
-                      className="h-6 w-6 text-primary-500 dark:text-secondary-300"
-                    />
-                  </div>
-                  <h3 className="mt-6 text-xl font-semibold text-gray-900 dark:text-text-dark-primary">
-                    {feature.title}
-                  </h3>
-                  <p className="mt-4 text-sm leading-relaxed text-gray-600 dark:text-text-dark-secondary">
-                    {feature.description}
-                  </p>
-                </article>
-              )
-            })}
-          </div>
-        </section>
-
         <section>
           <div className="rounded-3xl border border-secondary-300/30 bg-white/80 p-10 shadow-elevated-light dark:border-border-dark dark:bg-background-dark-card/80 dark:shadow-elevated-dark">
             <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
@@ -324,82 +295,105 @@ export const LandingPage: React.FC = () => {
           </div>
         </section>
 
-        <section className="grid gap-10 lg:grid-cols-[minmax(0,1fr),minmax(0,420px)] lg:items-start">
-          <div className="space-y-6">
-            <span className="inline-flex items-center rounded-full border border-primary-400/40 bg-primary-50/80 px-3 py-1 text-xs font-semibold tracking-wide text-primary-700 dark:border-primary-400/30 dark:bg-primary-900/30 dark:text-primary-200">
-              AI Intelligence
-            </span>
-            <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-text-dark-primary sm:text-4xl">
-              데이터를 이해하는{' '}
-              <span className="text-primary-600 dark:text-primary-300">
-                AI 보조 기획자
+        <section className="grid gap-12 lg:grid-cols-12">
+          <div className="relative overflow-hidden rounded-3xl border border-primary-400/40 bg-gradient-to-br from-primary-500 via-primary-400/60 to-secondary-300 p-10 text-white shadow-elevated-light lg:col-span-7 dark:border-primary-400/30 dark:from-primary-500/80 dark:via-secondary-400/50 dark:to-accent-500/40 dark:text-text-dark-primary">
+            <div
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(255,255,255,0.35),transparent_55%)]"
+              aria-hidden="true"
+            />
+            <div
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_80%,rgba(23,26,45,0.45),transparent_55%)] dark:bg-[radial-gradient(circle_at_80%_80%,rgba(9,9,11,0.6),transparent_55%)]"
+              aria-hidden="true"
+            />
+            <div className="relative z-10 space-y-6">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white/90 dark:border-white/30 dark:bg-white/10">
+                AI Creative Studio
               </span>
-            </h2>
-            <p className="text-base leading-relaxed text-gray-600 dark:text-text-dark-secondary">
-              SSArchive의 AI는 프로젝트 문맥을 파악해 실질적인 개선 방향을
-              제안합니다. 태그 생성, 유사도 분석, 대시보드 인사이트까지
-              자동화하여 기획 시간을 혁신적으로 단축합니다.
-            </p>
-            <div className="grid gap-6 md:grid-cols-2">
-              {aiPillars.map((pillar) => {
-                const Icon = pillar.icon
-
-                return (
-                  <article
-                    key={pillar.id}
-                    className="glass-card h-full rounded-2xl border border-primary-400/30 p-6 shadow-elevated-light dark:border-secondary-300/20 dark:shadow-elevated-dark"
+              <div className="space-y-4">
+                <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+                  프로젝트를 세밀하게 스케치하는 디지털 아트 디렉터
+                </h2>
+                <p className="max-w-xl text-sm leading-relaxed text-white/90">
+                  SSArchive의 AI는 아이디어의 온도를 읽고, 타깃 사용자와
+                  비즈니스 목표에 맞춰 톤과 메시지를 재구성합니다. 브랜딩
+                  보이스, 인터랙션 흐름, 발표 자료까지 한 번에 제안받아 보세요.
+                </p>
+              </div>
+              <div className="grid gap-3 md:grid-cols-2">
+                {aiSpotlightChips.map((narrative) => (
+                  <div
+                    key={narrative.id}
+                    className={`group rounded-2xl border px-5 py-4 text-left shadow-glass-light transition-transform duration-200 hover:-translate-y-1 hover:shadow-glow-primary ${narrativeAccentClasses[narrative.accent]}`}
                   >
-                    <div className="flex items-center gap-3">
-                      <Icon
-                        aria-hidden="true"
-                        className="h-5 w-5 text-primary-500 dark:text-secondary-300"
-                      />
-                      <h3 className="text-lg font-semibold text-gray-900 dark:text-text-dark-primary">
-                        {pillar.title}
-                      </h3>
-                    </div>
-                    <p className="mt-3 text-sm text-gray-600 dark:text-text-dark-secondary">
-                      {pillar.description}
+                    <p className="text-xs font-semibold uppercase tracking-wider">
+                      {narrative.title}
                     </p>
-                  </article>
-                )
-              })}
+                    <p className="mt-2 text-sm leading-relaxed opacity-90">
+                      {narrative.caption}
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <Link
+                to="/explore"
+                aria-label="AI 스튜디오 인사이트 탐색"
+                className="inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/10 px-5 py-2 text-sm font-semibold text-white transition-transform duration-200 hover:-translate-y-0.5 hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+              >
+                라이브 케이스 살펴보기
+                <FiArrowRight aria-hidden="true" className="h-4 w-4" />
+              </Link>
             </div>
           </div>
-          <aside className="glass-card rounded-3xl border border-secondary-300/30 p-8 shadow-elevated-light dark:border-border-dark dark:shadow-elevated-dark">
-            <div className="space-y-4">
-              <span className="inline-flex items-center gap-2 rounded-full border border-primary-400/40 bg-white/80 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-primary-600 dark:border-primary-400/30 dark:bg-background-dark-card/70 dark:text-primary-200">
-                Why it matters
-              </span>
-              <p className="text-lg font-semibold text-gray-900 dark:text-text-dark-primary">
-                프로젝트 아이디어는 실시간으로 변화합니다. SSArchive는 데이터를
-                학습해 계속 발전하며, 팀이 다음 단계로 나아갈 수 있게 돕습니다.
-              </p>
-              <ul className="space-y-3 text-sm text-gray-600 dark:text-text-dark-secondary">
-                <li className="flex items-start gap-2">
-                  <span
-                    className="mt-1 h-2.5 w-2.5 flex-none rounded-full bg-primary-400"
+          <div className="space-y-4 lg:col-span-5">
+            {aiStudioModules.map((module, index) => {
+              const Icon = module.icon
+
+              return (
+                <article
+                  key={module.id}
+                  className="group relative overflow-hidden rounded-3xl border border-secondary-300/40 bg-white/85 p-6 shadow-elevated-light transition-transform duration-200 hover:-translate-y-1 hover:shadow-glow-primary dark:border-border-dark dark:bg-background-dark-card/85 dark:shadow-elevated-dark"
+                >
+                  <div
+                    className="absolute -right-16 -top-20 h-40 w-40 rounded-full bg-gradient-to-tr from-primary-400/20 via-secondary-300/10 to-transparent blur-3xl transition-opacity duration-200 group-hover:opacity-80 dark:from-primary-400/25"
                     aria-hidden="true"
                   />
-                  <span>AI 분석 결과를 기반으로 차별화 전략을 즉시 수립</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span
-                    className="mt-1 h-2.5 w-2.5 flex-none rounded-full bg-accent-400"
-                    aria-hidden="true"
-                  />
-                  <span>커뮤니티 피드백과 데이터 인사이트를 결합해 학습</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span
-                    className="mt-1 h-2.5 w-2.5 flex-none rounded-full bg-secondary-400"
-                    aria-hidden="true"
-                  />
-                  <span>기술 트렌드와 수상 프로젝트 데이터를 한눈에 파악</span>
-                </li>
-              </ul>
-            </div>
-          </aside>
+                  <div className="relative z-10 flex items-start gap-4">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-100 text-primary-600 shadow-inner dark:bg-primary-900/40 dark:text-primary-200">
+                      <Icon aria-hidden="true" className="h-5 w-5" />
+                    </span>
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-3">
+                        <span className="text-xs font-semibold uppercase tracking-wider text-secondary-500 dark:text-secondary-300">
+                          Module {String(index + 1).padStart(2, '0')}
+                        </span>
+                      </div>
+                      <h3 className="text-lg font-semibold text-gray-900 dark:text-text-dark-primary">
+                        {module.headline}
+                      </h3>
+                      <p className="text-sm leading-relaxed text-gray-600 dark:text-text-dark-secondary">
+                        {module.body}
+                      </p>
+                    </div>
+                  </div>
+                </article>
+              )
+            })}
+          </div>
+          <ul className="grid gap-4 lg:col-span-12 md:grid-cols-3">
+            {aiNarratives.map((narrative) => (
+              <li
+                key={`${narrative.id}-footer`}
+                className={`rounded-2xl border px-5 py-4 text-left shadow-glass-light ${narrativeAccentClasses[narrative.accent]}`}
+              >
+                <p className="text-xs font-semibold uppercase tracking-wider">
+                  {narrative.title}
+                </p>
+                <p className="mt-2 text-sm leading-relaxed opacity-90">
+                  {narrative.caption}
+                </p>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section className="relative overflow-hidden rounded-3xl border border-primary-400/30 bg-gradient-to-br from-primary-500 via-secondary-300 to-accent-400 p-12 text-white shadow-elevated-light dark:border-secondary-300/20 dark:shadow-elevated-dark">
