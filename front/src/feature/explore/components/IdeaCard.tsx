@@ -90,7 +90,7 @@ export const IdeaCard: React.FC<IdeaCardProps> = ({ item }) => {
         </h3>
 
         {/* Description - Body */}
-        <p className="text-sm text-gray-700 dark:text-text-dark-secondary line-clamp-3 mb-4 leading-relaxed font-medium">
+        <p className="text-base text-gray-800 dark:text-gray-200 line-clamp-3 mb-4 leading-relaxed font-medium">
           {item.summary}
         </p>
 
