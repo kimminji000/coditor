@@ -107,16 +107,33 @@ export const TagsPage: React.FC = () => {
               ))}
             </div>
           </div>
-          <div className="ml-auto flex items-center gap-2">
-            <label className="text-xs font-medium text-gray-600 dark:text-text-dark-tertiary">정렬:</label>
-            <select
-              value={sortOption}
-              onChange={(e) => setSortOption(e.target.value as SortOption)}
-              className="bg-white dark:bg-background-dark-card text-gray-900 dark:text-text-dark-primary text-sm rounded-md border border-gray-300 dark:border-border-dark px-3 py-2 hover:bg-gray-50 dark:hover:bg-background-dark-elevated transition font-medium"
-            >
-              <option value="projects_desc">프로젝트 수 순</option>
-              <option value="name_asc">이름 순</option>
-            </select>
+                               <div className="flex items-center gap-2">
+            <div className="bg-white dark:bg-background-dark-card rounded-full border border-gray-200 dark:border-border-dark p-1 shadow-sm">
+              <div className="flex gap-1">
+                <button
+                  type="button"
+                  onClick={() => setSortOption('projects_desc')}
+                  className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 ${
+                    sortOption === 'projects_desc'
+                      ? 'bg-gradient-to-r from-primary-500 to-primary-600 text-white shadow-md'
+                      : 'text-gray-700 dark:text-text-dark-secondary hover:bg-gray-50 dark:hover:bg-background-dark-elevated'
+                  }`}
+                >
+                  프로젝트 순
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSortOption('name_asc')}
+                  className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 ${
+                    sortOption === 'name_asc'
+                      ? 'bg-gradient-to-r from-primary-500 to-primary-600 text-white shadow-md'
+                      : 'text-gray-700 dark:text-text-dark-secondary hover:bg-gray-50 dark:hover:bg-background-dark-elevated'
+                  }`}
+                >
+                  이름 순
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 

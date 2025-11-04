@@ -139,7 +139,7 @@ export const ProfilePage: React.FC = () => {
                     <h3 className="text-lg font-bold text-gray-900 dark:text-text-dark-primary mb-2 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
                       {project.title}
                     </h3>
-                    <p className="text-sm text-gray-700 dark:text-text-dark-secondary mb-4 font-medium">
+                    <p className="text-base text-gray-800 dark:text-gray-200 mb-4 font-medium">
                       {project.summary}
                     </p>
                   </div>
