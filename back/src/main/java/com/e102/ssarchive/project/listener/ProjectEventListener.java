@@ -28,11 +28,10 @@ public class ProjectEventListener {
         log.info("[Event Listener] 프로젝트 태그 이벤트 수신: projectId={}", event.getProjectId());
 
         try {
-            tagService.processProjectTags(event.getProjectId(), event.getTags());
+            tagService.processProjectTags(event.getProjectId(), event.getTags(), event.getFeatureTechTags());
             log.info("[Event Listener] 프로젝트 태그 처리 완료: projectId={}", event.getProjectId());
         } catch (Exception e) {
             log.error("[Event Listener] 프로젝트 태그 처리 실패: projectId={}", event.getProjectId(), e);
-            // 비동기 처리이므로 예외를 던지지 않고 로그만 기록
         }
     }
 }

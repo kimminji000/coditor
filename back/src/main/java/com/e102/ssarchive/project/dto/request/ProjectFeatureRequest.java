@@ -1,8 +1,10 @@
 package com.e102.ssarchive.project.dto.request;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import java.util.*;
 
 @Data
 @NoArgsConstructor
@@ -11,4 +13,10 @@ public class ProjectFeatureRequest {
     private String name;
 
     private String description;
+
+    @JsonProperty("tech_description")
+    private String techDescription;
+
+    @JsonProperty("tech_tags")
+    private List<String> techTags;
 }

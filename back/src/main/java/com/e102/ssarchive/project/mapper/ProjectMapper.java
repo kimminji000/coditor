@@ -2,6 +2,7 @@ package com.e102.ssarchive.project.mapper;
 
 import com.e102.ssarchive.project.dto.request.ProjectFeatureRequest;
 import com.e102.ssarchive.project.dto.request.ProjectCreateRequest;
+import com.e102.ssarchive.project.dto.request.ProjectFeatureTagsRequest;
 import com.e102.ssarchive.project.entity.*;
 import org.springframework.stereotype.Component;
 
@@ -21,6 +22,8 @@ public class ProjectMapper {
                 .planningBackground(dto.getPlanningBackground())
                 .award(dto.getAward())
                 .link(dto.getLink())
+                .presentationLink(dto.getPresentationLink())
+                .uccLink(dto.getUccLink())
                 .viewCount(0)
                 .serviceTarget(dto.getTarget())
                 .limitation(dto.getLimitation())
@@ -36,9 +39,30 @@ public class ProjectMapper {
                 .map(featureDto -> ProjectFeature.builder()
                         .name(featureDto.getName())
                         .description(featureDto.getDescription())
+                        .techDescription(featureDto.getTechDescription())
                         .project(project)
                         .build())
                 .toList();
+    }
+
+    public List<ProjectFeatureTagsRequest> toFeatureTagsDto(List<ProjectFeature> savedFeatures,
+                                                            List<ProjectFeatureRequest> originalRequests) {
+
+        if (savedFeatures == null || originalRequests == null || savedFeatures.size() != originalRequests.size()) {
+            return new ArrayList<>();
+        }
+
+        List<ProjectFeatureTagsRequest> dtoList = new ArrayList<>();
+        for(int i = 0; i < savedFeatures.size(); i++) {
+            ProjectFeature savedFeature = savedFeatures.get(i);
+            ProjectFeatureRequest originalRequest = originalRequests.get(i);
+
+            dtoList.add(new ProjectFeatureTagsRequest(
+                    savedFeature.getUuid(),
+                    originalRequest.getTechTags()
+            ));
+        }
+        return dtoList;
     }
 
     public List<ProjectCharacteristic> toCharacteristicEntities(List<String> characteristics, Project project) {
