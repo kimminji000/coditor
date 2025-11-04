@@ -1,18 +1,16 @@
 import requests
-from app.config.settings import GMS_URL, GMS_API_KEY, EMBEDDING_MODEL
+from app.config.settings import GPT_URL, GMS_API_KEY, EMBEDDING_MODEL
 
-EMBEDDING_URL = f"{GMS_URL}/embeddings"
+EMBEDDING_URL = f"{GPT_URL}/embeddings"
 
 
 def create_embedding(text: str) -> list[float]:
     headers = {
         "Content-Type": "application/json",
-        "Authorization": f"Bearer {GMS_API_KEY}"
+        "Authorization": f"Bearer {GMS_API_KEY}",
     }
-    data = {
-        "model": EMBEDDING_MODEL,
-        "input": text
-    }
+    
+    data = {"model": EMBEDDING_MODEL, "input": text}
 
     try:
         response = requests.post(EMBEDDING_URL, headers=headers, json=data)
