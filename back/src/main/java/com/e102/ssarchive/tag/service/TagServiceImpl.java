@@ -30,6 +30,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataAccessException;
@@ -259,11 +260,15 @@ public class TagServiceImpl implements TagService {
         List<Tag> savedTags = saveTagsWithTransaction(projectId, allTagNamesWithType, existingTags,
             newTagDescriptions);
 
+        List<Tag> toUpsert = Stream.concat(existingTags.stream(), savedTags.stream())
+            .distinct()
+            .toList();
+
         // 트랜잭션 밖에서 Redis 업데이트
-        tagCacheRepository.incrementTagCounts(savedTags);
+        tagCacheRepository.incrementTagCounts(toUpsert);
 
         // ES에 태그들 upsert
-        upsertTagsToEs(existingTags);
+        upsertTagsToEs(toUpsert);
 
         log.info("[Tag Processing] 프로젝트 태그 처리 완료: projectId={}", projectId);
     }
