@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
-from app.db.qdrant_client import get_qdrant_client
+from app.db.vector_client import get_qdrant_client
 from app.routers import (
     tag_description_router,
     similar_projects_router,

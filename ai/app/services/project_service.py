@@ -5,6 +5,9 @@ SPRING_PROJECT_API_URL = f"{SPRING_BASE_URL}/projects"
 
 
 def save_to_spring(project: dict) -> str:
+    """
+    Spring 서버에 프로젝트 데이터를 넘기고 projectId를 반환
+    """
     try:
         response = requests.post(SPRING_PROJECT_API_URL, json=project)
         response.raise_for_status()
@@ -20,4 +23,17 @@ def save_to_spring(project: dict) -> str:
         raise
     except Exception as e:
         print(f"Spring 저장 실패: {project.get('title')} - {e}")
+        raise
+
+
+def get_project(project_uuid: str) -> dict:
+    """
+    특정 UUID의 프로젝트 상세 정보를 조회
+    """
+    try:
+        response = requests.get(f"{SPRING_PROJECT_API_URL}/{project_uuid}")
+        response.raise_for_status()
+        return response.json()
+    except requests.exceptions.RequestException as e:
+        print(f"Spring 통신 오류: {e}")
         raise

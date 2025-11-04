@@ -14,8 +14,8 @@ def get_similar_projects(request: Request, project_uuid: str):
     """
     주어진 프로젝트 UUID를 기준으로 유사한 프로젝트를 조회
     """
+    
     qdrant_client = request.app.state.qdrant_client
-
     if qdrant_client is None:
         raise HTTPException(status_code=500, detail="Qdrant 연결 실패")
 

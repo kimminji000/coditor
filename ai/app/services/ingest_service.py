@@ -1,8 +1,8 @@
 import os
 import json
-from app.services.spring_service import save_to_spring
+from app.services.project_service import save_to_spring
 from app.services.embedding_service import create_embedding
-from app.services.qdrant_service import ensure_collection_exists, save_to_qdrant
+from app.services.vector_service import ensure_collection_exists, save_to_qdrant
 from app.utils.text_converter import project_to_text
 
 
