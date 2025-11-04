@@ -3,12 +3,22 @@ package com.e102.ssarchive.project.repository;
 import static com.e102.ssarchive.project.entity.QProject.project;
 import static com.e102.ssarchive.project.entity.QProjectBookmark.projectBookmark;
 import static com.e102.ssarchive.project.entity.QProjectTag.projectTag;
-import com.e102.ssarchive.project.dto.response.ProjectForTagResponse;
-import com.e102.ssarchive.project.dto.response.QProjectForTagResponse;
+import static com.querydsl.core.group.GroupBy.groupBy;
+import static com.querydsl.core.group.GroupBy.list;
+
+import com.e102.ssarchive.common.exception.BusinessException;
+import com.e102.ssarchive.common.exception.ErrorCode;
+import com.e102.ssarchive.project.dto.common.FeatureTagFlatDto;
+import com.e102.ssarchive.project.dto.response.*;
+import com.e102.ssarchive.project.entity.*;
+import com.e102.ssarchive.tag.entity.QTag;
+import com.querydsl.core.types.Projections;
 import com.querydsl.jpa.impl.JPAQuery;
 import com.querydsl.jpa.impl.JPAQueryFactory;
-import java.util.List;
-import java.util.UUID;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -20,6 +30,13 @@ import org.springframework.stereotype.Repository;
 public class ProjectRepositoryCustomImpl implements ProjectRepositoryCustom {
 
     private final JPAQueryFactory queryFactory;
+
+    QProject project = QProject.project;
+    QProjectCharacteristic characteristic = QProjectCharacteristic.projectCharacteristic;
+    QProjectFeature feature = QProjectFeature.projectFeature;
+    QProjectFeatureTags featureTag = QProjectFeatureTags.projectFeatureTags;
+    QProjectTag projectTag = QProjectTag.projectTag;
+    QTag tag = QTag.tag;
 
     @Override
     public Page<ProjectForTagResponse> findProjectsByTag(UUID tagUuid, Pageable pageable) {
@@ -52,5 +69,115 @@ public class ProjectRepositoryCustomImpl implements ProjectRepositoryCustom {
         Long total = countQuery.fetchOne();
 
         return new PageImpl<>(content, pageable, total != null ? total : 0);
+    }
+
+    @Override
+    public Optional<ProjectDetailResponse> findProjectDetailByUuid(UUID projectUuid) {
+        // Project의 기본 정보 조회
+        ProjectDetailResponse responseDto = queryFactory
+                .select(Projections.bean(ProjectDetailResponse.class,
+                        project.uuid.as("projectUuid"),
+                        project.track,
+                        project.title,
+                        project.ordinalNum,
+                        project.description,
+                        project.planningBackground,
+                        project.award,
+                        project.link,
+                        project.presentationLink,
+                        project.uccLink,
+                        project.viewCount,
+                        project.serviceTarget
+                ))
+                .from(project)
+                .where(project.uuid.eq(projectUuid))
+                .fetchOne();
+
+        if (responseDto == null) {
+            return Optional.empty();
+        }
+
+        // 프로젝트 특징(Characteristics) 조회
+        List<String> characteristics = queryFactory
+                .select(characteristic.characteristic)
+                .from(characteristic)
+                .where(characteristic.project.uuid.eq(projectUuid))
+                .fetch();
+        responseDto.setProjectCharacteristics(characteristics);
+
+        // 프로젝트 태그 조회
+        responseDto.setProjectTags(fetchProjectTags(projectUuid));
+
+        // 주요 기능(Features) 목록 조회 (태그 제외)
+        // ProjectFeatureResponse DTO로 바로 받음
+        List<ProjectFeatureResponse> features = queryFactory
+                .select(Projections.bean(ProjectFeatureResponse.class,
+                        feature.uuid.as("featureId"),
+                        feature.name,
+                        feature.description,
+                        feature.techDescription
+                ))
+                .from(feature)
+                .where(feature.project.uuid.eq(projectUuid))
+                .fetch();
+
+        //  찾은 모든 기능의 기술 태그(techTags) 일괄 조회
+        if (!features.isEmpty()) {
+
+            // 조회한 기능들의 UUID 리스트 추출
+            List<UUID> featureUuids = features.stream()
+                    .map(ProjectFeatureResponse::getFeatureId)
+                    .collect(Collectors.toList());
+
+            // Map<FeatureUUID, List<ProjectTagSummaryResponse>>를 생성
+             List<FeatureTagFlatDto> featureTechTagFlatList = queryFactory
+                     .select(Projections.constructor(FeatureTagFlatDto.class,
+                             featureTag.feature.uuid, // featureId
+                             tag.uuid,                // tagUuid
+                             tag.name,                // tagName
+                             tag.tagType.stringValue()  // tagType
+                     ))
+                     .from(featureTag)
+                     .join(featureTag.tag, tag)
+                     .where(featureTag.feature.uuid.in(featureUuids))
+                     .fetch();
+
+            Map<UUID, List<ProjectTagSummaryResponse>> featureTechTagMap = featureTechTagFlatList.stream()
+                    .collect(
+                            Collectors.groupingBy(
+                                    FeatureTagFlatDto::featureId, // Map의 Key (featureId)
+                                    Collectors.mapping( // Map의 Value (List<ProjectTagSummaryResponse>)
+                                            // FeatureTagFlatDto -> ProjectTagSummaryResponse 변환
+                                            flatDto -> new ProjectTagSummaryResponse(
+                                                    flatDto.tagUuid(),
+                                                    flatDto.tagName(),
+                                                    flatDto.tagType()
+                                            ),
+                                            Collectors.toList() // List로 수집
+                                    )
+                            )
+                    );
+            // features 리스트를 순회하며 tagMap에서 태그를 주입
+            features.forEach(f ->
+                    f.setTechTags(featureTechTagMap.getOrDefault(f.getFeatureId(), Collections.emptyList()))
+            );
+        }
+        // 조회된 기능 목록을 메인 DTO에 설정
+        responseDto.setProjectFeatures(features);
+
+        return Optional.of(responseDto);
+    }
+
+    private List<ProjectTagSummaryResponse> fetchProjectTags(UUID projectUuid) {
+        return queryFactory
+                .select(Projections.constructor(ProjectTagSummaryResponse.class,
+                        tag.uuid,
+                        tag.name,
+                        tag.tagType.stringValue()
+                ))
+                .from(projectTag) // ⭐️ QProjectTag 사용
+                .join(projectTag.tag, tag) // ⭐️ ProjectTag -> Tag 조인
+                .where(projectTag.project.uuid.eq(projectUuid)) // ⭐️ projectUuid로 필터링
+                .fetch();
     }
 }
