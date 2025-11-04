@@ -19,9 +19,19 @@ export interface Tag {
   category: TagCategory
 }
 
+export type TrackFilter = 'all' | '공통' | '특화' | '자율'
+
+export interface CohortRange {
+  start: number
+  end: number
+  mode: 'start' | 'end'
+}
+
 export interface ExploreFilterState {
   query: string
   selectedTags: Tag[]
+  trackFilter: TrackFilter
+  cohortRange: CohortRange
 }
 
 // 프로젝트 상세 정보 관련 타입
