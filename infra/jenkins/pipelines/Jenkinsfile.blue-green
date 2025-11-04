@@ -188,14 +188,14 @@ pipeline {
 
                                 # 헬스체크 대기
                                 echo "Waiting for Spring Boot to be healthy..."
-                                for i in {1..20}; do
+                                for i in {1..30}; do
                                     if docker exec spring-boot-${params.TARGET_COLOR}\${CONTAINER_SUFFIX} \\
                                         wget --quiet --tries=1 --spider http://localhost:8080/api/actuator/health; then
                                         echo "✓ Spring Boot is healthy"
                                         break
                                     fi
-                                    echo "Waiting... (\$i/20)"
-                                    sleep 3
+                                    echo "Waiting... (\$i/30)"
+                                    sleep 5
                                 done
                             """
                         }
@@ -232,14 +232,14 @@ pipeline {
 
                                 # 헬스체크 대기
                                 echo "Waiting for FastAPI to be healthy..."
-                                for i in {1..20}; do
+                                for i in {1..30}; do
                                     if docker exec fastapi-${params.TARGET_COLOR}\${CONTAINER_SUFFIX} \\
                                         curl -f http://localhost:8000/health 2>/dev/null; then
                                         echo "✓ FastAPI is healthy"
                                         break
                                     fi
-                                    echo "Waiting... (\$i/20)"
-                                    sleep 3
+                                    echo "Waiting... (\$i/30)"
+                                    sleep 5
                                 done
                             """
                         }
@@ -278,14 +278,14 @@ pipeline {
 
                                 # 헬스체크 대기
                                 echo "Waiting for React to be healthy..."
-                                for i in {1..20}; do
+                                for i in {1..30}; do
                                     if docker exec react-${params.TARGET_COLOR}\${CONTAINER_SUFFIX} \\
                                         wget --quiet --tries=1 --spider http://localhost:\${HEALTH_PORT}; then
                                         echo "✓ React is healthy"
                                         break
                                     fi
-                                    echo "Waiting... (\$i/20)"
-                                    sleep 3
+                                    echo "Waiting... (\$i/30)"
+                                    sleep 5
                                 done
                             """
                         }

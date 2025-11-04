@@ -152,7 +152,6 @@ services:
       dockerfile: Dockerfile.prod
     container_name: spring-boot-blue
     restart: always
-    stop_grace_period: 60s
     environment:
       SERVER_PORT: 8080
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILE}
@@ -190,7 +189,6 @@ services:
       dockerfile: Dockerfile.prod
     container_name: spring-boot-green
     restart: always
-    stop_grace_period: 60s
     environment:
       SERVER_PORT: 8080
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILE}
@@ -228,7 +226,6 @@ services:
       dockerfile: Dockerfile.prod
     container_name: fastapi-blue
     restart: always
-    stop_grace_period: 30s
     environment:
       FASTAPI_ENV: ${FASTAPI_ENV}
       DATABASE_URL: ${FASTAPI_DB_URL}
@@ -264,7 +261,6 @@ services:
       dockerfile: Dockerfile.prod
     container_name: fastapi-green
     restart: always
-    stop_grace_period: 30s
     environment:
       FASTAPI_ENV: ${FASTAPI_ENV}
       DATABASE_URL: ${FASTAPI_DB_URL}
@@ -300,7 +296,6 @@ services:
       dockerfile: Dockerfile.prod
     container_name: react-blue
     restart: always
-    stop_grace_period: 20s
     networks:
       - devops-network
     healthcheck:
@@ -323,7 +318,6 @@ services:
       dockerfile: Dockerfile.prod
     container_name: react-green
     restart: always
-    stop_grace_period: 20s
     networks:
       - devops-network
     healthcheck:
