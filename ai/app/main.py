@@ -1,7 +1,11 @@
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
 from app.db.qdrant_client import get_qdrant_client
-from app.routers import tag_description, similar_projects
+from app.routers import (
+    tag_description_router,
+    similar_projects_router,
+    idea_feedback_router,
+)
 
 
 @asynccontextmanager
@@ -21,12 +25,13 @@ app = FastAPI(
     description="싸카이브 AI API 서버",
     version="1.0.0",
     lifespan=lifespan,
-    root_path="/api/ai"
+    root_path="/api/ai",
 )
 
 
-app.include_router(tag_description.router)
-app.include_router(similar_projects.router)
+app.include_router(tag_description_router.router)
+app.include_router(similar_projects_router.router)
+app.include_router(idea_feedback_router.router)
 
 
 @app.get("/")

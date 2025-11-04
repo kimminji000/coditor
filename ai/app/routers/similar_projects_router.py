@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, Request
 from qdrant_client.models import Filter, FieldCondition, MatchValue
-from app.schemas.similar_project import SimilarItem, SimilarProjectsResponse
+from app.schemas.similar_project_schema import SimilarItem, SimilarProjectsResponse
 
 router = APIRouter(prefix="/projects", tags=["Project Similarity"])
 

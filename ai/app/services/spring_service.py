@@ -10,7 +10,7 @@ def save_to_spring(project: dict) -> str:
         response.raise_for_status()
 
         data = response.json()
-        project_uuid = data["projectUuid"]
+        project_uuid = data["projectId"]
 
         print(f"Spring 저장 완료: {project.get('title')} → {project_uuid}")
         return project_uuid
