@@ -2,6 +2,7 @@ package com.e102.ssarchive.project.service;
 
 import com.e102.ssarchive.common.exception.BusinessException;
 import com.e102.ssarchive.common.exception.ErrorCode;
+import com.e102.ssarchive.common.util.UUIDUtil;
 import com.e102.ssarchive.project.dto.request.ProjectCreateRequest;
 import com.e102.ssarchive.project.dto.request.ProjectFeatureTagsRequest;
 import com.e102.ssarchive.project.dto.response.ProjectBookmarkResponse;
@@ -73,7 +74,7 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Override
     public ProjectDetailResponse findProjectById(String projectId) {
-        UUID projectUuid = UUID.fromString(projectId);
+        UUID projectUuid = UUIDUtil.stringToUuid(projectId);
 
         return projectRepository.findProjectDetailByUuid(projectUuid)
                 .orElseThrow(() -> {
@@ -83,7 +84,7 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Transactional
     public ProjectBookmarkResponse insertProjectBookmark(String projectId, String userId) {
-        UUID projectUuid = UUID.fromString(projectId);
+        UUID projectUuid = UUIDUtil.stringToUuid(projectId);
         UUID userUuid = UUID.fromString(userId);
 
         User user = userRepository.findById(userUuid)
@@ -116,7 +117,7 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     @Transactional
     public ProjectBookmarkResponse deleteProjectBookmark(String projectId, String userId) {
-        UUID projectUuid = UUID.fromString(projectId);
+        UUID projectUuid = UUIDUtil.stringToUuid(projectId);
         UUID userUuid = UUID.fromString(userId);
 
         User user = userRepository.findById(userUuid)
