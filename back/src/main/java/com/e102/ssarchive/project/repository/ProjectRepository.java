@@ -1,6 +1,7 @@
 package com.e102.ssarchive.project.repository;
 
 import com.e102.ssarchive.project.entity.Project;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -19,5 +20,14 @@ public interface ProjectRepository extends JpaRepository<Project, UUID>, Project
             where p.uuid = :id
         """)
     Optional<Project> findByUuidWithTags(@Param("id") UUID id);
+
+    @Query("""
+            select distinct p
+            from Project p
+            left join fetch p.projectTags pt
+            left join fetch pt.tag t
+        """)
+    List<Project> findAllWithTags();
 }
+
 
