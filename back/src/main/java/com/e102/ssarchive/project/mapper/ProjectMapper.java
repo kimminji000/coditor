@@ -28,7 +28,7 @@ public class ProjectMapper {
                 .serviceTarget(dto.getTarget())
                 .limitation(dto.getLimitation())
                 .extensibility(dto.getExtensibility())
-                .isSsafy(dto.getIsSsafy())
+                .isSsafy(dto.getIsSsafy() != null && dto.getIsSsafy())
                 .build();
     }
 
