@@ -22,7 +22,7 @@ public class IdeaController {
 
     private final IdeaService ideaService;
 
-    @Operation(summary = "아이디어 생성 (AI 분석)", description = "아이디어 설명(필수)과 제목(선택)을 받아 AI 서버로 분석을 요청하고, 결과를 DB와 캐시에 저장합니다. 201 Created와 Location 헤더를 반환합니다.")
+    @Operation(summary = "아이디어 생성 (AI 분석)", description = "아이디어 설명(필수)과 제목(선택)을 받아 AI 서버로 분석을 요청하고, 결과를 DB에 저장합니다. 201 Created와 Location 헤더를 반환합니다.")
     @PostMapping
     public ResponseEntity<Void> createIdea(
         @Valid @RequestBody IdeaCreateRequest createRequest,
