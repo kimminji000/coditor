@@ -27,7 +27,7 @@ def generate_idea_feedback(request: Request, idea: IdeaRequest):
         raise HTTPException(status_code=500, detail="Qdrant 연결 실패")
 
     # 아이디어 텍스트로 변환
-    idea_text = f"{request.title or ''} {request.description}".strip()
+    idea_text = f"{idea.title or ''} {idea.description}".strip()
 
     # 임베딩 생성
     try:
@@ -58,9 +58,9 @@ def generate_idea_feedback(request: Request, idea: IdeaRequest):
             print(f"{uuid} 조회 실패: {e}")
 
     # LLM 피드백 생성
-    feedback = generate_feedback_with_llm(
+    feedback_json = generate_feedback_with_llm(
         idea={"title": idea.title, "description": idea.description},
         projects=project_infos,
     )
 
-    return IdeaFeedbackResponse()
+    return IdeaFeedbackResponse(**feedback_json)

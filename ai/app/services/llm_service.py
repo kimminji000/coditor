@@ -1,6 +1,6 @@
 from fastapi import HTTPException
 import requests
-from app.config.settings import GMS_API_KEY, CLAUDE_URL, GPT_URL
+from app.config.settings import GMS_API_KEY
 
 
 def call_claude(prompt: str, model: str, url: str, max_tokens: int = 500) -> str:

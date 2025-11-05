@@ -1,40 +1,26 @@
-import requests
-from app.config.settings import CLAUDE_URL, GMS_API_KEY, FEEDBACK_MODEL
+import json
+from fastapi import HTTPException
+from app.config.settings import CLAUDE_URL, FEEDBACK_MODEL
+from app.services.llm_service import call_claude
 
 
-def generate_feedback_with_llm(idea: dict, projects: list[dict]) -> str:
+def generate_feedback_with_llm(idea: dict, projects: list[dict]) -> dict:
     """
     LLM에 아이디어와 유사 프로젝트 정보를 전달해 피드백 생성
     """
     prompt = build_prompt(idea, projects)
 
-    headers = {
-        "Content-Type": "application/json",
-        "x-api-key": GMS_API_KEY,
-        "anthropic-version": "2023-06-01",
-    }
+    raw_response = call_claude(prompt, FEEDBACK_MODEL, f"{CLAUDE_URL}/messages")
 
-    data = {
-        "model": FEEDBACK_MODEL,
-        "max_tokens": 500,
-        "messages": [{"role": "user", "content": prompt}],
-    }
-
+    # JSON 파싱
     try:
-        # GMS 호출
-        response = requests.post(f"{CLAUDE_URL}/messages", headers=headers, json=data)
-        response.raise_for_status()
-        result = response.json()
-
-        # Claude 응답 추출
-        content = result.get("content", [])
-        return (
-            content[0].get("text", "피드백 생성 실패")
-            if content
-            else "피드백 생성 실패"
+        parsed = json.loads(raw_response)
+        return parsed
+    except json.JSONDecodeError as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"[JSON 파싱 실패] 응답이 올바른 JSON 형식이 아닙니다: {e}",
         )
-    except Exception as e:
-        return f"LLM 호출 실패: {e}"
 
 
 def build_prompt(idea: dict, projects: list[dict]) -> str:
