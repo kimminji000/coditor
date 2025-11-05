@@ -35,20 +35,20 @@ public class ProjectDetailResponse {
     private List<String> projectCharacteristics;
     private List<ProjectFeatureResponse> projectFeatures;
 
-    public static ProjectDetailResponse fromEntity(Project project) {
-        return ProjectDetailResponse.builder()
-                .projectUuid(project.getUuid())
-                .track(project.getTrack())
-                .ordinalNum(project.getOrdinalNum())
-                .description(project.getDescription())
-                .planningBackground(project.getPlanningBackground())
-                .award(project.getAward())
-                .link(project.getLink())
-                .presentationLink(project.getPresentationLink())
-                .uccLink(project.getUccLink())
-                .viewCount(project.getViewCount())
-                .serviceTarget(project.getServiceTarget())
-                .build();
-    }
+//    public static ProjectDetailResponse fromEntity(Project project) {
+//        return ProjectDetailResponse.builder()
+//                .projectUuid(project.getUuid())
+//                .track(project.getTrack())
+//                .ordinalNum(project.getOrdinalNum())
+//                .description(project.getDescription())
+//                .planningBackground(project.getPlanningBackground())
+//                .award(project.getAward())
+//                .link(project.getLink())
+//                .presentationLink(project.getPresentationLink())
+//                .uccLink(project.getUccLink())
+//                .viewCount(project.getViewCount())
+//                .serviceTarget(project.getServiceTarget())
+//                .build();
+//    }
 
 }
