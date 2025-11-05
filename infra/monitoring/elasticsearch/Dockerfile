@@ -1,9 +1,11 @@
-# Elasticsearch 8.6.2 with Korean Jaso Analyzer Plugin
-FROM docker.elastic.co/elasticsearch/elasticsearch:8.6.2
+# Elasticsearch 9.2.0 with Nori Korean Analyzer
+FROM docker.elastic.co/elasticsearch/elasticsearch:9.2.0
 
-# Korean Jaso Analyzer Plugin 설치
-# https://github.com/netcrazy/elasticsearch-jaso-analyzer
-RUN elasticsearch-plugin install --batch https://github.com/netcrazy/elasticsearch-jaso-analyzer/releases/download/v8.6.2/jaso-analyzer-plugin-8.6.2-plugin.zip
+# 관리자로 전환하여 플러그인 설치
+USER root
+
+# Nori 한국어 분석기 플러그인 설치
+RUN elasticsearch-plugin install --batch analysis-nori
 
 # 사용자 권한 설정
 USER elasticsearch
