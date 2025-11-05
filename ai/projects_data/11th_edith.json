@@ -53,7 +53,7 @@
   "extensibility": "다양한 버전 관리 시스템(GitHub, Bitbucket)을 지원하도록 어댑터 패턴을 적용하여 플랫폼 독립적인 서비스로 확장할 수 있으며, 오픈소스 LLM 모델을 fine-tuning하여 자체 모델을 구축하면 API 비용을 절감하고 도메인 특화 리뷰 품질을 향상시킬 수 있습니다. 코드 리뷰 데이터를 축적하여 팀별 코딩 컨벤션을 학습하고 맞춤형 리뷰를 제공하는 기능을 추가할 수 있으며, IDE 플러그인(VSCode, IntelliJ)을 개발하여 개발 환경에서 직접 서비스를 이용할 수 있도록 확장 가능합니다. 또한 코드 품질 메트릭 분석, 보안 취약점 검사, 테스트 커버리지 분석 등의 기능을 통합하여 종합적인 개발 품질 관리 플랫폼으로 발전시킬 수 있습니다.",
   "tags": {
     "domain": ["개발도구", "AI", "협업"],
-    "feature": ["코드리뷰", "포트폴리오생성", "얼굴인식", "대시보드", "프로젝트분석", "기여도분석", "자동화", "인증", "시각화", "웹훅연동"],
+    "feature": ["코드리뷰", "포트폴리오생성", "얼굴인식", "대시보드", "프로젝트분석", "기여도분석", "자동화", "본인인증", "시각화", "웹훅연동"],
     "tech": {
       "FE": ["React", "TypeScript", "Vite", "Zustand", "Tailwind", "Axios", "face-api.js", "GitGraph React", "React Router", "React Markdown", "Framer Motion", "html2canvas"],
       "BE": ["Spring Boot", "Spring Cloud Gateway", "JPA", "WebFlux", "FastAPI", "Flask", "Gunicorn", "RestTemplate", "WebClient"],

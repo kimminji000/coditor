@@ -49,7 +49,7 @@
     "domain": ["교육", "협업", "소셜"],
     "feature": ["프로필관리", "팀매칭", "검색", "메시지전송", "파일업로드", "신청관리", "해시태그검색", "자기소개"],
     "tech": {
-      "FE": ["React", "Next.js", "TypeScript", "Tailwind CSS", "Axios", "Material-UI", "Headless UI", "React DnD", "AOS"],
+      "FE": ["React", "Next.js", "TypeScript", "Tailwind", "Axios", "Material-UI", "Headless UI", "React DnD", "AOS"],
       "BE": ["Spring Boot", "Spring Security", "Spring Data JPA", "QueryDSL", "Maven", "Lombok"],
       "DB": ["MySQL"],
       "AI_ML": [],

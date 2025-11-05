@@ -55,7 +55,7 @@
     "domain": ["농업", "IoT", "AI"],
     "feature": ["객체탐지", "질병진단", "실시간모니터링", "푸시알림", "데이터시각화", "이미지분석", "위치추적", "통계분석", "자동제어"],
     "tech": {
-      "FE": ["TypeScript", "React", "React Router", "Zustand", "React Hook Form", "Tanstack Query", "Tailwind CSS", "Framer Motion", "Recharts", "Axios", "Vite", "PWA", "Capacitor"],
+      "FE": ["TypeScript", "React", "React Router", "Zustand", "React Hook Form", "Tanstack Query", "Tailwind", "Framer Motion", "Recharts", "Axios", "Vite", "PWA", "Capacitor"],
       "BE": ["Spring Boot", "Spring Security", "Spring Data JPA", "WebFlux", "JWT", "Lombok"],
       "DB": ["MySQL", "Redis"],
       "AI_ML": ["YOLOv8", "PyTorch", "ONNX", "OpenCV", "Ultralytics", "Hailo Compiler", "HailoRT", "ByteTrack", "Kalman Filter"],
