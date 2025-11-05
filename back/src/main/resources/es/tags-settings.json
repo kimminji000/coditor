@@ -1,0 +1,44 @@
+{
+  "analysis": {
+    "tokenizer": {
+      "ngram_tokenizer": {
+        "type": "edge_ngram",
+        "min_gram": 2,
+        "max_gram": 25,
+        "token_chars": ["letter", "digit"]
+      }
+    },
+    "analyzer": {
+      "ko_nori": {
+        "type": "custom",
+        "tokenizer": "nori_tokenizer"
+      },
+      "ngram_analyzer": {
+        "type": "custom",
+        "tokenizer": "ngram_tokenizer",
+        "filter": ["lowercase", "asciifolding"]
+      },
+      "nori_lower": {
+        "type": "custom",
+        "tokenizer": "nori_tokenizer",
+        "filter": ["lowercase", "asciifolding"]
+      },
+      "suggest_index": {
+        "type": "custom",
+        "tokenizer": "keyword",
+        "filter": ["lowercase", "asciifolding"]
+      },
+      "suggest_search": {
+        "type": "custom",
+        "tokenizer": "keyword",
+        "filter": ["lowercase", "asciifolding"]
+      }
+    },
+    "normalizer": {
+      "lower_kw": {
+        "type": "custom",
+        "filter": ["lowercase", "asciifolding"]
+      }
+    }
+  }
+}

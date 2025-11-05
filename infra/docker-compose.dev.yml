@@ -351,7 +351,10 @@ services:
   # ========================================
   # Elasticsearch
   elasticsearch-dev:
-    image: docker.elastic.co/elasticsearch/elasticsearch:9.2.0
+    build:
+      context: ./monitoring/elasticsearch
+      dockerfile: Dockerfile
+    image: dev-elasticsearch:8.6.2
     container_name: elasticsearch-dev
     restart: always
     ports:
@@ -373,7 +376,7 @@ services:
 
   # Logstash
   logstash-dev:
-    image: docker.elastic.co/logstash/logstash:9.2.0
+    image: docker.elastic.co/logstash/logstash:8.6.2
     container_name: logstash-dev
     restart: always
     ports:
