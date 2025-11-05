@@ -31,6 +31,7 @@ public class ProjectDetailResponse {
     private String uccLink;
     private Integer viewCount;
     private String serviceTarget;
+    private Boolean isSsafy;
     private List<ProjectTagSummaryResponse> projectTags;
     private List<String> projectCharacteristics;
     private List<ProjectFeatureResponse> projectFeatures;

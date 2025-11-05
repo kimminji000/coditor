@@ -59,4 +59,7 @@ public class ProjectCreateRequest {
     @Valid
     private ProjectTagsRequest tags;
 
+    @JsonProperty("is_ssafy")
+    private Boolean isSsafy;
+
 }
