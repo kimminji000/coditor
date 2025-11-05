@@ -20,4 +20,5 @@ public interface ProjectRepositoryCustom {
     Page<ProjectForTagResponse> findProjectsByTag(UUID tagUuid, Pageable pageable);
 
     Optional<ProjectDetailResponse> findProjectDetailByUuid(UUID projectUuid);
+    void increaseViewCount(UUID projectUuid);
 }

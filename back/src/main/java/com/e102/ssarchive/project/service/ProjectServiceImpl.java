@@ -73,10 +73,11 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-   @Transactional(readOnly = true)
+    @Transactional
     public ProjectDetailResponse findProjectById(String projectId) {
         UUID projectUuid = UUIDUtil.stringToUuid(projectId);
 
+        projectRepository.increaseViewCount(projectUuid);
         return projectRepository.findProjectDetailByUuid(projectUuid)
                 .orElseThrow(() -> {
                     return new BusinessException(ErrorCode.NOT_FOUND_PROJECT);
