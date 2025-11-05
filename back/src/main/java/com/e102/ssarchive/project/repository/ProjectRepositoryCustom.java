@@ -1,6 +1,9 @@
 package com.e102.ssarchive.project.repository;
 
+import com.e102.ssarchive.project.dto.response.ProjectDetailResponse;
 import com.e102.ssarchive.project.dto.response.ProjectForTagResponse;
+
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -15,4 +18,6 @@ public interface ProjectRepositoryCustom {
      * @return 페이지네이션된 프로젝트 정보
      */
     Page<ProjectForTagResponse> findProjectsByTag(UUID tagUuid, Pageable pageable);
+
+    Optional<ProjectDetailResponse> findProjectDetailByUuid(UUID projectUuid);
 }

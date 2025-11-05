@@ -20,6 +20,7 @@ public enum ErrorCode {
     INTERNAL_SERVER_ERROR("COMMON_009", HttpStatus.INTERNAL_SERVER_ERROR, "서버 내부 오류"),
     SERVICE_UNAVAILABLE("COMMON_010", HttpStatus.SERVICE_UNAVAILABLE, "서버가 일시적으로 요청을 처리할 수 없음"),
     VALIDATION_FAILED("COMMON_011", HttpStatus.BAD_REQUEST, "유효성 검증에 실패했습니다."),
+    INVALID_INPUT_UUID("COMMON_012", HttpStatus.BAD_REQUEST, "유효하지 않는 UUID 문자열"),
 
     // AUTH
     INVALID_SIGNIN("AUTH_001",HttpStatus.UNAUTHORIZED, "이메일 또는 비밀번호가 일치하지 않습니다."),
