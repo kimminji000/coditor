@@ -1,0 +1,65 @@
+{
+  "properties": {
+    "id": {
+      "type": "keyword",
+      "index": false
+    },
+    "title": {
+      "type": "text",
+      "analyzer": "ngram_analyzer",
+      "search_analyzer": "ko_nori",
+      "fields": {
+        "keyword": {
+          "type": "keyword"
+        }
+      }
+    },
+    "summary": {
+      "type": "text",
+      "analyzer": "ngram_analyzer",
+      "search_analyzer": "ko_nori",
+      "fields": {
+        "keyword": {
+          "type": "keyword"
+        }
+      }
+    },
+    "detail": {
+      "type": "text",
+      "analyzer": "ngram_analyzer",
+      "search_analyzer": "ko_nori"
+    },
+    "ordinalNum": {
+      "type": "integer"
+    },
+    "track": {
+      "type": "keyword",
+      "normalizer": "lower_kw"
+    },
+    "tags": {
+      "type": "nested",
+      "properties": {
+        "type": {
+          "type": "keyword",
+          "normalizer": "lower_kw"
+        },
+        "name": {
+          "type": "keyword",
+          "normalizer": "lower_kw"
+        }
+      }
+    },
+    "links": {
+      "type": "keyword"
+    },
+    "bookmarks": {
+      "type": "integer"
+    },
+    "embedding": {
+      "type": "dense_vector",
+      "dims": 768,
+      "index": true,
+      "similarity": "cosine"
+    }
+  }
+}
