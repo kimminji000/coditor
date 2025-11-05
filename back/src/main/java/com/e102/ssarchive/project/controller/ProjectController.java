@@ -3,6 +3,7 @@ package com.e102.ssarchive.project.controller;
 import com.e102.ssarchive.project.dto.request.ProjectCreateRequest;
 import com.e102.ssarchive.project.dto.response.ProjectBookmarkResponse;
 import com.e102.ssarchive.project.dto.response.ProjectCreateResponse;
+import com.e102.ssarchive.project.dto.response.ProjectListResponse;
 import com.e102.ssarchive.project.service.ProjectService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -11,7 +12,14 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 @Tag(name = "Project", description = "프로젝트 관련 API")
 @RestController
@@ -20,11 +28,18 @@ import org.springframework.web.bind.annotation.*;
 public class ProjectController {
     private final ProjectService projectService;
 
-
     @Operation(summary = "프로젝트 등록 API", description = "프로젝트 정보를 받아 db에 저장한 뒤 프로젝트 id를 리턴합니다 ")
     @PostMapping()
     public ResponseEntity<ProjectCreateResponse> createProject(@Valid @RequestBody ProjectCreateRequest projectInfo) {
         ProjectCreateResponse response = projectService.insertProject(projectInfo);
+        return ResponseEntity.ok(response);
+    }
+
+    @Operation(summary = "프로젝트 목록 조회 API", description = "프로젝트 목록을 ES로부터 받아 조회합니다.")
+    @GetMapping
+    public ResponseEntity<ProjectListResponse> getProjects(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "30") int size,
+                                                           @RequestParam(defaultValue = "ordinalDesc") String sort) {
+        ProjectListResponse response = projectService.getProjects(page, size, sort);
         return ResponseEntity.ok(response);
     }
 
