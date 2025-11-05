@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException
 import requests
 from app.config.settings import CLAUDE_URL, GMS_API_KEY, TAG_MODEL
-from app.schemas.tag_description import TagRequest
+from app.schemas.tag_description_schema import TagRequest
 
 
 router = APIRouter(prefix="/tags", tags=["Tag Description"])
