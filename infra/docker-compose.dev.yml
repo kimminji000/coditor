@@ -407,15 +407,15 @@ services:
     ports:
       - "${KIBANA_PORT}:5601"
     environment:
+      - SERVER_NAME=kibana-dev
       - ELASTICSEARCH_HOSTS=${KIBANA_ELASTICSEARCH_HOSTS}
-      - monitoring.enabled=${KIBANA_MONITORING_ENABLED}
-      - monitoring.ui.enabled=${KIBANA_MONITORING_ENABLED}
-      - monitoring.kibana.collection.enabled=${KIBANA_MONITORING_ENABLED}
-      - monitoring.ui.container.elasticsearch.enabled=${KIBANA_MONITORING_ENABLED}
-      - i18n.locale=${KIBANA_LOCALE}
+      - I18N_LOCALE=${KIBANA_LOCALE}
+      - TELEMETRY_ENABLED=false
+      - TELEMETRY_OPTIN=false
+      - XPACK_SECURITY_ENABLED=false
+      - XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY=dev-encryption-key-min-32-chars-long
     volumes:
       - kibana_data_dev:/usr/share/kibana/data
-      - ./monitoring/kibana/config/kibana.yml:/usr/share/kibana/config/kibana.yml:ro
     networks:
       - unified-dev-network
     depends_on:

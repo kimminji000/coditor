@@ -1,30 +1,12 @@
-# Kibana 설정 파일
+# Kibana 설정 파일 - 개발 환경
 
 # 서버 설정
 server.host: "0.0.0.0"
 server.port: 5601
-server.name: "${KIBANA_SERVER_NAME}"
-
-# SSL/TLS 설정 (선택사항 - HTTPS로 Kibana 제공)
-# server.ssl.enabled: true
-# server.ssl.certificate: /usr/share/kibana/config/certificates/kibana/kibana.crt
-# server.ssl.key: /usr/share/kibana/config/certificates/kibana/kibana.key
+server.name: "kibana-dev"
 
 # Elasticsearch 연결 설정
-elasticsearch.hosts: ["${ELASTICSEARCH_HOSTS}"]
-
-# Elasticsearch 인증 설정
-elasticsearch.username: "${ELASTICSEARCH_USERNAME}"
-elasticsearch.password: "${ELASTICSEARCH_PASSWORD}"
-
-# Elasticsearch SSL 설정
-elasticsearch.ssl.certificateAuthorities: [ "/usr/share/kibana/config/certificates/ca/ca.crt" ]
-elasticsearch.ssl.verificationMode: certificate
-
-# 보안 설정
-xpack.encryptedSavedObjects.encryptionKey: "${KIBANA_ENCRYPTION_KEY}"
-xpack.security.encryptionKey: "${KIBANA_SECURITY_ENCRYPTION_KEY}"
-xpack.reporting.encryptionKey: "${KIBANA_REPORTING_ENCRYPTION_KEY}"
+elasticsearch.hosts: ["http://elasticsearch-dev:9200"]
 
 # 로케일 설정
 i18n.locale: "ko-KR"
@@ -36,24 +18,10 @@ logging:
       type: console
       layout:
         type: pattern
-    file:
-      type: file
-      fileName: /usr/share/kibana/logs/kibana.log
-      layout:
-        type: pattern
   root:
     level: info
-    appenders: [default, file]
+    appenders: [default]
 
 # 텔레메트리 비활성화
 telemetry.enabled: false
 telemetry.optIn: false
-
-# 모니터링 설정
-monitoring.enabled: true
-monitoring.kibana.collection.enabled: true
-monitoring.ui.enabled: true
-monitoring.ui.container.elasticsearch.enabled: true
-
-# 보안 감사 로깅
-xpack.security.audit.enabled: true
