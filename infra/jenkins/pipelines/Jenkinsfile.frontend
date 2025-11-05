@@ -357,6 +357,16 @@ pipeline {
                                 docker-compose --env-file .env.${DEPLOY_ENV} -f ${composeFile} up -d --no-build react-${TARGET_ENVIRONMENT}
 
                                 echo 'Frontend deployed to ${TARGET_ENVIRONMENT} environment'
+
+                                # nginx DNS 캐시 갱신 (컨테이너 재시작 시 IP 변경 대응)
+                                echo 'Reloading nginx to refresh DNS cache...'
+                                NGINX_CONTAINER=\$(docker ps --format '{{.Names}}' | grep -E '^nginx' | head -1)
+                                if [ -n \"\${NGINX_CONTAINER}\" ]; then
+                                    docker exec \${NGINX_CONTAINER} nginx -s reload
+                                    echo '✓ Nginx reloaded successfully - DNS cache refreshed'
+                                else
+                                    echo '⚠ Warning: Nginx container not found, skipping reload'
+                                fi
                             "
                         """
                     }

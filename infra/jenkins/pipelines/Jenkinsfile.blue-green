@@ -197,6 +197,14 @@ pipeline {
                                     echo "Waiting... (\$i/30)"
                                     sleep 5
                                 done
+
+                                # nginx DNS 캐시 갱신
+                                echo "Reloading nginx to refresh DNS cache..."
+                                NGINX_CONTAINER=\$(docker ps --format '{{.Names}}' | grep -E '^nginx' | head -1)
+                                if [ -n \"\${NGINX_CONTAINER}\" ]; then
+                                    docker exec \${NGINX_CONTAINER} nginx -s reload
+                                    echo "✓ Nginx reloaded"
+                                fi
                             """
                         }
                     }
@@ -241,6 +249,14 @@ pipeline {
                                     echo "Waiting... (\$i/30)"
                                     sleep 5
                                 done
+
+                                # nginx DNS 캐시 갱신
+                                echo "Reloading nginx to refresh DNS cache..."
+                                NGINX_CONTAINER=\$(docker ps --format '{{.Names}}' | grep -E '^nginx' | head -1)
+                                if [ -n \"\${NGINX_CONTAINER}\" ]; then
+                                    docker exec \${NGINX_CONTAINER} nginx -s reload
+                                    echo "✓ Nginx reloaded"
+                                fi
                             """
                         }
                     }
@@ -287,6 +303,14 @@ pipeline {
                                     echo "Waiting... (\$i/30)"
                                     sleep 5
                                 done
+
+                                # nginx DNS 캐시 갱신
+                                echo "Reloading nginx to refresh DNS cache..."
+                                NGINX_CONTAINER=\$(docker ps --format '{{.Names}}' | grep -E '^nginx' | head -1)
+                                if [ -n \"\${NGINX_CONTAINER}\" ]; then
+                                    docker exec \${NGINX_CONTAINER} nginx -s reload
+                                    echo "✓ Nginx reloaded"
+                                fi
                             """
                         }
                     }
