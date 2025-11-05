@@ -20,14 +20,17 @@ RUN --mount=type=cache,target=/root/.gradle \
 
 FROM eclipse-temurin:17-jre-alpine
 
+# Install wget for health checks
+RUN apk add --no-cache wget
+
 WORKDIR /app
 
 # 빌드된 JAR 파일 복사
 COPY --from=build /app/app.jar app.jar
 
 # 헬스체크
-HEALTHCHECK --interval=30s --timeout=3s \
-    CMD wget --quiet --tries=1 --spider http://localhost:8080/actuator/health || exit 1
+HEALTHCHECK --interval=30s --timeout=3s --start-period=60s --retries=5 \
+    CMD wget --quiet --tries=1 --spider http://localhost:8080/api/actuator/health || exit 1
 
 EXPOSE 8080
 

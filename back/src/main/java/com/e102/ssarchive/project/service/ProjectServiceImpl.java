@@ -2,11 +2,13 @@ package com.e102.ssarchive.project.service;
 
 import com.e102.ssarchive.common.exception.BusinessException;
 import com.e102.ssarchive.common.exception.ErrorCode;
+import com.e102.ssarchive.common.util.UUIDUtil;
 import com.e102.ssarchive.project.dto.request.ProjectCreateRequest;
 import com.e102.ssarchive.project.dto.request.ProjectFeatureTagsRequest;
 import com.e102.ssarchive.project.dto.response.ProjectBookmarkResponse;
 import com.e102.ssarchive.project.dto.response.ProjectCreateResponse;
 import com.e102.ssarchive.project.dto.response.ProjectListResponse;
+import com.e102.ssarchive.project.dto.response.ProjectDetailResponse;
 import com.e102.ssarchive.project.entity.Project;
 import com.e102.ssarchive.project.entity.ProjectBookmark;
 import com.e102.ssarchive.project.entity.ProjectCharacteristic;
@@ -19,9 +21,9 @@ import com.e102.ssarchive.project.repository.ProjectCharacteristicRepository;
 import com.e102.ssarchive.project.repository.ProjectFeatureRepository;
 import com.e102.ssarchive.project.repository.ProjectRepository;
 import com.e102.ssarchive.search.entity.ProjectDocument;
+import com.e102.ssarchive.project.repository.*;
 import com.e102.ssarchive.user.entity.User;
 import com.e102.ssarchive.user.repository.UserRepository;
-import jakarta.transaction.Transactional;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -37,8 +39,11 @@ import org.springframework.data.elasticsearch.core.SearchHit;
 import org.springframework.data.elasticsearch.core.SearchHits;
 import org.springframework.data.elasticsearch.core.query.FetchSourceFilterBuilder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
+
+import java.util.UUID;
 
 @Slf4j
 @Service
@@ -84,8 +89,19 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Override
     @Transactional
+    public ProjectDetailResponse findProjectById(String projectId) {
+        UUID projectUuid = UUIDUtil.stringToUuid(projectId);
+
+        projectRepository.increaseViewCount(projectUuid);
+        return projectRepository.findProjectDetailByUuid(projectUuid)
+                .orElseThrow(() -> {
+                    return new BusinessException(ErrorCode.NOT_FOUND_PROJECT);
+                });
+    }
+
+    @Transactional
     public ProjectBookmarkResponse insertProjectBookmark(String projectId, String userId) {
-        UUID projectUuid = UUID.fromString(projectId);
+        UUID projectUuid = UUIDUtil.stringToUuid(projectId);
         UUID userUuid = UUID.fromString(userId);
 
         User user = userRepository.findById(userUuid)
@@ -118,7 +134,7 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     @Transactional
     public ProjectBookmarkResponse deleteProjectBookmark(String projectId, String userId) {
-        UUID projectUuid = UUID.fromString(projectId);
+        UUID projectUuid = UUIDUtil.stringToUuid(projectId);
         UUID userUuid = UUID.fromString(userId);
 
         User user = userRepository.findById(userUuid)

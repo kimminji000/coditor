@@ -112,15 +112,18 @@ services:
     networks:
       - unified-dev-network
     depends_on:
-      - mysql-dev
-      - redis-dev
-      - fastapi-blue
+      mysql-dev:
+        condition: service_healthy
+      redis-dev:
+        condition: service_healthy
+      fastapi-blue:
+        condition: service_started
     healthcheck:
       test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/api/actuator/health"]
       interval: 10s
       timeout: 5s
-      retries: 3
-      start_period: 30s
+      retries: 12
+      start_period: 60s
 
   # ========================================
   # Spring Boot (개발 - Green)
@@ -148,15 +151,18 @@ services:
     networks:
       - unified-dev-network
     depends_on:
-      - mysql-dev
-      - redis-dev
-      - fastapi-green
+      mysql-dev:
+        condition: service_healthy
+      redis-dev:
+        condition: service_healthy
+      fastapi-green:
+        condition: service_started
     healthcheck:
       test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/api/actuator/health"]
       interval: 10s
       timeout: 5s
-      retries: 3
-      start_period: 30s
+      retries: 12
+      start_period: 60s
 
   # ========================================
   # FastAPI (개발 - Blue)
@@ -186,13 +192,14 @@ services:
     networks:
       - unified-dev-network
     depends_on:
-      - mysql-dev
+      mysql-dev:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
-      start_period: 20s
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
 
   # ========================================
   # FastAPI (개발 - Green)
@@ -222,13 +229,14 @@ services:
     networks:
       - unified-dev-network
     depends_on:
-      - mysql-dev
+      mysql-dev:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
-      start_period: 20s
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
 
   # ========================================
   # React (개발 - Blue)
@@ -407,15 +415,15 @@ services:
     ports:
       - "${KIBANA_PORT}:5601"
     environment:
+      - SERVER_NAME=kibana-dev
       - ELASTICSEARCH_HOSTS=${KIBANA_ELASTICSEARCH_HOSTS}
-      - monitoring.enabled=${KIBANA_MONITORING_ENABLED}
-      - monitoring.ui.enabled=${KIBANA_MONITORING_ENABLED}
-      - monitoring.kibana.collection.enabled=${KIBANA_MONITORING_ENABLED}
-      - monitoring.ui.container.elasticsearch.enabled=${KIBANA_MONITORING_ENABLED}
-      - i18n.locale=${KIBANA_LOCALE}
+      - I18N_LOCALE=${KIBANA_LOCALE}
+      - TELEMETRY_ENABLED=false
+      - TELEMETRY_OPTIN=false
+      - XPACK_SECURITY_ENABLED=false
+      - XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY=dev-encryption-key-min-32-chars-long
     volumes:
       - kibana_data_dev:/usr/share/kibana/data
-      - ./monitoring/kibana/config/kibana.yml:/usr/share/kibana/config/kibana.yml:ro
     networks:
       - unified-dev-network
     depends_on:
