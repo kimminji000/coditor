@@ -112,14 +112,17 @@ services:
     networks:
       - unified-dev-network
     depends_on:
-      - mysql-dev
-      - redis-dev
-      - fastapi-blue
+      mysql-dev:
+        condition: service_healthy
+      redis-dev:
+        condition: service_healthy
+      fastapi-blue:
+        condition: service_started
     healthcheck:
       test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/api/actuator/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
+      interval: 5s
+      timeout: 3s
+      retries: 10
       start_period: 30s
 
   # ========================================
@@ -148,14 +151,17 @@ services:
     networks:
       - unified-dev-network
     depends_on:
-      - mysql-dev
-      - redis-dev
-      - fastapi-green
+      mysql-dev:
+        condition: service_healthy
+      redis-dev:
+        condition: service_healthy
+      fastapi-green:
+        condition: service_started
     healthcheck:
       test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/api/actuator/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
+      interval: 5s
+      timeout: 3s
+      retries: 10
       start_period: 30s
 
   # ========================================
@@ -186,13 +192,14 @@ services:
     networks:
       - unified-dev-network
     depends_on:
-      - mysql-dev
+      mysql-dev:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
-      start_period: 20s
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
 
   # ========================================
   # FastAPI (개발 - Green)
@@ -222,13 +229,14 @@ services:
     networks:
       - unified-dev-network
     depends_on:
-      - mysql-dev
+      mysql-dev:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
-      start_period: 20s
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
 
   # ========================================
   # React (개발 - Blue)
