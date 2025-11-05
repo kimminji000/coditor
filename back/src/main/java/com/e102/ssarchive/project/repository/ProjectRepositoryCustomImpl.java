@@ -85,7 +85,8 @@ public class ProjectRepositoryCustomImpl implements ProjectRepositoryCustom {
                         project.presentationLink,
                         project.uccLink,
                         project.viewCount,
-                        project.serviceTarget
+                        project.serviceTarget,
+                        project.isSsafy
                 ))
                 .from(project)
                 .where(project.uuid.eq(projectUuid))
