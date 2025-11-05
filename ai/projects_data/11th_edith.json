@@ -37,7 +37,7 @@
       "tech_description": "GitLab API를 통해 프로젝트 정보를 가져오고 Webhook을 자동 등록합니다. Spring Cloud Gateway에서 JWT 인증을 처리하고 마이크로서비스 간 라우팅을 관리합니다."
     }
   ],
-  "character": [
+  "characteristics": [
     "RAG 기술을 활용한 프로젝트 전체 코드베이스 참조 기반 정확한 코드 리뷰",
     "얼굴 인식과 Anti-Spoofing을 결합한 고도화된 생체 인증 시스템",
     "개발자별 기여도 분석을 통한 맞춤형 포트폴리오 자동 생성",
@@ -66,6 +66,7 @@
       "Etc": ["Webhook", "JWT", "OAuth2"]
     }
   },
+  "is_ssafy": true,
   "_분석_메타": {
     "파일수": 275,
     "총코드라인수": 15000,

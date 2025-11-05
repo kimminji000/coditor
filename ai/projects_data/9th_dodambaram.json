@@ -37,7 +37,7 @@
       "tech_description": "Kakao OAuth로 소셜 로그인을 구현하고, JWT 토큰 기반 인증으로 안전한 프로필 접근 제어를 구현하여 개인정보를 보호합니다."
     }
   ],
-  "character": [
+  "characteristics": [
     "발달 지연 아동 맞춤형 전문 인지 훈련 콘텐츠",
     "Unity 기반 게임화된 훈련으로 흥미와 몰입도 극대화",
     "VR 기술 활용한 혁신적인 환경 적응 훈련",
@@ -66,6 +66,7 @@
       "Etc": ["Unity", "C#", "JWT", "Kakao OAuth", "AWS S3", "Base64"]
     }
   },
+  "is_ssafy": true,
   "_분석_메타": {
     "파일수": 241,
     "총코드라인수": 15000,

@@ -37,7 +37,7 @@
       "tech_description": "PWA와 Service Worker로 오프라인 지원과 백그라운드 동기화를 구현했습니다. Capacitor로 네이티브 기능에 접근하여 카메라, 푸시 알림 등을 웹 기술로 제어합니다."
     }
   ],
-  "character": [
+  "characteristics": [
     "On-Device AI로 엣지 컴퓨팅 기반 실시간 말벌 탐지",
     "3D 좌표 계산과 예측 알고리즘으로 높은 요격 정확도",
     "유충/성충 구분 및 다중 질병 동시 진단 가능",
@@ -66,6 +66,7 @@
       "Etc": ["FastAPI", "Uvicorn", "httpx", "boto3"]
     }
   },
+  "is_ssafy": true,
   "_분석_메타": {
     "파일수": 200,
     "총코드라인수": 20000,

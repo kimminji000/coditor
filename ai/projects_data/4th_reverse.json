@@ -1,0 +1,82 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "역주행",
+  "ordinal_num": 4,
+  "summary": "VR 역사체험 프로젝트",
+  "description": "역주행은 일제강점기 3.1 운동 시대를 배경으로 한 VR 역사 체험 교육 플랫폼입니다. Oculus Quest2 VR 하드웨어 전용 어플리케이션으로, 1919년 서울의 모습을 실감나게 체험할 수 있습니다. Open Brush 기반의 3D 그림 기능을 통해 학생들의 몰입감과 흥미를 유발하며, 태극기를 직접 그려보고 머신러닝으로 평가받을 수 있습니다. VR 환경 속에서 유관순 열사를 비롯한 역사적 인물과 도구를 만나고 상호작용하며, 자연스럽게 역사를 학습할 수 있도록 설계되었습니다.",
+  "planning_background": "전통적인 역사 교육은 교과서와 강의 중심으로 진행되어 학생들의 흥미와 몰입도가 낮다는 문제가 있었습니다. 특히 일제강점기와 같은 역사적 사건은 시간적 거리감으로 인해 현실감 있게 이해하기 어려웠습니다. VR 기술을 활용하면 학생들이 역사 속 인물이 되어 당시의 환경을 직접 경험할 수 있습니다. 3D 브러시로 태극기를 그리고, 역사적 장소를 걸으며, 독립운동가들을 만나는 경험을 통해 역사 학습에 대한 흥미를 높이고 교육 효과를 극대화하고자 이 프로젝트를 기획하게 되었습니다.",
+  "project_features": [
+    {
+      "name": "VR 3D 브러시 기반 태극기 그리기",
+      "description": "VR 공간에서 3D 브러시를 사용해 태극기 점선 가이드를 따라 직접 태극기를 그리고, 머신러닝 서버가 그림을 평가하는 체험형 학습 기능",
+      "tech": ["OpenCV", "TensorFlow"],
+      "tech_description": "OpenCV로 사용자가 그린 태극기 이미지를 전처리하고 특징을 추출한 후, TensorFlow 기반 머신러닝 모델로 태극기의 정확도를 평가하여 실시간 피드백을 제공합니다."
+    },
+    {
+      "name": "일제강점기 서울 VR 환경 체험",
+      "description": "1919년 서울의 거리와 건물, 사람들의 모습을 3D로 재현한 VR 환경에서 자유롭게 이동하며 당시 시대상을 생생하게 체험",
+      "tech": ["SteamVR", "Oculus SDK"],
+      "tech_description": "SteamVR과 Oculus SDK를 통해 Oculus Quest2의 6DoF 컨트롤러와 헤드셋을 연동하여 자연스러운 이동과 상호작용을 구현하고, VR 환경 내에서 역사적 배경을 몰입감 있게 체험할 수 있도록 합니다."
+    },
+    {
+      "name": "역사 인물 및 도구 정보 확인",
+      "description": "VR 공간 내 유관순 열사 등 주요 인물과 독립운동 관련 도구에 다가가면 이름이 표시되고, 상호작용하여 상세 정보를 확인할 수 있는 교육 콘텐츠",
+      "tech": [],
+      "tech_description": ""
+    },
+    {
+      "name": "시나리오 이어하기 및 스테이지 시연",
+      "description": "중단된 시나리오를 이어서 진행하거나 특정 스테이지를 선택하여 데모 시연할 수 있는 기능으로 유연한 학습 경험 제공",
+      "tech": [],
+      "tech_description": ""
+    }
+  ],
+  "characteristics": [
+    "Oculus Quest2 전용 VR 교육 플랫폼",
+    "Open Brush 기반 3D 그림 그리기",
+    "머신러닝 기반 태극기 평가 시스템",
+    "1919년 서울 역사적 공간 재현",
+    "상호작용형 역사 인물 학습"
+  ],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/recto.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108357",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108353",
+  "target": "학생",
+  "limitation": "이 프로젝트는 Oculus Quest2 전용으로 개발되어 다른 VR 기기 사용자에게는 접근성이 제한됩니다. 역사 체험 콘텐츠가 3.1 운동 시대로 한정되어 있어 다른 역사적 시기에 대한 확장성이 부족하며, 교육 커리큘럼과의 연계나 학습 성과 측정 기능이 부족합니다. 또한 VR 기기 보급이 제한적이고 비용이 높아 실제 교육 현장에서 대규모로 도입하기 어려우며, 지속적인 콘텐츠 업데이트와 유지보수를 위한 리소스 확보가 필요합니다.",
+  "extensibility": "다양한 역사적 시기와 사건으로 콘텐츠를 확장하여 고려시대, 조선시대, 한국전쟁 등 다양한 역사 체험 모듈을 추가할 수 있습니다. 학습 진도 관리와 성취도 평가 기능을 추가하여 교사가 학생의 학습 과정을 추적하고 분석할 수 있도록 확장 가능합니다. 멀티플레이어 기능을 도입하여 여러 학생이 동시에 VR 공간에서 협동 학습을 할 수 있도록 발전시킬 수 있으며, AR 기술을 결합하여 박물관이나 역사 유적지에서 증강현실 가이드 서비스로 확장할 수 있습니다.",
+  "tags": {
+    "domain": ["교육", "VR", "역사"],
+    "feature": ["3D그리기", "브러시", "체험학습", "상호작용", "VR환경", "캐릭터", "평가", "시나리오", "시연"],
+    "tech": {
+      "FE": [],
+      "BE": [],
+      "DB": [],
+      "AI_ML": ["TensorFlow", "OpenCV"],
+      "Mobile": [],
+      "Infra_DevOps": [],
+      "IoT_Hardware": ["Oculus SDK", "SteamVR"],
+      "Tool": ["Unity"],
+      "Etc": ["Newtonsoft.Json", "Oculus Integration", "Oculus Avatar", "Oculus LipSync", "Oculus Platform", "PostProcessing", "TextMeshPro"]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 0,
+    "총코드라인수": 0,
+    "실제읽은파일수": 11,
+    "읽은파일목록": [
+      "README.md",
+      "Packages/manifest.json",
+      "Assets/Scripts/App.cs",
+      "Assets/Scripts/BrushController.cs",
+      "Assets/Scripts/Brushes/BrushDescriptor.cs",
+      "Assets/Scripts/PointerManager.cs",
+      "Assets/Scripts/WidgetManager.cs",
+      "Assets/Scripts/SceneSettings.cs",
+      "Document/Images/header.png",
+      "Document/Images/architect.JPG",
+      "Assets/Resources/#NVJOB Dynamic Sky"
+    ]
+  }
+}

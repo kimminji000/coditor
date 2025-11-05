@@ -37,7 +37,7 @@
       "tech_description": "언리얼 엔진의 블루프린트 시스템을 활용하여 각 캐릭터의 고유 능력과 스킬 메커니즘을 시각적으로 구현했습니다."
     }
   ],
-  "character": [
+  "characteristics": [
     "벽타기 메커니즘을 통한 입체적 전투 시스템",
     "HLOD 기법으로 GPU 부하를 최소화한 최적화",
     "Docker 기반 게임 서버 자동 배포 시스템",
@@ -66,6 +66,7 @@
       "Etc": ["TCP Socket Plugin", "Async Loading Screen Plugin", "HLOD"]
     }
   },
+  "is_ssafy": true,
   "_분석_메타": {
     "파일수": 60,
     "총코드라인수": 3500,

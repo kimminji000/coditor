@@ -37,7 +37,7 @@
       "tech_description": "Samsung Health Data SDK로 수면 데이터를 수집하고, WorkManager와 AlarmManager로 정확한 시간에 알림을 예약하여 생활 루틴을 관리합니다."
     }
   ],
-  "character": [
+  "characteristics": [
     "웨어러블 기기와 모바일의 실시간 양방향 통신",
     "센서 데이터 기반 머신러닝 자세 분류",
     "게이미피케이션을 통한 행동 변화 유도",
@@ -66,6 +66,7 @@
       "Etc": ["Google Nearby Connections API", "WorkManager", "AlarmManager", "Gson", "Coroutines", "Flow"]
     }
   },
+  "is_ssafy": true,
   "_분석_메타": {
     "파일수": 200,
     "총코드라인수": 15000,
