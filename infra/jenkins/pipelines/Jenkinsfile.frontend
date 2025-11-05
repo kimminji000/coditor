@@ -107,11 +107,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 script {
-                    echo "=== Git Checkout ==="
-                    echo "Branch: ${env.GIT_BRANCH}"
-                    echo "Commit: ${env.GIT_COMMIT}"
-                    echo "Deploy Environment: ${DEPLOY_ENV}"
-                    echo "Target Environment: ${TARGET_ENVIRONMENT}"
+                    echo "=== Checkout: ${env.GIT_BRANCH} @ ${env.GIT_COMMIT?.take(7)} [${DEPLOY_ENV}/${TARGET_ENVIRONMENT}] ==="
                 }
 
                 // 소스 체크아웃
@@ -138,22 +134,10 @@ pipeline {
 
                     withCredentials([file(credentialsId: envCredentialId, variable: 'ENV_FILE')]) {
                         sh """
-                            # Jenkins Credentials에서 가져온 파일을 workspace로 복사
                             cp \${ENV_FILE} ${WORKSPACE_PATH}/${envFile}
                             chmod 600 ${WORKSPACE_PATH}/${envFile}
-                            echo "✓ Environment file loaded from Jenkins Credentials: ${envFile}"
+                            echo "✓ Env loaded: ${envFile}"
                         """
-                    }
-
-                    dir('front') {
-                        // Node modules 캐싱 확인
-                        sh '''
-                            if [ -d "node_modules" ]; then
-                                echo "node_modules cache found"
-                            else
-                                echo "node_modules cache not found"
-                            fi
-                        '''
                     }
                 }
             }
@@ -162,21 +146,10 @@ pipeline {
         stage('Verify Package Files') {
             steps {
                 script {
-                    echo "=== Verifying package.json and package-lock.json ==="
-
                     dir('front') {
                         sh """
-                            if [ ! -f package.json ]; then
-                                echo "Error: package.json not found"
-                                exit 1
-                            fi
-                            echo "✓ package.json found"
-
-                            if [ ! -f package-lock.json ]; then
-                                echo "Warning: package-lock.json not found"
-                            else
-                                echo "✓ package-lock.json found"
-                            fi
+                            [ -f package.json ] && echo "✓ package.json" || exit 1
+                            [ -f package-lock.json ] && echo "✓ package-lock.json" || echo "⚠ package-lock.json missing"
                         """
                     }
                 }
@@ -233,25 +206,17 @@ pipeline {
         stage('Build - React App') {
             steps {
                 script {
-                    echo "=== Building React App (with BuildKit cache) ==="
+                    echo "=== Building React App ==="
 
                     dir('front') {
                         def dockerfile = DEPLOY_ENV == 'prod' ? 'Dockerfile.prod' : 'Dockerfile'
                         def imageName = "${DOCKER_HUB_USERNAME}/react:${IMAGE_TAG}-${DEPLOY_ENV}"
 
                         sh """
-                            if [ -f ${dockerfile} ]; then
-                                # Build Docker image with BuildKit cache
-                                DOCKER_BUILDKIT=1 docker build -t ${imageName} -f ${dockerfile} .
-
-                                # Tag as latest
-                                docker tag ${imageName} ${DOCKER_HUB_USERNAME}/react:latest-${DEPLOY_ENV}
-
-                                echo "✓ Built image: ${imageName}"
-                            else
-                                echo "Error: ${dockerfile} not found"
-                                exit 1
-                            fi
+                            [ ! -f ${dockerfile} ] && echo "Error: ${dockerfile} not found" && exit 1
+                            DOCKER_BUILDKIT=1 docker build -t ${imageName} -f ${dockerfile} .
+                            docker tag ${imageName} ${DOCKER_HUB_USERNAME}/react:latest-${DEPLOY_ENV}
+                            echo "✓ Built: ${imageName}"
                         """
                     }
                 }
@@ -293,21 +258,16 @@ pipeline {
                             passwordVariable: 'REGISTRY_PASS'
                         )]) {
                             sh """
-                                echo "✓ Using Docker Hub credentials from Jenkins"
-                                echo \${REGISTRY_PASS} | docker login -u \${REGISTRY_USER} --password-stdin
-
-                                # Push React images
+                                echo \${REGISTRY_PASS} | docker login -u \${REGISTRY_USER} --password-stdin 2>&1 | grep -v "WARNING"
                                 docker push ${DOCKER_HUB_USERNAME}/react:${IMAGE_TAG}-${DEPLOY_ENV}
                                 docker push ${DOCKER_HUB_USERNAME}/react:latest-${DEPLOY_ENV}
                                 echo "✓ Pushed React images"
-
                                 docker logout
                             """
                         }
                     } catch (Exception e) {
-                        echo "⚠ Credentials not found, attempting push with existing login..."
+                        echo "⚠ Credentials not found, using existing login"
                         sh """
-                            # Push React images
                             docker push ${DOCKER_HUB_USERNAME}/react:${IMAGE_TAG}-${DEPLOY_ENV}
                             docker push ${DOCKER_HUB_USERNAME}/react:latest-${DEPLOY_ENV}
                         """
@@ -337,26 +297,11 @@ pipeline {
                             ssh -o StrictHostKeyChecking=no ${DEPLOY_SERVER_USER}@${DEPLOY_SERVER_HOST} "
                                 cd ${DEPLOY_SERVER_PATH}
 
-                                echo 'Using environment file: .env.${DEPLOY_ENV}'
-
-                                # DOCKER_MOUNT_PATH 환경 변수 설정
-                                export DOCKER_MOUNT_PATH=${DEPLOY_SERVER_PATH}
-
-                                # BuildKit 활성화로 npm 캐시 사용
-                                export DOCKER_BUILDKIT=1
-                                export COMPOSE_DOCKER_CLI_BUILD=1
-
-                                # Docker Hub에서 최신 이미지 pull
+                                export DOCKER_MOUNT_PATH=${DEPLOY_SERVER_PATH} DOCKER_BUILDKIT=1 COMPOSE_DOCKER_CLI_BUILD=1
                                 docker pull ${DOCKER_HUB_USERNAME}/react:latest-${DEPLOY_ENV}
-
-                                # 새로 pull한 이미지를 docker-compose가 기대하는 이름으로 태그
-                                docker tag ${DOCKER_HUB_USERNAME}/react:latest-${DEPLOY_ENV} ${DEPLOY_ENV}-react-${TARGET_ENVIRONMENT}:latest || true
-
-                                # React 컨테이너 배포 (docker-compose가 --env-file로 환경 변수 로드)
-                                # --no-build 플래그로 이미 빌드된 이미지 사용
+                                docker tag ${DOCKER_HUB_USERNAME}/react:latest-${DEPLOY_ENV} ${DEPLOY_ENV}-react-${TARGET_ENVIRONMENT}:latest
                                 docker-compose --env-file .env.${DEPLOY_ENV} -f ${composeFile} up -d --no-build react-${TARGET_ENVIRONMENT}
-
-                                echo 'Frontend deployed to ${TARGET_ENVIRONMENT} environment'
+                                echo '✓ Deployed React to ${TARGET_ENVIRONMENT}'
                             "
                         """
                     }
@@ -367,7 +312,7 @@ pipeline {
         stage('Health Check') {
             steps {
                 script {
-                    echo "=== Running Health Checks ==="
+                    echo "=== Health Check ==="
 
                     // 환경에 따른 컨테이너 이름 suffix 결정
                     def containerSuffix = DEPLOY_ENV == 'prod' ? '-prod' : '-dev'
@@ -380,42 +325,26 @@ pipeline {
                     sshagent(['deploy-server-ssh']) {
                         sh """
                             ssh -o StrictHostKeyChecking=no ${DEPLOY_SERVER_USER}@${DEPLOY_SERVER_HOST} '
-                                # React 컨테이너 헬스체크
-                                MAX_RETRIES=60
-                                RETRY_INTERVAL=3
-
-                                echo "Checking health of container: ${containerName} on port ${reactPort}"
-                                echo "Note: First build may take longer due to npm install and Vite startup"
+                                MAX_RETRIES=20
+                                RETRY_INTERVAL=2
 
                                 for i in \$(seq 1 \$MAX_RETRIES); do
-                                    # 컨테이너가 실행 중인지 먼저 확인
                                     if ! docker ps --format "{{.Names}}" | grep -q "^${containerName}\$"; then
-                                        echo "Container ${containerName} is not running!"
-                                        docker ps -a --filter "name=${containerName}"
+                                        echo "❌ Container ${containerName} not running"
                                         exit 1
                                     fi
 
-                                    # Health check 시도 (curl 사용, dev 환경에서만 설치됨)
                                     if docker exec ${containerName} sh -c "curl -f http://localhost:${reactPort} > /dev/null 2>&1 || wget --quiet --tries=1 --spider http://localhost:${reactPort}"; then
-                                        echo "✓ React container is healthy"
+                                        echo "✓ React healthy"
                                         exit 0
                                     fi
 
-                                    # 진행 상황 표시 (매 10번째 시도마다 로그 표시)
-                                    if [ \$((i % 10)) -eq 0 ]; then
-                                        echo "Still waiting... (attempt \$i/\$MAX_RETRIES)"
-                                        echo "Recent logs:"
-                                        docker logs ${containerName} --tail 5 2>&1 || true
-                                    else
-                                        echo "Health check attempt \$i/\$MAX_RETRIES failed, waiting..."
-                                    fi
-
+                                    [ \$((i % 5)) -eq 0 ] && echo "Waiting... (\$i/\$MAX_RETRIES)"
                                     sleep \$RETRY_INTERVAL
                                 done
 
-                                echo "✗ Health check failed after \$MAX_RETRIES attempts"
-                                echo "Final container logs:"
-                                docker logs ${containerName} --tail 30 2>&1
+                                echo "❌ Health check failed"
+                                docker logs ${containerName} --tail 20 2>&1
                                 exit 1
                             '
                         """
@@ -476,34 +405,13 @@ pipeline {
     post {
         success {
             script {
-                echo "=== Build Successful ==="
-                echo "Environment: ${DEPLOY_ENV}"
-                echo "Target: ${TARGET_ENVIRONMENT}"
-                echo "Image Tag: ${IMAGE_TAG}"
-
-                // Slack 알림 (선택사항)
-                // slackSend(
-                //     color: 'good',
-                //     message: "Frontend deployment successful: ${env.JOB_NAME} #${env.BUILD_NUMBER}"
-                // )
+                echo "✅ Build Success: ${DEPLOY_ENV}/${TARGET_ENVIRONMENT} @ ${IMAGE_TAG}"
             }
         }
 
         failure {
             script {
-                echo "=== Build Failed ==="
-
-                // 실패 시 롤백 (선택사항)
-                // sh """
-                //     cd ${WORKSPACE_PATH}
-                //     ./scripts/rollback.sh ${TARGET_ENVIRONMENT} ${DEPLOY_ENV}
-                // """
-
-                // Slack 알림 (선택사항)
-                // slackSend(
-                //     color: 'danger',
-                //     message: "Frontend deployment failed: ${env.JOB_NAME} #${env.BUILD_NUMBER}"
-                // )
+                echo "❌ Build Failed"
             }
         }
 

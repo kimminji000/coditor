@@ -89,8 +89,8 @@ check_service() {
     fi
 
     # Exponential Backoff 간격 배열 (초 단위)
-    # 2초 → 3초 → 5초 → 5초 → 10초 → 10초 → 10초 → 10초 → 10초 → 10초
-    local intervals=(2 3 5 5 10 10 10 10 10 10)
+    # Spring Boot용: 5초 간격으로 시작하여 점진적 증가
+    local intervals=(5 5 5 8 8 10 10 10 10 10 10 10)
 
     # 헬스체크 실행 (재시도)
     local retry_count=0
@@ -122,13 +122,13 @@ check_service() {
     return 1
 }
 
-# 1. Spring Boot 헬스체크 (최대 10회 재시도, Exponential Backoff 적용)
-# 예상 최대 대기 시간: 2+3+5+5+10+10+10+10+10+10 = 75초
+# 1. Spring Boot 헬스체크 (최대 15회 재시도, Exponential Backoff 적용)
+# 예상 최대 대기 시간: 5+5+5+8+8+10+10+10+10+10+10+10+10+10+10 = 121초
 if [ "$CHECK_TYPE" = "BE" ] || [ "$CHECK_TYPE" = "ALL" ]; then
     SPRING_CONTAINER="spring-boot-${TARGET_ENV}${CONTAINER_SUFFIX}"
     check_service "Spring Boot" "$SPRING_CONTAINER" \
         "docker exec $SPRING_CONTAINER wget --quiet --tries=1 --spider http://localhost:8080/api/actuator/health" \
-        10
+        15
 
     # 추가 정보 출력 (Spring Boot)
     if docker ps --format '{{.Names}}' | grep -q "^${SPRING_CONTAINER}$"; then
@@ -142,13 +142,13 @@ if [ "$CHECK_TYPE" = "BE" ] || [ "$CHECK_TYPE" = "ALL" ]; then
     echo ""
 fi
 
-# 2. FastAPI 헬스체크 (최대 5회 재시도, Exponential Backoff 적용)
-# 예상 최대 대기 시간: 2+3+5+5+10 = 25초
+# 2. FastAPI 헬스체크 (최대 6회 재시도, Exponential Backoff 적용)
+# 예상 최대 대기 시간: 5+5+5+8+8+10 = 41초
 if [ "$CHECK_TYPE" = "BE" ] || [ "$CHECK_TYPE" = "ALL" ]; then
     FASTAPI_CONTAINER="fastapi-${TARGET_ENV}${CONTAINER_SUFFIX}"
     check_service "FastAPI" "$FASTAPI_CONTAINER" \
         "docker exec $FASTAPI_CONTAINER curl -sf http://localhost:8000/health" \
-        5
+        6
 
     # 추가 정보 출력 (FastAPI)
     if docker ps --format '{{.Names}}' | grep -q "^${FASTAPI_CONTAINER}$"; then
@@ -161,12 +161,12 @@ if [ "$CHECK_TYPE" = "BE" ] || [ "$CHECK_TYPE" = "ALL" ]; then
     echo ""
 fi
 
-# 3. React 헬스체크 (최대 3회 재시도, 약 30초)
+# 3. React 헬스체크 (최대 2회 재시도, 약 10초)
 if [ "$CHECK_TYPE" = "FE" ] || [ "$CHECK_TYPE" = "ALL" ]; then
     REACT_CONTAINER="react-${TARGET_ENV}${CONTAINER_SUFFIX}"
     check_service "React Frontend" "$REACT_CONTAINER" \
         "docker exec $REACT_CONTAINER wget --quiet --tries=1 --spider http://localhost:${REACT_PORT}" \
-        3
+        2
 
     # React는 정적 파일이므로 상세 정보 없음
 
