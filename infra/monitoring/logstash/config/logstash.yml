@@ -1,8 +1,8 @@
 # Logstash 설정 파일
 
 # HTTP API 설정
-http.host: "0.0.0.0"
-http.port: 9600
+api.http.host: "0.0.0.0"
+api.http.port: 9600
 
 # 모니터링 설정
 xpack.monitoring.enabled: true

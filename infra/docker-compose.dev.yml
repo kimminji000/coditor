@@ -362,7 +362,7 @@ services:
     build:
       context: ./monitoring/elasticsearch
       dockerfile: Dockerfile
-    image: dev-elasticsearch:8.6.2
+    image: dev-elasticsearch:9.2.0
     container_name: elasticsearch-dev
     restart: always
     ports:
@@ -372,19 +372,22 @@ services:
       - discovery.type=${ELASTICSEARCH_DISCOVERY_TYPE}
       - xpack.security.enabled=${ELASTICSEARCH_SECURITY_ENABLED}
       - ES_JAVA_OPTS=${ELASTICSEARCH_JAVA_OPTS}
+      - ELASTIC_PASSWORD=${ELASTICSEARCH_PASSWORD}
     volumes:
+      - ./monitoring/elasticsearch/config/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml:ro
+      - ./monitoring/certificates:/usr/share/elasticsearch/config/certificates:ro
       - elasticsearch_data_dev:/usr/share/elasticsearch/data
     networks:
       - unified-dev-network
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
+      test: ["CMD-SHELL", "curl -fk -u elastic:${ELASTICSEARCH_PASSWORD} https://localhost:9200/_cluster/health || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 5
 
   # Logstash
   logstash-dev:
-    image: docker.elastic.co/logstash/logstash:8.6.2
+    image: docker.elastic.co/logstash/logstash:9.2.0
     container_name: logstash-dev
     restart: always
     ports:
@@ -393,10 +396,14 @@ services:
     environment:
       - LS_JAVA_OPTS=${LOGSTASH_JAVA_OPTS}
       - ELASTICSEARCH_HOST=${LOGSTASH_ELASTICSEARCH_HOST}
+      - ELASTICSEARCH_MONITORING_HOSTS=${ELASTICSEARCH_MONITORING_HOSTS}
+      - ELASTICSEARCH_USERNAME=${KIBANA_ELASTICSEARCH_USERNAME}
+      - ELASTICSEARCH_PASSWORD=${KIBANA_ELASTICSEARCH_PASSWORD}
     volumes:
       - logstash_data_dev:/usr/share/logstash/data
       - ./monitoring/logstash/pipeline:/usr/share/logstash/pipeline:ro
       - ./monitoring/logstash/config/logstash.yml:/usr/share/logstash/config/logstash.yml:ro
+      - ./monitoring/certificates:/usr/share/logstash/config/certificates:ro
     networks:
       - unified-dev-network
     depends_on:
@@ -409,7 +416,7 @@ services:
 
   # Kibana
   kibana-dev:
-    image: docker.elastic.co/kibana/kibana:8.6.2
+    image: docker.elastic.co/kibana/kibana:9.2.0
     container_name: kibana-dev
     restart: always
     ports:
@@ -420,10 +427,15 @@ services:
       - I18N_LOCALE=${KIBANA_LOCALE}
       - TELEMETRY_ENABLED=false
       - TELEMETRY_OPTIN=false
-      - XPACK_SECURITY_ENABLED=false
+      - XPACK_SECURITY_ENABLED=true
       - XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY=dev-encryption-key-min-32-chars-long
+      - ELASTICSEARCH_USERNAME=${KIBANA_ELASTICSEARCH_USERNAME}
+      - ELASTICSEARCH_PASSWORD=${KIBANA_ELASTICSEARCH_PASSWORD}
+      - ELASTICSEARCH_SSL_CERTIFICATEAUTHORITIES=/usr/share/kibana/config/certificates/ca/ca.crt
+      - ELASTICSEARCH_SSL_VERIFICATIONMODE=certificate
     volumes:
       - kibana_data_dev:/usr/share/kibana/data
+      - ./monitoring/certificates:/usr/share/kibana/config/certificates:ro
     networks:
       - unified-dev-network
     depends_on:
