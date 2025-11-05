@@ -37,7 +37,7 @@
       "tech_description": "Spring Batch로 주기적인 헬스체크를 수행하고, SSE를 통해 실시간으로 상태 변화를 클라이언트에 푸시합니다. RabbitMQ로 알림 큐를 관리하여 안정적인 메시지 전달을 보장합니다."
     }
   ],
-  "character": [
+  "characteristics": [
     "마이크로서비스 간 API 통합 관리 및 거버넌스 플랫폼",
     "팀 단위 토큰 기반의 세밀한 접근 제어 시스템",
     "실시간 모니터링과 자동 알림으로 장애 대응 시간 단축",
@@ -66,6 +66,7 @@
       "Etc": ["Kafka", "RabbitMQ", "JWT", "SSE", "WebSocket"]
     }
   },
+  "is_ssafy": true,
   "_분석_메타": {
     "파일수": 500,
     "총코드라인수": 25000,

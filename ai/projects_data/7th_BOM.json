@@ -37,7 +37,7 @@
       "tech_description": "MPU6050 6축 센서로 가속도와 자이로 데이터를 수집하고, 임계값 알고리즘으로 낙상을 판별합니다."
     }
   ],
-  "character": [
+  "characteristics": [
     "IoT 센서와 웹 플랫폼을 통합한 실시간 헬스케어 모니터링",
     "BMS 기술을 의료 웨어러블에 적용한 안정적 전원 관리",
     "5초 간격 실시간 데이터 수집 및 시계열 분석",
@@ -66,6 +66,7 @@
       "Etc": ["WebSocket", "JWT", "Openpyxl", "PySide2", "PyQtGraph"]
     }
   },
+  "is_ssafy": true,
   "_분석_메타": {
     "파일수": 50,
     "총코드라인수": 5000,

@@ -37,7 +37,7 @@
       "tech_description": "QueryDSL을 활용하여 다중 해시태그 조건을 동적으로 조합한 복잡한 검색 쿼리를 효율적으로 처리합니다."
     }
   ],
-  "character": ["SSAFY 교육생 특화 팀매칭 플랫폼", "MatterMost 메신저 완벽 연동", "프로젝트별 팀 이력 관리 시스템", "멀티미디어 포트폴리오 지원", "실시간 팀 가입신청 및 제안 시스템"],
+  "characteristics": ["SSAFY 교육생 특화 팀매칭 플랫폼", "MatterMost 메신저 완벽 연동", "프로젝트별 팀 이력 관리 시스템", "멀티미디어 포트폴리오 지원", "실시간 팀 가입신청 및 제안 시스템"],
   "award": true,
   "link": "https://lab.ssafy.com/ssafy_opensource/5-_add-ssafy.git",
   "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108331",
@@ -60,6 +60,7 @@
       "Etc": ["JWT", "MatterMost API"]
     }
   },
+  "is_ssafy": true,
   "_분석_메타": {
     "파일수": 200,
     "총코드라인수": 15000,

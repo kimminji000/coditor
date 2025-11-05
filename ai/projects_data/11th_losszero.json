@@ -37,7 +37,7 @@
       "tech_description": "Spring Integration MQTT로 IoT 디바이스의 이벤트를 실시간 수신하고, 비동기 처리로 대용량 로그 데이터를 효율적으로 저장 및 관리"
     }
   ],
-  "character": [
+  "characteristics": [
     "YOLOv11n 모델로 초당 30FPS 실시간 품질 검사 구현",
     "MQTT 프로토콜로 0.1초 이내 디바이스 간 데이터 동기화",
     "전자석 그리퍼로 제품 손상 없는 안전한 자동 분류",
@@ -66,6 +66,7 @@
       "Etc": ["WebSocket", "Paho-mqtt", "FastAPI", "PyQt5", "Matplotlib", "Pandas", "NumPy"]
     }
   },
+  "is_ssafy": true,
   "_분석_메타": {
     "파일수": 200,
     "총코드라인수": 15000,
