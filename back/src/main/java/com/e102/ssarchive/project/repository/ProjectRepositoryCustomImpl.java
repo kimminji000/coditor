@@ -23,11 +23,13 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
+@Slf4j
 @Repository
 @RequiredArgsConstructor
 public class ProjectRepositoryCustomImpl implements ProjectRepositoryCustom {
@@ -164,7 +166,20 @@ public class ProjectRepositoryCustomImpl implements ProjectRepositoryCustom {
         return Optional.of(responseDto);
     }
 
-    private List<ProjectTagSummaryResponse> fetchProjectTags(UUID projectUuid) {
+  @Override
+  public void increaseViewCount(UUID projectUuid) {
+    long affectedRows = queryFactory.update(project)
+        .set(project.viewCount, project.viewCount.add(1))
+        .where(project.uuid.eq(projectUuid))
+        .execute();
+
+    if(affectedRows == 0) {
+      log.error("프로젝트 조회수 증가 안됨. 해당하는 프로젝트 없음 projectUuid: {}", projectUuid);
+      throw new BusinessException(ErrorCode.NOT_FOUND_PROJECT);
+    }
+  }
+
+  private List<ProjectTagSummaryResponse> fetchProjectTags(UUID projectUuid) {
         return queryFactory
                 .select(Projections.constructor(ProjectTagSummaryResponse.class,
                         tag.uuid,
