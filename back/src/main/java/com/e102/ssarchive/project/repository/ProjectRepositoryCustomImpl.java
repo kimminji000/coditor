@@ -2,6 +2,11 @@ package com.e102.ssarchive.project.repository;
 
 import static com.e102.ssarchive.project.entity.QProject.project;
 import static com.e102.ssarchive.project.entity.QProjectBookmark.projectBookmark;
+import static com.e102.ssarchive.project.entity.QProjectCharacteristic.projectCharacteristic;
+import static com.e102.ssarchive.project.entity.QProjectTag.projectTag;
+import static com.e102.ssarchive.project.entity.QProjectFeature.projectFeature;
+import static com.e102.ssarchive.project.entity.QProjectFeatureTags.projectFeatureTags;
+import static com.e102.ssarchive.tag.entity.QTag.tag;
 import static com.e102.ssarchive.project.entity.QProjectTag.projectTag;
 import static com.querydsl.core.group.GroupBy.groupBy;
 import static com.querydsl.core.group.GroupBy.list;
@@ -10,8 +15,6 @@ import com.e102.ssarchive.common.exception.BusinessException;
 import com.e102.ssarchive.common.exception.ErrorCode;
 import com.e102.ssarchive.project.dto.common.FeatureTagFlatDto;
 import com.e102.ssarchive.project.dto.response.*;
-import com.e102.ssarchive.project.entity.*;
-import com.e102.ssarchive.tag.entity.QTag;
 import com.querydsl.core.types.Projections;
 import com.querydsl.jpa.impl.JPAQuery;
 import com.querydsl.jpa.impl.JPAQueryFactory;
@@ -30,13 +33,6 @@ import org.springframework.stereotype.Repository;
 public class ProjectRepositoryCustomImpl implements ProjectRepositoryCustom {
 
     private final JPAQueryFactory queryFactory;
-
-    QProject project = QProject.project;
-    QProjectCharacteristic characteristic = QProjectCharacteristic.projectCharacteristic;
-    QProjectFeature feature = QProjectFeature.projectFeature;
-    QProjectFeatureTags featureTag = QProjectFeatureTags.projectFeatureTags;
-    QProjectTag projectTag = QProjectTag.projectTag;
-    QTag tag = QTag.tag;
 
     @Override
     public Page<ProjectForTagResponse> findProjectsByTag(UUID tagUuid, Pageable pageable) {
@@ -99,9 +95,9 @@ public class ProjectRepositoryCustomImpl implements ProjectRepositoryCustom {
 
         // 프로젝트 특징(Characteristics) 조회
         List<String> characteristics = queryFactory
-                .select(characteristic.characteristic)
-                .from(characteristic)
-                .where(characteristic.project.uuid.eq(projectUuid))
+                .select(projectCharacteristic.characteristic)
+                .from(projectCharacteristic)
+                .where(projectCharacteristic.project.uuid.eq(projectUuid))
                 .fetch();
         responseDto.setProjectCharacteristics(characteristics);
 
@@ -112,13 +108,13 @@ public class ProjectRepositoryCustomImpl implements ProjectRepositoryCustom {
         // ProjectFeatureResponse DTO로 바로 받음
         List<ProjectFeatureResponse> features = queryFactory
                 .select(Projections.bean(ProjectFeatureResponse.class,
-                        feature.uuid.as("featureId"),
-                        feature.name,
-                        feature.description,
-                        feature.techDescription
+                    projectFeature.uuid.as("featureId"),
+                        projectFeature.name,
+                        projectFeature.description,
+                        projectFeature.techDescription
                 ))
-                .from(feature)
-                .where(feature.project.uuid.eq(projectUuid))
+                .from(projectFeature)
+                .where(projectFeature.project.uuid.eq(projectUuid))
                 .fetch();
 
         //  찾은 모든 기능의 기술 태그(techTags) 일괄 조회
@@ -132,14 +128,14 @@ public class ProjectRepositoryCustomImpl implements ProjectRepositoryCustom {
             // Map<FeatureUUID, List<ProjectTagSummaryResponse>>를 생성
              List<FeatureTagFlatDto> featureTechTagFlatList = queryFactory
                      .select(Projections.constructor(FeatureTagFlatDto.class,
-                             featureTag.feature.uuid, // featureId
+                         projectFeatureTags.feature.uuid, // featureId
                              tag.uuid,                // tagUuid
                              tag.name,                // tagName
                              tag.tagType.stringValue()  // tagType
                      ))
-                     .from(featureTag)
-                     .join(featureTag.tag, tag)
-                     .where(featureTag.feature.uuid.in(featureUuids))
+                     .from(projectFeatureTags)
+                     .join(projectFeatureTags.tag, tag)
+                     .where(projectFeatureTags.feature.uuid.in(featureUuids))
                      .fetch();
 
             Map<UUID, List<ProjectTagSummaryResponse>> featureTechTagMap = featureTechTagFlatList.stream()
@@ -175,9 +171,9 @@ public class ProjectRepositoryCustomImpl implements ProjectRepositoryCustom {
                         tag.name,
                         tag.tagType.stringValue()
                 ))
-                .from(projectTag) // ⭐️ QProjectTag 사용
-                .join(projectTag.tag, tag) // ⭐️ ProjectTag -> Tag 조인
-                .where(projectTag.project.uuid.eq(projectUuid)) // ⭐️ projectUuid로 필터링
+                .from(projectTag) //  QProjectTag 사용
+                .join(projectTag.tag, tag) // ProjectTag -> Tag 조인
+                .where(projectTag.project.uuid.eq(projectUuid)) // projectUuid로 필터링
                 .fetch();
     }
 }
