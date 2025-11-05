@@ -21,12 +21,12 @@ import com.e102.ssarchive.project.repository.ProjectRepository;
 import com.e102.ssarchive.project.repository.*;
 import com.e102.ssarchive.user.entity.User;
 import com.e102.ssarchive.user.repository.UserRepository;
-import jakarta.transaction.Transactional;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
@@ -73,6 +73,7 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
+   @Transactional(readOnly = true)
     public ProjectDetailResponse findProjectById(String projectId) {
         UUID projectUuid = UUIDUtil.stringToUuid(projectId);
 
