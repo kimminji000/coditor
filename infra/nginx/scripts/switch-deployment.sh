@@ -83,7 +83,7 @@ fi
 SPRING_CONTAINER="spring-boot-${TARGET_ENV}${CONTAINER_SUFFIX}"
 if docker ps --format '{{.Names}}' | grep -q "^${SPRING_CONTAINER}$"; then
     echo -n "  - Checking Spring Boot (${SPRING_CONTAINER})... "
-    if docker exec "$SPRING_CONTAINER" wget --quiet --tries=1 --spider http://localhost:8080/actuator/health 2>/dev/null; then
+    if docker exec "$SPRING_CONTAINER" wget --quiet --tries=1 --spider http://localhost:8080/api/actuator/health 2>/dev/null; then
         echo -e "${GREEN}OK${NC}"
     else
         echo -e "${RED}FAILED${NC}"
