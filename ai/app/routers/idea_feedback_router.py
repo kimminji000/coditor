@@ -1,6 +1,5 @@
 from fastapi import APIRouter, HTTPException
 from fastapi import Request
-from app.config.settings import CLAUDE_URL, GMS_API_KEY, FEEDBACK_MODEL
 from app.schemas.idea_feedback_schema import IdeaRequest, IdeaFeedbackResponse
 from app.services.embedding_service import create_embedding
 from app.services.similar_projects_service import find_similar_projects_by_vector

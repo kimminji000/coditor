@@ -1,22 +1,27 @@
+from fastapi import HTTPException
 import requests
 from app.config.settings import GPT_URL, GMS_API_KEY, EMBEDDING_MODEL
 
-EMBEDDING_URL = f"{GPT_URL}/embeddings"
 
-
-def create_embedding(text: str) -> list[float]:
+def create_embedding(input: str) -> list[float]:
+    """
+    GPT Embedding API 호출
+    """
     headers = {
         "Content-Type": "application/json",
         "Authorization": f"Bearer {GMS_API_KEY}",
     }
 
-    data = {"model": EMBEDDING_MODEL, "input": text}
+    data = {"model": EMBEDDING_MODEL, "input": input}
 
     try:
-        response = requests.post(EMBEDDING_URL, headers=headers, json=data)
+        # GMS 호출
+        response = requests.post(f"{GPT_URL}/embeddings", headers=headers, json=data)
         response.raise_for_status()
         result = response.json()
+
+        # GPT 응답 추출
         return result["data"][0]["embedding"]
+
     except Exception as e:
-        print(f"GMS 임베딩 생성 실패: {e}")
-        raise
+        raise HTTPException(status_code=500, detail=f"[GPT 호출 실패] {e}")
