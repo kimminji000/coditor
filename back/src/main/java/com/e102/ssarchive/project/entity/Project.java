@@ -60,6 +60,9 @@ public class Project extends BaseEntity {
     @Column(columnDefinition = "TEXT")
     private String extensibility;
 
+    @Column(name = "is_ssafy")
+    private Boolean isSsafy;
+
     @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProjectTag> projectTags = new ArrayList<>();
 }
