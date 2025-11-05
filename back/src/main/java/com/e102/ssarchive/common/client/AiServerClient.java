@@ -94,7 +94,7 @@ public class AiServerClient {
                                     log.warn("[AI Server] 태그 설명 요청 실패 (계속 진행): name={}", tagName, error);
                                     return Mono.just(new AbstractMap.SimpleEntry<>(tagName, (String) null)); // 69번째 줄
                                 })
-                        , 10 // 동시 요청을 10개로 제한
+                        , 5 // 동시 요청을 5개로 제한
                 )
                 .collectMap(Map.Entry::getKey, Map.Entry::getValue)
                 .block();
