@@ -1,6 +1,7 @@
 package com.e102.ssarchive.project.dto.common;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -13,9 +14,9 @@ public class AiSimilarProjectResponse {
   private String baseProject;
 
   @JsonProperty("similar_project")
-  private SimilarProject similarProject;
+  private List<SimilarProject> similarProject;
 
-  static record SimilarProject(String uuid, Integer similarity) {
+  record SimilarProject(String uuid, Integer similarity) {
   }
 }
 
