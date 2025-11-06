@@ -20,7 +20,7 @@ public class Project extends BaseEntity {
     @Column(name = "track", nullable = false)
     private Track track;
 
-    @Column(name = "title", length = 40, nullable = false)
+    @Column(name = "title", length = 100, nullable = false)
     private String title;
 
     @Column(name = "ordinal_num")
@@ -51,7 +51,7 @@ public class Project extends BaseEntity {
     @Column(name = "view_count", nullable = false)
     private Integer viewCount = 0;
 
-    @Column(name = "service_target", length = 15)
+    @Column(name = "service_target", length = 100)
     private String serviceTarget;
 
     @Column(name = "limitation", columnDefinition = "TEXT")
