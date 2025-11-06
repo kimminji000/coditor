@@ -9,31 +9,31 @@
     {
       "name": "프로필 및 기술스택 관리",
       "description": "교육생들이 자신의 GitHub, 블로그 주소, 사용 가능한 기술 스택을 등록하고 관리할 수 있습니다. 다른 교육생들의 프로필을 조회하여 팀원의 역량을 파악할 수 있습니다.",
-      "tech": ["JWT", "QueryDSL"],
+      "tech_tags": ["JWT", "QueryDSL"],
       "tech_description": "JWT를 통한 안전한 사용자 인증과 QueryDSL을 활용한 동적 쿼리로 복잡한 프로필 검색 조건을 효율적으로 처리합니다."
     },
     {
       "name": "팀 생성 및 참가 신청",
       "description": "공통, 특화, 자율 프로젝트별로 팀을 생성하고 관리할 수 있습니다. 교육생들은 원하는 팀에 가입 신청을 하거나, 팀장이 교육생에게 가입 제안을 보낼 수 있으며, 신청/제안 상태를 실시간으로 확인할 수 있습니다.",
-      "tech": ["MatterMost API"],
+      "tech_tags": ["MatterMost API"],
       "tech_description": "팀 생성 시 MatterMost API를 통해 자동으로 채널을 생성하여 팀 내 소통 공간을 즉시 제공합니다."
     },
     {
       "name": "멀티미디어 자기소개",
       "description": "텍스트 자기소개 외에도 PPT, PDF 파일을 업로드하여 포트폴리오 형식의 자기소개를 작성할 수 있습니다. 다른 교육생의 업로드된 파일을 조회하고 다운로드하여 상세한 정보를 확인할 수 있습니다.",
-      "tech": [],
+      "tech_tags": [],
       "tech_description": ""
     },
     {
       "name": "MatterMost 메시지 전송",
       "description": "플랫폼 내에서 버튼 클릭만으로 다른 교육생에게 MatterMost 다이렉트 메시지를 전송할 수 있습니다. 별도의 앱 전환 없이 팀빌딩 관련 소통을 즉시 시작할 수 있습니다.",
-      "tech": ["MatterMost API", "Axios"],
+      "tech_tags": ["MatterMost API", "Axios"],
       "tech_description": "MatterMost API를 통해 다이렉트 채널을 생성하고 메시지를 전송하며, Axios로 비동기 통신을 처리합니다."
     },
     {
       "name": "해시태그 기반 검색",
       "description": "기술 스택, 관심 분야 등을 해시태그로 등록하고 검색할 수 있습니다. 원하는 기술을 가진 교육생이나 특정 기술을 필요로 하는 팀을 효율적으로 찾을 수 있습니다.",
-      "tech": ["QueryDSL"],
+      "tech_tags": ["QueryDSL"],
       "tech_description": "QueryDSL을 활용하여 다중 해시태그 조건을 동적으로 조합한 복잡한 검색 쿼리를 효율적으로 처리합니다."
     }
   ],

@@ -9,31 +9,31 @@
     {
       "name": "실시간 생체신호 모니터링",
       "description": "환자가 착용한 웨어러블 기기에서 체온, 심박수, 산소포화도를 5초 간격으로 수집합니다. 수집된 데이터는 실시간으로 웹 대시보드에 표시되며, 정상 범위를 벗어난 경우 경고 알림이 발생합니다.",
-      "tech": ["MAX30102", "MLX90614", "Redis", "WebSocket"],
+      "tech_tags": ["MAX30102", "MLX90614", "Redis", "WebSocket"],
       "tech_description": "MAX30102 센서로 심박수와 산소포화도를, MLX90614로 체온을 측정합니다. Redis로 실시간 데이터를 캐싱하고 WebSocket으로 클라이언트에 즉시 전달합니다."
     },
     {
       "name": "배터리 관리 시스템(BMS)",
       "description": "웨어러블 기기의 배터리 전압, 온도, 충전 상태를 실시간으로 모니터링합니다. 각 셀의 전압과 SOC(State of Charge)를 계산하여 배터리 수명을 예측하고 관리합니다.",
-      "tech": ["SPI", "ADC", "RPi.GPIO"],
+      "tech_tags": ["SPI", "ADC", "RPi.GPIO"],
       "tech_description": "SPI 통신으로 ADC를 통해 배터리 전압을 읽고, GPIO로 충전 상태를 감지합니다. 전압 데이터를 기반으로 SOC를 계산하여 배터리 잔량을 추정합니다."
     },
     {
       "name": "환자 리스트 자동 순환 조회",
       "description": "병동의 모든 환자 정보를 전체 화면으로 표시하고 자동으로 페이지를 넘기며 순환합니다. 관제탑 역할을 하여 의료진이 한 곳에서 모든 환자의 상태를 모니터링할 수 있습니다.",
-      "tech": ["React Slick", "Recharts"],
+      "tech_tags": ["React Slick", "Recharts"],
       "tech_description": "React Slick으로 자동 슬라이드 기능을 구현하고, Recharts로 각 환자의 생체 신호 그래프를 시각화합니다."
     },
     {
       "name": "시계열 데이터 분석 및 다운로드",
       "description": "환자의 생체 신호와 배터리 데이터를 일/주/월 단위로 조회할 수 있습니다. 최대/최소값을 포함한 통계 데이터를 제공하며, 엑셀 파일로 다운로드 가능합니다.",
-      "tech": ["drf-excel", "Openpyxl", "Pandas"],
+      "tech_tags": ["drf-excel", "Openpyxl", "Pandas"],
       "tech_description": "Django REST Framework의 drf-excel 패키지로 엑셀 다운로드 API를 구현하고, Openpyxl로 스타일링을 적용합니다."
     },
     {
       "name": "낙상 감지 시스템",
       "description": "자이로 센서를 통해 환자의 급격한 움직임이나 낙상을 감지합니다. 낙상이 감지되면 즉시 의료진에게 알림을 전송하여 빠른 대응이 가능하게 합니다.",
-      "tech": ["MPU6050", "I2C"],
+      "tech_tags": ["MPU6050", "I2C"],
       "tech_description": "MPU6050 6축 센서로 가속도와 자이로 데이터를 수집하고, 임계값 알고리즘으로 낙상을 판별합니다."
     }
   ],

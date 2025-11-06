@@ -9,31 +9,31 @@
     {
       "name": "AR 캐릭터 기반 화상 상담",
       "description": "AR 이모지로 얼굴을 가리고 익명으로 실시간 화상 상담을 진행하며, STT 기반 비속어 필터링으로 건전한 상담 환경을 유지합니다.",
-      "tech": ["WebRTC", "Socket.io", "DeepAR", "OpenTok", "PeerJS", "Face-API"],
+      "tech_tags": ["WebRTC", "Socket.io", "DeepAR", "OpenTok", "PeerJS", "Face-API"],
       "tech_description": "WebRTC와 PeerJS로 P2P 화상 통신을 구현하고, Socket.io로 실시간 채팅과 시그널링을 처리합니다. DeepAR SDK를 활용해 AR 이펙트를 적용하며, Face-API.js로 감정 인식을 하고 Web Speech API의 STT 기능으로 음성 비속어를 필터링합니다."
     },
     {
       "name": "익명 편지 기반 고민 상담",
       "description": "편지 형식으로 고민을 작성해 우체통에 넣으면 다른 사용자가 선택해 답장을 주고받는 비동기 익명 상담 시스템입니다.",
-      "tech": ["Firebase Firestore", "Vuex"],
+      "tech_tags": ["Firebase Firestore", "Vuex"],
       "tech_description": "Firebase Firestore를 실시간 데이터베이스로 활용하여 편지 데이터를 저장하고 동기화합니다. Vuex로 상담 상태와 편지 목록을 중앙 집중식으로 관리하며, 익명 닉네임 자동 생성 서비스로 사용자 프라이버시를 보호합니다."
     },
     {
       "name": "감정 분석 기반 AI 하소연 방",
       "description": "사용자가 하소연을 입력하면 감정을 분석하여 구름이 캐릭터가 그에 맞는 반응과 위로를 제공하는 AI 대화 기능입니다.",
-      "tech": [],
+      "tech_tags": [],
       "tech_description": ""
     },
     {
       "name": "스티커 기반 감정 일기",
       "description": "매일의 감정을 스티커로 선택하고 일기를 작성하여 감정 변화를 시각적으로 추적할 수 있는 캘린더 기반 기록 시스템입니다.",
-      "tech": [],
+      "tech_tags": [],
       "tech_description": ""
     },
     {
       "name": "유저 신고 및 제재 시스템",
       "description": "상담 중 부적절한 언행을 한 사용자를 신고하고, 관리자가 신고 내역을 검토하여 일정 기간 이용 정지 조치를 취하는 시스템입니다.",
-      "tech": ["Redis"],
+      "tech_tags": ["Redis"],
       "tech_description": "Redis를 활용하여 신고 상태와 제재 정보를 빠르게 조회하고, Spring Security로 제재된 사용자의 접근을 차단합니다. QueryDSL로 복잡한 신고 조회 쿼리를 동적으로 생성하며, 페이징 처리로 대량의 신고 데이터를 효율적으로 관리합니다."
     }
   ],

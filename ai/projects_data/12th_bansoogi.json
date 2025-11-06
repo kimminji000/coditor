@@ -9,31 +9,31 @@
     {
       "name": "실시간 활동 감지 및 알림",
       "description": "갤럭시 워치의 가속도계와 PPG 센서를 통해 사용자의 자세(앉음/누움/서있음)를 실시간으로 감지하고, 30분 이상 좌식이나 스마트폰 사용 시 즉각 알림을 발송합니다.",
-      "tech": ["LightGBM", "TensorFlow Lite", "Samsung Health Sensor SDK", "BLE", "GATT"],
+      "tech_tags": ["LightGBM", "TensorFlow Lite", "Samsung Health Sensor SDK", "BLE", "GATT"],
       "tech_description": "LightGBM과 TFLite로 센서 데이터를 실시간 분석하여 사용자 자세를 분류하고, BLE GATT 통신으로 워치와 모바일 간 저전력 실시간 동기화를 구현했습니다."
     },
     {
       "name": "캐릭터 상태 동기화",
       "description": "사용자의 실제 활동 상태가 반숙이 캐릭터에 실시간으로 반영되어, 걷기/뛰기/앉기/눕기 등 7가지 애니메이션으로 표현되며 사용자와 감정적 유대감을 형성합니다.",
-      "tech": ["Jetpack Compose", "Coil", "SpriteSheet Animation"],
+      "tech_tags": ["Jetpack Compose", "Coil", "SpriteSheet Animation"],
       "tech_description": "Jetpack Compose의 애니메이션 API와 Coil 라이브러리로 GIF 및 스프라이트 시트를 효율적으로 렌더링하여 부드러운 캐릭터 애니메이션을 구현했습니다."
     },
     {
       "name": "에너지 보상 시스템",
       "description": "움직임, 식사, 취침 등 긍정적 행동 시 에너지를 획득하고, 하루 최대 100점까지 축적할 수 있으며, 누적 에너지에 따라 다양한 특별 반숙이를 획득합니다.",
-      "tech": ["Realm", "DataStore"],
+      "tech_tags": ["Realm", "DataStore"],
       "tech_description": "Realm 로컬 DB로 에너지 데이터를 영속적으로 관리하고, DataStore로 사용자 설정을 동기화하여 오프라인에서도 안정적으로 작동합니다."
     },
     {
       "name": "근거리 친구 찾기",
       "description": "Nearby Connections API를 활용해 주변 반숙이 사용자를 자동으로 탐색하고, 친구가 오래 앉아있을 때 서로 알림을 보내 함께 건강한 습관을 만들어갑니다.",
-      "tech": ["Google Nearby Connections API", "P2P"],
+      "tech_tags": ["Google Nearby Connections API", "P2P"],
       "tech_description": "Nearby Connections API의 P2P 클러스터 전략으로 블루투스/Wi-Fi를 통한 근거리 통신을 구현하여 인터넷 없이도 친구와 상호작용이 가능합니다."
     },
     {
       "name": "수면 및 식사 루틴 관리",
       "description": "Samsung Health Data SDK와 연동하여 수면 패턴을 분석하고, 설정된 식사 시간에 알림을 보내 규칙적인 생활 습관 형성을 돕습니다.",
-      "tech": ["Samsung Health Data SDK", "WorkManager", "AlarmManager"],
+      "tech_tags": ["Samsung Health Data SDK", "WorkManager", "AlarmManager"],
       "tech_description": "Samsung Health Data SDK로 수면 데이터를 수집하고, WorkManager와 AlarmManager로 정확한 시간에 알림을 예약하여 생활 루틴을 관리합니다."
     }
   ],

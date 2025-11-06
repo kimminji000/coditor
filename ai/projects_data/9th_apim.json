@@ -9,31 +9,31 @@
     {
       "name": "API 제공 신청 및 자동 테스트",
       "description": "개발팀이 API 문서(OpenAPI Spec)를 업로드하면 자동으로 API 정보를 파싱하고 테스트를 수행합니다. 테스트 결과를 즉시 확인할 수 있어 API 품질을 보장할 수 있습니다.",
-      "tech": ["OpenAPI", "RestTemplate"],
+      "tech_tags": ["OpenAPI", "RestTemplate"],
       "tech_description": "OpenAPI 스펙을 파싱하여 API 메타데이터를 추출하고, RestTemplate을 통해 실제 API 엔드포인트를 호출하여 응답 시간과 상태를 자동으로 검증합니다."
     },
     {
       "name": "팀 단위 토큰 기반 API 접근 제어",
       "description": "팀별로 고유한 API 접근 토큰을 발급하여 인가되지 않은 사용을 차단합니다. 카테고리별로 사용 권한을 세밀하게 관리할 수 있어 보안성을 높였습니다.",
-      "tech": ["JWT", "Spring Security", "Redis"],
+      "tech_tags": ["JWT", "Spring Security", "Redis"],
       "tech_description": "JWT로 팀별 토큰을 생성하고, Spring Security로 API 접근을 제어합니다. Redis를 활용해 토큰 정보를 캐싱하여 인증 성능을 최적화했습니다."
     },
     {
       "name": "실시간 서버 및 API 상태 모니터링",
       "description": "CPU, 메모리, 디스크 사용률 등 서버 리소스와 API 응답시간, 에러율을 실시간으로 모니터링합니다. 임계치 초과 시 자동으로 알림을 발송합니다.",
-      "tech": ["Grafana", "Prometheus", "Kafka", "Elasticsearch"],
+      "tech_tags": ["Grafana", "Prometheus", "Kafka", "Elasticsearch"],
       "tech_description": "Prometheus로 메트릭을 수집하고 Grafana로 시각화합니다. Kafka를 통해 실시간 이벤트를 처리하고, Elasticsearch에 로그를 저장하여 빠른 검색과 분석을 지원합니다."
     },
     {
       "name": "API 사용량 통계 및 분석",
       "description": "시간대별, 일별, 월별로 API 사용량을 집계하고, 응답 코드 분포, 평균 응답 시간 등 다양한 통계를 제공합니다. 카테고리별, API별로 상세 분석이 가능합니다.",
-      "tech": ["MongoDB", "Elasticsearch", "ECharts"],
+      "tech_tags": ["MongoDB", "Elasticsearch", "ECharts"],
       "tech_description": "MongoDB에 원시 사용 데이터를 저장하고, Elasticsearch로 집계 쿼리를 수행합니다. ECharts를 활용하여 인터랙티브한 차트로 통계를 시각화합니다."
     },
     {
       "name": "API 상태 자동 감지 및 알림",
       "description": "배치 작업으로 주기적으로 모든 API를 테스트하여 정상/점검/오류 상태를 자동으로 판별합니다. 상태 변화 시 관련 팀에게 즉시 알림을 발송합니다.",
-      "tech": ["Spring Batch", "SSE (Server-Sent Events)", "RabbitMQ"],
+      "tech_tags": ["Spring Batch", "SSE (Server-Sent Events)", "RabbitMQ"],
       "tech_description": "Spring Batch로 주기적인 헬스체크를 수행하고, SSE를 통해 실시간으로 상태 변화를 클라이언트에 푸시합니다. RabbitMQ로 알림 큐를 관리하여 안정적인 메시지 전달을 보장합니다."
     }
   ],

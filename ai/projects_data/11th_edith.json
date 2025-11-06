@@ -9,31 +9,31 @@
     {
       "name": "RAG 기반 자동 코드 리뷰",
       "description": "GitLab MR 생성 시 Webhook을 통해 자동으로 트리거되어 변경된 코드를 분석하고, 프로젝트의 전체 코드베이스를 RAG로 임베딩하여 유사 코드를 참조한 상세한 코드 리뷰를 생성합니다.",
-      "tech": ["LangChain", "ChromaDB", "Qdrant", "OpenAI API", "tree-sitter", "Webhook"],
+      "tech_tags": ["LangChain", "ChromaDB", "Qdrant", "OpenAI API", "tree-sitter", "Webhook"],
       "tech_description": "LangChain으로 RAG 파이프라인을 구성하고, ChromaDB와 Qdrant에 코드 임베딩을 저장하여 유사 코드를 검색합니다. tree-sitter로 언어별 코드를 파싱하여 메서드 단위로 청킹하고, OpenAI API를 통해 리뷰를 생성합니다."
     },
     {
       "name": "AI 기반 포트폴리오 자동 생성",
       "description": "개발자의 커밋 내역과 MR 기록을 분석하여 개인별 기여도를 파악하고, 프로젝트에서 담당한 기능과 트러블 슈팅 내용을 포함한 포트폴리오를 자동으로 생성합니다.",
-      "tech": ["LangChain", "OpenAI API", "WebFlux", "Redis"],
+      "tech_tags": ["LangChain", "OpenAI API", "WebFlux", "Redis"],
       "tech_description": "WebFlux로 GitLab API를 병렬 호출하여 MR 데이터를 수집하고, LangChain 메모리 관리로 컨텍스트를 유지하며 OpenAI API로 포트폴리오를 생성합니다. Redis에 중간 결과를 캐싱하여 성능을 최적화했습니다."
     },
     {
       "name": "얼굴 인식 기반 로그인",
       "description": "웹캠을 통해 실시간으로 얼굴을 인식하여 로그인하는 기능으로, Anti-Spoofing 기술을 적용하여 사진이나 영상을 통한 부정 접근을 방지하고 눈 깜빡임을 감지하여 실제 사람인지 검증합니다.",
-      "tech": ["face-api.js", "Qdrant", "FastAPI", "DeepFace"],
+      "tech_tags": ["face-api.js", "Qdrant", "FastAPI", "DeepFace"],
       "tech_description": "face-api.js로 브라우저에서 얼굴 특징을 추출하고, Qdrant 벡터 DB에 저장된 얼굴 임베딩과 유사도를 계산하여 인증합니다. FastAPI 서버에서 DeepFace로 Anti-Spoofing을 처리하고 눈 깜빡임 감지로 라이브니스를 검증합니다."
     },
     {
       "name": "프로젝트 대시보드",
       "description": "GitLab 프로젝트의 실시간 통계를 시각화하여 보여주는 대시보드로, 오늘의 커밋 수, 총 MR 수, 팀원별 기여도 그래프, 최근 코드 리뷰 내역, 기술 스택 분석 등을 한눈에 확인할 수 있습니다.",
-      "tech": ["GitGraph React", "Redis", "WebClient", "Chart.js"],
+      "tech_tags": ["GitGraph React", "Redis", "WebClient", "Chart.js"],
       "tech_description": "GitGraph React로 Git 히스토리를 시각화하고, Redis에서 실시간 통계 데이터를 캐싱합니다. Spring WebClient로 GitLab API를 비동기 호출하여 데이터를 수집하고 Chart.js로 그래프를 렌더링합니다."
     },
     {
       "name": "GitLab 프로젝트 연동",
       "description": "GitLab 프로젝트 ID와 토큰을 입력하면 자동으로 Webhook을 생성하여 프로젝트와 연동되며, 이후 모든 MR 이벤트를 자동으로 감지하여 코드 리뷰 프로세스가 시작됩니다.",
-      "tech": ["GitLab API", "Webhook", "Spring Cloud Gateway"],
+      "tech_tags": ["GitLab API", "Webhook", "Spring Cloud Gateway"],
       "tech_description": "GitLab API를 통해 프로젝트 정보를 가져오고 Webhook을 자동 등록합니다. Spring Cloud Gateway에서 JWT 인증을 처리하고 마이크로서비스 간 라우팅을 관리합니다."
     }
   ],

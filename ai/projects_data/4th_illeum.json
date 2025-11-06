@@ -9,31 +9,31 @@
     {
       "name": "AI 기반 실시간 수업 태도 자동 모니터링",
       "description": "TensorFlow 딥러닝 모델이 학습자의 얼굴 표정, 눈 깜빡임, 고개 각도를 실시간 분석하여 집중, 졸음, 딴짓, 자리이탈 상태를 자동 판별하고 데이터베이스에 저장합니다.",
-      "tech": ["TensorFlow", "OpenCV", "RabbitMQ"],
+      "tech_tags": ["TensorFlow", "OpenCV", "RabbitMQ"],
       "tech_description": "TensorFlow로 학습된 얼굴 인식 모델이 OpenCV를 통해 입력된 비디오 스트림에서 얼굴 특징점을 추출하고 눈 깜빡임과 고개 각도를 분석해 학습자의 상태를 분류합니다. 감지된 이상 상태는 RabbitMQ를 통해 실시간으로 교육자와 학습자에게 알림으로 전송됩니다."
     },
     {
       "name": "WebRTC 기반 양방향 화상 회의 시스템",
       "description": "교육자와 학습자 간 고품질 실시간 영상 및 음성 통신을 제공하며, 화면 공유, 실시간 화이트보드, 채팅 기능을 통합하여 온라인 수업 환경을 지원합니다.",
-      "tech": ["WebRTC", "RTCMultiConnection", "Socket.io"],
+      "tech_tags": ["WebRTC", "RTCMultiConnection", "Socket.io"],
       "tech_description": "RTCMultiConnection 라이브러리를 활용하여 P2P 기반 WebRTC 연결을 구현하고, Socket.io 시그널링 서버를 통해 피어 간 연결을 중개합니다. 실시간 화면 공유와 화이트보드 동기화는 WebRTC 데이터 채널을 통해 구현됩니다."
     },
     {
       "name": "실시간 알림 시스템",
       "description": "AI가 학습자의 비정상 상태를 감지하면 RabbitMQ 메시지 큐를 통해 해당 학습자와 교육자에게 즉시 알림을 전송하여 빠른 개입이 가능합니다.",
-      "tech": ["RabbitMQ"],
+      "tech_tags": ["RabbitMQ"],
       "tech_description": "RabbitMQ의 Fanout Exchange를 활용하여 특정 강의실(room)에 속한 모든 참여자에게 브로드캐스트 메시지를 전달하고, Direct Exchange로 개별 사용자(member)에게 타겟팅된 알림을 전송합니다."
     },
     {
       "name": "출석 및 평가 데이터 시각화 대시보드",
       "description": "강의 종료 후 각 학습자의 출석 여부, 집중도, 참여도, 채팅 참여 횟수를 집계하여 레이더 차트와 파이 차트로 시각화하여 학습자별 비교 분석을 제공합니다.",
-      "tech": ["Chart.js", "Vue-chartjs"],
+      "tech_tags": ["Chart.js", "Vue-chartjs"],
       "tech_description": "Chart.js 라이브러리를 Vue 컴포넌트로 래핑한 Vue-chartjs를 활용하여 레이더 차트, 파이 차트 등 다양한 형태의 데이터 시각화를 구현합니다. 백엔드에서 집계된 평가 데이터를 REST API로 전달받아 동적으로 차트를 렌더링합니다."
     },
     {
       "name": "채팅 및 화이트보드 실시간 동기화",
       "description": "참여자 간 실시간 채팅과 공유 화이트보드를 제공하며, 화이트보드의 그리기 동작은 모든 참여자에게 실시간 동기화되어 협업 학습을 지원합니다.",
-      "tech": ["WebRTC", "Socket.io"],
+      "tech_tags": ["WebRTC", "Socket.io"],
       "tech_description": "WebRTC 데이터 채널을 통해 채팅 메시지와 화이트보드 그리기 이벤트를 실시간으로 전송하고, Socket.io로 연결 상태를 관리합니다. Canvas API를 활용한 화이트보드는 그리기 좌표 데이터를 JSON 형태로 직렬화하여 전송합니다."
     }
   ],

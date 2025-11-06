@@ -9,31 +9,31 @@
     {
       "name": "Unity 3D 가상 학교 환경",
       "description": "사용자는 3D 아바타로 가상 학교 내 교실, 도서관, 휴게실, 운동장 등을 자유롭게 이동하며 각 공간에서 제공하는 고유 기능을 이용할 수 있습니다.",
-      "tech": ["Unity", "vue-unity-webgl"],
+      "tech_tags": ["Unity", "vue-unity-webgl"],
       "tech_description": "Unity로 3D 가상 공간을 구현하고 vue-unity-webgl을 통해 Vue.js 웹 애플리케이션과 Unity를 통합하여 웹브라우저에서 실행 가능한 메타버스 환경을 제공합니다."
     },
     {
       "name": "실시간 화상채팅 및 화면공유",
       "description": "교실과 휴게실에서 최대 6명이 동시에 화상채팅을 할 수 있으며, 화면 공유와 유튜브 동영상 공유 기능을 통해 학습 자료를 함께 볼 수 있습니다.",
-      "tech": ["OpenVidu", "WebRTC", "OkHttp"],
+      "tech_tags": ["OpenVidu", "WebRTC", "OkHttp"],
       "tech_description": "OpenVidu와 WebRTC를 활용해 P2P 실시간 화상통화를 구현하고, OkHttp로 미디어 서버와 통신하여 안정적인 화상회의 환경을 제공합니다."
     },
     {
       "name": "코딩 문제 풀이 및 실시간 컴파일",
       "description": "사용자들이 코딩 문제를 출제하고 풀이를 공유할 수 있으며, Sphere Engine API를 통해 여러 언어의 코드를 웹에서 바로 컴파일하고 실행 결과를 확인할 수 있습니다.",
-      "tech": ["Sphere Engine API", "Monaco Editor", "Tiptap"],
+      "tech_tags": ["Sphere Engine API", "Monaco Editor", "Tiptap"],
       "tech_description": "Sphere Engine API로 다양한 프로그래밍 언어의 컴파일과 실행을 지원하고, Monaco Editor로 코드 작성 환경을, Tiptap으로 풍부한 텍스트 편집 기능을 제공합니다."
     },
     {
       "name": "학습 게시판 시스템",
       "description": "정보공유, Q&A, 코드공유 등 3가지 유형의 게시판을 통해 학습 자료를 공유하고 질문답변을 주고받으며, 댓글 기능으로 활발한 소통이 가능합니다.",
-      "tech": ["AWS S3", "Swagger"],
+      "tech_tags": ["AWS S3", "Swagger"],
       "tech_description": "AWS S3를 활용해 게시글의 이미지와 파일을 저장하고, Swagger로 API 문서화를 자동화하여 프론트엔드와 백엔드 간 원활한 협업을 지원합니다."
     },
     {
       "name": "플래너 및 일정 관리",
       "description": "도서관 공간에서 월간/주간 학습 계획을 수립하고 관리할 수 있으며, 캘린더 뷰를 통해 시각적으로 일정을 확인하고 스톱워치로 학습 시간을 측정할 수 있습니다.",
-      "tech": ["Vuex", "vue-moment"],
+      "tech_tags": ["Vuex", "vue-moment"],
       "tech_description": "Vuex로 플래너 데이터의 상태 관리를 중앙화하고, vue-moment를 활용해 날짜와 시간 데이터를 효율적으로 처리하여 사용자 친화적인 일정 관리 기능을 구현합니다."
     }
   ],
