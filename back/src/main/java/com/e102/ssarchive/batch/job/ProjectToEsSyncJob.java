@@ -82,9 +82,11 @@ public class ProjectToEsSyncJob {
     public ItemWriter<UUID> projectBulkWriter() {
         return uuidsChunk -> {
             List<UUID> ids = new ArrayList<>(uuidsChunk.getItems());
+            log.info("[BATCH] UUID 청크: {}", ids.size());
 
             // 한 번에 로딩
             List<Project> projects = projectRepository.findAllWithTagsByUuidIn(ids);
+            log.info("[BATCH] IN 조회 결과: {}", projects.size());
 
             // 중복 제거 (페치 조인 시 동일 Project 여러 번 로드 방지)
             Map<UUID, Project> dedup = new LinkedHashMap<>();
@@ -96,7 +98,7 @@ public class ProjectToEsSyncJob {
             List<ProjectDocument> docs = dedup.values().stream()
                 .map(ProjectDocumentMapper::toDocument)
                 .toList();
-
+            log.info("[BATCH] ES 문서 수: {}", docs.size());
             log.info("[BATCH] 프로젝트 로드: {} → ES 색인: {}", dedup.size(), docs.size());
             projectSearchRepository.saveAll(docs);
         };
