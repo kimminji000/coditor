@@ -2,6 +2,11 @@ import type { Tag } from '@/feature/explore/types'
 
 export type TagCategory = 'tech' | 'domain' | 'feature'
 
+export interface UsageTrendItem {
+  cohort: string // 예: '1기', '2기'
+  count: number
+}
+
 export interface TagData {
   id: string
   name: string
@@ -9,6 +14,8 @@ export interface TagData {
   description: string
   projectCount: number
   isPopular: boolean
+  usageTrend?: UsageTrendItem[] // 기수별 사용 추이 데이터
+  relatedTags?: string[] // 함께 사용된 태그 ID 배열
 }
 
 // 기술 스택 태그들 (8개)
@@ -20,6 +27,12 @@ const techTags: TagData[] = [
     description: '프론트엔드 웹 개발 라이브러리',
     projectCount: 12,
     isPopular: true,
+    usageTrend: [
+      { cohort: '1기', count: 3 },
+      { cohort: '2기', count: 5 },
+      { cohort: '3기', count: 4 },
+    ],
+    relatedTags: ['tech-6', 'tech-5', 'tech-10', 'feature-1'],
   },
   {
     id: 'tech-2',
@@ -52,6 +65,12 @@ const techTags: TagData[] = [
     description: '다목적 프로그래밍 언어',
     projectCount: 18,
     isPopular: true,
+    usageTrend: [
+      { cohort: '1기', count: 6 },
+      { cohort: '2기', count: 8 },
+      { cohort: '3기', count: 4 },
+    ],
+    relatedTags: ['tech-3', 'feature-1', 'feature-4', 'domain-1'],
   },
   {
     id: 'tech-6',
@@ -104,6 +123,12 @@ const domainTags: TagData[] = [
     description: '학습과 교육 관련 서비스',
     projectCount: 8,
     isPopular: true,
+    usageTrend: [
+      { cohort: '1기', count: 4 },
+      { cohort: '2기', count: 3 },
+      { cohort: '3기', count: 1 },
+    ],
+    relatedTags: ['tech-1', 'tech-5', 'feature-3', 'feature-4'],
   },
   {
     id: 'domain-2',
