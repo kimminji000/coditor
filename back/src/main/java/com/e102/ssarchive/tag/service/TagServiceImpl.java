@@ -275,10 +275,9 @@ public class TagServiceImpl implements TagService {
         // 1. TagExtractor로 모든 태그 정보 추출
         ExtractedTagInfo tagInfo = tagExtractor.extractAllTags(projectTags, featureTags);
         Map<String, TagType> allTagDetails = tagInfo.getAllTagDetails().entrySet().stream()
-            .collect(Collectors.toMap(
-                entry -> entry.getKey().toLowerCase(), // 키를 소문자로
-                Map.Entry::getValue
-            ));
+            .collect(HashMap::new,
+            (map, entry) -> map.put(entry.getKey().toLowerCase(), entry.getValue()),
+            HashMap::putAll);
         Set<String> projectTagNames = tagInfo.getProjectTagNames().stream()
             .map(String::toLowerCase) // 이름을 소문자로
             .collect(Collectors.toSet());
@@ -297,17 +296,16 @@ public class TagServiceImpl implements TagService {
         Map<String, String> newTagDescriptions = aiServerClient.getTagDescriptions(newTagNames);
 
         Map<String, String> lowerCaseDescriptions = newTagDescriptions.entrySet().stream()
-            .collect(Collectors.toMap(
-                entry -> entry.getKey().toLowerCase(), // 키를 소문자로
-                Map.Entry::getValue
-            ));
+            .collect(HashMap::new,  // 설명이 없을 때 null 허용을 위해 Hashmap으로 전환
+                (map, entry) -> map.put(entry.getKey().toLowerCase(), entry.getValue()),
+                HashMap::putAll);
 
         // 5. 트랜잭션 내에서 DB만 처리
         List<Tag> savedTags = tagSaveService.saveTagsWithTransaction(
             projectId,
             featureTags,
             existingTags,
-            newTagDescriptions,
+            lowerCaseDescriptions,
             allTagDetails,
             projectTagNames
         );

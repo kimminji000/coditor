@@ -80,7 +80,7 @@ public class TagSaveServiceImpl implements TagSaveService{
             List<Tag> savedNewTags = tagRepository.saveAll(newTags);
             log.info("[Tag Processing] 신규 태그 일괄 저장 완료: {}개", savedNewTags.size());
             // [중요] 저장된 새 태그도 전체 맵에 추가 (매핑 시 사용)
-            savedNewTags.forEach(tag -> existingTagMap.put(tag.getName(), tag));
+            savedNewTags.forEach(tag -> existingTagMap.put(tag.getName().toLowerCase(), tag));
         }
 
         // 5. 프로젝트-태그 매핑 일괄 저장 (projectTagNames 사용)
@@ -106,14 +106,11 @@ public class TagSaveServiceImpl implements TagSaveService{
     private void saveFeatureTagsWithTransaction(List<ProjectFeatureTagsRequest> featureTags,
                                                 Map<String, Tag> existingTagMap) {
 
-        log.info("[Feature-Tag Debug] 시작 - featureTags 크기: {}", featureTags != null ? featureTags.size() : "null");
-
         List<ProjectFeatureTags> featureTagLinks = new ArrayList<>();
         if (featureTags != null && !featureTags.isEmpty()) {
             // 1. Feature ID 목록 추출
             List<UUID> featureIds = featureTags.stream()
                     .map(ProjectFeatureTagsRequest::getFeatureId).toList();
-            log.info("[Feature-Tag Debug] 추출된 Feature ID 개수: {}", featureIds.size());
 
             // 2. Feature 엔티티 조회
             List<ProjectFeature> features = projectFeatureRepository.findAllById(featureIds);
@@ -138,7 +135,7 @@ public class TagSaveServiceImpl implements TagSaveService{
                 }
 
                 for (String tagName : req.getTechTags()) {
-                    Tag tag = existingTagMap.get(tagName);
+                    Tag tag = existingTagMap.get(tagName.toLowerCase());
                     if(tag == null) {
                         log.warn("[Feature-Tag Debug] Tag를 찾을 수 없음: tagName={}", tagName);
                         continue;
