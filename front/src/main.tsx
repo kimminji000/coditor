@@ -5,6 +5,8 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import { App } from '@/App'
 import { AIFeedbackPage } from '@/feature/ai-feedback/pages/AIFeedbackPage'
 import { FeedbackDetailPage } from '@/feature/ai-feedback/pages/FeedbackDetailPage'
+import { ArchivePage } from '@/feature/archive/pages/ArchivePage'
+import { ArchiveProjectDetailPage } from '@/feature/archive/pages/ArchiveProjectDetailPage'
 import { ExplorePage } from '@/feature/explore/pages/ExplorePage'
 import { ProjectDetailPage } from '@/feature/explore/pages/ProjectDetailPage'
 import { LandingPage } from '@/feature/home/pages/LandingPage'
@@ -52,6 +54,15 @@ const router = createBrowserRouter([
       {
         path: 'profile',
         element: <ProfilePage />,
+      },
+      // NEW: Archive Route (Rebuilt Interface)
+      {
+        path: 'archive',
+        element: <ArchivePage />,
+      },
+      {
+        path: 'archive/:projectId',
+        element: <ArchiveProjectDetailPage />,
       },
       {
         path: '*',
