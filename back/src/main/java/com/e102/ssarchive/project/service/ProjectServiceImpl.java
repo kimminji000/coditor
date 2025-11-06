@@ -1,14 +1,17 @@
 package com.e102.ssarchive.project.service;
 
+import com.e102.ssarchive.common.client.AiServerClient;
 import com.e102.ssarchive.common.exception.BusinessException;
 import com.e102.ssarchive.common.exception.ErrorCode;
 import com.e102.ssarchive.common.util.UUIDUtil;
+import com.e102.ssarchive.project.dto.common.AiSimilarProjectResponse;
 import com.e102.ssarchive.project.dto.request.ProjectCreateRequest;
 import com.e102.ssarchive.project.dto.request.ProjectFeatureTagsRequest;
 import com.e102.ssarchive.project.dto.response.ProjectBookmarkResponse;
 import com.e102.ssarchive.project.dto.response.ProjectCreateResponse;
 import com.e102.ssarchive.project.dto.response.ProjectListResponse;
 import com.e102.ssarchive.project.dto.response.ProjectDetailResponse;
+import com.e102.ssarchive.project.dto.response.SimilarProjectListResponse;
 import com.e102.ssarchive.project.entity.Project;
 import com.e102.ssarchive.project.entity.ProjectBookmark;
 import com.e102.ssarchive.project.entity.ProjectCharacteristic;
@@ -60,6 +63,8 @@ public class ProjectServiceImpl implements ProjectService {
 
     private final ProjectMapper projectMapper;
     private final ApplicationEventPublisher eventPublisher;
+
+    private final AiServerClient aiServerClient;
 
     private final ElasticsearchOperations operations;
 
@@ -193,6 +198,13 @@ public class ProjectServiceImpl implements ProjectService {
         boolean hasNext = ((long) (page + 1) * size) < total;
 
         return new ProjectListResponse(items, total, page, size, hasNext);
+    }
+
+    @Override
+    public SimilarProjectListResponse getSimilarProjects(String projectId) {
+        UUID projectUuid = UUIDUtil.stringToUuid(projectId);
+
+        return null;
     }
 
     private ProjectListResponse.Item toItem(SearchHit<ProjectDocument> hit) {
