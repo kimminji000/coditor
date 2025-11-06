@@ -4,19 +4,15 @@ import com.e102.ssarchive.search.entity.TagDocument;
 import com.e102.ssarchive.search.mapper.TagDocumentMapper;
 import com.e102.ssarchive.search.repository.TagSearchRepository;
 import com.e102.ssarchive.tag.entity.Tag;
-import com.e102.ssarchive.tag.repository.TagCountProjection;
 import com.e102.ssarchive.tag.repository.TagRepository;
 import jakarta.persistence.EntityManagerFactory;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.batch.core.ExitStatus;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.Step;
-import org.springframework.batch.core.StepExecution;
-import org.springframework.batch.core.StepExecutionListener;
 import org.springframework.batch.core.job.builder.JobBuilder;
 import org.springframework.batch.core.launch.support.RunIdIncrementer;
 import org.springframework.batch.core.repository.JobRepository;
@@ -32,6 +28,8 @@ import org.springframework.transaction.PlatformTransactionManager;
 @RequiredArgsConstructor
 @Slf4j
 public class TagToEsSyncJob {
+
+    private static final int CHUNK = 1000;
 
     private final TagRepository tagRepository;
     private final TagSearchRepository tagSearchRepository;
@@ -53,24 +51,10 @@ public class TagToEsSyncJob {
     @Bean
     public Step tagSyncStep() {
         return new StepBuilder("tagSyncStep", jobRepository)
-            .<Tag, TagDocument>chunk(500, txm)
+            .<Tag, Tag>chunk(CHUNK, txm)
             .reader(tagPagingReader())
-            .processor(tagProcessor())
-            .writer(tagWriter())
-            .listener(new StepExecutionListener() {
-                @Override
-                public void beforeStep(StepExecution stepExecution) {
-                    // 한 번에 집계
-                    tagCountCache = tagRepository.findAllTagCounts()
-                        .stream()
-                        .collect(Collectors.toMap(
-                            TagCountProjection::getUuid,
-                            p -> p.getCnt().intValue()
-                        ));
-                    log.info("[BATCH] 태그 캐시 크기: {}개", tagCountCache.size());
-                }
-                @Override public ExitStatus afterStep(StepExecution stepExecution) { return ExitStatus.COMPLETED; }
-            })
+            .processor(passThrough()) // 카운트는 Writer에서 청크 단위로 처리
+            .writer(tagChunkAggregatingWriter())
             .build();
     }
 
@@ -79,25 +63,45 @@ public class TagToEsSyncJob {
         JpaPagingItemReader<Tag> reader = new JpaPagingItemReader<>();
         reader.setEntityManagerFactory(emf);
         reader.setQueryString("select t from Tag t order by t.uuid");
-        reader.setPageSize(500);
+        reader.setPageSize(CHUNK);
         reader.setSaveState(false);
         return reader;
     }
 
     @Bean
-    public ItemProcessor<Tag, TagDocument> tagProcessor() {
-        return tag -> {
-            int projectCount = tagCountCache.getOrDefault(tag.getUuid(), 0);
-            log.info("[BATCH] 태그 처리: {} (cnt={})", tag.getName(), projectCount);
-            return TagDocumentMapper.toDocument(tag, projectCount);
-        };
+    public ItemProcessor<Tag, Tag> passThrough() {
+        return t -> t; // 그대로 전달
     }
 
     @Bean
-    public ItemWriter<TagDocument> tagWriter() {
-        return items -> {
-            log.info("[BATCH] 태그 ES 저장: {}개", items.size());
-            tagSearchRepository.saveAll(items);
+    public ItemWriter<Tag> tagChunkAggregatingWriter() {
+        return tagsChunk -> {
+            List<Tag> tags = new java.util.ArrayList<>(tagsChunk.getItems());
+            if (tags.isEmpty()) return;
+
+            List<UUID> uuids = tags.stream()
+                .map(Tag::getUuid)   // ← getId() 이면 .map(Tag::getId) 로 변경
+                .toList();
+
+            Map<UUID, Integer> countMap = tagRepository.countProjectsByTagUuids(uuids).stream()
+                .collect(java.util.stream.Collectors.toMap(
+                    TagRepository.TagCountProjection::getUuid,
+                    p -> p.getCnt().intValue()
+                ));
+
+            List<TagDocument> docs = tags.stream()
+                .map(t -> TagDocumentMapper.toDocument(
+                    t,
+                    countMap.getOrDefault(
+                        t.getUuid(),
+                        0
+                    )
+                ))
+                .toList();
+
+            log.info("[BATCH] 태그 ES 색인: {}건 (이번 청크)", docs.size());
+            tagSearchRepository.saveAll(docs);
         };
     }
+
 }
