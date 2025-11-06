@@ -9,31 +9,31 @@
     {
       "name": "깃발 뺏기 모드",
       "description": "레드팀과 블루팀으로 나뉘어 맵 중앙의 깃발을 차지하기 위해 경쟁하는 핵심 게임 모드입니다. 팀원들과 협력하여 전략적으로 깃발을 획득하고 방어해야 합니다.",
-      "tech": ["Unreal Engine Networking", "TCP Socket Plugin", "Docker"],
+      "tech_tags": ["Unreal Engine Networking", "TCP Socket Plugin", "Docker"],
       "tech_description": "언리얼 엔진의 네트워킹 시스템으로 실시간 멀티플레이를 구현하고, TCP 소켓 플러그인으로 매칭 서버와 통신하며, Docker 컨테이너로 게임 서버를 자동 배포합니다."
     },
     {
       "name": "벽타기(Wall Running) 시스템",
       "description": "캐릭터가 벽면을 따라 달릴 수 있는 다이나믹한 이동 시스템입니다. 벽에서 점프하거나 방향을 전환하여 입체적인 전투와 이동이 가능합니다.",
-      "tech": ["Custom Character Movement Component", "Blueprint Visual Scripting"],
+      "tech_tags": ["Custom Character Movement Component", "Blueprint Visual Scripting"],
       "tech_description": "언리얼 엔진의 Character Movement를 커스터마이징하여 벽 감지, 중력 조절, 카메라 틸팅 등 복잡한 물리 연산을 구현했습니다."
     },
     {
       "name": "실시간 매칭 시스템",
       "description": "빠른 매칭과 사용자 대전 두 가지 매칭 방식을 제공합니다. 방 생성, 팀 선택, 준비 상태 확인 등 매칭에 필요한 모든 기능을 지원합니다.",
-      "tech": ["Boost.Asio", "C++ Socket Programming"],
+      "tech_tags": ["Boost.Asio", "C++ Socket Programming"],
       "tech_description": "Boost.Asio 라이브러리로 비동기 소켓 서버를 구현하여 다수의 클라이언트 연결을 효율적으로 관리하고 실시간으로 방 정보를 동기화합니다."
     },
     {
       "name": "훈련 모드",
       "description": "실제 게임 전에 조작법을 익히고 캐릭터 스킬을 연습할 수 있는 멀티플레이 훈련장입니다. 다른 플레이어와 함께 자유롭게 연습할 수 있습니다.",
-      "tech": [],
+      "tech_tags": [],
       "tech_description": ""
     },
     {
       "name": "캐릭터별 고유 스킬",
       "description": "각 캐릭터마다 특성을 반영한 고유한 게임 스킬을 보유하고 있어 다양한 전략과 플레이 스타일을 선택할 수 있습니다.",
-      "tech": ["Blueprint Visual Scripting"],
+      "tech_tags": ["Blueprint Visual Scripting"],
       "tech_description": "언리얼 엔진의 블루프린트 시스템을 활용하여 각 캐릭터의 고유 능력과 스킬 메커니즘을 시각적으로 구현했습니다."
     }
   ],

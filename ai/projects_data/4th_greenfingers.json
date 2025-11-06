@@ -9,7 +9,7 @@
     {
       "name": "AI 기반 식물 이미지 분류",
       "description": "카메라로 촬영한 식물 이미지를 ResNet50 딥러닝 모델을 활용하여 400여 종의 식물 데이터와 비교 분석하고, 식물 종류를 자동으로 판별하여 해당 식물의 관리 정보를 제공합니다.",
-      "tech": ["PyTorch", "ResNet50", "Flask", "OpenCV"],
+      "tech_tags": ["PyTorch", "ResNet50", "Flask", "OpenCV"],
       "tech_description": "PyTorch로 ResNet50 기반 이미지 분류 모델을 학습시켜 400여 종의 식물을 판별하며, Flask API를 통해 모바일 앱에서 이미지를 전송받아 실시간으로 식물 종을 분류하고 결과를 반환합니다."
     },
     {

@@ -9,25 +9,25 @@
     {
       "name": "AI 카드 생성",
       "description": "사용자가 일상 사진을 촬영하거나 업로드하면 Deep Art Effects API로 예술적 스타일을 적용하고, Google Cloud Vision으로 이미지 키워드를 자동 추출하여 수집 가능한 카드로 변환합니다.",
-      "tech": ["Deep Art Effects API", "Google Cloud Vision API", "AWS S3"],
+      "tech_tags": ["Deep Art Effects API", "Google Cloud Vision API", "AWS S3"],
       "tech_description": "Deep Art Effects는 이미지에 예술적 필터를 적용하고, Google Cloud Vision은 이미지 캡셔닝으로 관련 키워드를 추출하며, S3는 변환된 카드 이미지를 저장합니다."
     },
     {
       "name": "AI 일기 자동 생성",
       "description": "최대 5개의 카드를 선택하면 카드의 키워드와 장르를 기반으로 ChatGPT-4가 창의적인 판타지 일기를 작성하고, Stable Diffusion으로 표지와 삽화를, Soundraw로 배경음악을 자동 생성합니다.",
-      "tech": ["ChatGPT-4 API", "Stable Diffusion API", "Soundraw API", "Selenium"],
+      "tech_tags": ["ChatGPT-4 API", "Stable Diffusion API", "Soundraw API", "Selenium"],
       "tech_description": "ChatGPT-4는 키워드 기반 스토리텔링을, Stable Diffusion은 텍스트 프롬프트로 일기 표지와 삽화 생성을, Soundraw는 키워드 기반 배경음악을, Selenium은 Soundraw 크롤링에 사용됩니다."
     },
     {
       "name": "일기 교환 시스템",
       "description": "친구와 일기를 1:1로 교환하거나, 랜덤 매칭을 통해 전 세계 사용자와 일기를 공유할 수 있으며, 교환 요청과 수락 과정을 거쳐 서로의 특별한 일상을 경험할 수 있습니다.",
-      "tech": ["Firebase Cloud Messaging", "QueryDSL"],
+      "tech_tags": ["Firebase Cloud Messaging", "QueryDSL"],
       "tech_description": "FCM은 일기 교환 요청 및 완료 알림 푸시를, QueryDSL은 복잡한 교환 조건과 매칭 로직을 위한 동적 쿼리 생성에 사용됩니다."
     },
     {
       "name": "자동 일기 생성 스케줄러",
       "description": "사용자가 설정한 시간에 자동으로 그날의 카드들을 모아 일기를 생성하고 푸시 알림을 보내며, Spring Batch와 스케줄러를 통해 대량의 일기를 안정적으로 처리합니다.",
-      "tech": ["Spring Batch", "Firebase Cloud Messaging"],
+      "tech_tags": ["Spring Batch", "Firebase Cloud Messaging"],
       "tech_description": "Spring Batch는 대량의 일기 생성 작업을 트랜잭션 단위로 안정적으로 처리하고, FCM은 생성 완료 시 사용자에게 실시간 알림을 전송합니다."
     }
   ],
