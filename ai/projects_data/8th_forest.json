@@ -9,31 +9,31 @@
     {
       "name": "커스텀 학습지 제작",
       "description": "선생님이 에디터를 통해 객관식, 주관식, 서술형 등 다양한 문제 유형을 직접 만들거나, OCR 기술로 기존 PDF 학습지를 스캔하여 온라인 학습지로 변환할 수 있습니다.",
-      "tech": ["Google Cloud Vision API", "QueryDSL"],
+      "tech_tags": ["Google Cloud Vision API", "QueryDSL"],
       "tech_description": "Google Cloud Vision API로 PDF 문서의 텍스트를 추출하고 문제 형식을 자동 인식하며, QueryDSL로 복잡한 문제 검색과 필터링 쿼리를 동적으로 생성합니다."
     },
     {
       "name": "실시간 필기 캔버스",
       "description": "학생이 시험 응시 중 문제 옆에 펜, 형광펜, 지우개 도구를 사용해 실시간으로 필기하고 그림을 그릴 수 있으며, 시험 종료 후에도 필기 내용을 다시 확인할 수 있습니다.",
-      "tech": ["react-sketch-canvas", "MongoDB"],
+      "tech_tags": ["react-sketch-canvas", "MongoDB"],
       "tech_description": "react-sketch-canvas로 브라우저에서 실시간 드로잉 기능을 구현하고, MongoDB에 벡터 형태의 필기 데이터를 저장하여 나중에 재현 가능하게 관리합니다."
     },
     {
       "name": "자동 채점 및 성적 분석",
       "description": "객관식과 단답형 문제는 시험 종료 즉시 자동 채점되며, 서술형 답안은 자카드 유사도 알고리즘으로 유사도를 계산하여 선생님의 채점을 보조하고 최종 점수를 산출합니다.",
-      "tech": ["Flask", "Chart.js", "react-chartjs-2"],
+      "tech_tags": ["Flask", "Chart.js", "react-chartjs-2"],
       "tech_description": "Flask 서버에서 자카드 유사도 알고리즘을 실행하여 서술형 답안의 유사도를 계산하고, Chart.js와 react-chartjs-2로 성적 데이터를 도넛 차트와 막대 그래프로 시각화합니다."
     },
     {
       "name": "클래스별 학습 관리",
       "description": "선생님이 여러 클래스를 생성하고 학생을 초대하여 관리하며, 클래스별로 학습지를 배포하고 응시 현황과 성적을 실시간으로 모니터링할 수 있습니다.",
-      "tech": ["WebFlux", "OAuth2"],
+      "tech_tags": ["WebFlux", "OAuth2"],
       "tech_description": "Spring WebFlux로 비동기 통신을 구현하여 실시간 성적 업데이트를 처리하고, OAuth2로 카카오 소셜 로그인을 통해 간편한 클래스 가입을 지원합니다."
     },
     {
       "name": "개인별 학습 결과 분석",
       "description": "학생 개인의 시험 결과를 문항별 정답률, 영역별 성취도, 시간대별 학습 패턴으로 분석하여 맞춤형 학습 피드백을 제공하고 취약 부분을 파악할 수 있습니다.",
-      "tech": ["JPA", "P6Spy"],
+      "tech_tags": ["JPA", "P6Spy"],
       "tech_description": "JPA로 복잡한 학습 데이터 관계를 매핑하고 통계 쿼리를 처리하며, P6Spy로 쿼리 성능을 모니터링하여 대용량 성적 데이터 처리를 최적화합니다."
     }
   ],

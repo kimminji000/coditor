@@ -43,7 +43,7 @@
          // 명확하고 구체적인 기능명. 소셜로그인, 로그인, 프로필사진 관리, jwt기반인증 같은 주요하지 않은 기능은 제외
          "description": "", // 기능 설명
          // [중요] 최대 100자, README에 기능 설명이 있으면 추출, 사용자 관점 중심으로 작성, 개발자 입장에서 기술적인 내용 작성 금지
-         "tech": [], // 기능 기술 스택명
+         "tech_tags": [], // 기능 기술 스택명
          // [중요] 특화된 기술만 포함, 버전 제외하고 작성
          // 제외: Spring Boot, JPA, FastAPI, React, Vue, MySQL, PostgreSQL, MongoDB 등
          // 포함 가능: Redis, Kafka, RabbitMQ, Elasticsearch, Qdrant, Pinecone, S3,

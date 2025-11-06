@@ -9,31 +9,31 @@
     {
       "name": "다영역 인지 훈련 놀이",
       "description": "시지각(그림자 맞추기, 보물찾기), 언어(발음 따라하기), 주의집중력(악기 연주, 횡단보도 건너기), 창의력(그림 그리기/꾸미기/스크래치) 등 4개 영역의 전문적인 인지 훈련 놀이를 제공합니다.",
-      "tech": ["Unity", "C#"],
+      "tech_tags": ["Unity", "C#"],
       "tech_description": "Unity 엔진으로 아동 친화적인 3D/2D 게임을 구현하고, C#으로 게임 로직과 인터랙션을 개발하여 직관적이고 흥미로운 훈련 환경을 제공합니다."
     },
     {
       "name": "훈련 결과 분석 대시보드",
       "description": "보호자가 아이의 놀이별 점수, 정확도, 반응시간 등을 실시간으로 확인할 수 있으며, 시간대별 성과 추이를 그래프로 시각화하여 발달 상황을 한눈에 파악할 수 있습니다.",
-      "tech": ["react-native-chart-kit", "Axios", "Recoil"],
+      "tech_tags": ["react-native-chart-kit", "Axios", "Recoil"],
       "tech_description": "react-native-chart-kit으로 성과 데이터를 그래프로 시각화하고, Axios로 서버 API와 통신하며, Recoil로 프로필별 상태를 전역 관리하여 실시간 데이터 동기화를 구현했습니다."
     },
     {
       "name": "그림 메시지 소통 기능",
       "description": "아이가 창의력 놀이에서 그린 그림들을 보호자가 앱에서 확인하고, 각 그림에 음성 메시지를 녹음하여 저장할 수 있어 아이와 정서적 교감을 나눌 수 있습니다.",
-      "tech": ["AWS S3", "Base64"],
+      "tech_tags": ["AWS S3", "Base64"],
       "tech_description": "그림과 음성 데이터를 Base64로 인코딩하여 전송하고, AWS S3에 저장하여 안정적인 미디어 파일 관리와 빠른 조회를 구현했습니다."
     },
     {
       "name": "VR 가상 환경 체험",
       "description": "VR 기기를 통해 아이가 그렸던 그림들이 전시된 가상 갤러리를 둘러보고, 가상 숲 환경을 체험하면서 보호자의 음성 메시지를 들으며 환경 적응 훈련을 할 수 있습니다.",
-      "tech": ["Unity", "VR SDK"],
+      "tech_tags": ["Unity", "VR SDK"],
       "tech_description": "Unity의 VR SDK를 활용하여 몰입감 있는 가상 환경을 구현하고, 공간 음향과 인터랙티브 요소로 현실감 있는 체험을 제공합니다."
     },
     {
       "name": "다중 프로필 관리",
       "description": "한 계정에서 최대 8명의 아이 프로필을 생성하고 관리할 수 있으며, 각 프로필별로 독립적인 훈련 기록과 성과 데이터를 저장하여 형제자매를 함께 관리할 수 있습니다.",
-      "tech": ["JWT", "Kakao OAuth"],
+      "tech_tags": ["JWT", "Kakao OAuth"],
       "tech_description": "Kakao OAuth로 소셜 로그인을 구현하고, JWT 토큰 기반 인증으로 안전한 프로필 접근 제어를 구현하여 개인정보를 보호합니다."
     }
   ],

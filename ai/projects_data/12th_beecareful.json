@@ -9,31 +9,31 @@
     {
       "name": "AI 기반 꿀벌 질병 진단",
       "description": "양봉가가 벌통 내부 사진을 촬영하여 업로드하면 AI가 자동으로 질병을 분석합니다. 유충과 성충을 구분하여 바로아응애, 부저병, 백묵병, DWV 등을 탐지하고, 감염된 개체 수와 위치를 표시한 분석 이미지와 함께 상세 레포트를 제공합니다.",
-      "tech": ["YOLOv8", "ONNX", "OpenCV", "Ultralytics", "S3"],
+      "tech_tags": ["YOLOv8", "ONNX", "OpenCV", "Ultralytics", "S3"],
       "tech_description": "YOLOv8로 꿀벌 개체와 질병을 실시간 탐지하고, ONNX로 모델을 최적화하여 추론 속도를 향상시켰습니다. OpenCV로 이미지 전처리와 어노테이션을 수행하며, S3를 통해 원본/분석 이미지를 관리합니다."
     },
     {
       "name": "레이저 말벌 요격 시스템",
       "description": "벌통 주변에 설치된 카메라가 말벌을 실시간으로 감지하면, 3D 좌표를 계산하여 레이저 터렛이 자동으로 조준하고 요격합니다. 말벌이 감지되면 양봉가에게 즉시 푸시 알림을 전송하여 벌통 상황을 알립니다.",
-      "tech": ["Hailo-8", "HailoRT", "Depth Camera", "ByteTrack", "Kalman Filter", "Firebase"],
+      "tech_tags": ["Hailo-8", "HailoRT", "Depth Camera", "ByteTrack", "Kalman Filter", "Firebase"],
       "tech_description": "Hailo-8 NPU에서 On-Device AI로 말벌을 실시간 탐지하고, Depth Camera로 3D 좌표를 계산합니다. ByteTrack으로 다중 객체를 추적하고 Kalman Filter로 움직임을 예측하여 정확도를 높였으며, Firebase로 즉시 알림을 전송합니다."
     },
     {
       "name": "벌통 상태 모니터링 대시보드",
       "description": "양봉가는 모바일 앱에서 보유한 모든 벌통의 위치와 상태를 한눈에 확인할 수 있습니다. 드래그 앤 드롭으로 벌통 위치를 관리하고, 각 벌통별 질병 감염률 추이를 6개월/1년 단위 그래프로 확인하며, 진단 이력을 시간순으로 조회할 수 있습니다.",
-      "tech": ["Recharts", "Framer Motion", "Zustand"],
+      "tech_tags": ["Recharts", "Framer Motion", "Zustand"],
       "tech_description": "Recharts로 질병 통계를 시각화하여 시계열 그래프와 파이 차트를 제공합니다. Framer Motion으로 부드러운 애니메이션 효과를 구현하고, Zustand로 벌통 상태를 전역적으로 관리합니다."
     },
     {
       "name": "실시간 푸시 알림 시스템",
       "description": "말벌이 감지되거나 질병 진단이 완료되면 양봉가의 모바일 기기로 즉시 푸시 알림을 전송합니다. 알림 내역을 시간순으로 확인할 수 있으며, 알림 타입별로 필터링하여 중요한 정보를 놓치지 않도록 합니다.",
-      "tech": ["Firebase", "FCM", "Redis", "WebFlux"],
+      "tech_tags": ["Firebase", "FCM", "Redis", "WebFlux"],
       "tech_description": "Firebase FCM으로 크로스 플랫폼 푸시 알림을 구현하고, Redis로 디바이스 토큰을 캐싱하여 성능을 최적화했습니다. WebFlux로 비동기 처리하여 대량의 알림도 빠르게 전송합니다."
     },
     {
       "name": "PWA 기반 모바일 최적화",
       "description": "Progressive Web App으로 구현하여 앱 설치 없이도 네이티브 앱과 같은 경험을 제공합니다. 오프라인에서도 기본 기능이 작동하며, 홈 화면에 추가하여 일반 앱처럼 사용할 수 있습니다.",
-      "tech": ["PWA", "Service Worker", "Capacitor"],
+      "tech_tags": ["PWA", "Service Worker", "Capacitor"],
       "tech_description": "PWA와 Service Worker로 오프라인 지원과 백그라운드 동기화를 구현했습니다. Capacitor로 네이티브 기능에 접근하여 카메라, 푸시 알림 등을 웹 기술로 제어합니다."
     }
   ],

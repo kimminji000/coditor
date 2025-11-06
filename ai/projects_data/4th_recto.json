@@ -9,31 +9,31 @@
     {
       "name": "커스텀 AR 포토카드 제작",
       "description": "사용자가 원하는 사진, 동영상, 문구를 등록하여 확장형 또는 문구형 디자인의 커스텀 포토카드를 제작할 수 있습니다.",
-      "tech": ["AWS S3"],
+      "tech_tags": ["AWS S3"],
       "tech_description": "사용자가 업로드한 사진과 동영상 파일을 AWS S3에 저장하여 안정적인 미디어 파일 관리를 구현했습니다. S3FileUploadService를 통해 파일을 UUID로 암호화한 후 업로드하고, 업로드된 파일의 URL을 데이터베이스에 저장하여 향후 AR 인식 시 빠르게 불러올 수 있도록 처리했습니다."
     },
     {
       "name": "AR 이미지 인식 및 동영상 재생",
       "description": "제작된 포토카드를 앱 카메라로 스캔하면 등록된 영상이 AR로 재생되어 생동감 있는 추억을 경험할 수 있습니다.",
-      "tech": ["ARCore", "Sceneform"],
+      "tech_tags": ["ARCore", "Sceneform"],
       "tech_description": "Google ARCore로 포토카드를 AugmentedImageDatabase에 등록해 실시간 인식하고, Sceneform으로 생성한 3D 렌더링에 영상을 매핑합니다. ExternalTexture로 영상을 표시하며, 풀트래킹 상태를 감지해 이미지 이탈 시 재생을 일시 중지해 안정적인 AR 경험을 제공합니다."
     },
     {
       "name": "OCR 기반 포토카드 고유번호 인식",
       "description": "포토카드에 인쇄된 고유번호를 OCR로 인식하여 해당 포토카드의 정보를 불러옵니다.",
-      "tech": ["Google Vision API"],
+      "tech_tags": ["Google Vision API"],
       "tech_description": "Google Vision API의 TextRecognizer를 사용하여 카메라로 포토카드의 9자리 고유번호를 실시간 인식합니다. 인식된 코드를 서버에 전송하여 해당 포토카드의 정보를 조회하고, 비밀번호가 설정된 경우 팝업으로 비밀번호 입력을 요구한 후 AR 화면으로 전환합니다."
     },
     {
       "name": "포토카드 선물 기능",
       "description": "포토카드를 제작한 사용자와 인식한 사용자가 다를 경우, 자동으로 선물받은 카드로 저장됩니다.",
-      "tech": [],
+      "tech_tags": [],
       "tech_description": ""
     },
     {
       "name": "Firebase 기반 사용자 인증",
       "description": "이메일 및 구글 소셜 로그인을 지원하며, Firebase Realtime Database에 사용자 정보를 저장합니다.",
-      "tech": ["Firebase Authentication", "Firebase Realtime Database"],
+      "tech_tags": ["Firebase Authentication", "Firebase Realtime Database"],
       "tech_description": "Firebase Authentication을 사용하여 이메일/비밀번호 기반 회원가입 및 로그인, 구글 OAuth 로그인을 구현했습니다. 로그인 성공 시 Firebase에서 받은 UID를 SharedPreferences에 저장하여 세션을 유지하고, Firebase Realtime Database에 사용자 정보(이메일, 닉네임, UID)를 저장합니다."
     }
   ],

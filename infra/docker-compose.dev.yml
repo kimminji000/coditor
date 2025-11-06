@@ -8,6 +8,8 @@ networks:
 volumes:
   mysql_data_dev:
   jenkins_home_dev:
+    external: true
+    name: s13p31e102_jenkins_home_dev
   redis_data_dev:
   elasticsearch_data_dev:
   logstash_data_dev:
@@ -296,6 +298,7 @@ services:
       - "${JENKINS_AGENT_PORT}:50000"
     environment:
       - DOCKER_MOUNT_PATH=/home/ubuntu/S13P31E102
+      - JENKINS_OPTS=--prefix=/jenkins
     volumes:
       - jenkins_home_dev:/var/jenkins_home
       - /var/run/docker.sock:/var/run/docker.sock
@@ -423,6 +426,8 @@ services:
       - "${KIBANA_PORT}:5601"
     environment:
       - SERVER_NAME=kibana-dev
+      - SERVER_BASEPATH=/kibana
+      - SERVER_REWRITEBASEPATH=true
       - ELASTICSEARCH_HOSTS=${KIBANA_ELASTICSEARCH_HOSTS}
       - I18N_LOCALE=${KIBANA_LOCALE}
       - TELEMETRY_ENABLED=false

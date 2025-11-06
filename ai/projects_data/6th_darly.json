@@ -9,31 +9,31 @@
     {
       "name": "실시간 러닝 매칭",
       "description": "목표 거리와 페이스를 설정하면 비슷한 수준의 러너들과 실시간 매칭되어 함께 달릴 수 있습니다. WebSocket을 통해 참가자들의 위치와 페이스가 실시간 공유되며, 순위가 동적으로 업데이트됩니다.",
-      "tech": ["WebSocket", "STOMP Protocol", "OkHttp"],
+      "tech_tags": ["WebSocket", "STOMP Protocol", "OkHttp"],
       "tech_description": "WebSocket과 STOMP 프로토콜로 실시간 양방향 통신을 구현하여 러너들의 GPS 위치, 속도, 페이스를 실시간으로 동기화하고, OkHttp로 안정적인 연결을 유지합니다."
     },
     {
       "name": "크루 시스템",
       "description": "지역 기반으로 러닝 크루를 생성하거나 가입할 수 있으며, 크루원들과 피드를 공유하고 통계를 비교할 수 있습니다. 크루 내 경쟁방을 만들어 함께 달리며 순위를 겨룰 수 있습니다.",
-      "tech": ["QueryDSL", "S3"],
+      "tech_tags": ["QueryDSL", "S3"],
       "tech_description": "QueryDSL로 복잡한 크루 검색과 통계 쿼리를 최적화하고, AWS S3에 크루 피드 이미지를 저장하여 효율적인 콘텐츠 관리를 구현했습니다."
     },
     {
       "name": "갤럭시 워치 연동",
       "description": "갤럭시 워치 앱과 연동하여 핸드폰 없이도 러닝을 기록할 수 있습니다. 워치에서 실시간 GPS 트래킹과 심박수를 측정하며, 러닝 종료 후 자동으로 서버에 동기화됩니다.",
-      "tech": ["Wear OS", "Google Play Services"],
+      "tech_tags": ["Wear OS", "Google Play Services"],
       "tech_description": "Wear OS API로 독립 실행형 워치 앱을 개발하고, Google Play Services의 Wearable API로 핸드폰과 워치 간 데이터를 동기화합니다."
     },
     {
       "name": "러닝 기록 분석",
       "description": "구간별 페이스, 심박수, 칼로리 소모량 등 상세한 러닝 데이터를 분석하고 시각화합니다. 주간/월간 통계와 개인 기록 추이를 확인할 수 있습니다.",
-      "tech": ["MPAndroidChart", "Kakao Map SDK"],
+      "tech_tags": ["MPAndroidChart", "Kakao Map SDK"],
       "tech_description": "MPAndroidChart로 러닝 데이터를 그래프로 시각화하고, Kakao Map SDK로 실제 달린 경로를 지도에 표시하여 직관적인 분석을 제공합니다."
     },
     {
       "name": "챌린지 및 뱃지 시스템",
       "description": "다양한 러닝 챌린지에 참여하여 목표를 달성하고 뱃지를 획득할 수 있습니다. 누적 거리, 최고 페이스 등 성취에 따른 보상 시스템으로 지속적인 동기를 부여합니다.",
-      "tech": [],
+      "tech_tags": [],
       "tech_description": ""
     }
   ],
