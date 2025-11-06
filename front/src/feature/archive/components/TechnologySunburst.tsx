@@ -38,15 +38,49 @@ export const TechnologySunburst = ({
   const svgRef = useRef<SVGSVGElement>(null)
   const tooltipRef = useRef<HTMLDivElement>(null)
   const [selectedTech, setSelectedTech] = useState<string | null>(null)
+  const [renderError, setRenderError] = useState<string | null>(null)
+  const [techStats, setTechStats] = useState<{ name: string; count: number }[]>([])
 
   useEffect(() => {
-    if (!svgRef.current || projects.length === 0) return
+    console.log('[TechnologySunburst] useEffect triggered', {
+      svgRefCurrent: !!svgRef.current,
+      projectsLength: projects.length,
+    })
 
-    // Build time-series data
-    const { monthlyData, techList } = buildTimeSeriesData(projects)
+    if (!svgRef.current) {
+      console.warn('[TechnologySunburst] svgRef.current is null')
+      setRenderError(language === 'ko' ? 'SVG 참조를 찾을 수 없습니다' : 'SVG reference not found')
+      return
+    }
 
-    // Clear previous chart
-    d3.select(svgRef.current).selectAll('*').remove()
+    if (projects.length === 0) {
+      console.warn('[TechnologySunburst] No projects data')
+      setRenderError(language === 'ko' ? '프로젝트 데이터가 없습니다' : 'No project data available')
+      return
+    }
+
+    try {
+      console.log('[TechnologySunburst] Building time-series data...')
+      // Build time-series data
+      const { monthlyData, techList } = buildTimeSeriesData(projects)
+
+      console.log('[TechnologySunburst] Time-series data built', {
+        monthlyDataLength: monthlyData.length,
+        techListLength: techList.length,
+      })
+
+      // Store tech stats for fallback display
+      setTechStats(techList.sort((a, b) => b.totalCount - a.totalCount))
+
+      if (monthlyData.length === 0) {
+        console.warn('[TechnologySunburst] No monthly data generated')
+        setRenderError(language === 'ko' ? '시계열 데이터를 생성할 수 없습니다' : 'Cannot generate time-series data')
+        return
+      }
+
+      // Clear previous chart
+      console.log('[TechnologySunburst] Clearing previous chart')
+      d3.select(svgRef.current).selectAll('*').remove()
 
     // Dimensions
     const margin = { top: 40, right: 120, bottom: 60, left: 60 }
@@ -217,17 +251,30 @@ export const TechnologySunburst = ({
     g.selectAll('.domain').style('stroke', '#6b7280')
     g.selectAll('.tick line').style('stroke', '#6b7280')
 
-    // Entrance animation
-    streams
-      .style('opacity', 0)
-      .transition()
-      .duration(1000)
-      .delay((_d, i) => i * 50)
-      .style('opacity', (d) => {
-        const tech = techList.find((t) => t.name === d.key)
-        return tech?.trend === 'stable' ? 0.4 : 0.8
-      })
+      // Entrance animation
+      streams
+        .style('opacity', 0)
+        .transition()
+        .duration(1000)
+        .delay((_d, i) => i * 50)
+        .style('opacity', (d) => {
+          const tech = techList.find((t) => t.name === d.key)
+          return tech?.trend === 'stable' ? 0.4 : 0.8
+        })
+
+      // Clear error if rendering succeeded
+      console.log('[TechnologySunburst] Rendering completed successfully')
+      setRenderError(null)
+    } catch (error) {
+      console.error('[TechnologySunburst] Rendering error:', error)
+      setRenderError(language === 'ko' ? '시각화를 렌더링할 수 없습니다' : 'Cannot render visualization')
+    }
   }, [projects, language])
+
+  console.log('[TechnologySunburst] Rendering component', {
+    renderError,
+    techStatsLength: techStats.length,
+  })
 
   return (
     <motion.div
@@ -267,17 +314,66 @@ export const TechnologySunburst = ({
 
         {/* Stream Graph */}
         <div className="flex h-full items-center justify-center pt-20 pb-6">
-          <div className="relative">
-            <svg
-              ref={svgRef}
-              className="drop-shadow-[0_0_20px_rgba(0,217,255,0.3)]"
-            />
-            <div
-              ref={tooltipRef}
-              className="pointer-events-none absolute rounded-lg border border-gray-700/50 bg-[#0a0e27]/95 p-3 shadow-lg"
-              style={{ display: 'none' }}
-            />
-          </div>
+          {renderError ? (
+            /* Fallback: Show raw data when visualization fails */
+            <div className="w-full max-w-4xl overflow-y-auto px-6">
+              <div className="mb-6 rounded-lg border border-yellow-500/30 bg-yellow-500/10 p-4 text-center">
+                <p className="text-sm text-yellow-400">⚠️ {renderError}</p>
+                <p className="mt-2 text-xs text-gray-400">
+                  {language === 'ko'
+                    ? '아래에 기술스택 데이터를 표시합니다'
+                    : 'Showing technology data below'}
+                </p>
+              </div>
+
+              {techStats.length > 0 ? (
+                <div className="rounded-lg border border-gray-700/50 bg-[#0a0e27]/50 p-6">
+                  <h3 className="mb-4 text-lg font-semibold text-cyan-400">
+                    {language === 'ko' ? '📊 기술스택 사용 통계' : '📊 Technology Usage Statistics'}
+                  </h3>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {techStats.map((tech, index) => (
+                      <div
+                        key={tech.name}
+                        className="flex items-center justify-between rounded-lg border border-gray-700/30 bg-gray-800/30 p-3 transition-colors hover:bg-gray-700/30"
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-cyan-500/20 text-xs font-bold text-cyan-400">
+                            {index + 1}
+                          </span>
+                          <span className="font-medium text-gray-200">{tech.name}</span>
+                        </div>
+                        <span className="rounded-full bg-blue-500/20 px-3 py-1 text-sm font-semibold text-blue-400">
+                          {tech.count}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <div className="rounded-lg border border-gray-700/50 bg-[#0a0e27]/50 p-12 text-center">
+                  <p className="text-gray-400">
+                    {language === 'ko' ? '기술스택 데이터를 찾을 수 없습니다' : 'No technology data found'}
+                  </p>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="relative">
+              <svg
+                ref={svgRef}
+                width="900"
+                height="500"
+                className="drop-shadow-[0_0_20px_rgba(0,217,255,0.3)]"
+                style={{ maxWidth: '100%', height: 'auto' }}
+              />
+              <div
+                ref={tooltipRef}
+                className="pointer-events-none absolute rounded-lg border border-gray-700/50 bg-[#0a0e27]/95 p-3 shadow-lg"
+                style={{ display: 'none' }}
+              />
+            </div>
+          )}
         </div>
 
         {/* Legend */}
@@ -345,7 +441,16 @@ function buildTimeSeriesData(projects: Project[]): {
   const monthLabels: Record<string, string> = {}
 
   projects.forEach((project) => {
-    const date = new Date(project.createdAt)
+    // Handle projects without valid createdAt dates
+    const createdAt = project.createdAt || new Date().toISOString()
+    const date = new Date(createdAt)
+
+    // Skip invalid dates
+    if (isNaN(date.getTime())) {
+      console.warn(`Invalid date for project: ${project.id}`)
+      return
+    }
+
     const yearMonth = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
     const monthLabel = date.toLocaleDateString('ko-KR', { year: 'numeric', month: 'short' })
 
