@@ -37,9 +37,6 @@ public class TagToEsSyncJob {
     private final PlatformTransactionManager txm;
     private final EntityManagerFactory emf;
 
-    // step 시작 시 한 번만 전체 count를 조회해서 메모리에 보관
-    private Map<UUID, Integer> tagCountCache;
-
     @Bean
     public Job tagSyncJob() {
         return new JobBuilder("tagSyncJob", jobRepository)
