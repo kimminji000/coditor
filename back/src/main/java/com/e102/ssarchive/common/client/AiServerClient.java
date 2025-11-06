@@ -23,8 +23,8 @@ public class AiServerClient {
 
     private final WebClientUtil webClientUtil;
 
-    private static final String TAG_DESCRIPTION_URL = "/ai/tags";
-    private static final String IDEA_ANALYSIS_URL = "/ai/ideas/feedback";
+    private static final String TAG_DESCRIPTION_URL = "/tags";
+    private static final String IDEA_ANALYSIS_URL = "/ideas/feedback";
 
     /**
      * AI 서버에 아이디어 분석을 비동기로 요청합니다.
