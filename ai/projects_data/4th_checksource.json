@@ -37,7 +37,7 @@
       "tech_description": "JWT 토큰 기반 인증으로 사용자를 식별하고, GitLab Impersonation Token과 GitHub Personal Access Token을 안전하게 관리하여 API 호출 권한을 제어합니다."
     }
   ],
-  "character": ["오픈소스 라이선스 자동 검증", "부서별 통합 대시보드 제공", "Git 저장소 직접 연동", "라이선스 위험도 실시간 분석", "다중 GitLab 서버 지원"],
+  "characteristics": ["오픈소스 라이선스 자동 검증", "부서별 통합 대시보드 제공", "Git 저장소 직접 연동", "라이선스 위험도 실시간 분석", "다중 GitLab 서버 지원"],
   "award": true,
   "link": "https://lab.ssafy.com/ssafy_opensource/checksource.git",
   "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108361",
@@ -60,6 +60,7 @@
       "Etc": ["JWT", "OAuth2", "Base64", "SAX Parser"]
     }
   },
+  "is_ssafy": true,
   "_분석_메타": {
     "파일수": 100,
     "총코드라인수": 10000,

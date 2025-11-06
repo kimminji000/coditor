@@ -49,6 +49,9 @@ dependencies {
     implementation 'com.github.f4b6a3:uuid-creator:6.1.1'
     implementation 'org.springframework.boot:spring-boot-starter-data-elasticsearch'
     implementation 'org.springframework.boot:spring-boot-starter-webflux'
+    implementation 'org.springframework.boot:spring-boot-starter-aop'
+//    implementation 'org.springframework.boot:spring-boot-starter-retry'
+    implementation 'org.springframework.retry:spring-retry'
 }
 
 tasks.named('test') {

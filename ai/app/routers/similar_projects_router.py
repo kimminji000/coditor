@@ -14,28 +14,25 @@ def get_similar_projects(request: Request, project_uuid: str):
     """
     주어진 프로젝트 UUID를 기준으로 유사한 프로젝트를 조회
     """
-    
+
     qdrant_client = request.app.state.qdrant_client
     if qdrant_client is None:
         raise HTTPException(status_code=500, detail="Qdrant 연결 실패")
 
     # 해당 프로젝트의 벡터 데이터 조회
-    hits, _ = qdrant_client.scroll(
+    hit = qdrant_client.retrieve(
         collection_name="projects",
-        scroll_filter=Filter(
-            must=[FieldCondition(key="id", match=MatchValue(value=project_uuid))]
-        ),
-        limit=1,
+        ids=[project_uuid],
         with_vectors=True,
     )
 
-    if not hits:
+    if not hit:
         raise HTTPException(
-            status_code=404, detail="해당 UUID의 프로젝트 벡터를 찾을 수 없습니다."
+            status_code=404, detail=f"프로젝트({project_uuid})를 찾을 수 없습니다."
         )
 
     # 검색 대상 프로젝트 벡터 추출
-    target_vector = hits[0].vector
+    target_vector = hit[0].vector
 
     # 유사 프로젝트 검색
     similar_projects = find_similar_projects_by_vector(

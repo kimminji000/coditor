@@ -31,7 +31,7 @@
       "tech_description": "Spring Batch는 대량의 일기 생성 작업을 트랜잭션 단위로 안정적으로 처리하고, FCM은 생성 완료 시 사용자에게 실시간 알림을 전송합니다."
     }
   ],
-  "character": [
+  "characteristics": [
     "AI가 생성한 판타지 스타일 일기와 삽화로 평범한 일상을 특별하게 변환",
     "사진과 키워드만으로 자동 생성되는 창의적인 스토리텔링",
     "Deep Art Effects로 예술적으로 변환된 수집형 카드 시스템",
@@ -60,6 +60,7 @@
       "Etc": ["Firebase Cloud Messaging", "OAuth2", "Selenium", "WebClient", "Apache Commons"]
     }
   },
+  "is_ssafy": true,
   "_분석_메타": {
     "파일수": 250,
     "총코드라인수": 15000,

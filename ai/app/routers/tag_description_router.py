@@ -1,12 +1,10 @@
 from fastapi import APIRouter, HTTPException
-import requests
-from app.config.settings import CLAUDE_URL, GMS_API_KEY, TAG_MODEL
+from app.config.settings import TAG_MODEL
 from app.schemas.tag_description_schema import TagRequest
+from app.services.llm_service import call_gpt
 
 
 router = APIRouter(prefix="/tags", tags=["Tag Description"])
-
-DESCRIPTION_URL = f"{CLAUDE_URL}/messages"
 
 
 @router.post("")
@@ -31,31 +29,10 @@ def generate_tag_description(request: TagRequest):
     오직 설명만 출력 (글자 수 계산, 확인 메시지 등 부가 정보 출력 금지)
     """
 
-    headers = {
-        "Content-Type": "application/json",
-        "x-api-key": GMS_API_KEY,
-        "anthropic-version": "2023-06-01",
-    }
-
-    data = {
-        "model": TAG_MODEL,
-        "max_tokens": 150,
-        "messages": [{"role": "user", "content": prompt}],
-    }
-
     try:
-        # GMS 호출
-        response = requests.post(DESCRIPTION_URL, headers=headers, json=data)
-        response.raise_for_status()
-        result = response.json()
-
-        # Claude 응답 추출
-        content = result.get("content", [])
-        description = (
-            content[0].get("text") if content else "설명을 생성하지 못했습니다."
-        )
-
+        description = call_gpt(prompt, TAG_MODEL)
         return {"tag": tag, "description": description}
+
     except Exception as e:
         print(f"tag 설명 생성 실패: {e}")
         raise HTTPException(status_code=500, detail=f"설명 생성 실패: {e}")
