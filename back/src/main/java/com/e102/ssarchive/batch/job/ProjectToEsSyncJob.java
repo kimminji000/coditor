@@ -6,26 +6,22 @@ import com.e102.ssarchive.search.entity.ProjectDocument;
 import com.e102.ssarchive.search.mapper.ProjectDocumentMapper;
 import com.e102.ssarchive.search.repository.ProjectSearchRepository;
 import jakarta.persistence.EntityManagerFactory;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Iterator;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.batch.core.ExitStatus;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.Step;
+import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.StepExecutionListener;
 import org.springframework.batch.core.job.builder.JobBuilder;
 import org.springframework.batch.core.launch.support.RunIdIncrementer;
 import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.batch.core.step.builder.StepBuilder;
-import org.springframework.batch.item.ItemReader;
+import org.springframework.batch.item.ItemProcessor;
 import org.springframework.batch.item.ItemWriter;
+import org.springframework.batch.item.database.JpaPagingItemReader;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.transaction.PlatformTransactionManager;
 
 @Configuration
@@ -33,13 +29,13 @@ import org.springframework.transaction.PlatformTransactionManager;
 @Slf4j
 public class ProjectToEsSyncJob {
 
+    private static final int CHUNK = 500; // 문서 평균 크기에 따라 300~1000 조정
+
     private final ProjectRepository projectRepository;
     private final ProjectSearchRepository projectSearchRepository;
     private final JobRepository jobRepository;
     private final PlatformTransactionManager txm;
     private final EntityManagerFactory emf;
-
-    private static final int CHUNK = 500; // 문서 평균 크기에 따라 300~1000 조정
 
     @Bean
     public Job projectSyncJob() {
@@ -52,57 +48,76 @@ public class ProjectToEsSyncJob {
     @Bean
     public Step projectSyncStep() {
         return new StepBuilder("projectSyncStep", jobRepository)
-            .<UUID, UUID>chunk(CHUNK, txm)
-            .reader(projectUuidPagingReader())
-            .writer(projectBulkWriter()) // Writer에서 배치 로딩하여 ES 저장
+            .<Project, ProjectDocument>chunk(CHUNK, txm)
+            .reader(projectPagingReader())
+            .processor(projectProcessor())
+            .writer(projectWriter())
+            .listener(stepReadWriteLogger())
             .build();
     }
 
     @Bean
-    public ItemReader<UUID> projectUuidPagingReader() {
-        // 간단한 커스텀 리더: 내부적으로 페이지 인덱스를 증가시키며 UUID 목록을 순차 반환
-        return new ItemReader<>() {
-            int page = 0;
-            Iterator<UUID> buffer = Collections.emptyIterator();
+    public JpaPagingItemReader<Project> projectPagingReader() {
+        return new JpaPagingItemReader<Project>() {
+            { // init block
+                setEntityManagerFactory(emf);
+                setQueryString("select p from Project p order by p.uuid");
+                setPageSize(CHUNK);
+                setSaveState(true); // 재시작 호환
+            }
+
+            private int lastLoggedPage = -1;
 
             @Override
-            public UUID read() {
-                if (!buffer.hasNext()) {
-                    List<UUID> uuids = projectRepository.findProjectUuids(
-                        PageRequest.of(page++, CHUNK));
-                    if (uuids.isEmpty()) return null;
-                    buffer = uuids.iterator();
+            protected void doReadPage() {
+                super.doReadPage();
+                // results 는 부모 클래스의 protected 필드 (Spring Batch 표준)
+                if (getPage() != lastLoggedPage) {
+                    int size = (this.results == null) ? 0 : this.results.size();
+                    log.info("[BATCH] Project 페이지 로드: page={}, size={}", getPage(), size);
+                    lastLoggedPage = getPage();
                 }
-                return buffer.next();
             }
         };
     }
 
     @Bean
-    public ItemWriter<UUID> projectBulkWriter() {
-        return uuidsChunk -> {
-            List<UUID> ids = new ArrayList<>(uuidsChunk.getItems());
-            log.info("[BATCH] UUID 청크: {}", ids.size());
+    public ItemProcessor<Project, ProjectDocument> projectProcessor() {
+        return project -> {
+            int tagCnt = (project.getProjectTags() == null) ? 0 : project.getProjectTags().size();
+            log.info("[BATCH] 프로젝트 처리 중: {} (UUID: {}), 태그 {}개",
+                project.getTitle(), project.getUuid(), tagCnt);
 
-            // 한 번에 로딩
-            List<Project> projects = projectRepository.findAllWithTagsByUuidIn(ids);
-            log.info("[BATCH] IN 조회 결과: {}", projects.size());
-
-            // 중복 제거 (페치 조인 시 동일 Project 여러 번 로드 방지)
-            Map<UUID, Project> dedup = new LinkedHashMap<>();
-            for (Project p : projects) {
-                dedup.put(p.getUuid(), p);
-            }
-
-            // ES 문서 변환
-            List<ProjectDocument> docs = dedup.values().stream()
-                .map(ProjectDocumentMapper::toDocument)
-                .toList();
-            log.info("[BATCH] ES 문서 수: {}", docs.size());
-            log.info("[BATCH] 프로젝트 로드: {} → ES 색인: {}", dedup.size(), docs.size());
-            projectSearchRepository.saveAll(docs);
+            ProjectDocument doc = ProjectDocumentMapper.toDocument(project);
+            return doc;
         };
     }
 
+    @Bean
+    public ItemWriter<ProjectDocument> projectWriter() {
+        return docs -> {
+            int size = (docs == null) ? 0 : docs.size();
+            log.info("[BATCH] 프로젝트 ES 저장 중: {} 개 프로젝트", size);
+            if (size == 0) return;
+
+            projectSearchRepository.saveAll(docs);
+            log.info("[BATCH] 프로젝트 ES 저장 성공: {} 개 프로젝트", size);
+        };
+    }
+
+    @Bean
+    public StepExecutionListener stepReadWriteLogger() {
+        return new StepExecutionListener() {
+            @Override
+            public void beforeStep(StepExecution stepExecution) { /* no-op */ }
+
+            @Override
+            public ExitStatus afterStep(StepExecution se) {
+                log.info("[BATCH] Step 통계 - READ: {}, FILTER: {}, WRITE: {}",
+                    se.getReadCount(), se.getFilterCount(), se.getWriteCount());
+                return ExitStatus.COMPLETED;
+            }
+        };
+    }
 }
 
