@@ -3,6 +3,7 @@ package com.e102.ssarchive.common.client;
 import com.e102.ssarchive.common.util.WebClientUtil;
 import com.e102.ssarchive.idea.dto.ai.AiIdeaRequest;
 import com.e102.ssarchive.idea.dto.ai.AiIdeaResponse;
+import com.e102.ssarchive.project.dto.common.AiSimilarProjectResponse;
 import com.e102.ssarchive.tag.dto.request.TagDescriptionRequest;
 import com.e102.ssarchive.tag.dto.response.TagDescriptionResponse;
 
@@ -10,6 +11,7 @@ import java.util.AbstractMap;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -25,6 +27,7 @@ public class AiServerClient {
 
     private static final String TAG_DESCRIPTION_URL = "/tags";
     private static final String IDEA_ANALYSIS_URL = "/ideas/feedback";
+    private static final String SIMILAR_PROJECTS_URL_TEMPLATE = "/projects/%s/similar";
 
     /**
      * AI 서버에 아이디어 분석을 비동기로 요청합니다.
@@ -102,5 +105,14 @@ public class AiServerClient {
         log.info("[AI Server] {} 개의 태그 설명 병렬 요청 완료", tagNames.size());
 
         return descriptions != null ? descriptions : new HashMap<>();
+    }
+
+    public Mono<AiSimilarProjectResponse> getSimilarProjectList(UUID projectUuid) {
+      log.info("[AI Server] project uuid: {} 에 대한 유사 프로젝트 유청 시작", projectUuid);
+      String uri = String.format(SIMILAR_PROJECTS_URL_TEMPLATE, projectUuid.toString());
+      return webClientUtil.get(uri, AiSimilarProjectResponse.class)
+          .doOnSubscribe(subscription ->
+              log.info("[AI Server] project uuid: {} 에 대한 유사 프로젝트 요청 시작", projectUuid)
+          );
     }
 }
