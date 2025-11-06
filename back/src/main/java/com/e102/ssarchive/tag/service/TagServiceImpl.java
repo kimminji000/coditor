@@ -305,7 +305,7 @@ public class TagServiceImpl implements TagService {
             projectId,
             featureTags,
             existingTags,
-            newTagDescriptions,
+            lowerCaseDescriptions,
             allTagDetails,
             projectTagNames
         );
