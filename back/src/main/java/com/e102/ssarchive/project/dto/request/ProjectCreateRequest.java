@@ -16,7 +16,7 @@ public class ProjectCreateRequest {
     @NotNull
     private Track track;
 
-    @Size(max = 40, message = "제목은 최대 40자까지 입력 가능합니다.")
+    @Size(max = 100, message = "제목은 최대 100자까지 입력 가능합니다.")
     @NotBlank(message = "제목은 필수 항목입니다.")
     private String title;
 
@@ -53,7 +53,7 @@ public class ProjectCreateRequest {
 
     private String extensibility;
 
-    @Size(max = 15, message = "서비스 대상(target)은 최대 15자까지 입력 가능합니다.")
+    @Size(max = 100 , message = "서비스 대상(target)은 최대 100자까지 입력 가능합니다.")
     private String target;
 
     @Valid

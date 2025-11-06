@@ -9,31 +9,31 @@
     {
       "name": "GPT 연동 블록",
       "description": "OpenAI의 GPT API를 간편하게 연동하여 자연어 처리 기능을 구현합니다. 질문-답변 저장, 다양한 모드 설정이 가능하며 복잡한 API 설정 없이 askQuestion 메서드로 즉시 활용 가능합니다.",
-      "tech": ["OkHttp", "Gson", "OpenAI API"],
+      "tech_tags": ["OkHttp", "Gson", "OpenAI API"],
       "tech_description": "OkHttp로 HTTP 통신을 처리하고, Gson으로 JSON 파싱을 수행하며, OpenAI API를 통해 GPT 모델과 실시간 대화를 구현합니다."
     },
     {
       "name": "뉴스/블로그 검색 블록",
       "description": "네이버 API를 활용한 뉴스와 블로그 검색 기능입니다. 검색어와 정렬 조건을 입력하면 관련 컨텐츠를 자동으로 수집하고 정형화된 DTO로 반환하여 즉시 활용할 수 있습니다.",
-      "tech": ["RestTemplate", "Jackson"],
+      "tech_tags": ["RestTemplate", "Jackson"],
       "tech_description": "Spring의 RestTemplate으로 네이버 검색 API와 통신하고, Jackson으로 JSON 응답을 Java 객체로 매핑하여 검색 결과를 구조화합니다."
     },
     {
       "name": "음성 변환 블록 (STT/TTS)",
       "description": "Google Cloud Speech API를 활용한 음성-텍스트 상호 변환 기능입니다. 음성 파일을 텍스트로 변환하거나, 텍스트를 다양한 언어의 음성 파일로 생성할 수 있습니다.",
-      "tech": ["Google Cloud Speech", "Google Cloud Text-to-Speech"],
+      "tech_tags": ["Google Cloud Speech", "Google Cloud Text-to-Speech"],
       "tech_description": "Google Cloud Speech로 음성 인식을 수행하고, Text-to-Speech로 다국어 음성 합성을 구현하여 양방향 음성 처리를 지원합니다."
     },
     {
       "name": "날씨 정보 조회 블록",
       "description": "OpenWeather API를 통해 전 세계 도시의 현재 날씨와 5일 예보를 조회합니다. 도시명과 국가 코드만 입력하면 온도, 날씨 상태, 강수 확률 등을 즉시 확인할 수 있습니다.",
-      "tech": ["RestTemplate"],
+      "tech_tags": ["RestTemplate"],
       "tech_description": "RestTemplate을 활용하여 OpenWeather API와 통신하고, 날씨 데이터를 실시간으로 수집하여 가공된 형태로 제공합니다."
     },
     {
       "name": "이미지/비디오 처리 블록",
       "description": "URL에서 이미지나 비디오를 다운로드하고, 바이트 배열로 변환하거나 로컬에 저장하는 기능입니다. 미디어 파일의 다양한 형태 변환과 처리를 지원합니다.",
-      "tech": ["Java NIO"],
+      "tech_tags": ["Java NIO"],
       "tech_description": "Java NIO를 활용하여 효율적인 파일 I/O 처리를 구현하고, URL 스트림을 통해 미디어 파일을 다운로드 및 변환합니다."
     }
   ],

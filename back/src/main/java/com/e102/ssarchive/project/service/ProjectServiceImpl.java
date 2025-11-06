@@ -80,9 +80,14 @@ public class ProjectServiceImpl implements ProjectService {
 
         List<ProjectFeatureTagsRequest> featureTagList = projectMapper.toFeatureTagsDto(features,
             projectCreateRequest.getProjectFeatures());
-        // Tag 처리를 위한 비동기 이벤트 발행
-        eventPublisher.publishEvent(
-            new ProjectTagEvent(project.getUuid(), projectCreateRequest.getTags(), featureTagList));
+
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                eventPublisher.publishEvent(
+                    new ProjectTagEvent(project.getUuid(), projectCreateRequest.getTags(), featureTagList));
+            }
+        });
 
         return ProjectCreateResponse.fromEntity(project);
     }
