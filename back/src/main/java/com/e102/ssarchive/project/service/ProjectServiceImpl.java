@@ -259,7 +259,6 @@ public class ProjectServiceImpl implements ProjectService {
         doc.setBookmarks((int) bookmarks);
 
         operations.save(doc, PROJECTS_INDEX);
-        operations.indexOps(PROJECTS_INDEX).refresh();
 
         log.info("[ES] 북마크 업데이트 완료(upsert): projectId={}, bookmarks={}", projectId, bookmarks);
     }
