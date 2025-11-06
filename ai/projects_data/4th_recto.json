@@ -1,0 +1,103 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "RECTO",
+  "ordinal_num": 4,
+  "summary": "이야기를 담아주는 AR 포토카드 제작 애플리케이션",
+  "description": "RECTO는 아날로그의 감성과 디지털의 편리함을 동시에 제공하는 움직이는 AR 포토카드 제작 안드로이드 애플리케이션입니다. 사용자는 자신의 소중한 추억을 담은 사진과 동영상, 문구를 등록하여 커스텀 AR 포토카드를 제작할 수 있습니다. 제작된 실물 포토카드를 애플리케이션의 카메라로 비추면 등록된 영상이 AR로 재생되어, 마치 살아있는 사진처럼 추억을 생생하게 되살릴 수 있습니다. 또한 포토카드를 다른 사람에게 선물할 수 있으며, 포토카드를 인식한 사람이 제작자와 다르면 자동으로 선물받은 MOMENT에 저장되어 특별한 감동을 전달할 수 있습니다.",
+  "planning_background": "현대 사회에서는 디지털 사진과 영상이 일상화되어 실물 사진이 주던 감성과 소장 가치가 사라지고 있습니다. 스마트폰에 저장된 많은 사진은 쉽게 잊히고 의미 있는 순간들도 디지털 저장공간 속에 묻혀버립니다. 반면 종이 포토카드는 감성적이지만 정적이고 제한적인 정보만 담을 수 있는 한계가 있었습니다. RECTO는 AR 기술을 활용하여 실물 포토카드의 감성은 유지하면서 동영상이라는 생동감 있는 콘텐츠를 결합해 이러한 문제를 해결하고자 했습니다. 사용자는 소중한 순간을 담은 실물 포토카드를 소장하면서 언제든지 AR로 영상을 재생하여 더욱 생생한 추억을 경험할 수 있습니다.",
+  "project_features": [
+    {
+      "name": "커스텀 AR 포토카드 제작",
+      "description": "사용자가 원하는 사진, 동영상, 문구를 등록하여 확장형 또는 문구형 디자인의 커스텀 포토카드를 제작할 수 있습니다.",
+      "tech": ["AWS S3"],
+      "tech_description": "사용자가 업로드한 사진과 동영상 파일을 AWS S3에 저장하여 안정적인 미디어 파일 관리를 구현했습니다. S3FileUploadService를 통해 파일을 UUID로 암호화한 후 업로드하고, 업로드된 파일의 URL을 데이터베이스에 저장하여 향후 AR 인식 시 빠르게 불러올 수 있도록 처리했습니다."
+    },
+    {
+      "name": "AR 이미지 인식 및 동영상 재생",
+      "description": "제작된 포토카드를 앱 카메라로 스캔하면 등록된 영상이 AR로 재생되어 생동감 있는 추억을 경험할 수 있습니다.",
+      "tech": ["ARCore", "Sceneform"],
+      "tech_description": "Google ARCore로 포토카드를 AugmentedImageDatabase에 등록해 실시간 인식하고, Sceneform으로 생성한 3D 렌더링에 영상을 매핑합니다. ExternalTexture로 영상을 표시하며, 풀트래킹 상태를 감지해 이미지 이탈 시 재생을 일시 중지해 안정적인 AR 경험을 제공합니다."
+    },
+    {
+      "name": "OCR 기반 포토카드 고유번호 인식",
+      "description": "포토카드에 인쇄된 고유번호를 OCR로 인식하여 해당 포토카드의 정보를 불러옵니다.",
+      "tech": ["Google Vision API"],
+      "tech_description": "Google Vision API의 TextRecognizer를 사용하여 카메라로 포토카드의 9자리 고유번호를 실시간 인식합니다. 인식된 코드를 서버에 전송하여 해당 포토카드의 정보를 조회하고, 비밀번호가 설정된 경우 팝업으로 비밀번호 입력을 요구한 후 AR 화면으로 전환합니다."
+    },
+    {
+      "name": "포토카드 선물 기능",
+      "description": "포토카드를 제작한 사용자와 인식한 사용자가 다를 경우, 자동으로 선물받은 카드로 저장됩니다.",
+      "tech": [],
+      "tech_description": ""
+    },
+    {
+      "name": "Firebase 기반 사용자 인증",
+      "description": "이메일 및 구글 소셜 로그인을 지원하며, Firebase Realtime Database에 사용자 정보를 저장합니다.",
+      "tech": ["Firebase Authentication", "Firebase Realtime Database"],
+      "tech_description": "Firebase Authentication을 사용하여 이메일/비밀번호 기반 회원가입 및 로그인, 구글 OAuth 로그인을 구현했습니다. 로그인 성공 시 Firebase에서 받은 UID를 SharedPreferences에 저장하여 세션을 유지하고, Firebase Realtime Database에 사용자 정보(이메일, 닉네임, UID)를 저장합니다."
+    }
+  ],
+  "characteristics": [
+    "AR 기술로 실물 포토카드에 동영상 결합",
+    "OCR로 포토카드 고유번호 자동 인식",
+    "제작자와 수신자 구분 선물 시스템",
+    "Firebase 기반 실시간 데이터 동기화",
+    "비밀번호 보호로 포토카드 보안 강화"
+  ],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/recto.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108355",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108338",
+  "target": "사용자",
+  "limitation": "RECTO 프로젝트는 AR 포토카드라는 참신한 아이디어를 가지고 있지만 몇 가지 현실적인 한계가 존재합니다. 첫째, 실물 포토카드 제작 및 배송 비즈니스 모델이 명확하지 않습니다. 사용자가 앱에서 디자인을 완성한 후 실제 포토카드를 어떻게 제작하고 받을 수 있는지에 대한 구체적인 프로세스가 구현되지 않았습니다. 둘째, AR 인식의 정확도와 안정성 문제가 있을 수 있습니다. 조명 환경, 포토카드 손상, 카메라 성능에 따라 인식률이 크게 달라질 수 있으며, 이는 사용자 경험을 저해할 수 있습니다. 셋째, 포토카드 제작 및 저장 용량 문제입니다. 동영상 파일의 용량이 크기 때문에 다수의 포토카드를 제작하고 관리하는 데 서버 비용과 사용자 디바이스 용량 부담이 커질 수 있습니다. 넷째, 타겟 사용자층이 불분명합니다. 아날로그 감성을 추구하는 사용자는 디지털 기술에 익숙하지 않을 수 있고, 디지털 네이티브는 굳이 실물 포토카드를 선호하지 않을 수 있어 시장 포지셔닝이 애매합니다.",
+  "extensibility": "RECTO는 AR 기술과 실물 포토카드를 결합한 기본 개념을 바탕으로 다양한 방향으로 확장할 수 있습니다. 첫째, 온디맨드 포토카드 인쇄 및 배송 서비스를 통합하여 앱 내에서 직접 실물 포토카드를 주문하고 결제할 수 있는 기능을 추가할 수 있습니다. 둘째, 소셜 네트워크 기능을 확장하여 친구 목록, 포토카드 공유 피드, 좋아요 및 댓글 기능을 추가하면 사용자 간 상호작용을 활성화할 수 있습니다. 셋째, AI 기반 자동 편집 기능을 도입하여 동영상의 하이라이트를 자동으로 추출하거나 배경음악과 필터를 자동으로 추천할 수 있습니다. 넷째, 다양한 테마와 디자인 템플릿을 제공하는 마켓플레이스를 구축하여 사용자가 더욱 개성 있는 포토카드를 제작할 수 있도록 지원할 수 있습니다. 다섯째, 기업용 B2B 모델로 확장하여 결혼식, 돌잔치, 기업 행사 등 이벤트용 AR 포토카드 제작 서비스를 제공할 수 있습니다. 여섯째, NFT와 결합하여 한정판 디지털 포토카드를 발행하고 소유권을 블록체인에 기록하는 방식으로 디지털 자산 가치를 부여할 수 있습니다.",
+  "tags": {
+    "domain": ["AR/VR", "미디어", "라이프스타일"],
+    "feature": ["이미지인식", "동영상재생", "파일업로드", "사용자인증", "데이터저장", "카메라", "OCR", "선물하기", "마이페이지", "카드제작"],
+    "tech": {
+      "FE": [],
+      "BE": ["Spring Boot", "MyBatis"],
+      "DB": ["MySQL"],
+      "AI_ML": [],
+      "Mobile": ["Android SDK", "Kotlin", "Retrofit", "Glide"],
+      "Infra_DevOps": ["AWS S3", "Docker"],
+      "IoT_Hardware": [],
+      "Tool": ["Swagger"],
+      "Etc": ["Firebase Authentication", "Firebase Realtime Database", "ARCore", "Sceneform", "Google Vision API", "Gson"]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 130,
+    "총코드라인수": 0,
+    "실제읽은파일수": 29,
+    "읽은파일목록": [
+      "README.md",
+      "android/app/build.gradle",
+      "android/build.gradle",
+      "backend/pom.xml",
+      "backend/src/main/java/com/ssafy/recto/controller/PhotoController.java",
+      "backend/src/main/java/com/ssafy/recto/controller/GiftController.java",
+      "backend/src/main/java/com/ssafy/recto/controller/MatchController.java",
+      "backend/src/main/java/com/ssafy/recto/service/PhotoService.java",
+      "backend/src/main/java/com/ssafy/recto/service/S3FileUploadService.java",
+      "backend/src/main/java/com/ssafy/recto/service/GiftService.java",
+      "backend/src/main/java/com/ssafy/recto/dto/Photo.java",
+      "backend/src/main/java/com/ssafy/recto/dto/Gift.java",
+      "android/app/src/main/java/com/ssafy/recto/arcore/ArMainActivity.kt",
+      "android/app/src/main/java/com/ssafy/recto/arcore/OcrActivity.kt",
+      "android/app/src/main/java/com/ssafy/recto/arcore/VideoAnchorNode.kt",
+      "android/app/src/main/java/com/ssafy/recto/arcore/ArVideoFragment.kt",
+      "android/app/src/main/java/com/ssafy/recto/createcard/CreateFragment_1_SelectOpen.java",
+      "android/app/src/main/java/com/ssafy/recto/createcard/CreateFragment_3_SelectVideo.java",
+      "android/app/src/main/java/com/ssafy/recto/createcard/CreateFragment_4_SelectPhoto.java",
+      "android/app/src/main/java/com/ssafy/recto/createcard/CreateFragment_5_WriteInfo_prph.java",
+      "android/app/src/main/java/com/ssafy/recto/user/LoginActivity.java",
+      "android/app/src/main/java/com/ssafy/recto/user/RegisterActivity.java",
+      "android/app/src/main/java/com/ssafy/recto/mypage/ProfileFragment.java",
+      "android/app/src/main/java/com/ssafy/recto/publiccard/PublicFragment.java",
+      "android/app/src/main/java/com/ssafy/recto/home/CartFragment.java",
+      "android/app/src/main/java/com/ssafy/recto/home/HomeFragment.java"
+    ]
+  }
+}

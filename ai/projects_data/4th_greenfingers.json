@@ -1,0 +1,156 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "그린핑거스",
+  "ordinal_num": 4,
+  "summary": "반려 식물을 키우는 사람을 위한 서비스",
+  "description": "카메라를 통해 식물을 인식하여 올바른 관리 방법을 제공하며, 주기별 알람을 통해 식물 관리에 편의성을 높여 줍니다. 또한, 식물의 성장 기록을 관리할 수 있는 성장 일기 서비스를 제공해 식물 키우기에 대한 흥미를 잃지 않도록 돕습니다. 더 나아가, AR 식물 배치 기능, MBTI별 식물 추천 서비스 등을 통해 사용자의 흥미를 유발하는 반려식물 종합 관리 서비스입니다. 사용자는 방을 생성하고 각 방에 식물을 등록하여 체계적으로 관리하며, 물주기 알림을 받고 식물 성장 일기를 작성하여 반려식물과의 추억을 기록할 수 있습니다.",
+  "planning_background": "반려 식물을 키우는 인구가 늘고 있지만 초보자들은 지식 부족으로 식물을 쉽게 죽이거나 관리에 어려움을 겪습니다. 식물 종류를 몰라 적절한 관리 방법을 찾기 어렵고, 물 주는 시기를 놓쳐서 식물을 말라 죽게 하는 경우가 빈번합니다. 또한 식물 관리에 대한 체계적인 기록이 없어 어떤 관리를 했는지 추적하기 어렵고, 지속적인 관심을 유지하기 힘들어 금방 흥미를 잃게 됩니다. 이러한 문제를 해결하기 위해 그린핑거스는 이미지 인식을 통한 식물 판별, 자동 알림 기능, 성장 일기 작성 등 종합적인 식물 관리 솔루션을 제공하여 누구나 쉽게 반려 식물을 키울 수 있도록 돕습니다.",
+  "project_features": [
+    {
+      "name": "AI 기반 식물 이미지 분류",
+      "description": "카메라로 촬영한 식물 이미지를 ResNet50 딥러닝 모델을 활용하여 400여 종의 식물 데이터와 비교 분석하고, 식물 종류를 자동으로 판별하여 해당 식물의 관리 정보를 제공합니다.",
+      "tech": ["PyTorch", "ResNet50", "Flask", "OpenCV"],
+      "tech_description": "PyTorch로 ResNet50 기반 이미지 분류 모델을 학습시켜 400여 종의 식물을 판별하며, Flask API를 통해 모바일 앱에서 이미지를 전송받아 실시간으로 식물 종을 분류하고 결과를 반환합니다."
+    },
+    {
+      "name": "주기별 물주기 알림",
+      "description": "사용자가 설정한 각 식물의 물주기 주기에 따라 Firebase Cloud Messaging을 통해 자동으로 푸시 알림을 전송하며, 알림 이력을 관리하여 사용자가 놓친 알림도 확인할 수 있습니다.",
+      "tech": ["Firebase Cloud Messaging", "Spring Scheduler"],
+      "tech_description": "Spring의 @Scheduled 어노테이션으로 매일 정해진 시간에 물주기 주기를 확인하고, Firebase Cloud Messaging API를 통해 사용자의 모든 등록된 디바이스에 푸시 알림을 전송하며, 알림 이력을 데이터베이스에 저장하여 관리합니다."
+    },
+    {
+      "name": "식물 성장 일기",
+      "description": "사용자가 식물의 성장 과정을 사진과 텍스트로 기록하고, 날짜별로 조회하여 타임라인 형태로 확인할 수 있으며, 물을 준 날짜도 캘린더에 함께 표시됩니다.",
+      "tech": ["AWS S3"],
+      "tech_description": "다이어리 이미지는 AWS S3 버킷에 업로드하여 저장하고 URL을 데이터베이스에 저장하며, React Native의 Calendar 컴포넌트를 활용하여 다이어리 작성 날짜와 물준 날짜를 캘린더에 마킹하여 시각적으로 표현합니다."
+    },
+    {
+      "name": "AR 식물 배치",
+      "description": "ViroReact AR 라이브러리를 활용하여 실제 공간에 3D 식물 모델을 증강현실로 배치해볼 수 있어, 식물 구매 전 공간에 어울리는지 미리 확인할 수 있습니다.",
+      "tech": ["ViroReact"],
+      "tech_description": "ViroReact의 ARSceneNavigator와 Viro3DObject를 사용하여 3D OBJ 포맷의 식물 모델을 AR 환경에 렌더링하며, 드래그 인터랙션을 지원하여 사용자가 자유롭게 식물의 위치를 조정할 수 있습니다."
+    },
+    {
+      "name": "MBTI 기반 식물 추천",
+      "description": "사용자의 MBTI 성향을 파악하는 질문지를 통해 성격에 맞는 식물을 추천하여, 사용자가 자신에게 적합한 식물을 쉽게 찾을 수 있도록 돕습니다.",
+      "tech": [],
+      "tech_description": ""
+    }
+  ],
+  "characteristics": [
+    "AI 이미지 분류로 400여 종 식물 자동 판별",
+    "FCM 기반 맞춤형 물주기 알림 시스템",
+    "AR 기술로 구매 전 실제 공간 배치 체험",
+    "성장 일기와 타임라인으로 추억 기록",
+    "방별 식물 그룹 관리 및 테마 커스터마이징"
+  ],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/greenfingers.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108345",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108341",
+  "target": "반려식물 초보자",
+  "limitation": "첫째, AI 식물 분류 모델이 400여 종으로 제한되어 있어 희귀 품종이나 변종 식물은 정확히 판별하지 못할 수 있으며, 모델의 지속적인 업데이트와 데이터 확보가 필요합니다. 둘째, 물주기 알림이 식물의 실제 상태나 환경 변화를 실시간으로 반영하지 못하고 단순히 설정된 주기로만 작동하여, 날씨나 계절 변화에 따른 유동적인 관리가 어렵습니다. 셋째, 서비스 지속성 측면에서 사용자가 초기 흥미를 잃으면 앱 사용을 중단할 가능성이 높고, 장기적인 사용자 유지를 위한 커뮤니티 기능이나 게이미피케이션 요소가 부족합니다. 넷째, MBTI 기반 식물 추천의 과학적 근거가 부족하여 실제 식물 관리 성공률과의 상관관계가 명확하지 않으며, AR 식물 배치 기능도 제한된 3D 모델로 인해 실용성이 제한적입니다.",
+  "extensibility": "첫째, IoT 센서와의 연동을 통해 실시간으로 토양 수분, 온도, 조도를 측정하여 식물의 현재 상태를 기반으로 한 맞춤형 관리 알림을 제공할 수 있습니다. 둘째, 식물 건강 진단 기능을 추가하여 잎의 색깔이나 형태 변화를 분석해 병충해나 영양 결핍을 조기에 발견하고 해결책을 제안할 수 있습니다. 셋째, 사용자 간 커뮤니티 기능을 강화하여 식물 관리 노하우를 공유하고, 지역별 모임을 통해 식물을 교환하거나 전문가의 조언을 받을 수 있는 소셜 플랫폼으로 확장할 수 있습니다. 넷째, AI 챗봇을 도입하여 식물 관리에 대한 질문에 실시간으로 답변하고, 사용자의 관리 이력을 분석해 개인화된 조언을 제공하여 초보자들의 학습 곡선을 낮출 수 있습니다. 다섯째, 화훼 농가나 식물 판매 업체와 연계하여 앱 내 마켓플레이스를 구축하고, 사용자가 추천받은 식물을 바로 구매할 수 있는 이커머스 기능으로 수익 모델을 다각화할 수 있습니다.",
+  "tags": {
+    "domain": [
+      "라이프스타일",
+      "AI",
+      "교육"
+    ],
+    "feature": [
+      "이미지 분류",
+      "푸시 알림",
+      "일기 작성",
+      "캘린더",
+      "타임라인",
+      "AR",
+      "추천",
+      "방 관리",
+      "테마 커스터마이징",
+      "사진 업로드"
+    ],
+    "tech": {
+      "FE": [
+        "React Native",
+        "Redux",
+        "Styled-components",
+        "Native Base",
+        "React Navigation",
+        "ViroReact",
+        "Axios",
+        "Lottie"
+      ],
+      "BE": [
+        "Spring Boot",
+        "Spring Data JPA",
+        "Spring Security",
+        "Swagger",
+        "Flask"
+      ],
+      "DB": [
+        "MySQL",
+        "H2"
+      ],
+      "AI_ML": [
+        "PyTorch",
+        "ResNet50",
+        "Torchvision"
+      ],
+      "Mobile": [
+        "React Native",
+        "Android",
+        "Firebase"
+      ],
+      "Infra_DevOps": [
+        "AWS S3",
+        "Firebase Cloud Messaging",
+        "Maven"
+      ],
+      "IoT_Hardware": [],
+      "Tool": [
+        "GitLab"
+      ],
+      "Etc": [
+        "JWT",
+        "OkHttp",
+        "Lombok",
+        "Thymeleaf"
+      ]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 169,
+    "총코드라인수": 0,
+    "실제읽은파일수": 30,
+    "읽은파일목록": [
+      "README.md",
+      "client/package.json",
+      "web/package.json",
+      "backend/pom.xml",
+      "backend/src/main/java/com/ssafy/green/controller/PlantController.java",
+      "backend/src/main/java/com/ssafy/green/controller/DiaryController.java",
+      "backend/src/main/java/com/ssafy/green/controller/UserController.java",
+      "backend/src/main/java/com/ssafy/green/controller/MbtiController.java",
+      "backend/src/main/java/com/ssafy/green/controller/RoomController.java",
+      "backend/src/main/java/com/ssafy/green/service/PlantService.java",
+      "backend/src/main/java/com/ssafy/green/service/firebase/FirebaseCloudMessageService.java",
+      "backend/src/main/java/com/ssafy/green/service/s3/S3Uploader.java",
+      "backend/src/main/java/com/ssafy/green/model/entity/plant/PlantInfo.java",
+      "backend/src/main/java/com/ssafy/green/model/entity/User.java",
+      "backend/src/main/java/com/ssafy/green/model/entity/Diary.java",
+      "backend/src/main/java/com/ssafy/green/model/entity/Room.java",
+      "client/app/screens/ar/ArChoice.js",
+      "client/app/screens/ar/ArIntro.js",
+      "client/app/screens/recommendation/SurveyQ.js",
+      "client/app/screens/main/Home.js",
+      "client/app/screens/diary/Diary.js",
+      "client/app/screens/main/PlantDetail.js",
+      "client/app/components/main/PlantIdentification.js",
+      "client/app/components/main/Weather.js",
+      "client/app/api/plant.js",
+      "identify/app.py",
+      "identify/resnet50_train.py"
+    ]
+  }
+}

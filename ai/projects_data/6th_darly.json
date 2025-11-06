@@ -37,7 +37,7 @@
       "tech_description": ""
     }
   ],
-  "character": [
+  "characteristics": [
     "실시간 GPS 기반 멀티플레이어 러닝",
     "갤럭시 워치 독립 실행 지원",
     "지역 기반 크루 매칭 시스템",
@@ -66,6 +66,7 @@
       "Etc": ["WebSocket", "OAuth2", "JWT", "GPS", "TextToSpeech"]
     }
   },
+  "is_ssafy": true,
   "_분석_메타": {
     "파일수": 385,
     "총코드라인수": 50000,

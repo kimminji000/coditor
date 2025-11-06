@@ -37,7 +37,7 @@
       "tech_description": "Chart.js를 사용하여 레이더 차트로 능력치를 시각화하고, React-Calendar로 월별 학습 기록을 직관적으로 표시하여 학습 패턴을 분석합니다."
     }
   ],
-  "character": ["실질 문맹률 75% 문제 해결에 집중", "자모 단위 AI 분석으로 정확한 답안 평가", "ELO 레이팅 기반 실시간 대결 시스템", "5가지 능력치 레이더 차트 시각화", "MSA 아키텍처로 서비스별 독립 배포"],
+  "characteristics": ["실질 문맹률 75% 문제 해결에 집중", "자모 단위 AI 분석으로 정확한 답안 평가", "ELO 레이팅 기반 실시간 대결 시스템", "5가지 능력치 레이더 차트 시각화", "MSA 아키텍처로 서비스별 독립 배포"],
   "award": true,
   "link": "https://lab.ssafy.com/ssafy_opensource/10th_humble-apoligies.git",
   "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108439",
@@ -49,7 +49,7 @@
     "domain": ["교육", "AI", "게임"],
     "feature": ["문해력 테스트", "맞춤형 학습", "실시간 대결", "AI 분석", "능력치 평가", "학습 기록", "어휘 퀴즈", "답안 유사도", "랭킹 시스템"],
     "tech": {
-      "FE": ["React", "Next.js", "TypeScript", "Tailwind", "Zustand", "React Query", "Chart.js", "React-Calendar", "Axios", "React Router DOM", "Sweetalert2", "React-Howler"],
+      "FE": ["React", "Next.js", "TypeScript", "Tailwind", "Zustand", "React Query", "Chart.js", "React-Calendar", "Axios", "React Router", "Sweetalert2", "React-Howler"],
       "BE": ["Spring Boot", "Spring Cloud Gateway", "Spring Cloud Netflix", "Spring Cloud OpenFeign", "Spring WebFlux", "Flask", "Spring Security", "Spring Data JPA"],
       "DB": ["MySQL", "Redis"],
       "AI_ML": ["fastText", "Mecab", "Scikit-learn"],
@@ -60,6 +60,7 @@
       "Etc": ["WebSocket", "STOMP", "Kafka", "JWT", "OAuth2", "APScheduler", "Gson"]
     }
   },
+  "is_ssafy": true,
   "_분석_메타": {
     "파일수": 200,
     "총코드라인수": 15000,

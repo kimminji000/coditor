@@ -7,5 +7,5 @@ import lombok.Getter;
 @Builder
 public class AiIdeaRequest {
     private String title;
-    private String description;
+    private String content;
 }

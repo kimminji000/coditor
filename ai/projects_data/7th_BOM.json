@@ -37,7 +37,7 @@
       "tech_description": "MPU6050 6축 센서로 가속도와 자이로 데이터를 수집하고, 임계값 알고리즘으로 낙상을 판별합니다."
     }
   ],
-  "character": [
+  "characteristics": [
     "IoT 센서와 웹 플랫폼을 통합한 실시간 헬스케어 모니터링",
     "BMS 기술을 의료 웨어러블에 적용한 안정적 전원 관리",
     "5초 간격 실시간 데이터 수집 및 시계열 분석",
@@ -53,9 +53,9 @@
   "extensibility": "향후 혈압, 혈당, 심전도 등 더 다양한 생체 신호를 측정할 수 있는 센서를 추가하여 종합적인 건강 관리 플랫폼으로 확장할 수 있습니다. AI 기반 예측 모델을 도입하여 환자의 건강 악화를 사전에 예측하고 예방적 조치를 제안하는 기능을 추가할 수 있습니다. 클라우드 기반 아키텍처로 전환하여 원격 의료 서비스를 지원하고, 환자 가족들도 모바일 앱으로 상태를 확인할 수 있도록 확장 가능합니다. 또한 병원 EMR 시스템과 연동하여 의료 데이터를 통합 관리하는 스마트 병원 솔루션으로 발전시킬 수 있습니다.",
   "tags": {
     "domain": ["헬스케어", "IoT", "의료"],
-    "feature": ["모니터링", "알림", "데이터분석", "대시보드", "실시간추적", "센서", "배터리관리", "엑셀다운로드", "시계열분석", "낙상감지"],
+    "feature": ["실시간모니터링", "실시간 알림", "데이터분석", "대시보드", "실시간추적", "센서", "배터리관리", "엑셀다운로드", "시계열분석", "낙상감지"],
     "tech": {
-      "FE": ["React", "React Router", "Axios", "Recharts", "React Slick", "Tailwind CSS", "DaisyUI"],
+      "FE": ["React", "React Router", "Axios", "Recharts", "React Slick", "Tailwind", "DaisyUI"],
       "BE": ["Django", "Django REST Framework", "Django CORS Headers", "PyJWT", "drf-excel"],
       "DB": ["MySQL", "Redis"],
       "AI_ML": [],
@@ -66,6 +66,7 @@
       "Etc": ["WebSocket", "JWT", "Openpyxl", "PySide2", "PyQtGraph"]
     }
   },
+  "is_ssafy": true,
   "_분석_메타": {
     "파일수": 50,
     "총코드라인수": 5000,

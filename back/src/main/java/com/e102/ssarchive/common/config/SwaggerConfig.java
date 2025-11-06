@@ -5,6 +5,8 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
+import io.swagger.v3.oas.models.servers.Server;
+import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -15,7 +17,12 @@ public class SwaggerConfig {
     public OpenAPI openAPI() {
         String securitySchemeName = "bearerAuth";
 
+        Server server = new Server()
+            .url("https://dev.ssarchive.site/api")
+            .description("Production Server (HTTPS)");
+
         return new OpenAPI()
+            .servers(List.of(server))
             .addSecurityItem(new SecurityRequirement().addList(securitySchemeName))
             .components(new Components()
                 .addSecuritySchemes(securitySchemeName,
