@@ -16,6 +16,9 @@ import com.e102.ssarchive.tag.entity.TagType;
 import com.e102.ssarchive.tag.repository.TagRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.retry.annotation.Backoff;
+import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,6 +35,11 @@ public class TagSaveServiceImpl implements TagSaveService{
     private final ProjectFeatureRepository projectFeatureRepository;
     private final ProjectFeatureTagsRepository projectFeatureTagsRepository;
 
+    @Retryable(
+        value = { DataIntegrityViolationException.class },
+        maxAttempts = 3,
+        backoff = @Backoff(delay = 200)
+    )
     @Transactional
     public List<Tag> saveTagsWithTransaction(UUID projectId,
                                               List<ProjectFeatureTagsRequest> featureTags,
@@ -45,21 +53,26 @@ public class TagSaveServiceImpl implements TagSaveService{
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND_PROJECT));
 
         // 2. 기존 태그를 Map으로 변환 (빠른 조회를 위함)
-        Map<String, Tag> existingTagMap = existingTags.stream()
-                .collect(Collectors.toMap(Tag::getName, tag -> tag));
+//        Map<String, Tag> existingTagMap = existingTags.stream()
+//                .collect(Collectors.toMap(Tag::getName, tag -> tag));
+        List<Tag> trulyExistingTags = tagRepository.findByNameIn(allTagDetails.keySet());
+        Map<String, Tag> existingTagMap = trulyExistingTags.stream()
+            .distinct()
+            .collect(Collectors.toMap(Tag::getName, tag -> tag));
+
 
         // 3. 신규 태그 목록 생성 (AI가 응답해준 태그만)
         List<Tag> newTags = new ArrayList<>();
         for (Map.Entry<String, String> entry : newTagDescriptions.entrySet()) {
             String tagName = entry.getKey();
-            TagType tagType = allTagDetails.get(tagName); // 전체 맵에서 타입 조회
-
-            Tag newTag = Tag.builder()
-                    .tagType(tagType)
+            if(!existingTagMap.containsKey(tagName)) {
+                Tag newTag = Tag.builder()
+                    .tagType(allTagDetails.get(tagName))
                     .name(tagName)
                     .description(entry.getValue())
                     .build();
-            newTags.add(newTag);
+                newTags.add(newTag);
+            }
         }
 
         // 4. 신규 태그 일괄 저장

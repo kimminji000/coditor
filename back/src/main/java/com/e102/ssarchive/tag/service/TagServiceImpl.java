@@ -24,6 +24,7 @@ import com.e102.ssarchive.tag.entity.TagType;
 import com.e102.ssarchive.tag.repository.TagCacheRepository;
 import com.e102.ssarchive.tag.repository.TagRepository;
 import com.e102.ssarchive.tag.service.TagExtractor.ExtractedTagInfo;
+import java.net.ConnectException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -38,14 +39,19 @@ import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.redis.connection.StringRedisConnection;
 import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ZSetOperations.TypedTuple;
+import org.springframework.retry.annotation.Backoff;
+import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.reactive.function.client.WebClientRequestException;
 
 @Slf4j
 @Service
@@ -268,8 +274,14 @@ public class TagServiceImpl implements TagService {
 
         // 1. TagExtractor로 모든 태그 정보 추출
         ExtractedTagInfo tagInfo = tagExtractor.extractAllTags(projectTags, featureTags);
-        Map<String, TagType> allTagDetails = tagInfo.getAllTagDetails();
-        Set<String> projectTagNames = tagInfo.getProjectTagNames();
+        Map<String, TagType> allTagDetails = tagInfo.getAllTagDetails().entrySet().stream()
+            .collect(Collectors.toMap(
+                entry -> entry.getKey().toLowerCase(), // 키를 소문자로
+                Map.Entry::getValue
+            ));
+        Set<String> projectTagNames = tagInfo.getProjectTagNames().stream()
+            .map(String::toLowerCase) // 이름을 소문자로
+            .collect(Collectors.toSet());
 
         // 2. DB에서 기존 태그 조회 (모든 태그 이름 사용)
         List<Tag> existingTags = tagRepository.findByNameIn(allTagDetails.keySet());
@@ -283,6 +295,12 @@ public class TagServiceImpl implements TagService {
 
         // 4. 신규 태그만 AI 서버 호출 (트랜잭션 밖)
         Map<String, String> newTagDescriptions = aiServerClient.getTagDescriptions(newTagNames);
+
+        Map<String, String> lowerCaseDescriptions = newTagDescriptions.entrySet().stream()
+            .collect(Collectors.toMap(
+                entry -> entry.getKey().toLowerCase(), // 키를 소문자로
+                Map.Entry::getValue
+            ));
 
         // 5. 트랜잭션 내에서 DB만 처리
         List<Tag> savedTags = tagSaveService.saveTagsWithTransaction(
