@@ -1,12 +1,12 @@
 package com.e102.ssarchive.tag.repository;
 
 import com.e102.ssarchive.tag.entity.Tag;
-import com.e102.ssarchive.tag.entity.TagType;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 public interface TagRepository extends JpaRepository<Tag, UUID>, TagRepositoryCustom {
 
@@ -21,4 +21,13 @@ public interface TagRepository extends JpaRepository<Tag, UUID>, TagRepositoryCu
 
     // 태그 이름 목록에 없는 것만 조회 (신규 태그 확인용)
     List<Tag> findByNameNotIn(Collection<String> names);
+
+    // TagRepository 에 추가
+    @Query("""
+        select t.uuid as uuid, coalesce(count(pt),0) as cnt
+        from Tag t
+        left join ProjectTag pt on pt.tag = t
+        group by t.uuid
+    """)
+    List<TagCountProjection> findAllTagCounts();
 }
