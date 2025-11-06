@@ -15,25 +15,25 @@
     {
       "name": "주기별 물주기 알림",
       "description": "사용자가 설정한 각 식물의 물주기 주기에 따라 Firebase Cloud Messaging을 통해 자동으로 푸시 알림을 전송하며, 알림 이력을 관리하여 사용자가 놓친 알림도 확인할 수 있습니다.",
-      "tech": ["Firebase Cloud Messaging", "Spring Scheduler"],
+      "tech_tags": ["Firebase Cloud Messaging", "Spring Scheduler"],
       "tech_description": "Spring의 @Scheduled 어노테이션으로 매일 정해진 시간에 물주기 주기를 확인하고, Firebase Cloud Messaging API를 통해 사용자의 모든 등록된 디바이스에 푸시 알림을 전송하며, 알림 이력을 데이터베이스에 저장하여 관리합니다."
     },
     {
       "name": "식물 성장 일기",
       "description": "사용자가 식물의 성장 과정을 사진과 텍스트로 기록하고, 날짜별로 조회하여 타임라인 형태로 확인할 수 있으며, 물을 준 날짜도 캘린더에 함께 표시됩니다.",
-      "tech": ["AWS S3"],
+      "tech_tags": ["AWS S3"],
       "tech_description": "다이어리 이미지는 AWS S3 버킷에 업로드하여 저장하고 URL을 데이터베이스에 저장하며, React Native의 Calendar 컴포넌트를 활용하여 다이어리 작성 날짜와 물준 날짜를 캘린더에 마킹하여 시각적으로 표현합니다."
     },
     {
       "name": "AR 식물 배치",
       "description": "ViroReact AR 라이브러리를 활용하여 실제 공간에 3D 식물 모델을 증강현실로 배치해볼 수 있어, 식물 구매 전 공간에 어울리는지 미리 확인할 수 있습니다.",
-      "tech": ["ViroReact"],
+      "tech_tags": ["ViroReact"],
       "tech_description": "ViroReact의 ARSceneNavigator와 Viro3DObject를 사용하여 3D OBJ 포맷의 식물 모델을 AR 환경에 렌더링하며, 드래그 인터랙션을 지원하여 사용자가 자유롭게 식물의 위치를 조정할 수 있습니다."
     },
     {
       "name": "MBTI 기반 식물 추천",
       "description": "사용자의 MBTI 성향을 파악하는 질문지를 통해 성격에 맞는 식물을 추천하여, 사용자가 자신에게 적합한 식물을 쉽게 찾을 수 있도록 돕습니다.",
-      "tech": [],
+      "tech_tags": [],
       "tech_description": ""
     }
   ],
