@@ -43,8 +43,8 @@ public class ProjectDocument {
     @Field(type = FieldType.Keyword)
     private String track; // COMMON|SPECIAL|SELF_DIRECTED
 
-    @Field(type = FieldType.Keyword)
-    private String region;
+    @Field(type = FieldType.Boolean)
+    private Boolean isSsafy;
 
     @Field(type = FieldType.Nested)
     private List<Tag> tags;

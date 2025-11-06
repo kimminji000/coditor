@@ -22,6 +22,9 @@
       "type": "completion",
       "analyzer": "suggest_index",
       "search_analyzer": "suggest_search"
+    },
+    "projectCount": {
+      "type": "integer"
     }
   }
 }
