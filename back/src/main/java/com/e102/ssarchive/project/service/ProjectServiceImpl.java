@@ -7,8 +7,8 @@ import com.e102.ssarchive.project.dto.request.ProjectCreateRequest;
 import com.e102.ssarchive.project.dto.request.ProjectFeatureTagsRequest;
 import com.e102.ssarchive.project.dto.response.ProjectBookmarkResponse;
 import com.e102.ssarchive.project.dto.response.ProjectCreateResponse;
-import com.e102.ssarchive.project.dto.response.ProjectListResponse;
 import com.e102.ssarchive.project.dto.response.ProjectDetailResponse;
+import com.e102.ssarchive.project.dto.response.ProjectListResponse;
 import com.e102.ssarchive.project.entity.Project;
 import com.e102.ssarchive.project.entity.ProjectBookmark;
 import com.e102.ssarchive.project.entity.ProjectCharacteristic;
@@ -21,7 +21,7 @@ import com.e102.ssarchive.project.repository.ProjectCharacteristicRepository;
 import com.e102.ssarchive.project.repository.ProjectFeatureRepository;
 import com.e102.ssarchive.project.repository.ProjectRepository;
 import com.e102.ssarchive.search.entity.ProjectDocument;
-import com.e102.ssarchive.project.repository.*;
+import com.e102.ssarchive.search.mapper.ProjectDocumentMapper;
 import com.e102.ssarchive.user.entity.User;
 import com.e102.ssarchive.user.repository.UserRepository;
 import java.util.List;
@@ -37,13 +37,14 @@ import org.springframework.data.elasticsearch.client.elc.NativeQuery;
 import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 import org.springframework.data.elasticsearch.core.SearchHit;
 import org.springframework.data.elasticsearch.core.SearchHits;
+import org.springframework.data.elasticsearch.core.document.Document;
+import org.springframework.data.elasticsearch.core.mapping.IndexCoordinates;
 import org.springframework.data.elasticsearch.core.query.FetchSourceFilterBuilder;
+import org.springframework.data.elasticsearch.core.query.UpdateQuery;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
-
-import java.util.UUID;
 
 @Slf4j
 @Service
@@ -62,6 +63,8 @@ public class ProjectServiceImpl implements ProjectService {
     private final ApplicationEventPublisher eventPublisher;
 
     private final ElasticsearchOperations operations;
+
+    private static final IndexCoordinates PROJECTS_INDEX = IndexCoordinates.of("projects_v1");
 
 
     @Override
@@ -130,6 +133,11 @@ public class ProjectServiceImpl implements ProjectService {
             public void afterCommit() {
                 // DB 커밋 성공 시에만 Redis 카운트 증가
                 projectCacheRepository.incrementBookCount(projectId);
+                try {
+                    upsertProjectToEs(projectId); // ES 반영
+                } catch (Exception e) {
+                    log.error("[ES] 북마크 upsert 실패 (insert): projectId={}", projectId, e);
+                }
             }
         });
 
@@ -155,6 +163,11 @@ public class ProjectServiceImpl implements ProjectService {
             public void afterCommit() {
                 // DB 커밋 성공 시에만 Redis 카운트 증가
                 projectCacheRepository.decrementBookCount(projectId);
+                try {
+                    upsertProjectToEs(projectId); // ES 반영
+                } catch (Exception e) {
+                    log.error("[ES] 북마크 upsert 실패 (delete): projectId={}", projectId, e);
+                }
             }
         });
         return ProjectBookmarkResponse.deleteBookmark(projectUuid);
@@ -212,6 +225,43 @@ public class ProjectServiceImpl implements ProjectService {
             tags,
             src.getBookmarks()
         );
+    }
+
+    private void upsertProjectToEs(String projectId) {
+        // 북마크 수 redis에서 가져오기
+        Double val = projectCacheRepository.getBookCount(projectId);
+        long bookmarks = (val == null) ? 0L : val.longValue();
+
+        ProjectDocument existing = operations.get(projectId, ProjectDocument.class, PROJECTS_INDEX);
+
+        if (existing != null) {
+            // 부분 업데이트
+            Document doc = Document.create();
+            doc.put("bookmarks", bookmarks);
+
+            UpdateQuery uq = UpdateQuery.builder(projectId)
+                .withDocument(doc)
+                .build();
+
+            operations.update(uq, PROJECTS_INDEX);
+
+            log.info("[ES] 북마크 업데이트 완료(upd): projectId={}, bookmarks={}", projectId, bookmarks);
+            return;
+        }
+
+        // 문서가 없으면 생성
+        UUID uuid = UUIDUtil.stringToUuid(projectId);
+        Project project = projectRepository.findByUuidWithTags(uuid)
+            .orElseGet(() -> projectRepository.findById(uuid)
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND_PROJECT)));
+
+        ProjectDocument doc = ProjectDocumentMapper.toDocument(project);
+        doc.setBookmarks((int) bookmarks);
+
+        operations.save(doc, PROJECTS_INDEX);
+        operations.indexOps(PROJECTS_INDEX).refresh();
+
+        log.info("[ES] 북마크 업데이트 완료(upsert): projectId={}, bookmarks={}", projectId, bookmarks);
     }
 
     private String upcase(String s) {
