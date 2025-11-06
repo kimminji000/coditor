@@ -4,6 +4,8 @@
 server.host: "0.0.0.0"
 server.port: 5601
 server.name: "kibana-dev"
+server.basePath: "/kibana"
+server.rewriteBasePath: true
 
 # Elasticsearch 연결 설정
 elasticsearch.hosts: ["http://elasticsearch-dev:9200"]

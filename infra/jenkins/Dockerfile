@@ -38,11 +38,6 @@ USER jenkins
 # Jenkins 초기화 스크립트 복사
 COPY init.groovy.d /usr/share/jenkins/ref/init.groovy.d/
 
-# Jenkins 플러그인 설치
+# Jenkins 플러그인은 런타임에 설치 (빌드 시간 단축)
+# 플러그인 목록 복사만 수행
 COPY plugins.txt /usr/share/jenkins/ref/plugins.txt
-ENV JENKINS_UC=https://ftp.yz.yamagata-u.ac.jp/pub/misc/jenkins/updates
-ENV JENKINS_UC_DOWNLOAD=https://ftp.yz.yamagata-u.ac.jp/pub/misc/jenkins
-RUN jenkins-plugin-cli \
-    --plugin-file /usr/share/jenkins/ref/plugins.txt \
-    --verbose \
-    --latest false

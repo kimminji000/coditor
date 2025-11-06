@@ -1,0 +1,5 @@
+# Minimal essential plugins for pipeline jobs
+workflow-aggregator
+workflow-job
+git
+credentials
