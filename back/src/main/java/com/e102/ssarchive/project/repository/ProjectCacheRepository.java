@@ -1,8 +1,16 @@
 package com.e102.ssarchive.project.repository;
 
+import java.nio.charset.StandardCharsets;
+import java.util.Collection;
 import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.connection.RedisZSetCommands;
+import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Repository;
@@ -70,4 +78,33 @@ public class ProjectCacheRepository {
     }
 
 //    private final ObjectMapper objectMapper;
+
+    public Map<UUID, Long> getBookCountsBulk(Collection<UUID> ids) {
+        if (ids == null || ids.isEmpty()) return Collections.emptyMap();
+
+        var keyBytes = PROJECT_BOOKMARK_COUNT_KEY.getBytes(StandardCharsets.UTF_8);
+        var members = ids.stream().map(UUID::toString).toList();
+
+        List<Object> res = redisTemplate.executePipelined((RedisCallback<Object>) conn -> {
+            RedisZSetCommands z = conn.zSetCommands();
+            for (String m : members) {
+                z.zScore(keyBytes, m.getBytes(StandardCharsets.UTF_8));
+            }
+            return null;
+        });
+
+        Map<UUID, Long> out = new LinkedHashMap<>();
+        int i = 0;
+        for (UUID id : ids) {
+            Object v = i < res.size() ? res.get(i) : null;
+            long cnt = 0L;
+            if (v instanceof Double d) cnt = d.longValue();
+            else if (v != null) {
+                try { cnt = Long.parseLong(v.toString()); } catch (NumberFormatException ignored) {}
+            }
+            out.put(id, cnt);
+            i++;
+        }
+        return out;
+    }
 }
