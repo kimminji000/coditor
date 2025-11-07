@@ -36,6 +36,9 @@
       "type": "keyword",
       "normalizer": "lower_kw"
     },
+    "isSsafy": {
+      "type": "boolean"
+    },
     "tags": {
       "type": "nested",
       "properties": {
