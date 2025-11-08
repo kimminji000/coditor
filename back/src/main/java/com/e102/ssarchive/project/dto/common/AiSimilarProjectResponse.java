@@ -16,7 +16,7 @@ public class AiSimilarProjectResponse {
   @JsonProperty("similar_project")
   private List<SimilarProject> similarProject;
 
-  record SimilarProject(String uuid, Integer similarity) {
+  public record SimilarProject(String uuid, Integer similarity) {
   }
 }
 

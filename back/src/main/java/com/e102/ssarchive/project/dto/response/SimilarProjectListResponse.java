@@ -1,5 +1,6 @@
 package com.e102.ssarchive.project.dto.response;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
@@ -13,6 +14,9 @@ public class SimilarProjectListResponse {
   private UUID baseProjectUuid;
   List<SimilarProject> similarProjects;
 
+  public static SimilarProjectListResponse empty(UUID baseProjectUuid) {
+    return new SimilarProjectListResponse(baseProjectUuid, Collections.emptyList());
+  }
 
   public record SimilarProject(
       String id,
