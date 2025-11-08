@@ -8,6 +8,8 @@ import com.e102.ssarchive.common.util.JwtUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -94,7 +96,8 @@ public class SecurityConfig {
                     customOAuth2User.getUserId(),
                     customOAuth2User.getEmail());
 
-                // TODO: JWT 토큰 생성 및 쿠키/헤더에 설정
+                String encodedName = URLEncoder.encode(customOAuth2User.getName(), StandardCharsets.UTF_8);
+
                 String accessToken = jwtUtil.generateToken(
                     String.valueOf(customOAuth2User.getUserId()));
                 String refreshToken = jwtUtil.generateRefreshToken(
@@ -102,10 +105,10 @@ public class SecurityConfig {
 
                 CookieUtil.addHttpOnlyCookie(response, "refresh_token", refreshToken, refreshTokenExpiration);
 
-                // 프론트엔드로 리디렉트 (개발 환경)
-                // 실제 운영 환경에서는 환경 변수로 관리
-                String frontendUrl = "http://localhost:5173";
-                response.sendRedirect(frontendUrl + "/oauth/callback");
+                String redirectUrl = clientOrigin + "?accessToken=" + accessToken +
+                    "&userUuid=" + customOAuth2User.getUserId() +
+                    "&name=" + encodedName;
+                response.sendRedirect(redirectUrl);
             } else {
                 response.sendRedirect("/");
             }
