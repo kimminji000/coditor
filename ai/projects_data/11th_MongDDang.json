@@ -1,0 +1,87 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "몽땅(mongddang)",
+  "ordinal_num": 11,
+  "summary": "1형 당뇨 어린이와 보호자를 위한 혈당 관리 습관 형성 서비스",
+  "description": "1형 당뇨를 가진 아동과 보호자를 위한 스마트 당뇨 관리 서비스입니다. 실시간 혈당 모니터링과 게이미피케이션을 결합하여 아동이 재미있게 혈당 관리 습관을 형성할 수 있도록 돕습니다. 보호자는 아동의 건강 상태를 실시간으로 확인하고, 위험 상황 발생 시 즉시 알림을 받을 수 있습니다. AI 기반 대화형 캐릭터 '몽땅'과 코인 보상 시스템을 통해 아동의 지속적인 동기 부여를 제공하며, 식사·운동·수면 등 일상 활동을 체계적으로 기록하고 관리할 수 있습니다.",
+  "planning_background": "1형 당뇨를 가진 아동은 평생 혈당 관리를 해야 하지만, 어린 나이에 자발적으로 관리하기는 매우 어렵습니다. 보호자 역시 24시간 아동의 혈당을 모니터링하기 어려워 불안감이 큽니다. 기존 혈당 관리 앱들은 성인 중심으로 설계되어 아동이 사용하기에는 재미없고 동기부여가 부족했습니다. 이에 게이미피케이션 요소를 도입하여 아동이 즐겁게 혈당 관리를 할 수 있고, 보호자가 안심할 수 있는 통합 관리 솔루션을 기획했습니다.",
+  "project_features": [
+    {
+      "name": "실시간 혈당 모니터링 및 알림",
+      "description": "연속혈당측정기와 연동하여 실시간으로 혈당을 확인하고, 저혈당/고혈당 발생 시 아동과 보호자에게 즉시 푸시 알림을 전송하여 위험 상황을 예방합니다.",
+      "tech_tags": ["Firebase", "Push Notifications", "WebSocket"],
+      "tech_description": "Firebase FCM으로 실시간 푸시 알림을 구현하고, WebSocket으로 혈당 데이터를 실시간 동기화합니다. 위험 수치 감지 시 즉각적인 알림 발송으로 응급 상황을 예방합니다."
+    },
+    {
+      "name": "AI 대화형 캐릭터 몽땅",
+      "description": "음성 인식과 AI 챗봇 기능을 갖춘 캐릭터 '몽땅'이 아동과 대화하며 혈당 관리를 도와주고, 친근한 동반자 역할을 수행합니다.",
+      "tech_tags": ["OpenAI API", "Speech Recognition"],
+      "tech_description": "OpenAI GPT API를 활용해 자연스러운 대화를 생성하고, Capacitor Voice Recorder로 음성을 입력받아 STT 처리합니다. 아동 맞춤형 프롬프트로 교육적이면서 재미있는 대화를 제공합니다."
+    },
+    {
+      "name": "게이미피케이션 보상 시스템",
+      "description": "일일 퀘스트 수행, 업적 달성 시 코인과 캐릭터를 보상으로 제공하여 아동이 지속적으로 혈당 관리에 참여하도록 동기를 부여합니다.",
+      "tech_tags": [],
+      "tech_description": ""
+    },
+    {
+      "name": "OCR 기반 급식표 자동 등록",
+      "description": "학교 급식표를 촬영하면 OCR로 자동 인식하여 일자별 식단을 등록하고, 탄수화물 정보를 기반으로 인슐린 투여량 계산을 지원합니다.",
+      "tech_tags": ["OCR", "Capacitor Camera"],
+      "tech_description": "Capacitor Camera API로 급식표를 촬영하고, OCR 기술로 텍스트를 추출하여 식단 정보를 자동으로 데이터베이스에 저장합니다. 날짜별 급식 정보를 체계적으로 관리합니다."
+    },
+    {
+      "name": "종합 건강 리포트 및 AI 분석",
+      "description": "혈당, 운동, 수면, 심박수 데이터를 종합 분석한 리포트를 제공하고, AI가 패턴을 분석하여 맞춤형 건강 조언을 생성합니다.",
+      "tech_tags": ["OpenAI API", "Recharts"],
+      "tech_description": "Recharts로 혈당 변화 그래프와 TIR 차트를 시각화하고, OpenAI API로 건강 데이터를 분석하여 개인화된 건강 관리 조언을 생성합니다."
+    }
+  ],
+  "characteristics": ["아동 친화적 UI/UX와 캐릭터 디자인", "실시간 위험 감지 및 양방향 알림 시스템", "음성 대화 기반 AI 동반자", "게이미피케이션 통한 습관 형성", "보호자-아동 통합 관리 플랫폼"],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/11th_MongDDang.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108328",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108299",
+  "target": "어린이",
+  "limitation": "이 프로젝트는 실제 의료기기인 연속혈당측정기(CGM)와의 연동이 필수적이나, 의료기기 인증과 병원 시스템 연계 없이는 실제 서비스화가 어렵습니다. 또한 의료 데이터의 민감성으로 인해 개인정보보호 규정 준수가 필수적이며, 잘못된 정보 제공 시 의료사고 위험이 있어 법적 책임 문제가 발생할 수 있습니다. 아동 대상 서비스 특성상 부모 동의와 아동 개인정보 보호에 대한 추가적인 규제 준수가 필요합니다. 지속적인 서버 운영과 데이터 저장 비용도 고려해야 합니다.",
+  "extensibility": "웨어러블 기기와 연동을 확대하여 스마트워치, 피트니스 트래커 등에서도 혈당을 확인하고 알림을 받을 수 있도록 확장할 수 있습니다. 병원 EMR 시스템과 연계하여 의료진이 환자 데이터를 실시간으로 모니터링하고 원격 진료를 제공하는 플랫폼으로 발전 가능합니다. AI 기반 예측 모델을 고도화하여 저혈당 위험을 사전에 예측하고 예방하는 기능을 추가할 수 있으며, 2형 당뇨 환자나 성인 당뇨 환자로 대상을 확대하여 전 연령대를 위한 통합 당뇨 관리 플랫폼으로 성장할 수 있습니다.",
+  "tags": {
+    "domain": ["헬스케어", "교육", "IoT"],
+    "feature": ["실시간 모니터링", "푸시 알림", "음성 대화", "데이터 시각화", "OCR 인식", "게이미피케이션", "AI 분석", "리포트 생성", "캐릭터 수집", "미션 시스템"],
+    "tech": {
+      "FE": ["React", "TypeScript", "Zustand", "Mantine", "Emotion", "Recharts", "Tanstack Query", "React Router", "Capacitor", "Storybook"],
+      "BE": ["Spring Boot", "Spring Security", "JPA", "OAuth2", "JWT", "Swagger"],
+      "DB": ["MySQL"],
+      "AI_ML": ["OpenAI API"],
+      "Mobile": ["Capacitor", "Android"],
+      "Infra_DevOps": ["Docker", "Jenkins", "Nginx"],
+      "IoT_Hardware": [],
+      "Tool": ["GitLab", "Jira", "Figma"],
+      "Etc": ["Firebase FCM", "WebSocket", "OCR", "AWS S3", "WebClient"]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 300,
+    "총코드라인수": 25000,
+    "실제읽은파일수": 22,
+    "읽은파일목록": [
+      "README.md",
+      "backend/mongddang/build.gradle",
+      "frontend/package.json",
+      "backend/mongddang/src/main/java/com/onetwo/mongddang/domain/user/controller/UserController.java",
+      "backend/mongddang/src/main/java/com/onetwo/mongddang/domain/record/controller/RecordController.java",
+      "backend/mongddang/src/main/java/com/onetwo/mongddang/domain/medication/controller/MedicationController.java",
+      "backend/mongddang/src/main/java/com/onetwo/mongddang/domain/missionlog/controller/MissionLogController.java",
+      "backend/mongddang/src/main/java/com/onetwo/mongddang/domain/vital/controller/VitalController.java",
+      "backend/mongddang/src/main/java/com/onetwo/mongddang/domain/mealplan/controller/MealplanController.java",
+      "backend/mongddang/src/main/java/com/onetwo/mongddang/domain/chatWithMongddang/controller/ChatWithMongddangController.java",
+      "backend/mongddang/src/main/java/com/onetwo/mongddang/domain/chatWithMongddang/controller/TalkWithMongddangController.java",
+      "backend/mongddang/src/main/java/com/onetwo/mongddang/domain/game/achievement/controller/AchievementController.java",
+      "backend/mongddang/Dockerfile",
+      "backend/mongddang/Jenkinsfile",
+      "frontend/src/App.tsx",
+      "frontend/src/pages/MainPage/KidsMainPage.tsx"
+    ]
+  }
+}

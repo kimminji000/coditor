@@ -1,0 +1,94 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "페이몽",
+  "ordinal_num": 8,
+  "summary": "삼성페이와 스마트싱스를 활용한 나만의 몽 키우기",
+  "description": "페이몽은 삼성 페이 결제와 연동하여 갤럭시 워치에서 애완 캐릭터를 키우는 서비스입니다. 사용자는 삼성 페이로 결제하면 결제 금액에 비례한 재화를 획득하고, 이를 통해 캐릭터에게 음식을 주거나 아이템을 구매할 수 있습니다. 캐릭터는 운동이나 산책을 통해 성장시킬 수 있으며, 다른 사용자의 캐릭터와 배틀을 즐길 수도 있습니다. 또한 삼성 스마트싱스와 연동하여 스마트 청소기로 집을 청소하면 캐릭터의 집도 함께 깨끗해지는 IoT 기능을 제공합니다.",
+  "planning_background": "현대인들은 웨어러블 기기를 단순 시계나 건강 관리 용도로만 사용하고 있어 기기의 활용도가 낮습니다. 특히 갤럭시 워치는 다양한 기능을 갖추고 있음에도 불구하고 제한적으로만 활용되고 있습니다. 또한 결제 서비스와 게이미피케이션을 결합한 서비스가 부족한 상황입니다. 이러한 문제를 해결하기 위해 삼성페이 결제를 게임 재화로 전환하고, 운동과 일상 활동을 게임 요소로 연결하여 워치 활용도를 높이고자 했습니다.",
+  "project_features": [
+    {
+      "name": "삼성페이 연동 재화 획득",
+      "description": "삼성페이로 결제 시 결제 금액에 비례하여 게임 내 재화(포인트)를 자동으로 획득하여 캐릭터 육성에 사용할 수 있습니다.",
+      "tech_tags": ["WebSocket", "Redis"],
+      "tech_description": "NotificationListener를 통해 삼성페이 결제 알림을 감지하고, WebSocket 실시간 통신으로 워치와 동기화합니다. Redis를 활용하여 포인트 데이터를 캐싱하고 빠른 응답속도를 보장합니다."
+    },
+    {
+      "name": "실시간 캐릭터 배틀",
+      "description": "다른 사용자와 실시간으로 캐릭터 배틀을 진행할 수 있으며, GPS 기반 매칭으로 가까운 사용자를 자동으로 찾아 대전합니다.",
+      "tech_tags": ["WebSocket", "Redis"],
+      "tech_description": "WebSocket을 통해 실시간 양방향 통신을 구현하여 배틀 액션을 주고받습니다. Redis에서 위치 기반 매칭 큐와 배틀룸 세션을 관리하며, 스케줄러를 통해 매칭 로직을 처리합니다."
+    },
+    {
+      "name": "운동 연동 캐릭터 성장",
+      "description": "갤럭시 워치의 신체 활동 데이터와 연동하여 사용자의 걸음 수와 운동량에 따라 캐릭터가 자동으로 성장하고 경험치를 획득합니다.",
+      "tech_tags": ["Wearable API"],
+      "tech_description": "Android Wear API를 활용하여 실시간 걸음 수와 운동 데이터를 수집하고, 이를 서버로 전송하여 캐릭터 성장 로직에 반영합니다."
+    },
+    {
+      "name": "스마트싱스 IoT 연동",
+      "description": "삼성 스마트싱스의 스마트 청소기와 연동하여 실제 집 청소 시 게임 내 캐릭터의 집도 자동으로 청소되는 현실 연계 기능을 제공합니다.",
+      "tech_tags": [],
+      "tech_description": ""
+    },
+    {
+      "name": "캐릭터 육성 시스템",
+      "description": "캐릭터에게 음식을 주고, 잠을 재우고, 똥을 치우는 등 다마고치 스타일의 육성 시스템으로 캐릭터를 돌보고 성장시킬 수 있습니다.",
+      "tech_tags": ["Spring Scheduler", "WebSocket"],
+      "tech_description": "Spring Scheduler를 활용하여 캐릭터의 배고픔, 피로도 등을 주기적으로 감소시키는 로직을 구현했습니다. WebSocket을 통해 상태 변화를 실시간으로 워치에 동기화합니다."
+    }
+  ],
+  "characteristics": [
+    "삼성페이 결제를 게임 재화로 전환하는 독창적인 수익모델",
+    "갤럭시 워치 전용 애플리케이션으로 웨어러블 기기 활용도 극대화",
+    "실제 운동과 IoT 기기를 게임과 연동한 현실 연계 게이미피케이션",
+    "MSA 아키텍처로 서비스별 독립적 확장과 부하 분산 실현"
+  ],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/8th_paymong.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108400",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108411",
+  "target": "갤럭시 워치 사용자",
+  "limitation": "이 프로젝트는 삼성 갤럭시 워치와 삼성페이 사용자로 타겟이 제한되어 있어 시장 확장성이 낮습니다. 또한 게임 재화가 실제 결제 금액과 연동되는 구조는 과소비를 유도할 수 있는 윤리적 문제가 있으며, 금융 규제 측면에서도 검토가 필요합니다. 수익 모델 측면에서 사용자의 결제 행위에만 의존하고 있어 지속가능한 비즈니스 모델로 발전시키기 어렵습니다. 기술적으로도 다양한 외부 서비스(삼성페이, 스마트싱스)에 의존도가 높아 서비스 안정성 확보가 어렵습니다.",
+  "extensibility": "향후 삼성 외 다른 제조사의 웨어러블 기기와 결제 서비스로 확장하여 사용자 층을 넓힐 수 있습니다. 캐릭터 간 아이템 거래나 NFT 기반 캐릭터 소유권 시스템을 도입하여 경제 생태계를 구축할 수 있으며, 헬스케어 데이터와 더 깊이 연동하여 건강 관리 리워드 시스템으로 발전시킬 수 있습니다. 또한 기업과 협업하여 브랜드 캐릭터나 프로모션 이벤트를 진행하는 B2B 마케팅 플랫폼으로도 확장 가능합니다. AI를 활용한 캐릭터 성격 학습과 맞춤형 상호작용 기능도 추가할 수 있습니다.",
+  "tags": {
+    "domain": ["게임", "웨어러블", "IoT"],
+    "feature": ["캐릭터 육성", "실시간 배틀", "결제 연동", "운동 추적", "매칭", "알림", "수면 관리", "레벨업"],
+    "tech": {
+      "FE": ["Kotlin", "Jetpack Compose", "Android SDK", "Wear OS", "Coil"],
+      "BE": ["Spring Boot", "Spring Cloud", "OpenFeign", "Spring Security", "JPA", "Lombok", "JWT"],
+      "DB": ["MySQL", "Redis"],
+      "AI_ML": [],
+      "Mobile": ["Android", "Kotlin", "Wearable API", "Google Play Games"],
+      "Infra_DevOps": ["Eureka", "Docker", "MSA"],
+      "IoT_Hardware": [],
+      "Tool": ["GitLab"],
+      "Etc": ["WebSocket", "Spring Scheduler", "Firebase Cloud Messaging"]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 472,
+    "총코드라인수": 0,
+    "실제읽은파일수": 20,
+    "읽은파일목록": [
+      "README.md",
+      "android/app/build.gradle",
+      "backend/auth/build.gradle",
+      "android/build.gradle",
+      "backend/auth/src/main/java/com/paymong/auth/auth/controller/AuthController.java",
+      "backend/management/src/main/java/com/paymong/management/feed/controller/FeedController.java",
+      "backend/battle/src/main/java/com/paymong/battle/battle/controller/BattleController.java",
+      "backend/battle/src/main/java/com/paymong/battle/global/config/WebSocketHandler.java",
+      "backend/member/src/main/java/com/paymong/member/paypoint/controller/PayPointController.java",
+      "android/app/src/main/java/com/paymong/AppMainActivity.kt",
+      "android/app/src/main/java/com/paymong/NotificationListener.kt",
+      "android/watch/src/main/java/com/paymong/WatchMainActivity.kt",
+      "backend/management/src/main/java/com/paymong/management/training/controller/TrainingController.java",
+      "android/ui/src/main/java/com/paymong/ui/watch/battle/BattleActiveScreen.kt",
+      "backend/management/src/main/java/com/paymong/management/mong/controller/MongController.java",
+      "backend/management/src/main/java/com/paymong/management/sleep/controller/SleepController.java",
+      "backend/management/src/main/java/com/paymong/management/stroke/controller/StrokeController.java",
+      "backend/management/src/main/java/com/paymong/management/poop/controller/PoopController.java"
+    ]
+  }
+}

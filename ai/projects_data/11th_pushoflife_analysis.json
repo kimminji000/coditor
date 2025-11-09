@@ -1,0 +1,99 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "PushOfLife",
+  "ordinal_num": 11,
+  "summary": "갤럭시 워치를 통한 응급상황 대처 및 심폐소생술 실시간 가이드",
+  "description": "Wear OS 기반 웨어러블 디바이스를 활용한 응급 상황 자동 감지 및 신속 구조 지원 시스템으로, 낙상이나 심박수 이상이 감지되면 주변 300m 이내 사용자들에게 실시간으로 구조 알림을 전송하고, 헬퍼가 환자를 발견하면 BLE 통신을 통해 CPR 가이드가 자동으로 실행되어 압박 깊이, 빈도, 팔 각도를 실시간으로 분석하고 피드백을 제공함으로써 병원 외 심정지 상황에서 생존율을 극대화하는 통합 응급 대응 솔루션입니다.",
+  "planning_background": "병원 밖 심정지 환자의 생존율은 10% 미만으로 매우 낮으며, 심정지 발생 후 4분 이내에 CPR을 시행하지 않으면 뇌사 위험이 급격히 증가합니다. 일반인의 CPR 시행률은 30% 미만이고, 정확한 CPR 수행은 더욱 어려운 상황입니다. 특히 독거노인이나 1인 가구의 경우 응급상황 발생 시 즉각적인 도움을 받기 어렵다는 문제점이 있어, 웨어러블 기기를 통한 자동 감지와 주변 사용자들의 즉각적인 도움을 연결하는 시스템을 통해 골든타임 내 생명을 구할 수 있는 솔루션을 개발하게 되었습니다.",
+  "project_features": [
+    {
+      "name": "응급상황 자동감지 및 신고",
+      "description": "갤럭시 워치의 센서를 통해 낙상이나 심박수 이상을 실시간으로 감지하고, 3초간 반응이 없으면 자동으로 119와 보호자에게 환자 정보와 위치를 전송합니다.",
+      "tech_tags": ["Twilio", "Firebase"],
+      "tech_description": "Twilio API를 통해 SMS 자동 전송 기능을 구현하고, Firebase Cloud Messaging으로 실시간 알림을 처리하여 긴급 상황 발생 시 즉각적인 대응이 가능하도록 구현했습니다."
+    },
+    {
+      "name": "주변 사용자 실시간 알림",
+      "description": "응급 환자 발생 시 300m 반경 내의 앱 사용자들에게 FCM 푸시 알림을 전송하여 환자 위치와 주변 AED 위치를 지도에서 확인할 수 있습니다.",
+      "tech_tags": ["Redis", "Kafka", "Socket.io"],
+      "tech_description": "Redis의 GEO Spatial 기능으로 위치 기반 사용자를 빠르게 검색하고, Kafka를 통해 대량의 알림을 비동기적으로 처리하며, Socket.io로 실시간 위치 업데이트를 구현했습니다."
+    },
+    {
+      "name": "BLE 기반 CPR 자동 연동",
+      "description": "헬퍼가 환자의 워치 화면을 터치하면 BLE 통신으로 자동 연결되어 헬퍼의 워치에서 CPR 가이드가 즉시 실행됩니다.",
+      "tech_tags": ["Bluetooth LE"],
+      "tech_description": "Android의 Bluetooth Low Energy API를 활용하여 근거리 디바이스 간 자동 페어링을 구현하고, 환자-헬퍼 간 즉각적인 연결을 통해 CPR 지원을 시작합니다."
+    },
+    {
+      "name": "실시간 CPR 피드백 시스템",
+      "description": "워치 센서로 압박 깊이(5cm), 빈도(분당 110회), 팔 각도(90도)를 실시간 측정하고 음성과 시각적 피드백을 제공합니다.",
+      "tech_tags": ["Kalman Filter"],
+      "tech_description": "가속도계와 자이로스코프 데이터에 칼만 필터와 저주파 필터를 적용하여 노이즈를 제거하고, 3D 벡터 계산으로 정확한 CPR 동작을 분석하여 실시간 교정 피드백을 생성합니다."
+    },
+    {
+      "name": "AED 위치 정보 제공",
+      "description": "공공데이터 API를 활용하여 전국 AED 위치 정보를 제공하고, 응급 상황 시 가장 가까운 AED까지의 경로를 안내합니다.",
+      "tech_tags": ["TMap API"],
+      "tech_description": "공공데이터 포털의 AED 위치 정보를 데이터베이스화하고, TMap API를 통해 현재 위치에서 가장 가까운 AED까지의 최적 경로를 실시간으로 계산하여 제공합니다."
+    }
+  ],
+  "characteristics": ["웨어러블 센서 기반 응급상황 자동 감지", "300m 반경 실시간 구조 알림 시스템", "BLE 자동 연결 CPR 가이드", "칼만 필터 적용 정밀 동작 분석", "골든타임 내 생존율 극대화"],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/11th_pushoflife.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108327",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108327",
+  "target": "일반 시민",
+  "limitation": "이 프로젝트는 갤럭시 워치와 같은 특정 웨어러블 디바이스에 의존적이어서 기기를 보유하지 않은 사용자층의 접근성이 제한됩니다. 또한 실제 의료 현장에서의 검증이 부족하고, 오작동으로 인한 잘못된 알림 발생 시 법적 책임 문제가 발생할 수 있습니다. 지속적인 서비스 운영을 위한 수익 모델이 불명확하며, 개인의 건강 정보와 위치 정보를 실시간으로 수집하는 만큼 프라이버시 보호와 데이터 보안에 대한 우려도 존재합니다.",
+  "extensibility": "이 프로젝트는 심정지뿐만 아니라 당뇨 쇼크, 뇌졸중, 천식 발작 등 다양한 응급 상황으로 감지 범위를 확장할 수 있으며, AI 기반 예측 모델을 통해 사전 위험 징후를 파악하는 예방 의료 서비스로 발전 가능합니다. 병원 및 응급실과의 API 연동으로 환자 정보를 실시간 공유하여 의료진의 사전 준비를 돕고, 드론을 활용한 AED 배송 서비스와 결합하여 응급 장비 접근성을 높일 수 있습니다. 또한 CPR 교육 플랫폼으로 확장하여 일반인의 응급처치 역량을 강화하는 사회적 가치를 창출할 수 있습니다.",
+  "tags": {
+    "domain": ["헬스케어", "IoT", "응급의료"],
+    "feature": ["낙상감지", "심박수모니터링", "위치추적", "실시간알림", "CPR가이드", "자동신고", "BLE연결", "센서분석", "경로안내", "음성피드백"],
+    "tech": {
+      "FE": ["Kotlin", "Jetpack Compose", "Android SDK", "WearOS", "Retrofit", "Koin", "Coroutines", "DataStore"],
+      "BE": ["Spring Boot", "Spring Security", "Spring Data JPA", "WebFlux", "JWT", "Swagger"],
+      "DB": ["MySQL", "Redis", "MongoDB"],
+      "AI_ML": ["Kalman Filter"],
+      "Mobile": ["Android", "WearOS", "Bluetooth LE", "Google Maps API", "TMap API", "Firebase"],
+      "Infra_DevOps": ["Docker", "Jenkins", "Nginx", "Kafka", "SonarQube"],
+      "IoT_Hardware": ["Galaxy Watch", "Accelerometer", "Gyroscope", "Heart Rate Sensor", "Gravity Sensor"],
+      "Tool": ["GitLab", "Jira", "Figma"],
+      "Etc": ["Socket.io", "OAuth2", "JWT", "Twilio", "FCM", "BLE", "GeoSpatial"]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 286,
+    "총코드라인수": 15000,
+    "실제읽은파일수": 28,
+    "읽은파일목록": [
+      "README.md",
+      "BackEnd/PushOfLife/build.gradle",
+      "BackEnd/notification/build.gradle",
+      "FrontEnd/mobile/build.gradle.kts",
+      "FrontEnd/wear/build.gradle.kts",
+      "BackEnd/PushOfLife/src/main/java/com/example/PushOfLife/controller/UserController.java",
+      "BackEnd/PushOfLife/src/main/java/com/example/PushOfLife/controller/AedController.java",
+      "BackEnd/PushOfLife/src/main/java/com/example/PushOfLife/controller/LocationController.java",
+      "BackEnd/notification/src/main/java/com/example/notification/controller/NotificationController.java",
+      "FrontEnd/mobile/src/main/java/com/example/pushoflife/MainActivity.kt",
+      "FrontEnd/wear/src/main/java/com/example/pushoflife/CprGuideActivity.kt",
+      "FrontEnd/wear/src/main/java/com/example/pushoflife/sensor/CPRSensor.kt",
+      "FrontEnd/wear/src/main/java/com/example/pushoflife/sensor/FallSensor.kt",
+      "FrontEnd/mobile/src/main/java/com/example/pushoflife/bluetooth/BleDeviceService.kt",
+      "exec/Porting manual.md",
+      "BackEnd/PushOfLife/Dockerfile",
+      "BackEnd/PushOfLife/src/main/java/com/example/PushOfLife/service/LocationService.java",
+      "BackEnd/notification/src/main/java/com/example/notification/service/NotificationService.java",
+      "BackEnd/PushOfLife/src/main/java/com/example/PushOfLife/service/AedLocationService.java",
+      "FrontEnd/mobile/src/main/java/com/example/pushoflife/MyFirebaseMessagingService.kt",
+      "BackEnd/PushOfLife/src/main/java/com/example/PushOfLife/entity/UserEntity.java",
+      "BackEnd/PushOfLife/src/main/java/com/example/PushOfLife/config/KafkaProducerConfig.java",
+      "BackEnd/PushOfLife/src/main/java/com/example/PushOfLife/config/RedisConfig.java",
+      "BackEnd/PushOfLife/src/main/java/com/example/PushOfLife/config/SecurityConfig.java",
+      "BackEnd/PushOfLife/src/main/java/com/example/PushOfLife/jwt/JwtUtil.java",
+      "BackEnd/PushOfLife/src/main/java/com/example/PushOfLife/repository/AedRepository.java",
+      "BackEnd/PushOfLife/src/main/java/com/example/PushOfLife/repository/MongoTokenRepository.java",
+      "BackEnd/PushOfLife/src/main/java/com/example/PushOfLife/service/KafkaProducerService.java"
+    ]
+  }
+}

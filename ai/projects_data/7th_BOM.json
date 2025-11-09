@@ -56,7 +56,7 @@
     "feature": ["실시간모니터링", "실시간 알림", "데이터분석", "대시보드", "실시간추적", "센서", "배터리관리", "엑셀다운로드", "시계열분석", "낙상감지"],
     "tech": {
       "FE": ["React", "React Router", "Axios", "Recharts", "React Slick", "Tailwind", "DaisyUI"],
-      "BE": ["Django", "Django REST Framework", "Django CORS Headers", "PyJWT", "drf-excel"],
+      "BE": ["Django", "Django REST Framework", "PyJWT", "drf-excel"],
       "DB": ["MySQL", "Redis"],
       "AI_ML": [],
       "Mobile": [],

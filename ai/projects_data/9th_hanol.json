@@ -1,0 +1,98 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "HANOL",
+  "ordinal_num": 9,
+  "summary": "Iot기기를 이용한 AI 두피 진단 및 케어 서비스",
+  "description": "HANOL(한올)은 AI 기반 탈모 진단 및 두피 건강 케어 통합 플랫폼으로, 사용자가 스마트폰이나 IoT 기기로 촬영한 두피 사진을 딥러닝 모델이 분석하여 탈모, 홍반, 각질, 비듬, 염증, 피지 6가지 지표를 4단계로 진단하고, 진단 결과에 따른 맞춤형 데일리 루틴과 알림 서비스를 제공합니다. 사용자는 진단 이력을 시각화된 차트로 확인하며 두피 상태 변화를 추적할 수 있고, 간단한 문진을 통해서도 두피 타입을 예측할 수 있어, 병원 방문 없이도 체계적인 두피 건강 관리가 가능합니다.",
+  "planning_background": "현대인들의 탈모 문제가 급증하고 있으나 병원 방문에 대한 시간적, 심리적 부담으로 조기 진단과 관리가 어려운 상황입니다. 기존의 두피 진단은 전문 병원을 방문해야만 가능했고, 일상적인 두피 케어에 대한 체계적인 가이드라인이 부족했습니다. 이에 AI 기술을 활용하여 집에서도 간편하게 두피 상태를 진단받고, 개인 맞춤형 케어 루틴을 추천받을 수 있는 서비스를 개발하여, 사용자들이 부담 없이 지속적으로 두피 건강을 관리할 수 있도록 하였습니다.",
+  "project_features": [
+    {
+      "name": "AI 두피 상태 진단",
+      "description": "스마트폰이나 IoT 카메라로 촬영한 두피 사진을 6개의 딥러닝 모델이 분석하여 탈모, 각질, 피지, 홍반, 염증, 비듬 지표를 4단계 위험도로 진단합니다.",
+      "tech_tags": ["PyTorch", "RabbitMQ", "AWS S3"],
+      "tech_description": "PyTorch로 구축된 6개의 이미지 분류 모델이 두피 이미지를 분석하고, RabbitMQ를 통해 Spring 서버와 비동기 통신하며, 진단 이미지는 AWS S3에 저장됩니다. FastAPI 서버에서 모델 추론을 수행하고 결과를 실시간으로 전달합니다."
+    },
+    {
+      "name": "맞춤형 데일리 루틴 관리",
+      "description": "진단 결과와 사용자 두피 타입에 따라 개인 맞춤형 두피 케어 루틴을 추천하고 설정한 시간에 알림을 받아 꾸준한 관리가 가능합니다.",
+      "tech_tags": ["Firebase Cloud Messaging", "Spring Batch"],
+      "tech_description": "Spring Batch로 매일 자정 사용자별 루틴을 생성하고, FCM을 통해 사용자가 설정한 시간에 푸시 알림을 발송합니다. 각 루틴별 달성률을 추적하고 주간/월간 통계를 제공합니다."
+    },
+    {
+      "name": "마이리포트 대시보드",
+      "description": "과거 진단 이력을 시각화된 차트로 확인하고 각 지표별 변화 추이를 모니터링하여 두피 건강 개선 상태를 한눈에 파악할 수 있습니다.",
+      "tech_tags": ["Chart.js", "Nivo"],
+      "tech_description": "Chart.js와 Nivo 라이브러리를 활용하여 6가지 두피 지표의 시계열 변화를 인터랙티브한 그래프로 시각화하고, 날짜별 상세 진단 결과와 이미지를 조회할 수 있는 대시보드를 구현했습니다."
+    },
+    {
+      "name": "두피티아이 문진 검사",
+      "description": "간단한 7가지 질문에 답하면 Random Forest 모델이 두피 타입을 예측하여 촬영 없이도 기본적인 두피 상태를 파악할 수 있습니다.",
+      "tech_tags": ["Scikit-learn"],
+      "tech_description": "Scikit-learn의 Random Forest 분류 모델을 활용하여 사용자의 나이, 성별, 생활 습관 등 7가지 설문 데이터를 분석해 6가지 두피 타입을 예측하고 맞춤형 케어 방법을 제안합니다."
+    },
+    {
+      "name": "IoT 두피 촬영 시스템",
+      "description": "라즈베리파이와 카메라 모듈을 활용한 IoT 기기로 고화질 두피 이미지를 실시간 스트리밍하며 원격으로 촬영할 수 있습니다.",
+      "tech_tags": ["WebSocket", "WebRTC"],
+      "tech_description": "라즈베리파이의 카메라 모듈에서 WebSocket을 통해 실시간 영상을 스트리밍하고, WebRTC 기술로 저지연 양방향 통신을 구현하여 모바일에서 원격 제어가 가능한 IoT 촬영 시스템을 구축했습니다."
+    }
+  ],
+  "characteristics": [
+    "6개의 독립적인 AI 모델로 정밀한 두피 상태 분석",
+    "IoT 기기와 모바일 연동 실시간 촬영 시스템",
+    "사용자 맞춤형 루틴 자동 생성 및 알림 서비스",
+    "진단 결과 시각화 대시보드와 추이 분석",
+    "문진 기반 두피 타입 예측 시스템"
+  ],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/9th_hanol.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108421",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108413",
+  "target": "탈모 고민자",
+  "limitation": "AI 진단 모델의 정확도가 의료 전문가 수준에 도달하지 못해 참고용으로만 활용 가능하며, 실제 치료가 필요한 경우 병원 방문이 필수적입니다. 학습 데이터의 다양성 부족으로 특정 인종이나 연령대에서 진단 정확도가 떨어질 수 있고, IoT 기기 보급이 제한적이어 대중화에 한계가 있습니다. 또한 개인 의료 정보 보호와 관련된 법적 규제 준수가 필요하며, 지속적인 서비스 운영을 위한 수익 모델 확립이 과제입니다.",
+  "extensibility": "의료기관과 연계하여 AI 진단 결과를 전문의 소견과 결합한 원격 진료 서비스로 확장 가능하며, 축적된 데이터를 활용한 탈모 예측 모델 개발이 가능합니다. 두피 케어 제품 업체와 제휴하여 맞춤형 제품 추천 커머스 플랫폼으로 발전시킬 수 있고, 헤어샵이나 피부과와 협업하여 B2B 진단 솔루션으로 확대할 수 있습니다. 나아가 피부 질환이나 다른 신체 부위 진단으로 서비스 영역을 확장하여 종합 헬스케어 플랫폼으로 성장 가능합니다.",
+  "tags": {
+    "domain": ["헬스케어", "AI", "IoT"],
+    "feature": ["이미지분석", "진단", "추천", "알림", "대시보드", "시각화", "문진검사", "실시간스트리밍", "데이터추적", "맞춤설정"],
+    "tech": {
+      "FE": ["React", "TypeScript", "Styled-components", "Tailwind", "Recoil", "Chart.js", "Nivo", "Axios", "React Router", "Lottie"],
+      "BE": ["Spring Boot", "JPA", "QueryDSL", "Spring Security", "Spring Batch", "FastAPI"],
+      "DB": ["MariaDB", "Redis"],
+      "AI_ML": ["PyTorch", "Scikit-learn", "Pandas", "NumPy", "Pillow"],
+      "Mobile": [],
+      "Infra_DevOps": ["Docker", "AWS S3", "Nginx"],
+      "IoT_Hardware": ["Raspberry Pi"],
+      "Tool": ["Firebase", "GitLab"],
+      "Etc": ["RabbitMQ", "WebSocket", "WebRTC", "JWT", "OAuth2", "SSE", "FCM"]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 300,
+    "총코드라인수": 15000,
+    "실제읽은파일수": 25,
+    "읽은파일목록": [
+      "README.md",
+      "BE/hanol/build.gradle",
+      "FE/hanol/package.json",
+      "BE/hanol/src/main/java/com/ssafy/hanol/diagnosis/controller/DiagnosisController.java",
+      "BE/hanol/src/main/java/com/ssafy/hanol/examination/controller/ExaminationController.java",
+      "BE/hanol/src/main/java/com/ssafy/hanol/routine/controller/RoutineController.java",
+      "BE/hanol/src/main/java/com/ssafy/hanol/member/controller/MemberController.java",
+      "AI/app/main.py",
+      "AI/app/api/diagnostic_ai.py",
+      "AI/randomforest/app/main.py",
+      "FE/hanol/src/App.tsx",
+      "BE/hanol/src/main/java/com/ssafy/hanol/notification/controller/NotificationController.java",
+      "IoT/main.py",
+      "AI/app/requirements.txt",
+      "BE/hanol/src/main/java/com/ssafy/hanol/member/controller/AuthController.java",
+      "BE/hanol/src/main/java/com/ssafy/hanol/diagnosis/service/DiagnosisService.java",
+      "FE/hanol/src/pages/diagnose/streaming.tsx",
+      "FE/hanol/src/pages/myreport/Myreport.tsx",
+      "AI/randomforest/app/api/examination_ai.py",
+      "BE/hanol/src/main/java/com/ssafy/hanol/global/config/RabbitmqConfig.java",
+      "FE/hanol/src/pages/routine/routine.tsx"
+    ]
+  }
+}

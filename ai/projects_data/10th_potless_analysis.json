@@ -1,0 +1,94 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "포트리스",
+  "ordinal_num": 10,
+  "summary": "포트홀 탐지 AI 및 통합 관리 시스템",
+  "description": "포트리스(POTLESS)는 도로 위 포트홀을 자동으로 감지하고 신고하는 통합 관리 서비스입니다. 운전 중 스마트폰 카메라로 촬영한 영상에서 AI가 자동으로 포트홀을 감지하고, GPS 기반으로 위치를 파악하여 즉시 신고합니다. 감지된 포트홀은 위험도가 자동으로 평가되며, 관리자는 웹 대시보드에서 실시간으로 현황을 모니터링하고 수리 작업을 관리할 수 있습니다. 시민들은 모바일 앱을 통해 주행 중 포트홀 감지와 신고를, 작업자들은 최적 경로 안내를 받아 효율적인 수리 작업을 수행합니다.",
+  "planning_background": "최근 포트홀로 인한 교통사고가 급증하고 있지만, 기존 신고 시스템은 복잡한 절차와 긴 처리 시간으로 시민과 공무원 모두에게 부담이 되고 있습니다. 특히 육안으로 포트홀을 발견하고 별도로 신고해야 하는 번거로움과, 중복 신고 처리, 수리 우선순위 결정 등의 어려움이 있었습니다. 이에 AI 기술과 데이터 분석을 활용하여 포트홀 감지부터 신고, 관리, 수리까지 전 과정을 자동화하고 통합 관리할 수 있는 시스템을 개발하여 도로 안전성을 높이고자 했습니다.",
+  "project_features": [
+    {
+      "name": "AI 기반 포트홀 자동 감지",
+      "description": "YOLO 모델을 활용한 On-Device AI와 Server AI의 2차 검증으로 주행 중 실시간으로 포트홀을 정확하게 감지합니다.",
+      "tech_tags": ["YOLO", "TensorFlow Lite", "WebFlux"],
+      "tech_description": "모바일 기기에서 YOLO 모델로 1차 감지 후, 서버의 FastAPI로 2차 검증을 수행합니다. TensorFlow Lite로 모바일 최적화를 구현했고, WebFlux로 비동기 통신을 처리합니다."
+    },
+    {
+      "name": "중복 신고 자동 처리 및 위험도 평가",
+      "description": "H3 지오코딩으로 GPS 위치를 육각형 셀로 변환하여 동일 포트홀 중복 신고를 자동 처리하고 위험도를 평가합니다.",
+      "tech_tags": ["H3", "Querydsl"],
+      "tech_description": "Uber H3 라이브러리로 GPS 좌표를 육각형 인덱스로 변환하여 위치 기반 중복 검사를 수행합니다. Querydsl로 복잡한 공간 쿼리를 효율적으로 처리합니다."
+    },
+    {
+      "name": "최적 수리 경로 제공",
+      "description": "여러 포트홀 위치를 방문하는 최적 경로를 계산하여 작업자에게 U턴 없는 효율적인 이동 경로를 제공합니다.",
+      "tech_tags": ["Kakao Map API"],
+      "tech_description": "카카오 지도 API의 경로 탐색 기능을 활용하여 다중 경유지 최적 경로를 계산합니다. 차량 크기와 도로 폭을 고려한 알고리즘으로 실용적인 경로를 생성합니다."
+    },
+    {
+      "name": "실시간 포트홀 알림 서비스",
+      "description": "카카오 네비게이션 연동으로 주행 중 인근 포트홀 위치를 음성과 화면으로 알려 사고를 예방합니다.",
+      "tech_tags": ["Flutter TTS", "Kakao Navigation SDK", "WebSocket"],
+      "tech_description": "Flutter TTS로 음성 알림을 구현하고, 카카오 네비게이션 SDK와 연동하여 실시간 위치 기반 알림을 제공합니다. WebSocket으로 실시간 데이터 동기화를 구현했습니다."
+    },
+    {
+      "name": "통계 분석 대시보드",
+      "description": "구/동별, 시간별 포트홀 발생 현황과 수리 진행 상황을 시각화하여 효율적인 도로 관리를 지원합니다.",
+      "tech_tags": ["ApexCharts", "Leaflet"],
+      "tech_description": "ApexCharts로 다양한 통계 차트를 구현하고, Leaflet 지도 라이브러리로 지역별 포트홀 분포를 시각화합니다. 실시간 데이터 업데이트로 현황을 즉시 파악할 수 있습니다."
+    }
+  ],
+  "characteristics": [
+    "AI 2단계 검증으로 99% 이상 정확도 달성",
+    "H3 육각형 그리드 기반 중복 신고 자동 필터링",
+    "모바일-웹 통합 실시간 모니터링 시스템",
+    "작업자용 최적 경로 자동 계산 알고리즘",
+    "카카오 네비게이션 연동 실시간 위험 알림"
+  ],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/10th_potless.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108440",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108429",
+  "target": "도로 관리 공무원",
+  "limitation": "본 프로젝트는 포트홀 감지의 정확도가 카메라 화질과 조명 조건에 크게 의존하며, 야간이나 악천후 시 감지율이 떨어질 수 있습니다. 또한 실시간 영상 처리로 인한 배터리 소모가 크고, 지속적인 GPS 사용으로 데이터 사용량이 많다는 한계가 있습니다. 시장성 측면에서는 공공기관 위주의 제한적인 수요와 기존 신고 체계와의 연계 필요성이 있으며, AI 모델 학습을 위한 대량의 포트홀 이미지 데이터 확보가 어렵고, 지자체별 상이한 도로 관리 시스템과의 통합이 복잡하다는 운영상의 한계가 있습니다.",
+  "extensibility": "향후 포트홀뿐만 아니라 균열, 침하 등 다양한 도로 손상을 감지하도록 AI 모델을 확장할 수 있으며, 드론이나 CCTV 영상 분석을 통한 광역 모니터링 시스템으로 발전 가능합니다. 또한 날씨, 교통량, 계절 등의 데이터와 결합하여 포트홀 발생 예측 모델을 개발하고, 스마트시티 인프라와 연계하여 자율주행차량에 도로 상태 정보를 제공하는 서비스로 확장할 수 있습니다. 나아가 도로뿐만 아니라 교량, 터널 등 다양한 인프라 시설물 안전 진단 플랫폼으로 발전시킬 수 있습니다.",
+  "tags": {
+    "domain": ["공공안전", "스마트시티", "교통"],
+    "feature": ["객체탐지", "위치추적", "경로최적화", "실시간알림", "통계분석", "중복검사", "위험도평가", "작업관리", "데이터시각화"],
+    "tech": {
+      "FE": ["Vue", "Pinia", "Vue Router", "Vite", "ApexCharts", "Leaflet", "Lottie", "SockJS", "StompJS"],
+      "BE": ["Spring Boot", "Spring Security", "Spring Data JPA", "Querydsl", "JWT", "WebFlux", "Swagger"],
+      "DB": ["MySQL", "Redis"],
+      "AI_ML": ["YOLO", "TensorFlow Lite"],
+      "Mobile": ["Flutter", "Kakao Map SDK", "Kakao Navigation SDK", "Geolocator", "Camera"],
+      "Infra_DevOps": ["Docker", "AWS S3", "Nginx"],
+      "IoT_Hardware": [],
+      "Tool": ["GitLab", "Jira"],
+      "Etc": ["WebSocket", "H3", "OAuth2", "Flutter TTS", "Kakao Map API"]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 200,
+    "총코드라인수": 15000,
+    "실제읽은파일수": 22,
+    "읽은파일목록": [
+      "README.md",
+      "Backend/build.gradle",
+      "web-frontend/package.json",
+      "Backend/src/main/java/com/potless/backend/damage/controller/DamageController.java",
+      "Backend/src/main/java/com/potless/backend/flutter/controller/FlutterController.java",
+      "Backend/src/main/java/com/potless/backend/member/controller/MemberController.java",
+      "Backend/src/main/java/com/potless/backend/path/controller/PathController.java",
+      "Backend/src/main/java/com/potless/backend/project/controller/ProjectController.java",
+      "Backend/src/main/java/com/potless/backend/damage/service/DamageServiceImpl.java",
+      "Backend/src/main/java/com/potless/backend/damage/service/ReDetectionApiService.java",
+      "Backend/src/main/java/com/potless/backend/damage/websocket/WebSocketService.java",
+      "Backend/Dockerfile",
+      "web-frontend/src/App.vue",
+      "web-frontend/src/router/index.js",
+      "web-frontend/src/views/main/Main.vue",
+      "potless/pubspec.yaml",
+      "potless/lib/widgets/tflite/detector.dart"
+    ]
+  }
+}

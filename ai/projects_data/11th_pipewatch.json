@@ -1,0 +1,91 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "PipeWatch",
+  "ordinal_num": 11,
+  "summary": "파이프라인을 위한 딥러닝 기반 저비용 디지털 트윈 플랫폼",
+  "description": "PipeWatch는 AI 딥러닝 기반으로 사진 속 파이프 및 엘보우를 자동으로 탐지하고, 실제 크기와 동일한 3D 디지털 트윈 파이프라인 모델을 생성하는 서비스입니다. 사용자는 간단한 사진 업로드만으로 파이프라인의 3D 모델을 얻을 수 있으며, 생성된 모델을 통해 파이프별 결함 체크, 메모 작성, 재질 정보 관리 등 체계적인 유지보수가 가능합니다. 기업별로 건물과 층별 파이프라인을 관리할 수 있어 스마트팩토리 구축을 위한 효율적인 솔루션을 제공합니다.",
+  "planning_background": "중소기업이 스마트팩토리로 전환하려 할 때 높은 초기 투자 비용과 SW 전문 인력 부족으로 인한 맞춤 구축의 어려움이 큰 장애물이 되고 있습니다. 특히 파이프라인 시설의 디지털화는 복잡한 3D 모델링 작업과 전문 인력이 필요해 많은 비용이 발생합니다. 이러한 문제를 해결하기 위해 AI 기술을 활용하여 사진만으로 자동으로 파이프를 탐지하고 3D 모델을 생성함으로써 초기 투자 비용을 줄이고, 직원들이 쉽게 파이프라인을 관리할 수 있는 시스템을 제공하고자 했습니다.",
+  "project_features": [
+    {
+      "name": "AI 기반 파이프 자동 탐지 및 3D 모델 생성",
+      "description": "사진을 업로드하면 YOLO 모델이 파이프와 엘보우를 자동으로 탐지하고, 탐지된 객체들의 좌표를 기반으로 실제 크기의 3D 파이프라인 모델을 자동 생성합니다.",
+      "tech_tags": ["Ultralytics YOLO", "PyTorch", "CadQuery", "Three.js", "AWS S3"],
+      "tech_description": "YOLOv8으로 파이프/엘보우 객체를 탐지하고, PCA 알고리즘으로 파이프 방향을 계산합니다. CadQuery로 3D STL 파일을 생성 후 GLTF 형식으로 변환하며, Three.js로 웹에서 렌더링합니다. 생성된 모델은 S3에 저장됩니다."
+    },
+    {
+      "name": "3D 파이프라인 모델 조회 및 관리",
+      "description": "생성된 3D 파이프라인 모델을 웹 브라우저에서 직접 조회하고 회전, 확대/축소가 가능하며, 개별 파이프를 클릭하여 상세 정보를 확인할 수 있습니다.",
+      "tech_tags": ["Three.js"],
+      "tech_description": "React Three Fiber를 사용하여 WebGL 기반 3D 렌더링을 구현했습니다. 카메라 컨트롤, 모델 선택, 스크린샷 캡처 기능을 제공하며, GLTF 형식의 3D 모델을 실시간으로 로드하고 인터랙티브하게 조작할 수 있습니다."
+    },
+    {
+      "name": "파이프별 결함 체크 및 메모 기능",
+      "description": "각 파이프의 결함 여부를 체크하고, 파이프별로 메모를 작성하여 유지보수 이력을 관리할 수 있습니다. 작성된 메모는 시간순으로 조회 가능합니다.",
+      "tech_tags": ["Zustand"],
+      "tech_description": "Zustand로 파이프별 결함 상태와 메모 데이터를 전역 상태로 관리합니다. 각 파이프의 UUID를 기반으로 개별 관리가 가능하며, 실시간으로 결함 상태를 업데이트하고 메모를 추가/삭제할 수 있습니다."
+    },
+    {
+      "name": "파이프라인 속성 관리",
+      "description": "파이프라인의 재질(PVC, 스테인리스 등), 내부 유체 종류(물, 가스 등), 직경, 길이 등의 속성 정보를 설정하고 관리할 수 있습니다.",
+      "tech_tags": [],
+      "tech_description": ""
+    },
+    {
+      "name": "기업별 사원 및 권한 관리",
+      "description": "기업 단위로 사원을 등록하고, 관리자/일반 사원의 권한을 구분하여 파이프라인 생성, 수정, 조회 권한을 차등 부여합니다.",
+      "tech_tags": ["Redis", "JWT", "Spring Security"],
+      "tech_description": "JWT 기반 인증과 Spring Security로 권한을 관리합니다. Redis에 인증 코드와 세션을 저장하여 이메일 인증과 비밀번호 재설정을 구현했으며, Role 기반으로 API 접근을 제어합니다."
+    }
+  ],
+  "characteristics": ["AI 딥러닝을 활용한 자동 파이프 탐지 및 3D 모델링", "디지털 트윈 기반 실시간 파이프라인 관리 시스템", "웹 기반 3D 모델 인터랙티브 뷰어 제공", "기업별 계층적 권한 관리 시스템", "Kubernetes 기반 마이크로서비스 아키텍처"],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/11th_pipewatch",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108294",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108297",
+  "target": "제조업 관리자",
+  "limitation": "이 프로젝트는 파이프 탐지 AI 모델의 정확도가 학습 데이터셋의 품질과 양에 크게 의존하므로, 다양한 산업 현장의 파이프 형태를 모두 커버하기 어렵다는 한계가 있습니다. 또한 2D 이미지에서 3D 모델을 생성하는 과정에서 깊이 정보의 부재로 인해 실제 파이프라인의 정확한 3차원 구조를 완벽히 재현하기 어렵습니다. 시장성 측면에서는 이미 대기업들이 고가의 3D 스캐닝 장비를 보유하고 있어 중소기업 시장에 한정될 가능성이 높으며, 지속적인 AI 모델 학습과 서버 운영 비용이 발생하여 수익 모델 확립이 필요합니다.",
+  "extensibility": "향후 AR 기술을 통합하여 현장에서 스마트폰으로 파이프를 비추면 실시간으로 해당 파이프의 정보와 유지보수 이력을 확인할 수 있는 기능으로 확장 가능합니다. IoT 센서와 연동하여 파이프 내부 압력, 온도, 유량 등의 실시간 데이터를 3D 모델에 표시하고 이상 징후를 자동으로 감지하는 예측 정비 시스템으로 발전시킬 수 있습니다. 또한 축적된 파이프 결함 데이터를 활용한 머신러닝 기반 고장 예측 모델을 개발하고, 다양한 산업 설비(전기 배선, HVAC 덕트 등)로 적용 범위를 확대할 수 있습니다.",
+  "tags": {
+    "domain": ["제조업", "스마트팩토리", "AI"],
+    "feature": ["객체탐지", "3D모델링", "디지털트윈", "시각화", "결함체크", "유지보수관리", "권한관리", "이미지처리", "자동화", "실시간렌더링"],
+    "tech": {
+      "FE": ["React", "TypeScript", "Three.js", "Zustand", "Tailwind", "Axios", "react-i18next", "framer-motion", "Vite"],
+      "BE": ["Spring Boot", "Spring Security", "Spring Data JPA", "QueryDSL", "OpenFeign", "Springdoc OpenAPI"],
+      "DB": ["PostgreSQL", "Redis"],
+      "AI_ML": ["Ultralytics YOLO", "PyTorch", "Scikit-learn", "OpenCV", "CadQuery"],
+      "Mobile": [],
+      "Infra_DevOps": ["Docker", "Kubernetes", "Helm", "ArgoCD", "GitLab Runner", "Nginx", "Prometheus", "Grafana"],
+      "IoT_Hardware": [],
+      "Tool": ["GitLab", "Jira", "Mattermost", "Notion", "Figma", "Roboflow"],
+      "Etc": ["JWT", "FastAPI", "AWS S3", "Swagger"]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 200,
+    "총코드라인수": 15000,
+    "실제읽은파일수": 23,
+    "읽은파일목록": [
+      "README.md",
+      "backend/build.gradle",
+      "backend/src/main/java/com/pipewatch/domain/pipeline/controller/PipelineController.java",
+      "backend/src/main/java/com/pipewatch/domain/pipelineModel/controller/PipelineModelController.java",
+      "backend/src/main/java/com/pipewatch/domain/auth/controller/AuthController.java",
+      "backend/src/main/java/com/pipewatch/domain/user/controller/UserController.java",
+      "backend/src/main/java/com/pipewatch/domain/management/controller/ManagementController.java",
+      "backend/src/main/java/com/pipewatch/domain/pipelineModel/service/PipelineModelServiceImpl.java",
+      "backend/src/main/java/com/pipewatch/global/s3/S3Service.java",
+      "backend/src/main/resources/application.yaml",
+      "backend/Dockerfile",
+      "frontend/pipewatch/package.json",
+      "frontend/pipewatch/src/App.tsx",
+      "frontend/pipewatch/src/stores/userStore.ts",
+      "frontend/pipewatch/src/components/pipeViewer/GLTFViewer.tsx",
+      "frontend/pipewatch/src/pages/Home.tsx",
+      "model/requirements.txt",
+      "model/main.py",
+      "model/util.py",
+      ".gitlab-ci.yml"
+    ]
+  }
+}

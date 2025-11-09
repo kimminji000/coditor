@@ -1,0 +1,101 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "Voice Passing",
+  "ordinal_num": 8,
+  "summary": "실시간 통화 분석 보이스피싱 안내/진단 어플리케이션",
+  "description": "Voice Passing은 실시간 통화 중 음성을 분석하여 보이스피싱을 감지하고 사용자에게 경고를 제공하는 안드로이드 애플리케이션입니다. AI 기반 텍스트 분석 모델을 활용하여 통화 내용을 실시간으로 텍스트로 변환하고, BERT와 Naive Bayes 기법을 결합한 앙상블 모델로 보이스피싱 여부를 판단합니다. 사용자는 통화 중 실시간 알림을 받고, 검사 이력 조회, 최근 범죄 통계 확인, 악성 전화번호 검색, 녹음 파일 사후 검사 등의 기능을 통해 금융 사기로부터 안전하게 보호받을 수 있습니다.",
+  "planning_background": "최근 보이스피싱 범죄가 지능화되고 피해 규모가 증가하면서 개인의 금융 자산 보호가 중요한 사회적 문제로 대두되었습니다. 특히 고령층과 금융 취약 계층이 검찰, 금융기관을 사칭한 범죄에 노출되어 있으나, 실시간으로 위험을 감지하고 경고할 수 있는 시스템이 부재한 상황입니다. 이에 AI 기술을 활용하여 통화 중 의심스러운 키워드와 문장 패턴을 실시간으로 분석하고, 사용자에게 즉각적인 경고를 제공함으로써 보이스피싱 피해를 사전에 예방하고자 하였습니다.",
+  "project_features": [
+    {
+      "name": "실시간 음성 분석 및 보이스피싱 감지",
+      "description": "통화 중 음성을 실시간으로 녹음하고 15초 단위로 텍스트로 변환하여 AI 모델이 보이스피싱 여부를 판단하고 위험도에 따라 사용자에게 즉시 경고 알림을 제공합니다.",
+      "tech_tags": ["WebSocket", "Clova Speech API", "WebRTC"],
+      "tech_description": "WebSocket으로 실시간 음성 스트리밍을 구현하고, Clova Speech API로 음성을 텍스트로 변환하며, WebRTC 기술로 안정적인 실시간 통신을 보장합니다."
+    },
+    {
+      "name": "AI 기반 텍스트 분류 및 키워드 추출",
+      "description": "BERT와 Naive Bayes를 앙상블한 AI 모델이 통화 내용의 문장을 4가지 카테고리로 분류하고 위험 키워드를 추출하여 정확도 높은 보이스피싱 판별을 수행합니다.",
+      "tech_tags": ["PyTorch", "Transformers", "scikit-learn", "LIME"],
+      "tech_description": "DistilBERT 모델과 Naive Bayes 분류기를 가중치 기반으로 앙상블하여 문장을 분류하고, LIME 기법으로 중요 키워드를 추출하며, 형태소 분석을 통해 한국어 특성에 최적화된 분석을 수행합니다."
+    },
+    {
+      "name": "검사 이력 및 통계 조회",
+      "description": "사용자의 과거 통화 검사 이력을 조회하고 최근 1개월간 적발된 보이스피싱 유형, 키워드, 공통 문장 패턴 등의 통계 정보를 시각화하여 제공합니다.",
+      "tech_tags": ["fl_chart"],
+      "tech_description": "fl_chart 라이브러리를 활용하여 카테고리별 위험도 통계를 차트로 시각화하고, 데이터베이스에서 집계한 키워드 빈도와 문장 패턴을 효과적으로 표현합니다."
+    },
+    {
+      "name": "악성 전화번호 검색",
+      "description": "의심스러운 전화번호를 검색하여 해당 번호의 과거 보이스피싱 이력과 위험도를 확인할 수 있습니다.",
+      "tech_tags": [],
+      "tech_description": ""
+    },
+    {
+      "name": "녹음 파일 검사",
+      "description": "이미 녹음된 음성 파일을 업로드하여 보이스피싱 여부를 사후 검사하고 상세한 분석 결과를 확인할 수 있습니다.",
+      "tech_tags": [],
+      "tech_description": ""
+    }
+  ],
+  "characteristics": [
+    "실시간 통화 분석으로 즉각적인 위험 감지",
+    "BERT-Naive Bayes 앙상블 모델로 높은 정확도",
+    "15초 단위 스트리밍으로 빠른 응답 속도",
+    "형태소 분석 기반 한국어 최적화",
+    "백그라운드 서비스로 지속적 보호"
+  ],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/8th_voicepassing.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108397",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108402",
+  "target": "스마트폰 사용자",
+  "limitation": "이 프로젝트는 안드로이드 플랫폼에만 한정되어 iOS 사용자를 포함한 전체 시장 접근이 제한적이며, 실시간 음성 분석을 위한 지속적인 서버 운영 비용과 대규모 트래픽 처리를 위한 인프라 확장성 문제가 존재합니다. 또한 보이스피싱 수법이 계속 진화하므로 AI 모델의 지속적인 학습 데이터 확보와 업데이트가 필요하나, 실제 보이스피싱 데이터의 민감성으로 인해 충분한 학습 데이터 확보에 어려움이 있습니다. 개인정보보호 관련 법적 규제와 통화 녹음에 대한 동의 문제도 서비스 확산의 장애 요인이 될 수 있습니다.",
+  "extensibility": "이 프로젝트는 현재의 보이스피싱 감지 기능을 넘어 다양한 금융 사기 예방 플랫폼으로 확장 가능합니다. 텍스트 메시지나 메신저 앱의 스미싱 감지 기능을 추가하고, 금융기관과 연계하여 의심 거래 발생 시 실시간 알림 서비스를 제공할 수 있습니다. 또한 다국어 지원을 통해 글로벌 시장으로 확대하고, 기업용 B2B 솔루션으로 콜센터 품질 관리 및 컴플라이언스 모니터링 시스템으로 발전시킬 수 있습니다. 향후 생성형 AI를 활용한 실시간 대응 가이드 제공 기능도 추가 가능합니다.",
+  "tags": {
+    "domain": ["보안", "AI", "금융"],
+    "feature": ["실시간 분석", "음성인식", "위험 감지", "통계", "검색", "알림", "이력 조회", "키워드 추출", "분류", "시각화"],
+    "tech": {
+      "FE": ["Flutter", "Lottie", "Provider", "fl_chart"],
+      "BE": ["Spring Boot", "JPA", "FastAPI", "Flask"],
+      "DB": ["MySQL"],
+      "AI_ML": ["PyTorch", "Transformers", "scikit-learn", "LIME", "DistilBERT", "MultinomialNB", "TfidfVectorizer", "kss"],
+      "Mobile": ["Flutter", "Android", "permission_handler", "call_log", "phone_state", "awesome_notifications"],
+      "Infra_DevOps": ["Docker", "docker-compose", "Nginx"],
+      "IoT_Hardware": [],
+      "Tool": ["Swagger", "GitLab", "Jira"],
+      "Etc": ["WebSocket", "JWT", "Clova Speech API", "web_socket_channel", "flutter_overlay_window"]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 21,
+    "총코드라인수": 2500,
+    "실제읽은파일수": 21,
+    "읽은파일목록": [
+      "README.md",
+      "frontend/voicepassing/pubspec.yaml",
+      "backend/voicepassing/build.gradle",
+      "backend/fastAPI/server_task/requirements.txt",
+      "backend/voicepassing/src/main/java/com/ssafy/voicepassing/controller/AnalysisController.java",
+      "backend/voicepassing/src/main/java/com/ssafy/voicepassing/controller/PhishingsController.java",
+      "backend/fastAPI/server_task/main.py",
+      "backend/fastAPI/server_task/routers/inference.py",
+      "backend/voicepassing/src/main/java/com/ssafy/voicepassing/config/handler/AudioWebSocketHandler.java",
+      "backend/voicepassing/src/main/java/com/ssafy/voicepassing/controller/KeywordController.java",
+      "backend/voicepassing/src/main/java/com/ssafy/voicepassing/controller/ResultController.java",
+      "backend/voicepassing/src/main/java/com/ssafy/voicepassing/model/service/AnalysisServiceImpl.java",
+      "backend/voicepassing/src/main/java/com/ssafy/voicepassing/model/service/ClovaSpeechService.java",
+      "backend/voicepassing/src/main/java/com/ssafy/voicepassing/model/entity/Result.java",
+      "backend/fastAPI/server_task/model.py",
+      "backend/fastAPI/server_task/classifier/model.py",
+      "backend/voicepassing/src/main/java/com/ssafy/voicepassing/model/dto/AIResponseDTO.java",
+      "backend/voicepassing/src/main/java/com/ssafy/voicepassing/model/entity/Keyword.java",
+      "backend/voicepassing/src/main/java/com/ssafy/voicepassing/model/entity/KeywordSentence.java",
+      "backend/voicepassing/src/main/java/com/ssafy/voicepassing/VoicepassingApplication.java",
+      "backend/voicepassing/src/main/java/com/ssafy/voicepassing/config/SwaggerConfig.java",
+      "backend/voicepassing/src/main/java/com/ssafy/voicepassing/config/WebSocketConfig.java",
+      "docker-compose.yaml",
+      "backend/voicepassing/src/main/resources/application.properties"
+    ]
+  }
+}

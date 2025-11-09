@@ -1,0 +1,95 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "Dockerby",
+  "ordinal_num": 6,
+  "summary": "웹에서 직접 배포할 수 있는 쉽고 빠른 배포 솔루션",
+  "description": "Dockerby는 개발자들이 복잡한 배포 과정 없이 웹 브라우저를 통해 간단한 설정만으로 서비스를 배포할 수 있는 원클릭 배포 솔루션입니다. Ubuntu 서버에 직접 설치하여 사용하며, Spring Boot, Vue, React, Django, Next.js 등 다양한 프레임워크와 MySQL, MongoDB, MariaDB 등의 데이터베이스를 지원합니다. Docker 컨테이너 기술을 활용해 격리된 환경에서 안전하게 애플리케이션을 실행하고, GitLab 연동을 통한 자동 배포 웹훅 기능을 제공합니다.",
+  "planning_background": "개발자들은 서비스 배포를 위해 서버 설정, 도커 명령어, 네트워크 구성 등 많은 기술적 지식을 학습해야 합니다. 특히 초보 개발자들은 간단한 프로젝트를 배포하기 위해서도 복잡한 인프라 지식이 필요하여 진입장벽이 높았습니다. 이러한 문제를 해결하기 위해 웹 UI를 통한 직관적인 설정과 자동화된 Docker 컨테이너 관리로 누구나 쉽게 배포할 수 있는 솔루션을 개발했습니다. 서버 관리자만 확인 가능한 인증키 시스템으로 보안성도 강화했습니다.",
+  "project_features": [
+    {
+      "name": "다중 프레임워크 지원 배포",
+      "description": "Spring Boot, Vue, React, Django, Next.js 등 다양한 프레임워크를 웹 UI에서 선택하고 자동으로 Docker 이미지를 빌드하여 배포합니다.",
+      "tech_tags": ["Docker"],
+      "tech_description": "Docker를 활용하여 각 프레임워크별 Dockerfile을 자동 생성하고, 컨테이너 이미지를 빌드한 후 격리된 환경에서 실행합니다. 네트워크 브릿지를 통해 컨테이너 간 통신을 관리합니다."
+    },
+    {
+      "name": "GitLab 웹훅 자동 배포",
+      "description": "GitLab 저장소와 연동하여 코드 푸시 시 자동으로 빌드하고 배포하는 CI/CD 파이프라인을 제공합니다.",
+      "tech_tags": ["GitLab4j", "Webhook"],
+      "tech_description": "GitLab4j API를 통해 저장소 정보를 가져오고, 웹훅을 등록하여 푸시 이벤트 발생 시 자동으로 소스를 pull하고 Docker 이미지를 재빌드하여 무중단 배포를 수행합니다."
+    },
+    {
+      "name": "웹 기반 프로젝트 관리",
+      "description": "프로젝트 생성, 빌드 상태 모니터링, 실시간 로그 확인 등을 웹 대시보드에서 관리할 수 있습니다.",
+      "tech_tags": ["WebSocket", "Zustand"],
+      "tech_description": "Zustand를 사용한 상태 관리로 프로젝트 설정을 관리하고, 빌드 진행 상황을 실시간으로 업데이트하여 사용자에게 시각적 피드백을 제공합니다."
+    },
+    {
+      "name": "Nginx 리버스 프록시 설정",
+      "description": "도메인 설정, HTTPS 인증서 적용, 프록시 패스 설정을 GUI로 쉽게 구성할 수 있습니다.",
+      "tech_tags": ["Nginx"],
+      "tech_description": "Nginx 설정 파일을 자동으로 생성하여 도메인별 라우팅과 SSL 인증서를 적용합니다. 프록시 패스를 통해 여러 서비스를 하나의 도메인에서 관리할 수 있습니다."
+    },
+    {
+      "name": "데이터베이스 자동 구성",
+      "description": "MySQL, MariaDB, MongoDB 등의 데이터베이스를 선택하고 자동으로 Docker 컨테이너로 실행하며 볼륨 마운트를 통해 데이터를 영구 저장합니다.",
+      "tech_tags": ["Docker"],
+      "tech_description": "데이터베이스별 Docker 이미지를 실행하고, 환경 변수를 통해 초기 설정을 자동화합니다. 볼륨 마운트로 데이터 영속성을 보장하고 네트워크 설정으로 애플리케이션과 연결합니다."
+    }
+  ],
+  "characteristics": ["웹 UI 기반 간편한 배포 관리", "다양한 프레임워크와 DB 지원", "GitLab 연동 자동 배포", "Docker 컨테이너 기반 격리 환경", "인증키 기반 보안 접근 제어"],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/6th_dockerby.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108333",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108350",
+  "target": "개발자",
+  "limitation": "Dockerby는 현재 Ubuntu 20.04 LTS에서만 테스트되어 다른 운영체제나 버전에서의 호환성이 보장되지 않습니다. 또한 Kubernetes와 같은 오케스트레이션 도구나 로드 밸런싱, 자동 스케일링 기능이 부재하여 대규모 서비스 운영에는 한계가 있습니다. 보안 측면에서도 컨테이너 간 네트워크 격리나 세밀한 권한 관리 기능이 부족하고, 모니터링이나 로그 수집 등 운영 도구가 미비합니다. 시장에 이미 성숙한 PaaS 솔루션들이 많아 차별화가 어렵습니다.",
+  "extensibility": "Dockerby는 Kubernetes 통합을 통해 대규모 클러스터 관리와 자동 스케일링 기능을 추가할 수 있습니다. GitHub Actions나 Jenkins와 연동하여 더 강력한 CI/CD 파이프라인을 구축하고, Prometheus와 Grafana를 통한 모니터링 대시보드를 제공할 수 있습니다. 또한 AWS, GCP, Azure 같은 클라우드 플랫폼과 연동하여 하이브리드 클라우드 배포를 지원하고, 템플릿 마켓플레이스를 구축하여 사용자들이 미리 구성된 스택을 공유할 수 있는 커뮤니티 기능으로 확장 가능합니다.",
+  "tags": {
+    "domain": ["DevOps", "인프라", "자동화"],
+    "feature": ["배포", "모니터링", "자동화", "프로젝트관리", "인증", "설정관리", "빌드", "웹훅"],
+    "tech": {
+      "FE": ["React", "TypeScript", "Material-UI", "Styled-components", "Zustand", "React Router", "Axios", "React Hook Form"],
+      "BE": ["Spring Boot", "Spring Security", "JPA", "Swagger", "Lombok", "GitLab4j API"],
+      "DB": ["MySQL", "MariaDB", "MongoDB"],
+      "AI_ML": [],
+      "Mobile": [],
+      "Infra_DevOps": ["Docker", "Nginx", "Git"],
+      "IoT_Hardware": [],
+      "Tool": ["GitLab", "Swagger"],
+      "Etc": ["WebSocket", "Session", "JWT"]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 100,
+    "총코드라인수": 10000,
+    "실제읽은파일수": 22,
+    "읽은파일목록": [
+      "README.md",
+      "BE/build.gradle",
+      "FE/package.json",
+      "BE/src/main/java/com/dokkaebi/controller/project/ProjectController.java",
+      "BE/src/main/java/com/dokkaebi/controller/user/UserController.java",
+      "BE/src/main/java/com/dokkaebi/controller/git/GitController.java",
+      "FE/src/App.tsx",
+      "FE/src/Components/Pages/Home/Home.tsx",
+      "FE/src/Components/Pages/Setting/Setting.tsx",
+      "BE/src/main/java/com/dokkaebi/core/docker/DockerAdapter.java",
+      "FE/src/Components/Pages/Create/Create.tsx",
+      "FE/src/Components/Pages/Detail/Detail.tsx",
+      "BE/src/main/java/com/dokkaebi/service/project/ProjectServiceImpl.java",
+      "BE/src/main/java/com/dokkaebi/core/gitlab/GitlabAdapter.java",
+      "Dockerfile",
+      "BE/src/main/resources/application.yml",
+      "FE/src/Components/Pages/Login/Login.tsx",
+      "FE/src/Components/Pages/SignUp/SignUp.tsx",
+      "FE/src/Components/Pages/Setting/GitPage/GitPage.tsx",
+      "BE/src/main/java/com/dokkaebi/core/docker/DockerCommandMaker.java",
+      "BE/src/main/java/com/dokkaebi/config/SwaggerConfiguration.java",
+      "FE/src/Components/Pages/Setting/BuildPage/BuildPage.tsx",
+      "FE/src/Components/Pages/Setting/DBpage/DBPage.tsx",
+      "FE/src/Components/Pages/Setting/NginxPage/NginxPage.tsx"
+    ]
+  }
+}

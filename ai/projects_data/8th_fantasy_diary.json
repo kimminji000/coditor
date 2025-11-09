@@ -10,7 +10,7 @@
       "name": "AI 카드 생성",
       "description": "사용자가 일상 사진을 촬영하거나 업로드하면 Deep Art Effects API로 예술적 스타일을 적용하고, Google Cloud Vision으로 이미지 키워드를 자동 추출하여 수집 가능한 카드로 변환합니다.",
       "tech_tags": ["Deep Art Effects API", "Google Cloud Vision API", "AWS S3"],
-      "tech_description": "Deep Art Effects는 이미지에 예술적 필터를 적용하고, Google Cloud Vision은 이미지 캡셔닝으로 관련 키워드를 추출하며, S3는 변환된 카드 이미지를 저장합니다."
+      "tech_description": "Deep Art Effects는 이미지에 예술적 필터를 적용하고, Google Cloud Vision은 이미지 캡셔닝으로 관련 키워드를 추출하며, AWS S3는 변환된 카드 이미지를 저장합니다."
     },
     {
       "name": "AI 일기 자동 생성",
