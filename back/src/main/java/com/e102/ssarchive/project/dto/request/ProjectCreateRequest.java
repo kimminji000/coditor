@@ -1,7 +1,7 @@
 package com.e102.ssarchive.project.dto.request;
 
 import com.e102.ssarchive.project.dto.common.Track;
-import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
@@ -12,8 +12,9 @@ import java.util.*;
 
 @Data
 @NoArgsConstructor
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class ProjectCreateRequest {
-    @NotNull
+
     private Track track;
 
     @Size(max = 100, message = "제목은 최대 100자까지 입력 가능합니다.")
