@@ -1,0 +1,83 @@
+import React, { useState, useEffect } from 'react'
+
+import type { TreeNode } from '../types/chat'
+import { FolderTree } from './FolderTree'
+import { SidebarHeader } from './SidebarHeader'
+import { SidebarSearch } from './SidebarSearch'
+
+interface ChatSidebarProps {
+  data: TreeNode[]
+  isCollapsed?: boolean
+  onToggleCollapse?: () => void
+  onSelectNode?: (node: TreeNode) => void
+  onNewChat?: () => void
+}
+
+/**
+ * Main chat sidebar component
+ * Combines header, search, and tree view
+ */
+
+export const ChatSidebar: React.FC<ChatSidebarProps> = ({
+  data,
+  isCollapsed = false,
+  onToggleCollapse,
+  onSelectNode,
+  onNewChat,
+}) => {
+  const [searchTerm, setSearchTerm] = useState('')
+  const [sidebarHeight, setSidebarHeight] = useState(window.innerHeight)
+
+  useEffect(() => {
+    const handleResize = () => {
+      setSidebarHeight(window.innerHeight)
+    }
+
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  const sidebarWidth = isCollapsed ? 64 : 320
+  const treeHeight = sidebarHeight - 180 // Subtract header (increased) and search height
+
+  return (
+    <aside
+      className={`
+        flex flex-col h-screen
+        bg-gray-800 dark:bg-gray-900
+        border-r border-gray-700 dark:border-gray-800
+        transition-all duration-300 ease-in-out
+      `}
+      style={{ width: sidebarWidth }}
+    >
+      {/* Header */}
+      <SidebarHeader
+        isCollapsed={isCollapsed}
+        onToggleCollapse={onToggleCollapse || (() => {})}
+        onNewChat={onNewChat}
+        onFilter={() => console.log('Filter clicked')}
+        onSort={() => console.log('Sort clicked')}
+      />
+
+      {/* Search */}
+      <SidebarSearch
+        value={searchTerm}
+        onChange={setSearchTerm}
+        isCollapsed={isCollapsed}
+      />
+
+      {/* Tree View */}
+      <div className="flex-1 overflow-hidden">
+        {!isCollapsed && (
+          <FolderTree
+            data={data}
+            width={sidebarWidth}
+            height={treeHeight}
+            searchTerm={searchTerm}
+            onSelect={onSelectNode}
+          />
+        )}
+      </div>
+    </aside>
+  )
+}
