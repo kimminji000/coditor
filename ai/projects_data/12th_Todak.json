@@ -11,8 +11,8 @@
       "description": "호출어('토닥')를 인식하여 음성 명령을 처리하고, TTS(Text-to-Speech)로 응답하는 AI 음성 비서입니다. 음성 기반 챗봇을 통해 일정 등록, 미션 확인, 예산 조회 등 다양한 기능을 손쉽게 이용할 수 있습니다.",
       "tech_tags": [
         "Picovoice Porcupine",
-        "Google Cloud Speech-to-Text",
-        "Google Cloud Text-to-Speech",
+        "Google Cloud STT",
+        "Google Cloud TTS",
         "OpenAI GPT"
       ],
       "tech_description": "안드로이드 앱에서 Picovoice Porcupine을 사용하여 호출어('토닥')를 상시 감지합니다. 음성 명령은 Google Cloud Speech-to-Text로 텍스트 변환되고, OpenAI GPT 모델이 이를 처리하여 적절한 답변을 생성합니다. 생성된 답변은 Google Cloud Text-to-Speech를 통해 음성으로 합성되어 사용자에게 전달됩니다."
@@ -49,10 +49,10 @@
     }
   ],
   "characteristics": [
-    "마이크로서비스 아키텍처를 기반으로 각 기능의 독립성과 확장성을 확보하여 유연한 서비스 운영이 가능합니다.",
-    "음성 인식, TTS, OCR, 이상 탐지 등 다양한 AI 기술을 경계선 지능인의 특성에 맞춰 적용하여 실질적인 도움을 제공합니다.",
-    "SMS 기반 지출 추적, 날씨 기반 루틴 추천 등 일상생활에 밀접한 AI 기능을 통해 경계선 지능인의 자립을 지원합니다.",
-    "GitLab CI/CD, Docker Compose, AWS S3, Firebase 등 클라우드 및 DevOps 기술을 활용하여 안정적인 개발 및 배포 환경을 구축했습니다."
+    "마이크로서비스 아키텍처 기반 독립적·확장형 서비스 구조",
+    "음성 인식·TTS·OCR·이상 탐지 등 맞춤형 AI 기능 적용",
+    "SMS 지출 추적·날씨 루틴 추천 등 생활 밀착형 AI 지원",
+    "GitLab CI/CD·Docker·AWS·Firebase 활용 안정적 배포 환경 구축"
   ],
   "award": true,
   "link": "https://lab.ssafy.com/ssafy_opensource/12th_Todak",
@@ -102,8 +102,8 @@
         "FastAPI",
         "OpenAI GPT",
         "Google Cloud Vision",
-        "Google Cloud Speech-to-Text",
-        "Google Cloud Text-to-Speech",
+        "Google Cloud STT",
+        "Google Cloud TTS",
         "PyTorch",
         "pandas"
       ],
