@@ -10,6 +10,11 @@ def save_to_spring(project: dict) -> str:
     """
     try:
         response = requests.post(SPRING_PROJECT_API_URL, json=project)
+
+        print("[Spring 디버그]")
+        print(f"- status_code: {response.status_code}")
+        print(f"- raw body   : {response.text}")
+
         response.raise_for_status()
 
         data = response.json()
