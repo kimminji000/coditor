@@ -1,0 +1,140 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "GAE MI",
+  "ordinal_num": 12,
+  "summary": "재난 지역 탐사 로봇 서비스",
+  "description": "GAEMI는 싱크홀, 건물 붕괴, 화재 등 재난 현장에 인간을 대신하여 투입되는 6족 보행 탐사 로봇입니다. NVIDIA Isaac Lab 시뮬레이터 내에서 강화학습을 통해 다양한 지형에 대한 보행 능력을 학습했습니다. 로봇에는 컬러 카메라와 적외선 카메라, 유해가스 및 미세먼지 센서가 탑재되어 있으며, 수집된 데이터는 원격 GCS(관제 시스템)와 웹 대시보드로 실시간 전송됩니다. 관제사는 이를 통해 현장 상황을 원격으로 파악하고 로봇을 조종하여 조난자를 탐색하고 현장의 위험 요소를 평가할 수 있습니다.",
+  "planning_background": "재난 현장은 추가 붕괴나 유독 가스 등 2차 피해의 위험이 높아 소방대원의 진입이 어렵고, 이로 인해 구조 작업이 지연되는 문제가 발생합니다. 또한 무리한 수색으로 인한 구조대원의 인명 피해도 끊이지 않고 있습니다. 이러한 문제를 해결하기 위해, 위험한 재난 현장에 사람 대신 투입되어 현장 상황을 실시간으로 파악하고 조난자를 탐색할 수 있는 원격 탐사 로봇을 개발하게 되었습니다. 특히 6족 보행 로봇을 채택하여, 바퀴나 2족 보행 로봇이 이동하기 어려운 험지에서도 안정적인 이동성을 확보하고자 했습니다.",
+  "project_features": [
+    {
+      "name": "강화학습 기반 6족 보행 제어",
+      "description": "NVIDIA Isaac Lab 시뮬레이터 환경에서 강화학습(PPO 알고리즘)을 통해 6족 보행 로봇의 보행 정책을 학습합니다. Tripod-Gait와 Ripple-Gait 보행 패턴을 보상 함수로 설계하여 효율적이고 안정적인 움직임을 생성합니다.",
+      "tech_tags": [
+        "Isaac Lab",
+        "Python"
+      ],
+      "tech_description": "ROS(Robot Operating System)를 통해 로봇의 상태를 입력받고, 학습된 정책에 따라 18개 서보모터의 목표 각도를 계산하여 출력합니다. 시뮬레이션 환경에서 수많은 시행착오를 통해 최적의 보행 정책을 찾아내 실제 로봇에 적용함으로써 개발 기간을 단축하고 다양한 상황에 대한 대응 능력을 높였습니다."
+    },
+    {
+      "name": "실시간 원격 제어 및 모니터링",
+      "description": "조이스틱이 장착된 휴대용 GCS(관제 시스템)를 통해 로봇을 원격으로 수동 조종하고, 로봇이 보내오는 영상과 센서 데이터를 실시간으로 확인합니다. 지도상에 목적지를 설정하면 로봇이 자율적으로 이동하는 기능도 포함합니다.",
+      "tech_tags": [
+        "Qt5",
+        "ROS",
+        "C++"
+      ],
+      "tech_description": "Qt5 프레임워크를 사용하여 GCS의 GUI를 개발했습니다. 로봇과의 통신은 ROS 토픽과 서비스를 사용하며, 영상 데이터는 RTMP 스트리밍으로, 센서 및 상태 데이터는 MQTT 프로토콜을 통해 수신하여 지연 시간을 최소화했습니다."
+    },
+    {
+      "name": "웹 기반 3D 관제 대시보드",
+      "description": "웹 브라우저를 통해 원격으로 로봇의 모든 상태를 실시간으로 모니터링할 수 있는 대시보드입니다. 로봇의 현재 자세와 움직임이 3D 모델로 시각화되며, 센서 데이터는 차트로 표시되고, 카메라 영상도 실시간으로 스트리밍됩니다.",
+      "tech_tags": [
+        "Three.js",
+        "React",
+        "MQTT",
+        "URDF"
+      ],
+      "tech_description": "Three.js와 React-Three-Fiber를 사용하여 로봇의 URDF 파일을 웹에 렌더링했습니다. MQTT로 로봇의 관절 상태(JointState) 데이터를 실시간으로 구독하고, 이를 3D 모델에 즉시 반영하여 로봇의 움직임을 동기화합니다. 이로써 여러 명의 상황 관리자가 별도의 프로그램 설치 없이 웹으로 현장 상황을 공유받을 수 있습니다."
+    },
+    {
+      "name": "AI 기반 조난자 탐지",
+      "description": "로봇에 탑재된 카메라 영상을 분석하여 실시간으로 조난자를 탐지합니다. 특히, 적외선 카메라를 활용하여 어두운 환경이나 연기가 자욱한 곳에서도 조난자를 식별할 수 있습니다.",
+      "tech_tags": [
+        "YOLOv11",
+        "Jetson Nano"
+      ],
+      "tech_description": "Jetson Nano 보드에서 YOLOv11 객체 탐지 모델을 실행하여 카메라 영상 프레임 내에서 사람을 탐지합니다. 조난자 탐지 시, 해당 위치를 GCS와 웹 대시보드에 즉시 알림으로써 구조팀이 조난자의 위치를 빠르게 파악할 수 있도록 돕습니다."
+    }
+  ],
+  "characteristics": [
+    "강화학습을 통해 복잡한 6족 보행 로봇의 움직임을 데이터 기반으로 자동 생성했습니다.",
+    "로봇 하드웨어, 임베디드 시스템, 강화학습, 원격 제어, 웹 대시보드를 아우르는 Full-stack 로보틱스 프로젝트입니다.",
+    "ROS, MQTT, RTMP 등 다양한 통신 프로토콜을 목적에 맞게 조합하여 실시간 데이터 동기화를 구현했습니다.",
+    "시뮬레이션(Isaac Lab) 환경에서 충분히 학습하고 검증한 후 실제 로봇에 적용하여 개발 효율성과 안전성을 높였습니다."
+  ],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/12th_gaemi",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108445",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108458",
+  "target": "소방관 및 구조대원",
+  "limitation": "현재 로봇은 배터리 용량의 한계로 인해 장시간(30분 이상)의 연속적인 임무 수행이 어렵습니다. 또한, 통신이 불안정한 음영 지역에서는 로봇과의 연결이 끊겨 조종 불능 상태에 빠질 위험이 있습니다. 강화학습으로 생성된 보행 패턴은 평지와 완만한 경사에서는 안정적이지만, 계단이나 파편이 많은 극심한 험지에서의 주행 능력은 아직 검증되지 않았습니다. 조난자 탐지 기능은 현재 사람의 형태를 인식하는 수준으로, 쓰러져 있거나 신체 일부만 보이는 조난자를 정확히 탐지하는 데는 한계가 있습니다.",
+  "extensibility": "SLAM(동시적 위치 추정 및 지도 작성) 기술을 도입하여, 로봇이 미지의 재난 환경을 탐사하며 실시간으로 3D 지도를 생성하는 기능을 추가할 수 있습니다. 이를 통해 구조대원에게 내부 구조에 대한 정보를 제공할 수 있습니다. 여러 대의 로봇을 동시에 투입하여 군집 주행(Swarm Robotics) 기술로 서로 협력하며 탐사 영역을 효율적으로 분담하고, 통신 중계 노드 역할을 수행하게 할 수 있습니다. 또한, 로봇 팔(Manipulator)을 장착하여 간단한 장애물을 치우거나, 구호 물품을 전달하는 등의 임무를 수행하도록 확장할 수 있습니다.",
+  "tags": {
+    "domain": [
+      "로봇",
+      "AI",
+      "안전"
+    ],
+    "feature": [
+      "강화학습",
+      "6족보행",
+      "원격제어",
+      "모니터링",
+      "3D시각화",
+      "객체탐지",
+      "자율주행",
+      "센서"
+    ],
+    "tech": {
+      "FE": [
+        "React",
+        "TypeScript",
+        "Vite",
+        "Three.js",
+        "MQTT",
+        "Chart.js"
+      ],
+      "BE": [],
+      "DB": [
+        "InfluxDB"
+      ],
+      "AI_ML": [
+        "Python",
+        "Isaac Lab",
+        "YOLOv11"
+      ],
+      "Mobile": [],
+      "Infra_DevOps": [
+        "Docker",
+        "Jenkins"
+      ],
+      "IoT_Hardware": [
+        "C++",
+        "Jetson Nano",
+        "ESP32",
+        "ROS",
+        "Qt5"
+      ],
+      "Tool": [
+        "GitLab",
+        "Jira",
+        "Notion",
+        "Figma",
+        "Onshape"
+      ],
+      "Etc": [
+        "RTMP"
+      ]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 0,
+    "총코드라인수": 0,
+    "실제읽은파일수": 12,
+    "읽은파일목록": [
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_gaemi/README.md",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_gaemi/ROBOT/jethexa_rl/scripts/rl_games/train.py",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_gaemi/GCS/qt_ws/src/gcs_ui/src/ui/mainwindow.cpp",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_gaemi/DASHBOARD/dashboard-client/package.json",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_gaemi/DASHBOARD/dashboard-client/src/components/UrdfViewer.tsx",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_gaemi/ROBOT/ML/IsaacLab/source/standalone/workflows/rl_games/train.py",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_gaemi/ROBOT/hardware/jethexa_controller/src/jethexa_controller.cpp",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_gaemi/GCS/gcs_firmware/platformio.ini",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_gaemi/DASHBOARD/dashboard-client/src/hooks/useMqtt.ts",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_gaemi/DASHBOARD/dashboard-client/src/components/MediaPlayer.tsx",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_gaemi/ROBOT/airsensor/src/airsensor_node.py",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_gaemi/Jenkinsfile"
+    ]
+  }
+}

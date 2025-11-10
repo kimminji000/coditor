@@ -1,0 +1,150 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "Memozy",
+  "ordinal_num": 12,
+  "summary": "지식 정착을 위한 AI 기반 퀴즈 학습 플랫폼",
+  "description": "Memozy는 방대한 웹상의 정보를 효과적으로 학습하고 기억할 수 있도록 돕는 AI 기반 지식 관리 플랫폼입니다. 사용자는 크롬 익스텐션을 통해 웹 페이지(블로그, 위키, GPT 등)의 내용을 손쉽게 추출하고, AI가 이를 핵심만 요약해줍니다. 나아가, 요약된 내용을 바탕으로 AI가 자동으로 생성해주는 객관식, OX 퀴즈를 풀며 학습한 내용을 점검하고 복습할 수 있습니다. 생성된 콘텐츠는 '컬렉션'으로 관리되며, 혼자 또는 다른 사람들과 함께 실시간 퀴즈 쇼를 즐길 수도 있습니다.",
+  "planning_background": "인터넷에는 유용한 정보가 넘쳐나지만, 대부분의 사람들은 정보를 '읽는 것'에 그치고 쉽게 잊어버립니다. 중요한 내용을 따로 정리하고, 이를 다시 복습하며 자기 것으로 만드는 과정은 번거롭고 많은 시간이 소요됩니다. Memozy는 이러한 '읽고 잊는' 비효율적인 학습 패턴을 개선하고자 기획되었습니다. 웹 서핑 중 발견한 유용한 정보를 클릭 몇 번으로 요약하고, 즉시 문제로 변환하여 풀어보는 '능동적인 학습' 경험을 제공함으로써, 사용자가 지식을 더 깊이 이해하고 오래 기억하도록 돕는 것을 목표로 합니다.",
+  "project_features": [
+    {
+      "name": "AI 요약 및 문제 생성",
+      "description": "크롬 익스텐션을 통해 현재 보고 있는 웹 페이지의 텍스트와 이미지를 추출하고, AI가 이를 핵심 내용만 담은 마크다운 형식으로 요약합니다. 또한, 요약된 내용을 기반으로 객관식, OX 등 다양한 형식의 퀴즈를 자동으로 생성합니다.",
+      "tech_tags": [
+        "Spring AI",
+        "OpenAI API",
+        "Chrome Extension"
+      ],
+      "tech_description": "Spring AI 라이브러리를 사용하여 백엔드에서 OpenAI의 GPT-4o 모델을 호출합니다. 크롬 익스텐션에서 추출된 웹 콘텐츠를 백엔드로 보내면, 사전에 정의된 프롬프트에 따라 요약 및 퀴즈 생성 작업을 수행하고 결과를 JSON 형식으로 반환합니다. 이를 통해 복잡한 AI 로직을 서버에서 처리하고 클라이언트의 부담을 줄였습니다."
+    },
+    {
+      "name": "실시간 멀티플레이 퀴즈 쇼",
+      "description": "생성된 문제 '컬렉션'을 사용하여 다른 사용자들과 함께 실시간으로 퀴즈 대결을 펼칠 수 있습니다. QR 코드를 통해 간편하게 참여할 수 있으며, 각자 문제를 풀고 나면 실시간으로 순위가 집계되어 경쟁의 재미를 더합니다.",
+      "tech_tags": [
+        "WebSocket",
+        "STOMP",
+        "Redis"
+      ],
+      "tech_description": "Spring Boot의 WebSocket과 STOMP 프로토콜을 사용하여 실시간 퀴즈 쇼 환경을 구축했습니다. 사용자의 참가, 문제 풀이, 정답 제출 등의 이벤트를 서버에서 중계하고 모든 클라이언트에 동기화합니다. Redis를 사용하여 퀴즈방의 상태와 참가자 정보를 관리하여 빠른 응답 속도와 데이터 일관성을 보장합니다."
+    },
+    {
+      "name": "학습 히스토리 및 시각화 리포트",
+      "description": "개인 및 단체 퀴즈 쇼 결과(푼 문제 수, 정답률 등)를 기록하고, 학습한 주제 분포, 오답 노트 등을 포함한 시각화된 학습 리포트를 제공합니다. 캘린더 히트맵을 통해 꾸준한 학습 현황을 한눈에 파악할 수 있습니다.",
+      "tech_tags": [
+        "Chart.js",
+        "React-Calendar-Heatmap",
+        "QueryDSL"
+      ],
+      "tech_description": "React 기반 프론트엔드에서 Chart.js와 React-Calendar-Heatmap 라이브러리를 사용하여 다양한 학습 지표를 시각화했습니다. 백엔드에서는 QueryDSL을 활용하여 사용자의 복잡한 학습 이력 데이터를 효율적으로 조회하고 통계를 계산하는 API를 구현했습니다."
+    },
+    {
+      "name": "ELK 스택 기반 로그 모니터링",
+      "description": "서비스 운영 중 발생하는 모든 로그를 ELK(Elasticsearch, Logstash, Kibana) 스택을 통해 수집하고 중앙에서 관리합니다. Kibana 대시보드를 통해 로그를 시각적으로 분석하고, 서비스의 상태와 에러 발생 현황을 실시간으로 모니터링합니다.",
+      "tech_tags": [
+        "Elasticsearch",
+        "Logstash",
+        "Kibana",
+        "Prometheus",
+        "Grafana"
+      ],
+      "tech_description": "Logstash를 사용하여 Spring Boot 애플리케이션의 로그를 수집하고 Elasticsearch에 인덱싱합니다. Kibana를 통해 인덱싱된 로그를 검색, 분석, 시각화합니다. 또한, Prometheus로 시스템 메트릭을 수집하고 Grafana로 시각화하여 서버의 CPU, 메모리 사용량 등 인프라 상태를 종합적으로 모니터링합니다."
+    }
+  ],
+  "characteristics": [
+    "크롬 익스텐션을 활용하여 웹 브라우저 자체를 학습 도구로 확장한 아이디어가 돋보입니다.",
+    "Spring AI 라이브러리를 적극적으로 활용하여, 복잡한 프롬프트 엔지니어링과 AI 모델 호출 로직을 Java 코드 내에서 깔끔하게 처리했습니다.",
+    "실시간 퀴즈, 학습 리포트 등 게임화(Gamification) 요소를 도입하여 학습의 동기를 부여하고 재미를 더했습니다.",
+    "ELK 스택과 Prometheus/Grafana를 구축하여 서비스의 안정성과 신뢰성을 높이기 위한 체계적인 모니터링 환경을 마련했습니다."
+  ],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/12th_memozy",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108452",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108466",
+  "target": "학생 및 직장인",
+  "limitation": "현재 크롬 브라우저 환경에서만 핵심 기능(요약 및 문제 생성)을 사용할 수 있어 다른 브라우저 사용자들은 이용에 제약이 있습니다. AI가 생성하는 요약과 문제의 품질은 원본 콘텐츠의 내용과 구조에 크게 의존하며, 때로는 부정확하거나 핵심을 벗어난 결과가 나올 수 있습니다. 또한, 실시간 퀴즈 기능은 현재 소규모 인원에 최적화되어 있어, 대규모 동시 접속자가 몰릴 경우 WebSocket 서버에 부하가 발생할 수 있습니다. 이미지 속 텍스트는 분석 대상에서 제외되어, 이미지 위주의 콘텐츠는 학습 자료로 활용하기 어렵습니다.",
+  "extensibility": "PDF나 DOCX 같은 문서 파일을 직접 업로드하여 요약하고 문제를 생성하는 기능을 추가하여 활용 범위를 넓힐 수 있습니다. 또한, 사용자들이 직접 만든 문제 컬렉션을 공유하고 평가할 수 있는 '콘텐츠 마켓'을 도입하여 커뮤니티 기반의 학습 플랫폼으로 발전시킬 수 있습니다. Anki와 같은 기존의 암기 카드(Flashcard) 앱과 연동하여, Memozy에서 생성된 오답 노트를 Anki 덱으로 내보내는 기능을 제공할 수 있습니다. 장기적으로는 축적된 학습 데이터를 분석하여 사용자별 취약점을 파악하고, 개인화된 복습 주기와 맞춤형 문제를 추천해주는 'AI 학습 코칭' 시스템을 구축할 수 있습니다.",
+  "tags": {
+    "domain": [
+      "교육",
+      "AI",
+      "생산성"
+    ],
+    "feature": [
+      "AI요약",
+      "문제생성",
+      "퀴즈",
+      "실시간",
+      "학습관리",
+      "크롬익스텐션",
+      "시각화"
+    ],
+    "tech": {
+      "FE": [
+        "React",
+        "TypeScript",
+        "Vite",
+        "Tailwind CSS",
+        "Zustand",
+        "React Query",
+        "StompJS",
+        "Chart.js"
+      ],
+      "BE": [
+        "Java",
+        "Spring Boot",
+        "Spring Security",
+        "Spring AI",
+        "JPA",
+        "QueryDSL",
+        "WebSocket"
+      ],
+      "DB": [
+        "MySQL",
+        "Redis"
+      ],
+      "AI_ML": [
+        "OpenAI API"
+      ],
+      "Mobile": [
+        "Chrome Extension"
+      ],
+      "Infra_DevOps": [
+        "Docker",
+        "Nginx",
+        "AWS EC2",
+        "Elasticsearch",
+        "Logstash",
+        "Kibana",
+        "Prometheus",
+        "Grafana"
+      ],
+      "IoT_Hardware": [],
+      "Tool": [
+        "GitLab"
+      ],
+      "Etc": [
+        "JWT",
+        "OAuth2"
+      ]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 0,
+    "총코드라인수": 0,
+    "실제읽은파일수": 12,
+    "읽은파일목록": [
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_memozy/README.md",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_memozy/back/memozy-api/build.gradle",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_memozy/front/web/package.json",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_memozy/back/memozy-api/src/main/java/site/memozy/memozy_api/domain/quizsource/controller/QuizSourceController.java",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_memozy/back/memozy-api/src/main/java/site/memozy/memozy_api/domain/quizsource/service/QuizSourceService.java",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_memozy/back/memozy-api/src/main/java/site/memozy/memozy_api/domain/quizsource/service/QuizSourceServiceImpl.java",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_memozy/back/memozy-api/src/main/java/site/memozy/memozy_api/global/openai/OpenAiService.java",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_memozy/front/web/src/pages/Quiz/QuizSourceDetailPage.tsx",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_memozy/front/web/src/pages/Quiz/PersonalQuizPage.tsx",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_memozy/front/web/src/pages/Quiz/MultiQuizPage.tsx",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_memozy/back/memozy-api/src/main/java/site/memozy/memozy_api/domain/quiz/controller/QuizController.java",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_memozy/back/memozy-api/src/main/java/site/memozy/memozy_api/domain/quiz/controller/QuizSocketController.java"
+    ]
+  }
+}
