@@ -3,7 +3,6 @@ import { MdLightbulb, MdAttachFile, MdMic, MdImage, MdSend } from 'react-icons/m
 
 import { AgentGrid } from '../components/AgentGrid'
 import { ChatSidebar } from '../components/ChatSidebar'
-import { LeftNavigation } from '../components/LeftNavigation'
 import { mockAgents } from '../constants/mockAgents'
 import { mockTreeData } from '../constants/mockTreeData'
 import type { AIAgent } from '../types/agent'
@@ -11,6 +10,7 @@ import type { TreeNode } from '../types/chat'
 
 /**
  * Main chat page with TypingMind-like layout
+ * LeftNavigation is now handled by ChatLayout
  */
 
 export const ChatPage: React.FC = () => {
@@ -31,9 +31,7 @@ export const ChatPage: React.FC = () => {
   }
 
   return (
-    <div className="flex h-screen bg-gray-50 dark:bg-gray-900">
-      {/* Left Navigation */}
-      <LeftNavigation activeItem="chat" />
+    <>
 
       {/* Chat Sidebar */}
       <ChatSidebar
@@ -141,6 +139,6 @@ export const ChatPage: React.FC = () => {
           </div>
         </footer>
       </main>
-    </div>
+    </>
   )
 }

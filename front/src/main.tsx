@@ -5,7 +5,10 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import { App } from '@/App'
 import { ArchivePage } from '@/feature/archive/pages/ArchivePage'
 import { ArchiveProjectDetailPage } from '@/feature/archive/pages/ArchiveProjectDetailPage'
+import { ChatLayout } from '@/feature/chat/layout/ChatLayout'
 import { ChatPage } from '@/feature/chat/pages/ChatPage'
+import { ProjectsPage } from '@/feature/chat/projects/pages/ProjectsPage'
+import { TagsPage } from '@/feature/chat/tags/pages/TagsPage'
 import { ErrorBoundary } from '@/shared/layout/ErrorBoundary'
 import { NotFoundPage } from '@/shared/pages/NotFoundPage'
 
@@ -36,7 +39,25 @@ const router = createBrowserRouter([
   },
   {
     path: '/chat',
-    element: <ChatPage />,
+    element: <ChatLayout />,
+    children: [
+      {
+        index: true,
+        element: <ChatPage />,
+      },
+      {
+        path: 'dashboard',
+        element: <ChatPage />, // TODO: Replace with actual DashboardPage when implemented
+      },
+      {
+        path: 'projects',
+        element: <ProjectsPage />,
+      },
+      {
+        path: 'tags',
+        element: <TagsPage />,
+      },
+    ],
   },
 ])
 
