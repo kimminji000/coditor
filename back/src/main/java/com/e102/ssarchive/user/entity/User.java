@@ -22,8 +22,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 @Builder
 public class User extends BaseTimeEntity {
 
-    @Column(name = "email", length = 100, nullable = false)
-    private String email;
+    @Column(name = "nickname", length = 100, nullable = false)
+    private String nickname;
 
     @Column(name = "password", length = 100)
     private String password;

@@ -31,7 +31,7 @@ public class AuthServiceImpl implements AuthService{
 
     @Override
     public LoginResponse login(LoginRequest loginRequest, HttpServletResponse response) {
-        User user = userRepository.findByEmail(loginRequest.getEmail())
+        User user = userRepository.findByNickname(loginRequest.getNickname())
             .orElseThrow(() -> new BusinessException(ErrorCode.INVALID_SIGNIN));
 
         if (!encoder.matches(loginRequest.getPassword(), user.getPassword())) {
