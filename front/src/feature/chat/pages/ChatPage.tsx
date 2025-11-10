@@ -1,24 +1,29 @@
 import React, { useState } from 'react'
 import { MdLightbulb, MdAttachFile, MdMic, MdImage, MdSend } from 'react-icons/md'
 
-import { AgentGrid } from '../components/AgentGrid'
+import { StarterGrid } from '../components/StarterGrid'
 import { ChatSidebar } from '../components/ChatSidebar'
-import { mockAgents } from '../constants/mockAgents'
+import { mockChatStarters } from '../constants/mockAgents'
 import { mockTreeData } from '../constants/mockTreeData'
-import type { AIAgent } from '../types/agent'
+import type { ChatStarter } from '../types/agent'
 import type { TreeNode } from '../types/chat'
 
 /**
  * Main chat page with TypingMind-like layout
- * LeftNavigation is now handled by ChatLayout
+ * Now uses Chat Starters (채팅 스타터) instead of AI Agents
  */
 
 export const ChatPage: React.FC = () => {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
   const [selectedNode, setSelectedNode] = useState<TreeNode | null>(null)
 
-  const handleAgentClick = (agent: AIAgent) => {
-    console.log('Agent clicked:', agent)
+  const handleStarterClick = (starter: ChatStarter) => {
+    console.log('Chat starter clicked:', starter)
+  }
+
+  const handleQuestionClick = (question: string) => {
+    console.log('Suggested question clicked:', question)
+    // TODO: Send question to chat input
   }
 
   const handleNewChat = () => {
@@ -73,8 +78,12 @@ export const ChatPage: React.FC = () => {
         {/* Content Area */}
         <div className="flex-1 overflow-y-auto px-8 py-8">
           <div className="max-w-4xl mx-auto">
-            {/* AI Agents Grid */}
-            <AgentGrid agents={mockAgents} onAgentClick={handleAgentClick} />
+            {/* Chat Starters Grid */}
+            <StarterGrid
+              starters={mockChatStarters}
+              onStarterClick={handleStarterClick}
+              onQuestionClick={handleQuestionClick}
+            />
           </div>
         </div>
 
