@@ -14,7 +14,6 @@ def call_gpt(prompt: str, model: str, max_tokens: int = 500) -> str:
 
     payload = {
         "model": model,
-        "max_tokens": max_tokens,
         "messages": [
             {"role": "developer", "content": "Answer in Korean"},
             {"role": "user", "content": prompt},
