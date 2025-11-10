@@ -12,8 +12,7 @@
       "tech_tags": [
         "STM32",
         "FreeRTOS",
-        "MQTT",
-        "Android"
+        "MQTT"
       ],
       "tech_description": "STM32 보드에서 FreeRTOS를 사용하여 센서 데이터 수집과 액추에이터 제어 태스크를 실시간으로 처리합니다. 측정된 데이터와 장치 상태는 MQTT 프로토콜을 통해 Spring Boot 백엔드 서버로 전송되며, 안드로이드 앱은 이 서버와 REST API 및 MQTT 통신을 하여 데이터를 동기화하고 제어 명령을 전달합니다."
     },
@@ -22,8 +21,7 @@
       "description": "라즈베리파이에 연결된 마이크에 대고 '상추 등록해줘' 또는 '상태 어때?'와 같이 음성으로 명령을 내릴 수 있습니다. 시스템은 음성을 텍스트로 변환하고 그에 맞는 동작을 수행합니다.",
       "tech_tags": [
         "Raspberry Pi",
-        "Whisper STT",
-        "Python"
+        "Whisper STT"
       ],
       "tech_description": "라즈베리파이에서 faster-whisper(tiny 모델)를 사용하여 STT(Speech-to-Text) 서버를 구축했습니다. Named Pipe를 통해 QT로 구현된 메인 UI로부터 녹음 시작 명령을 받아 음성을 녹음하고, 텍스트로 변환된 결과를 다시 파이프로 전달하여 QT 애플리케이션이 후속 처리를 하도록 구현했습니다."
     },
@@ -32,8 +30,7 @@
       "description": "사용자가 음성으로 식물을 등록하면, LLM이 해당 식물의 특성에 맞는 고유한 페르소나(성격, 말투)를 가진 AI 캐릭터를 생성합니다. 이 캐릭터는 현재 식물의 센서 상태에 따라 다른 표정과 메시지를 OLED 디스플레이에 보여주며 사용자와 소통합니다.",
       "tech_tags": [
         "LangChain",
-        "OpenAI API",
-        "FastAPI"
+        "OpenAI API"
       ],
       "tech_description": "FastAPI로 구현된 LLM 서버는 식물 종류를 입력받아, LangChain을 통해 해당 식물의 특성을 반영한 캐릭터 페르소나 프롬프트를 생성합니다. 이 프롬프트를 OpenAI API(GPT)에 전달하여 캐릭터의 대사를 생성하고, 라즈베리파이는 이 대사를 받아 OLED에 표시합니다."
     },
@@ -49,10 +46,10 @@
     }
   ],
   "characteristics": [
-    "STM32(펌웨어), 라즈베리파이(임베디드 리눅스), 안드로이드(앱), Spring(서버) 등 다양한 플랫폼을 통합한 풀스택 IoT 프로젝트입니다.",
-    "Whisper, LangChain, OpenAI API 등 최신 AI 기술을 임베디드 시스템에 접목하여 감성적인 사용자 경험을 제공합니다.",
-    "MQTT, REST API, UART, Named Pipe 등 각 통신 환경의 목적에 맞는 다양한 통신 방식을 적절히 활용했습니다.",
-    "FreeRTOS를 사용하여 실시간성이 요구되는 센서 데이터 처리 및 액추에이터 제어를 안정적으로 구현했습니다."
+    "STM32·라즈베리파이·안드로이드·Spring을 통합한 풀스택 IoT 시스템",
+    "Whisper·LangChain·OpenAI API 기반 감성형 AI 임베디드 서비스",
+    "MQTT·REST API·UART·Named Pipe 등 다중 통신 방식 활용",
+    "FreeRTOS 기반 실시간 센서 데이터 처리 및 액추에이터 제어"
   ],
   "award": true,
   "link": "https://lab.ssafy.com/ssafy_opensource/12th_Leafree",

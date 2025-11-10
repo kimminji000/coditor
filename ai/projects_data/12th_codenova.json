@@ -76,7 +76,7 @@
         "React",
         "JavaScript",
         "Vite",
-        "Tailwind CSS",
+        "Tailwind",
         "Zustand",
         "Socket.io-client",
         "Framer Motion",
@@ -100,9 +100,9 @@
       "Infra_DevOps": [
         "Docker",
         "Nginx",
-        "Amazon EC2",
-        "Amazon S3",
-        "Amazon RDS",
+        "AWS EC2",
+        "AWS S3",
+        "AWS RDS",
         "AWS Lambda",
         "GitHub Actions",
         "Grafana"

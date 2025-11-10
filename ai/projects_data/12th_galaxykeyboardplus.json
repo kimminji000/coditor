@@ -12,8 +12,7 @@
       "tech_tags": [
         "RAG",
         "OpenAI API",
-        "Pinecone",
-        "FastAPI"
+        "Pinecone"
       ],
       "tech_description": "사용자 갤러리의 사진들에 대해 이미지 캡셔닝 모델로 텍스트 설명을 생성하고, 이를 OpenAI 임베딩 모델로 벡터화하여 Pinecone 벡터 DB에 저장합니다. 사용자 검색어가 입력되면, 해당 쿼리를 임베딩하여 벡터 DB에서 유사도가 높은 사진을 찾아 반환하는 RAG(검색 증강 생성) 파이프라인을 FastAPI 서버로 구축했습니다."
     },
@@ -47,10 +46,9 @@
     }
   ],
   "characteristics": [
-    "오픈소스 'OpenBoard'를 기반으로 AI 기능을 통합하여 안정성과 확장성을 모두 확보한 안드로이드 키보드 앱입니다.",
-    "RAG, Function Calling, OCR 등 최신 AI 기술들을 조합하여 스마트폰의 핵심 인터페이스인 키보드를 혁신했습니다.",
-    "Spring Boot와 FastAPI를 함께 사용하는 마이크로서비스 아키텍처를 도입하여 폴리글랏(Polyglot) 개발 및 배포 환경을 구축했습니다.",
-    "SSAFY 12기 자율 프로젝트에서 우수한 성적으로 수상하여 기술력과 아이디어의 독창성을 인정받았습니다."
+    "오픈소스 OpenBoard 기반 AI 통합 키보드 앱",
+    "RAG·Function Calling·OCR 등 최신 AI 기술 융합",
+    "Spring Boot·FastAPI 기반 마이크로서비스 아키텍처 구축"
   ],
   "award": true,
   "link": "https://lab.ssafy.com/ssafy_opensource/12th_galaxykeyboardplus",
@@ -66,7 +64,6 @@
       "유틸리티"
     ],
     "feature": [
-      "AI키보드",
       "RAG",
       "사진검색",
       "OCR",
@@ -83,7 +80,7 @@
         "XML",
         "Next.js",
         "React Native",
-        "Tailwind CSS"
+        "Tailwind"
       ],
       "BE": [
         "Spring Boot",

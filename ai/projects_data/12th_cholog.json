@@ -28,7 +28,7 @@
       "name": "실시간 알림 (Webhook)",
       "description": "사용자가 설정한 특정 키워드나 로그 레벨이 포함된 로그가 발생하면 Mattermost, Slack 등 원하는 메신저로 실시간 알림을 받을 수 있습니다.",
       "tech_tags": [],
-      "tech_description": "프로젝트별로 Webhook URL을 등록하고 알림 조건을 설정하면, 백엔드 시스템이 조건에 맞는 로그 발생 시 해당 URL로 알림 페이로드를 전송하여 외부 서비스와 유연하게 연동됩니다."
+      "tech_description": ""
     },
     {
       "name": "대시보드 및 PDF 리포트",
@@ -38,10 +38,10 @@
     }
   ],
   "characteristics": [
-    "Docker Compose 기반의 간편한 설치 및 배포를 제공하여 초보 개발자도 쉽게 자신의 환경에 로그 시스템을 구축할 수 있습니다.",
-    "Groq API를 연동한 AI 챗봇이 에러 로그의 원인과 해결책을 제시하여 디버깅 시간을 획기적으로 단축시킵니다.",
-    "FE/BE 통합 로그 관리, Jira 이슈 생성, 메신저 알림 등 개발 워크플로우에 필요한 기능을 유기적으로 연동하여 생산성을 극대화합니다.",
-    "Playwright를 활용한 서버 사이드 PDF 생성으로, 동적인 웹 페이지 리포트를 왜곡 없이 깔끔한 문서 형태로 제공합니다."
+    "Docker Compose 기반의 간편한 설치와 자동 배포 환경 제공",
+    "AI 챗봇을 통한 에러 로그 원인 분석 및 해결책 제시 기능",
+    "로그 관리·이슈 생성·알림 연동을 통한 통합 개발 워크플로우 지원",
+    "Playwright 기반 서버 사이드 PDF 리포트 자동 생성 기능"
   ],
   "award": true,
   "link": "https://lab.ssafy.com/ssafy_opensource/12th_cholog",
@@ -73,7 +73,7 @@
         "React",
         "TypeScript",
         "Vite",
-        "Tailwind CSS",
+        "Tailwind",
         "Redux Toolkit",
         "Recharts",
         "Framer Motion",
