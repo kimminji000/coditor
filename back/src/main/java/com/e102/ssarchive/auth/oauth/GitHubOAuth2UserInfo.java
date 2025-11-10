@@ -29,7 +29,6 @@ public class GitHubOAuth2UserInfo implements OAuth2UserInfo {
     public String getName() {
         String name = (String) attributes.get("name");
         if (name == null || name.trim().isEmpty()) {
-            // name이 없으면 login(username)을 사용
             return (String) attributes.get("login");
         }
         return name;
