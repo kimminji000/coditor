@@ -2,6 +2,7 @@ package com.e102.ssarchive.conversation.entity;
 
 import com.e102.ssarchive.common.entity.BaseTimeEntity;
 import com.e102.ssarchive.project.entity.MyProject;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
@@ -25,5 +26,8 @@ public class Conversation extends BaseTimeEntity {
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "my_project_uuid", nullable = false)
   private MyProject myProject;
+
+  @Column(length = 100)
+  private String title;
 
 }
