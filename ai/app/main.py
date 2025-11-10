@@ -6,18 +6,26 @@ from app.routers import (
     similar_projects_router,
     idea_feedback_router,
 )
+from app.batch.scheduler import start_scheduler
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     print("🚀 FastAPI 서버 시작 중...")
 
+    # Qdrant 클라이언트 설정
     client = get_qdrant_client()
     app.state.qdrant_client = client
 
+    # APScheduler 실행
+    scheduler = start_scheduler()
+    app.state.scheduler = scheduler
     yield
 
-    print("🛑 FastAPI 서버 종료 중...")
+    # 서버 종료 시 스케줄러 중지
+    scheduler.shutdown()
+    print("APScheduler 중지")
+    print("FastAPI 서버 종료 중...")
 
 
 app = FastAPI(
