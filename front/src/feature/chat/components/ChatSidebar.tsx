@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 
 import type { TreeNode } from '../types/chat'
+import { FolderActions } from './FolderActions'
 import { FolderTree } from './FolderTree'
 import { SidebarHeader } from './SidebarHeader'
 import { SidebarSearch } from './SidebarSearch'
@@ -38,7 +39,22 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
   }, [])
 
   const sidebarWidth = isCollapsed ? 64 : 320
-  const treeHeight = sidebarHeight - 180 // Subtract header (increased) and search height
+  const treeHeight = sidebarHeight - 220 // Subtract header, search, and folder actions height
+
+  const handleAddFolder = () => {
+    console.log('Add folder clicked')
+    // TODO: Implement add folder functionality
+  }
+
+  const handleEditFolder = () => {
+    console.log('Edit folder clicked')
+    // TODO: Implement edit folder functionality
+  }
+
+  const handleDeleteFolder = () => {
+    console.log('Delete folder clicked')
+    // TODO: Implement delete folder functionality
+  }
 
   return (
     <aside
@@ -65,6 +81,15 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
         onChange={setSearchTerm}
         isCollapsed={isCollapsed}
       />
+
+      {/* Folder Actions */}
+      {!isCollapsed && (
+        <FolderActions
+          onAdd={handleAddFolder}
+          onEdit={handleEditFolder}
+          onDelete={handleDeleteFolder}
+        />
+      )}
 
       {/* Tree View */}
       <div className="flex-1 overflow-hidden">
