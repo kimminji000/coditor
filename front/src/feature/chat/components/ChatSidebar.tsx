@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 
+import type { SortOption } from './modals/SortModal'
 import type { TreeNode } from '../types/chat'
 import { FolderActions } from './FolderActions'
 import { FolderTree } from './FolderTree'
@@ -16,7 +17,7 @@ interface ChatSidebarProps {
 
 /**
  * Main chat sidebar component
- * Combines header, search, and tree view
+ * Combines header, search, tree view, and folder management
  */
 
 export const ChatSidebar: React.FC<ChatSidebarProps> = ({
@@ -40,6 +41,26 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
 
   const sidebarWidth = isCollapsed ? 64 : 320
   const treeHeight = sidebarHeight - 220 // Subtract header, search, and folder actions height
+
+  const handleCreateFolder = (folderName: string) => {
+    console.log('Created folder:', folderName)
+    // TODO: Implement folder creation in tree data
+  }
+
+  const handleBulkAction = (action: 'move' | 'archive' | 'export' | 'delete') => {
+    console.log('Bulk action:', action)
+    // TODO: Implement bulk actions
+  }
+
+  const handleFilter = (tags: string[]) => {
+    console.log('Filter by tags:', tags)
+    // TODO: Implement tag filtering
+  }
+
+  const handleSort = (sortOption: SortOption) => {
+    console.log('Sort by:', sortOption)
+    // TODO: Implement sorting
+  }
 
   const handleAddFolder = () => {
     console.log('Add folder clicked')
@@ -71,8 +92,10 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
         isCollapsed={isCollapsed}
         onToggleCollapse={onToggleCollapse || (() => {})}
         onNewChat={onNewChat}
-        onFilter={() => console.log('Filter clicked')}
-        onSort={() => console.log('Sort clicked')}
+        onCreateFolder={handleCreateFolder}
+        onBulkAction={handleBulkAction}
+        onFilter={handleFilter}
+        onSort={handleSort}
       />
 
       {/* Search */}
