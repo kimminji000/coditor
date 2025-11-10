@@ -19,6 +19,7 @@ def ensure_collection_exists():
             print(f"Qdrant 컬렉션 생성 완료: {COLLECTION_NAME}")
         else:
             print(f"Qdrant 컬렉션 이미 존재: {COLLECTION_NAME}")
+
     except Exception as e:
         print(f"Qdrant 컬렉션 생성 확인 실패: {e}")
         raise
@@ -35,13 +36,17 @@ def save_to_qdrant(project_uuid: str, vector: list[float], repo_url: str):
             ],
         )
         print(f"Qdrant 저장 완료: {project_uuid}")
+
     except Exception as e:
         print(f"Qdrant 저장 실패: {project_uuid} - {e}")
         raise
 
 
 def already_exists(repo_url: str) -> bool:
-    """Qdrant에서 동일 GitHub URL 존재 여부 확인"""
+    """
+    Qdrant에서 동일 GitHub URL 존재 여부 확인
+    """
+
     try:
         result, _ = qdrant_client.scroll(
             collection_name=COLLECTION_NAME,
@@ -49,6 +54,7 @@ def already_exists(repo_url: str) -> bool:
             limit=1,
         )
         return len(result) > 0
+
     except Exception as e:
         print(f"중복 검사 실패: {e}")
         return False
