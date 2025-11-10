@@ -33,6 +33,7 @@ export const FolderTree: React.FC<FolderTreeProps> = ({
       rowHeight={44}
       overscanCount={5}
       openByDefault={false}
+      initialOpenState={{ 'my-repo': true }}
       searchTerm={searchTerm}
       searchMatch={(node, term) =>
         node.data.name.toLowerCase().includes(term.toLowerCase())

@@ -61,12 +61,15 @@ export const ChatPage: React.FC = () => {
         {/* Header */}
         <header className="flex items-center justify-between px-8 py-4 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
           <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3">
             <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-              TypingMind
-            </h1>
-            <span className="px-2 py-1 text-xs font-semibold bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded-md">
-              Introducing: Deep Research
-            </span>
+                SSArchive
+              </h1>
+              <span className="text-gray-300 dark:text-gray-600">|</span>
+              <p className="text-lg font-semibold text-gray-700 dark:text-gray-300">
+                프로젝트는 아카이브, 역량은 업그레이드
+              </p>
+            </div>
             {selectedNode && (
               <span className="text-sm text-gray-600 dark:text-gray-400">
                 / {selectedNode.name}
@@ -77,9 +80,6 @@ export const ChatPage: React.FC = () => {
           <div className="flex items-center gap-2">
             <button className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
               Model: GPT-5
-            </button>
-            <button className="px-4 py-2 text-sm font-medium text-white bg-red-500 hover:bg-red-600 rounded-lg transition-colors">
-              Buy a license
             </button>
           </div>
         </header>
