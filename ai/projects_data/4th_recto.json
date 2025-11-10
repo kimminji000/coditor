@@ -29,12 +29,6 @@
       "description": "포토카드를 제작한 사용자와 인식한 사용자가 다를 경우, 자동으로 선물받은 카드로 저장됩니다.",
       "tech_tags": [],
       "tech_description": ""
-    },
-    {
-      "name": "Firebase 기반 사용자 인증",
-      "description": "이메일 및 구글 소셜 로그인을 지원하며, Firebase Realtime Database에 사용자 정보를 저장합니다.",
-      "tech_tags": ["Firebase Authentication", "Firebase Realtime Database"],
-      "tech_description": "Firebase Authentication을 사용하여 이메일/비밀번호 기반 회원가입 및 로그인, 구글 OAuth 로그인을 구현했습니다. 로그인 성공 시 Firebase에서 받은 UID를 SharedPreferences에 저장하여 세션을 유지하고, Firebase Realtime Database에 사용자 정보(이메일, 닉네임, UID)를 저장합니다."
     }
   ],
   "characteristics": [

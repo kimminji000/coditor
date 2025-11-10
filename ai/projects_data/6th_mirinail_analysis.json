@@ -1,0 +1,89 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "MIRINAIL",
+  "ordinal_num": 6,
+  "summary": "가상으로 해보는 네일 서비스",
+  "description": "AR기술과 NFT를 이용한 네일 피팅 서비스로 커져가는 네일 시장에 맞춰 고객과 디자이너를 이어주는 획기적인 서비스입니다. 고객들의 취향에 맞는 네일아트를 선택하고 AR을 통한 피팅 서비스를 제공합니다. 위변조가 불가능한 NFT 기술을 이용해 디자이너들의 네일아트 디자인에 대한 저작권을 지킬 수 있습니다. 온라인을 통해 내 손에 입혀보는 네일아트를 경험할 수 있으며, Designer, Community 페이지를 통해 고객과 디자이너간의 원활한 소통 서비스를 제공합니다.",
+  "planning_background": "네일아트 시장이 성장하면서 고객들은 자신에게 어울리는 디자인을 미리 확인하고 싶어하지만, 직접 샵을 방문해야만 확인 가능한 불편함이 있었습니다. 또한 디자이너들의 창작 디자인이 무단 도용되는 문제와 고객과 디자이너 간 소통 채널의 부재로 예약과 상담에 어려움을 겪고 있었습니다. 이러한 문제를 해결하기 위해 AR 기술로 가상 피팅을 제공하고, NFT로 디자인 저작권을 보호하며, 통합 플랫폼으로 원활한 소통을 지원하는 서비스를 기획하게 되었습니다.",
+  "project_features": [
+    {
+      "name": "AR 네일아트 피팅",
+      "description": "손가락 인식 AI와 AR 기술을 활용해 실시간으로 네일아트를 가상으로 착용해볼 수 있어 샵 방문 없이도 디자인 선택이 가능합니다.",
+      "tech_tags": ["TensorFlow", "MediaPipe", "OpenCV", "WebSocket"],
+      "tech_description": "TensorFlow로 학습된 손가락 인식 모델과 MediaPipe를 통해 손톱 위치를 정확히 추적하고, OpenCV로 실시간 이미지 처리를 수행하며, WebSocket으로 클라이언트와 실시간 통신하여 AR 피팅을 구현합니다."
+    },
+    {
+      "name": "네일아트 NFT 등록",
+      "description": "디자이너가 창작한 네일아트 디자인을 NFT로 발행하여 디지털 자산으로 관리하고 저작권을 보호할 수 있습니다.",
+      "tech_tags": ["Web3", "IPFS", "Solidity"],
+      "tech_description": "Solidity로 작성된 ERC-721 스마트 컨트랙트를 통해 NFT를 발행하고, IPFS에 디자인 이미지를 저장하여 탈중앙화된 방식으로 관리하며, Web3.js를 통해 블록체인과 상호작용합니다."
+    },
+    {
+      "name": "디자이너 인증 및 샵 관리",
+      "description": "사업자 등록증 기반 디자이너 인증 시스템과 샵 정보, 포트폴리오, 뉴스 피드 관리 기능으로 전문성을 보장합니다.",
+      "tech_tags": ["AWS S3", "OAuth2"],
+      "tech_description": "AWS S3를 활용해 사업자 등록증과 포트폴리오 이미지를 안전하게 저장하고, OAuth2 기반 인증으로 보안을 강화하여 인증된 디자이너만 서비스를 이용할 수 있도록 관리합니다."
+    },
+    {
+      "name": "네일아트 예약 시스템",
+      "description": "캘린더 기반 예약 시스템으로 고객이 원하는 날짜와 시간에 네일아트 시술을 예약하고 관리할 수 있습니다.",
+      "tech_tags": [],
+      "tech_description": ""
+    },
+    {
+      "name": "커뮤니티 및 리뷰",
+      "description": "사진 기반 커뮤니티로 작품을 공유하고, 시술 후기와 평점을 남겨 다른 고객들의 선택을 돕는 소통 공간을 제공합니다.",
+      "tech_tags": [],
+      "tech_description": ""
+    }
+  ],
+  "characteristics": ["AR 기술을 활용한 실시간 네일아트 가상 피팅", "NFT 기술로 디자이너 창작물 저작권 보호", "사업자 등록증 기반 전문 디자이너 인증 시스템", "손가락 인식 AI 모델로 정확한 손톱 위치 추적", "디자이너와 고객 간 통합 소통 플랫폼"],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/6th_mirinail.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108336",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108352",
+  "target": "네일아트 애호가",
+  "limitation": "이 프로젝트는 네일아트라는 특정 분야에 한정되어 시장 규모가 제한적이며, AR 기술의 정확도가 실제 시술 결과와 차이가 있을 수 있어 고객 만족도에 영향을 줄 수 있습니다. NFT 발행에 따른 가스비 부담과 블록체인 기술에 대한 일반 사용자의 이해 부족으로 실제 활용도가 낮을 가능성이 있습니다. 또한 디자이너 인증 과정의 복잡성과 플랫폼 운영을 위한 지속적인 수익 모델 확보가 어려워 장기적인 서비스 유지에 한계가 있을 수 있습니다.",
+  "extensibility": "이 프로젝트는 네일아트를 넘어 헤어, 메이크업, 타투 등 다양한 뷰티 분야로 AR 피팅 서비스를 확장할 수 있으며, AI 기반 개인 맞춤형 디자인 추천 시스템을 도입하여 사용자 경험을 향상시킬 수 있습니다. 디자이너 간 디자인 거래 마켓플레이스를 구축하여 NFT 기반 수익 창출 모델을 강화하고, 뷰티 브랜드와의 제휴를 통해 신제품 가상 체험 서비스로 발전시킬 수 있습니다. 또한 메타버스 플랫폼과 연계하여 가상공간 내 네일아트 서비스를 제공하는 새로운 비즈니스 모델로 확장 가능합니다.",
+  "tags": {
+    "domain": ["뷰티", "이커머스", "블록체인"],
+    "feature": ["AR피팅", "NFT발행", "예약", "리뷰", "커뮤니티", "인증", "검색", "포트폴리오", "평점", "결제"],
+    "tech": {
+      "FE": ["React", "TypeScript", "Recoil", "Styled-components", "React Router", "React Query", "Axios", "Web3"],
+      "BE": ["Spring Boot", "JPA", "Spring Security", "Swagger", "Querydsl", "JWT", "OAuth2", "Lombok"],
+      "DB": ["MySQL"],
+      "AI_ML": ["TensorFlow", "MediaPipe", "OpenCV"],
+      "Mobile": [],
+      "Infra_DevOps": ["Docker", "AWS S3", "Nginx"],
+      "IoT_Hardware": [],
+      "Tool": ["GitLab", "Jira"],
+      "Etc": ["WebSocket", "FastAPI", "IPFS", "Solidity"]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 200,
+    "총코드라인수": 10000,
+    "실제읽은파일수": 20,
+    "읽은파일목록": [
+      "README.md",
+      "backend/build.gradle",
+      "frontend/package.json",
+      "backend/src/main/java/com/nail/backend/domain/authentication/controller/AuthenticationController.java",
+      "backend/src/main/java/com/nail/backend/domain/nailart/controller/NailartController.java",
+      "frontend/src/App.tsx",
+      "AI/requirements.txt",
+      "backend/src/main/java/com/nail/backend/domain/book/controller/BookController.java",
+      "backend/src/main/java/com/nail/backend/domain/community/controller/CommunityController.java",
+      "AI/main.py",
+      "frontend/src/routes/NFT/NFTRegister.tsx",
+      "frontend/src/routes/AR/AR.tsx",
+      "backend/src/main/java/com/nail/backend/domain/designer/controller/DesignerContorller.java",
+      "frontend/contracts/NailDesigns.sol",
+      "backend/src/main/java/com/nail/backend/domain/user/controller/UserController.java",
+      "backend/src/main/java/com/nail/backend/domain/nailart/service/NailartServiceImpl.java",
+      "backend/src/main/java/com/nail/backend/domain/review/controller/ReviewController.java",
+      "frontend/src/components/AR/ArCard.tsx"
+    ]
+  }
+}

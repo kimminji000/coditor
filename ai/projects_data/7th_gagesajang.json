@@ -1,0 +1,94 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "가게사장",
+  "ordinal_num": 7,
+  "summary": "소상공인 및 창업가를 위한 상권 정보 서비스",
+  "description": "가게사장은 서울시 소상공인과 예비 창업자를 위한 종합 상권 분석 서비스입니다. 이미 운영 중인 사장님들에게는 현재 가게 상태를 진단하고 매출을 예측하는 시뮬레이션을 제공하며, 창업을 준비하는 예비 사장님들에게는 서울시 법정동별 상권 현황과 업종별 분석, 창업 위험도를 평가합니다. 사용자는 직관적인 지도 기반 인터페이스를 통해 원하는 지역의 유동인구, 거주인구, 점포 수, 개폐업률, 매출 등의 상권 정보를 실시간으로 확인하고 데이터 기반의 의사결정을 할 수 있습니다.",
+  "planning_background": "코로나19 이후 급변하는 상권 환경 속에서 많은 소상공인들이 정확한 데이터 없이 창업과 운영을 하며 어려움을 겪고 있습니다. 특히 서울시의 경우 지역별 상권 격차가 크고 업종별 경쟁이 치열하여 감각에만 의존한 창업은 실패 위험이 높습니다. 기존 상권 분석 서비스들은 단편적인 정보만 제공하거나 복잡한 인터페이스로 일반 사용자가 이해하기 어려웠습니다. 이에 시각화된 지도와 차트를 활용하여 누구나 쉽게 상권을 분석하고 데이터 기반으로 창업과 경영 의사결정을 할 수 있는 통합 플랫폼을 개발했습니다.",
+  "project_features": [
+    {
+      "name": "구별 상권 현황 시각화",
+      "description": "서울시 25개 구의 유동인구, 거주인구, 점포 수, 개폐업률, 매출 데이터를 색상 단계별 지도로 시각화하여 한눈에 상권 현황을 파악할 수 있습니다.",
+      "tech_tags": ["D3.js", "GeoJSON"],
+      "tech_description": "D3.js의 geoMercator와 geoPath를 활용해 서울시 행정구역 지도를 렌더링하고, 5단계 색상 그라데이션으로 데이터를 시각화했습니다. GeoJSON 형식의 지도 데이터를 처리하여 인터랙티브한 지도 경험을 제공합니다."
+    },
+    {
+      "name": "아마 사장 창업 분석",
+      "description": "예비 창업자가 원하는 동과 업종을 선택하면 창업 위험도, 업종 분석, 매출 예측, 유동인구, 점포 수 등 종합적인 상권 분석 리포트를 제공합니다.",
+      "tech_tags": ["Kakao Maps SDK", "CanvasJS"],
+      "tech_description": "Kakao Maps SDK로 법정동 단위의 상세 지도를 구현하고, CanvasJS를 활용해 다양한 차트(파이, 바, 레이더, 라인)로 분석 데이터를 시각화했습니다. 동적으로 업데이트되는 차트로 직관적인 분석 결과를 제공합니다."
+    },
+    {
+      "name": "이미 사장 경영환경 진단",
+      "description": "운영 중인 가게 정보(매출, 직원수, 면적)를 입력하면 동일 지역/업종 평균과 비교 분석하고 향후 매출 변화를 예측하는 시뮬레이션을 제공합니다.",
+      "tech_tags": ["Chart.js", "Framer Motion"],
+      "tech_description": "Chart.js로 매출, 직원수, 면적 등을 평균값과 비교하는 차트를 구현하고, Framer Motion으로 부드러운 애니메이션 전환 효과를 적용했습니다. 실시간 데이터 업데이트와 인터랙티브한 차트 조작이 가능합니다."
+    },
+    {
+      "name": "매출 예측 시뮬레이션",
+      "description": "과거 데이터를 기반으로 향후 분기별 매출, 점포 수, 유동인구, 거주인구 변화를 예측하고 시뮬레이션하여 미래 경영 계획 수립을 지원합니다.",
+      "tech_tags": ["React Query", "Redux Toolkit"],
+      "tech_description": "React Query로 서버 상태를 관리하여 실시간 시뮬레이션 데이터를 효율적으로 캐싱하고, Redux Toolkit으로 복잡한 시뮬레이션 상태를 관리합니다. 비동기 데이터 처리와 상태 동기화를 최적화했습니다."
+    },
+    {
+      "name": "상권 배후지 분석",
+      "description": "상권뿐만 아니라 상권 배후지(주변 주거지역)의 아파트 비율, 거주 인구 특성 등을 분석하여 잠재 고객층에 대한 심층적인 인사이트를 제공합니다.",
+      "tech_tags": ["TypeScript", "Styled-components"],
+      "tech_description": "TypeScript로 타입 안정성을 확보하고 복잡한 데이터 모델을 관리했습니다. Styled-components로 테마별 동적 스타일링을 구현하여 상권/배후지 데이터를 시각적으로 구분했습니다."
+    }
+  ],
+  "characteristics": ["서울시 25개 구 실시간 상권 데이터 시각화", "예비창업자와 기존사업자 맞춤형 분석", "MSA 아키텍처 기반 확장 가능한 시스템", "데이터 기반 매출 예측 시뮬레이션", "직관적인 지도 기반 인터페이스"],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/7th_gagesajang.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108392",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108387",
+  "target": "소상공인",
+  "limitation": "현재 서비스는 서울특별시 데이터만을 대상으로 하여 전국 단위 서비스 확장에 한계가 있습니다. 또한 공공 데이터의 업데이트 주기가 분기별로 제한되어 실시간 시장 변화를 즉각 반영하기 어렵습니다. 매출 예측 모델이 과거 데이터에만 의존하여 급격한 경제 변화나 특수 상황을 예측하는 데 취약합니다. 마지막으로 백엔드 서버 코드가 공개되지 않아 실제 서비스 운영과 유지보수에 제약이 있을 수 있습니다.",
+  "extensibility": "이 프로젝트는 서울시를 넘어 전국 단위로 서비스를 확장할 수 있으며, AI 기반 예측 모델을 도입하여 더 정확한 매출 예측이 가능합니다. 또한 상권 분석에 SNS 트렌드, 날씨, 교통량 등 외부 데이터를 통합하여 다각도 분석을 제공할 수 있습니다. 모바일 앱 개발을 통해 현장에서 즉시 상권 정보를 확인하고, 프랜차이즈 본사와의 B2B 연계로 가맹점 입지 분석 서비스로 발전시킬 수 있습니다.",
+  "tags": {
+    "domain": ["상권분석", "데이터분석", "창업지원"],
+    "feature": ["지도시각화", "데이터분석", "매출예측", "시뮬레이션", "비교분석", "리포트생성", "실시간조회", "통계분석", "위험도평가", "대시보드"],
+    "tech": {
+      "FE": ["React", "TypeScript", "Redux Toolkit", "React Query", "Styled-components", "React Router", "Chart.js", "CanvasJS", "D3.js", "Framer Motion", "Axios", "Storybook"],
+      "BE": [],
+      "DB": [],
+      "AI_ML": [],
+      "Mobile": ["React Kakao Maps SDK"],
+      "Infra_DevOps": ["Docker", "Nginx"],
+      "IoT_Hardware": [],
+      "Tool": [],
+      "Etc": ["GeoJSON", "FontAwesome"]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 200,
+    "총코드라인수": 15000,
+    "실제읽은파일수": 24,
+    "읽은파일목록": [
+      "README.md",
+      "frontend/package.json",
+      "frontend/src/App.tsx",
+      "frontend/src/api/amatuer.ts",
+      "frontend/src/api/professional.ts",
+      "frontend/src/api/status.ts",
+      "frontend/src/api/client.ts",
+      "frontend/src/api/user.ts",
+      "frontend/src/components/pages/IndexPage.tsx",
+      "frontend/src/components/pages/status/StatusPage.tsx",
+      "frontend/src/components/pages/professional/ProfessionalPage.tsx",
+      "frontend/src/components/pages/professional/ProfessionalStorePage.tsx",
+      "frontend/src/components/pages/amatuer/AmatuerPage.tsx",
+      "frontend/src/components/pages/amatuer/AmatuerAnalysisPage.tsx",
+      "frontend/src/components/pages/amatuer/AmatuerResultPage.tsx",
+      "frontend/src/components/atoms/KakaoMap/index.tsx",
+      "frontend/src/components/atoms/GeometryMap/index.tsx",
+      "frontend/src/components/organisms/AmatuerReport/index.tsx",
+      "frontend/src/components/organisms/ProfessionalResult/index.tsx",
+      "frontend/src/hooks/status.ts",
+      "frontend/Dockerfile",
+      "frontend/src/models/amatuer.ts",
+      "frontend/src/models/professional.ts"
+    ]
+  }
+}
