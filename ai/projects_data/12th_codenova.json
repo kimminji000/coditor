@@ -1,0 +1,142 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "CODENOVA",
+  "ordinal_num": 12,
+  "summary": "코딩 기반 실전 타자 게임 플랫폼 서비스",
+  "description": "CODENOVA는 사용자가 실제 코드 예제를 타이핑하며 타자 실력과 코딩 감각을 동시에 향상시킬 수 있는 게임 플랫폼입니다. 혼자서 연습하며 랭킹에 도전하는 '싱글 모드', 최대 4명이 실시간으로 코드 배틀을 벌이는 '멀티 모드', 그리고 팀원과 협력하여 떨어지는 단어를 막는 '유성 모드'를 제공합니다. 게임 후에는 AI 챗봇에게 코드에 대해 질문하며 학습할 수 있어, 단순한 타자 연습을 넘어 코딩 학습 도구로서의 역할을 합니다.",
+  "planning_background": "많은 입문 개발자들이 코드를 눈으로만 읽고 실제 타이핑 연습은 소홀히 하는 경향이 있습니다. 이로 인해 코드 작성 속도가 느리고 오타가 잦아 개발 효율이 저하되는 문제가 발생합니다. 기존 타자 연습 게임들은 대부분 일반 텍스트 기반이라 코딩 연습에 특화되지 않았습니다. CODENOVA는 이러한 문제의식에서 출발하여, 실제 코드와 유사한 문장으로 타자 연습을 하며 자연스럽게 코드 구조에 익숙해지고, 게임의 재미와 경쟁, 협력 요소를 통해 학습 동기를 부여하고자 기획되었습니다.",
+  "project_features": [
+    {
+      "name": "실시간 멀티플레이 코드 배틀",
+      "description": "최대 4명의 사용자가 한 방에 모여 동일한 코드 문제를 두고 타자 대결을 펼칩니다. 가장 빠르고 정확하게 코드를 입력하는 사용자가 승리하며, 실시간으로 순위가 반영되어 경쟁의 재미를 더합니다.",
+      "tech_tags": [
+        "Socket.IO",
+        "Redis"
+      ],
+      "tech_description": "Netty-socketio와 Socket.IO-client를 사용하여 서버와 클라이언트 간의 실시간 양방향 통신을 구현했습니다. Redis를 이용해 멀티플레이 방의 상태와 사용자 정보를 관리하여 여러 서버 인스턴스 간의 데이터 일관성을 유지하고 빠른 응답 속도를 보장합니다."
+    },
+    {
+      "name": "AI 코드 챗봇",
+      "description": "싱글 모드 게임이 끝난 후, 자신이 타이핑했던 코드에 대해 궁금한 점을 AI 챗봇에게 질문할 수 있습니다. 코드의 특정 부분에 대한 설명이나 관련 개념에 대해 학습하며 이해도를 높일 수 있습니다.",
+      "tech_tags": [
+        "OpenAI API",
+        "Redis"
+      ],
+      "tech_description": "OpenAI의 GPT-4 모델을 연동하여 사용자의 코드 관련 질문에 답변하는 챗봇 기능을 구현했습니다. Redis에 사용자별 대화 이력을 저장하여, 이전 대화 내용을 기억하고 맥락에 맞는 답변을 제공함으로써 자연스러운 대화 경험을 제공합니다."
+    },
+    {
+      "name": "협력 기반 유성 모드",
+      "description": "최대 4명의 사용자가 한 팀이 되어, 하늘에서 떨어지는 코드 단어들을 함께 타이핑하여 방어하는 협동 디펜스 게임입니다. 팀원 간의 소통과 역할 분담이 중요하며, 협력의 재미를 느낄 수 있습니다.",
+      "tech_tags": [
+        "Socket.IO"
+      ],
+      "tech_description": "Socket.IO를 통해 유성의 생성, 낙하, 사용자 입력, 점수 등 게임의 모든 상태를 실시간으로 동기화합니다. 서버에서 게임 로직을 중앙 집중적으로 처리하여 모든 클라이언트가 일관된 게임 화면을 경험하도록 구현했습니다."
+    },
+    {
+      "name": "랭킹 시스템 및 매크로 방지",
+      "description": "싱글 모드에서 기록한 최고 타자 속도를 기준으로 언어별 랭킹을 제공합니다. 공정한 경쟁을 위해 키 입력 간격 패턴을 분석하여 매크로 사용 등 비정상적인 플레이를 감지하고 랭킹에서 제외합니다.",
+      "tech_tags": [
+        "Redis"
+      ],
+      "tech_description": "Redis의 Sorted Set 자료구조를 활용하여 타수(score)에 따른 사용자 랭킹을 효율적으로 관리하고, 빠른 조회 및 업데이트를 지원합니다. 백엔드에서 사용자의 키 입력 시간 간격을 분석하여 비정상적으로 짧은 간격이 반복될 경우 매크로로 판별하는 로직을 적용했습니다."
+    }
+  ],
+  "characteristics": [
+    "실시간 멀티플레이, 협동 모드 등 다양한 게임 모드를 제공하여 코딩 연습의 지루함을 없애고 재미를 더했습니다.",
+    "단순 타자 연습을 넘어, OpenAI API를 활용한 AI 챗봇으로 코드에 대한 학습까지 연계한 점이 특징입니다.",
+    "Socket.IO와 Redis를 조합하여 확장성 있는 실시간 상호작용 시스템을 구축했습니다.",
+    "매크로 방지, 포커스 감지 등 공정한 게임 환경을 만들기 위한 보안 로직을 적용했습니다."
+  ],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/12th_codenova",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108456",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108470",
+  "target": "개발자 지망생",
+  "limitation": "현재 제공되는 프로그래밍 언어의 종류가 제한적이며, 문제 데이터베이스의 규모가 작아 반복적인 플레이 시 콘텐츠가 고갈될 수 있습니다. AI 챗봇 기능은 외부 API에 의존하고 있어 비용 문제가 발생할 수 있으며, 사용자의 질문 의도를 완벽하게 파악하지 못하는 경우가 있습니다. 또한, 현재의 매크로 방지 로직은 단순한 패턴 분석에 기반하므로, 고도화된 비정상 플레이를 완벽하게 차단하기에는 한계가 있습니다.",
+  "extensibility": "사용자가 직접 코드 문제를 출제하고 다른 사용자와 공유할 수 있는 '문제 제작소' 기능을 추가하여 콘텐츠를 확장할 수 있습니다. GitHub 프로필과 연동하여 사용자의 주력 언어를 자동으로 분석하고, 해당 언어의 오픈소스 프로젝트 코드를 타자 문제로 제공하는 기능을 구현할 수 있습니다. 또한, VS Code 확장 프로그램을 개발하여 IDE 환경 내에서 직접 타자 연습을 하고 게임을 즐길 수 있도록 서비스를 확장할 수 있습니다. 게임 플레이 데이터를 분석하여 사용자의 취약한 키워드(e.g., 특정 특수문자, 예약어)를 알려주고, 이를 집중적으로 연습할 수 있는 커스텀 모드를 제공할 수 있습니다.",
+  "tags": {
+    "domain": [
+      "교육",
+      "게임",
+      "AI"
+    ],
+    "feature": [
+      "타자게임",
+      "코딩연습",
+      "실시간",
+      "멀티플레이",
+      "경쟁",
+      "협력",
+      "랭킹",
+      "AI챗봇",
+      "학습"
+    ],
+    "tech": {
+      "FE": [
+        "React",
+        "JavaScript",
+        "Vite",
+        "Tailwind CSS",
+        "Zustand",
+        "Socket.io-client",
+        "Framer Motion",
+        "Lottie"
+      ],
+      "BE": [
+        "Java",
+        "Spring Boot",
+        "Spring Security",
+        "Spring Data JPA",
+        "Netty-socketio"
+      ],
+      "DB": [
+        "PostgreSQL",
+        "Redis"
+      ],
+      "AI_ML": [
+        "OpenAI API"
+      ],
+      "Mobile": [],
+      "Infra_DevOps": [
+        "Docker",
+        "Nginx",
+        "Amazon EC2",
+        "Amazon S3",
+        "Amazon RDS",
+        "AWS Lambda",
+        "GitHub Actions",
+        "Grafana"
+      ],
+      "IoT_Hardware": [],
+      "Tool": [
+        "GitLab",
+        "Jira",
+        "Notion",
+        "Figma"
+      ],
+      "Etc": [
+        "JWT"
+      ]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 0,
+    "총코드라인수": 0,
+    "실제읽은파일수": 12,
+    "읽은파일목록": [
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_codenova/README.md",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_codenova/Backend/build.gradle",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_codenova/Front/codenova/package.json",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_codenova/Backend/src/main/java/kr/codenova/backend/single/controller/SingleController.java",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_codenova/Backend/src/main/java/kr/codenova/backend/single/service/ChatService.java",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_codenova/Backend/src/main/java/kr/codenova/backend/single/service/impl/ChatServiceImpl.java",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_codenova/Backend/src/main/java/kr/codenova/backend/multi/room/RoomSocketHandler.java",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_codenova/Front/codenova/src/pages/multi/RoomWaitingPage.jsx",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_codenova/Backend/src/main/java/kr/codenova/backend/meteor/controller/MeteorController.java",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_codenova/Backend/src/main/java/kr/codenova/backend/meteor/service/MeteorService.java",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_codenova/Front/codenova/src/pages/meteo/MeteoPage.jsx",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_codenova/Front/codenova/src/sockets/socketClient.js"
+    ]
+  }
+}

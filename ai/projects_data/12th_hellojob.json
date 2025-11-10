@@ -1,0 +1,147 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "Hello Job",
+  "ordinal_num": 12,
+  "summary": "개발자 취업 준비, A부터 Z까지",
+  "description": "Hello Job은 개발자 취업 준비의 A to Z를 지원하는 원스톱 플랫폼입니다. DART 공시 정보와 웹 검색을 통해 기업 정보를 자동으로 분석하고, 이를 바탕으로 사용자 맞춤형 자기소개서 초안을 생성해줍니다. 또한, 생성된 자기소개서 기반으로 AI 모의 면접을 진행하고, 답변에 대한 피드백과 예상 꼬리질문까지 제공하여 실전 감각을 높일 수 있습니다. 사용자는 캘린더와 칸반 보드를 통해 채용 일정을 체계적으로 관리하며 취업 준비의 모든 과정을 효율적으로 진행할 수 있습니다.",
+  "planning_background": "개발자 채용 시장이 과열되면서, 취업 준비생들은 수많은 기업 공고 속에서 자신에게 맞는 기업을 찾고, 각 기업에 맞춰 자기소개서를 작성하며, 기술 면접을 준비하는 데 많은 시간과 노력을 쏟고 있습니다. 특히, 신입 개발자들은 기업과 직무에 대한 정보가 부족하여 서류 작성 단계부터 어려움을 겪는 경우가 많습니다. Hello Job은 이러한 정보 비대칭 문제를 해결하고, 반복적인 서류 작업과 면접 준비 과정을 AI로 자동화하여 취업 준비생들이 핵심 역량을 기르는 데 더 집중할 수 있도록 돕기 위해 기획되었습니다.",
+  "project_features": [
+    {
+      "name": "AI 에이전트 기반 기업 분석",
+      "description": "관심 있는 기업명을 입력하면, 여러 AI 에이전트가 협력하여 기업의 기본 정보, 재무 상태, 최신 뉴스, SWOT 분석까지 종합적인 리포트를 자동으로 생성합니다. 사용자는 원하는 분석 항목을 직접 선택할 수 있습니다.",
+      "tech_tags": [
+        "OpenAI Agents",
+        "LangGraph",
+        "MCP",
+        "FastAPI"
+      ],
+      "tech_description": "기업 분석, 뉴스 분석 등 각기 다른 전문성을 가진 여러 AI 에이전트를 LangGraph로 구성하여 체계적인 분석 파이프라인을 구축했습니다. 각 에이전트는 DART(공시정보), Google/Naver Search 등 외부 정보 소스를 MCP(Model-Context-Protocol)를 통해 활용하여 최신 정보를 수집하고 분석 리포트를 생성합니다."
+    },
+    {
+      "name": "맞춤형 자기소개서 초안 생성 및 챗봇",
+      "description": "AI가 분석된 기업/직무 정보와 사용자가 미리 입력한 자신의 프로젝트 및 경험 데이터를 종합하여, 지원하는 포지션에 최적화된 자기소개서 문항별 초안을 생성해줍니다. 이후 챗봇을 통해 대화하며 내용을 수정하고 발전시킬 수 있습니다.",
+      "tech_tags": [
+        "OpenAI API"
+      ],
+      "tech_description": "사전에 '자기소개서 작성 가이드' 보고서로 학습된 시스템 프롬프트와 함께, 기업 정보, 직무 정보, 사용자 경험 등 풍부한 컨텍스트를 OpenAI API에 전달하여 개인화된 자기소개서 초안을 생성합니다. 채팅 시에는 이전 대화 로그를 함께 전달하여 맥락을 유지하며 첨삭을 진행합니다."
+    },
+    {
+      "name": "AI 모의 면접 및 피드백",
+      "description": "자기소개서, CS, 인성 3가지 카테고리 중 선택하여 모의 면접을 진행할 수 있습니다. 면접 중 사용자의 답변은 STT로 텍스트 변환되며, 면접 종료 후 AI가 답변 내용에 대한 피드백과 예상 꼬리 질문을 제공합니다. 면접 과정은 녹화되어 다시보기가 가능합니다.",
+      "tech_tags": [
+        "OpenAI Agents",
+        "S3",
+        "WebRTC"
+      ],
+      "tech_description": "사용자의 음성 답변을 STT(Speech-to-Text) 기술로 텍스트로 변환하고, '면접 답변 평가' 프롬프트가 적용된 AI 에이전트에게 전달하여 피드백과 꼬리 질문을 생성합니다. 면접 영상은 WebRTC로 녹화하여 Amazon S3에 업로드하고, URL을 데이터베이스에 저장하여 사용자가 언제든 다시 볼 수 있도록 구현했습니다."
+    },
+    {
+      "name": "드래그 앤 드롭 일정 관리",
+      "description": "서류 접수, 코딩 테스트, 면접 등 채용 전형별로 생성된 카드를 드래그 앤 드롭하여 '지원 완료', '진행 중', '최종 합격' 등 자신의 진행 상황을 칸반 보드 형태로 직관적으로 관리할 수 있습니다. 등록된 일정은 캘린더에도 자동으로 표시됩니다.",
+      "tech_tags": [
+        "React-DnD"
+      ],
+      "tech_description": "React-DnD(Drag and Drop) 라이브러리를 사용하여 사용자가 채용 공고 카드를 자유롭게 드래그하여 상태를 변경할 수 있는 인터랙티브한 UI를 구현했습니다. 상태 변경 시 백엔드 API를 호출하여 변경된 데이터를 즉시 서버에 저장합니다."
+    }
+  ],
+  "characteristics": [
+    "AI 에이전트와 MCP 개념을 도입하여, AI가 능동적으로 외부 도구를 사용해 정보를 수집하고 문제를 해결하는 고도화된 AI 시스템을 구축했습니다.",
+    "기업 분석, 자소서 작성, 면접 준비, 일정 관리 등 파편화된 취업 준비 과정을 하나의 플랫폼으로 통합했습니다.",
+    "Spring Boot(백엔드), FastAPI(AI)를 조합한 마이크로서비스 아키텍처를 적용하여 각 서비스의 독립성과 확장성을 확보했습니다.",
+    "SSE(Server-Sent Events)를 활용하여 AI 분석이나 면접 피드백 생성 등 시간이 오래 걸리는 작업의 완료를 사용자에게 실시간으로 알려주는 등 사용자 경험을 개선했습니다."
+  ],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/12th_hellojob",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108453",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108467",
+  "target": "개발자 취업 준비생",
+  "limitation": "기업 분석의 품질이 DART API가 제공하는 공시 정보와 웹 검색 결과에 크게 의존하므로, 비상장 기업이나 정보가 적은 기업에 대한 분석에는 한계가 있습니다. AI가 생성하는 자기소개서 초안과 면접 피드백은 매우 유용하지만, 최종 검토와 수정은 사용자의 몫이며 100% 완벽한 결과를 보장하지는 않습니다. 현재는 STT 기능의 제약으로 한국어 음성 답변만 지원하며, 다국어 지원은 어렵습니다. 또한, 다수의 사용자가 동시에 AI 기능을 사용할 경우 OpenAI API의 TPM(Tokens Per Minute) 제한으로 인해 서비스 지연이 발생할 수 있습니다.",
+  "extensibility": "GitHub 프로필 URL을 입력하면, 해당 유저의 공개 레포지토리를 분석하여 기술 스택, 프로젝트 경험 등을 자동으로 추출하고 이력서에 채워주는 기능을 추가할 수 있습니다. 또한, 채용 공고의 URL을 입력하면 해당 공고의 JD(Job Description)를 분석하여 기업의 인재상, 기술 스택, 우대사항 등을 요약해주고, 내 이력서와의 적합도를 퍼센트로 보여주는 기능을 구현할 수 있습니다. 장기적으로는 축적된 사용자 데이터를 기반으로, 특정 기업/직무 합격자들의 평균적인 스펙과 역량을 분석하여 제공하는 '합격자 분석 리포트' 서비스를 개발할 수 있습니다.",
+  "tags": {
+    "domain": [
+      "채용",
+      "AI",
+      "교육"
+    ],
+    "feature": [
+      "기업분석",
+      "자기소개서",
+      "AI챗봇",
+      "모의면접",
+      "피드백",
+      "일정관리",
+      "AI에이전트",
+      "자동화"
+    ],
+    "tech": {
+      "FE": [
+        "React",
+        "TypeScript",
+        "Vite",
+        "Tailwind CSS",
+        "Zustand",
+        "TanStack Query",
+        "React-DnD"
+      ],
+      "BE": [
+        "Java",
+        "Spring Boot",
+        "Spring Security",
+        "Spring Data JPA",
+        "WebFlux"
+      ],
+      "DB": [
+        "MySQL"
+      ],
+      "AI_ML": [
+        "Python",
+        "FastAPI",
+        "OpenAI API",
+        "LangGraph"
+      ],
+      "Mobile": [],
+      "Infra_DevOps": [
+        "Docker",
+        "Nginx",
+        "Jenkins",
+        "Amazon EC2",
+        "Amazon S3"
+      ],
+      "IoT_Hardware": [],
+      "Tool": [
+        "GitLab",
+        "Jira",
+        "Notion",
+        "Figma",
+        "Postman"
+      ],
+      "Etc": [
+        "JWT",
+        "OAuth2",
+        "SSE",
+        "WebRTC",
+        "MCP"
+      ]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 0,
+    "총코드라인수": 0,
+    "실제읽은파일수": 12,
+    "읽은파일목록": [
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_hellojob/README.md",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_hellojob/backend/build.gradle",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_hellojob/ai/requirements.txt",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_hellojob/frontend/package.json",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_hellojob/ai/app/api/v1/endpoints/company_analysis.py",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_hellojob/ai/app/services/company_analysis_service.py",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_hellojob/frontend/src/pages/CorporateResearch/CorporateResearch.tsx",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_hellojob/frontend/src/pages/CorporateResearch/components/CreateCorporate.tsx",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_hellojob/backend/src/main/java/com/ssafy/hellojob/controller/CompanyAnalysisController.java",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_hellojob/backend/src/main/java/com/ssafy/hellojob/service/CompanyAnalysisService.java",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_hellojob/ai/app/api/v1/endpoints/cover_letter.py",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_hellojob/ai/app/api/v1/endpoints/interview.py"
+    ]
+  }
+}
