@@ -12,13 +12,13 @@ import lombok.Setter;
 @AllArgsConstructor
 public class SignupRequest {
 
-    private String email;
+    private String nickname;
     private String password;
     private String name;
 
     public User toEntity() {
         return User.builder()
-            .email(email)
+            .nickname(nickname)
             .password(password)
             .name(name)
             .build();

@@ -7,7 +7,6 @@ import com.e102.ssarchive.common.util.CookieUtil;
 import com.e102.ssarchive.common.util.JwtUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -92,9 +91,9 @@ public class SecurityConfig {
         return (HttpServletRequest request, HttpServletResponse response, Authentication authentication) -> {
             // OAuth2 로그인 성공 시 실행
             if (authentication.getPrincipal() instanceof CustomOAuth2User customOAuth2User) {
-                log.info("OAuth2 Login Success - User ID: {}, Email: {}",
+                log.info("OAuth2 Login Success - User ID: {}, nickname: {}",
                     customOAuth2User.getUserId(),
-                    customOAuth2User.getEmail());
+                    customOAuth2User.getNickname());
 
                 String encodedName = URLEncoder.encode(customOAuth2User.getName(), StandardCharsets.UTF_8);
 
@@ -105,10 +104,18 @@ public class SecurityConfig {
 
                 CookieUtil.addHttpOnlyCookie(response, "refresh_token", refreshToken, refreshTokenExpiration);
 
-                String redirectUrl = clientOrigin + "?accessToken=" + accessToken +
-                    "&userUuid=" + customOAuth2User.getUserId() +
-                    "&name=" + encodedName;
-                response.sendRedirect(redirectUrl);
+                // 클라이언트에 JSON으로 응답
+                response.setContentType("application/json");
+                response.setCharacterEncoding("utf-8");
+                String json = String.format("""
+                    {
+                      "accessToken": "%s",
+                      "userUuid": "%s",
+                      "nickname": "%s",
+                      "name": "%s"
+                    }
+                    """, accessToken, refreshToken, customOAuth2User.getUserId(), customOAuth2User.getNickname(), customOAuth2User.getName());
+                response.getWriter().write(json);
             } else {
                 response.sendRedirect("/");
             }
