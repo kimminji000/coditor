@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useRef } from 'react'
 import { MdLightbulb, MdAttachFile, MdMic, MdImage, MdSend } from 'react-icons/md'
 
 import { StarterGrid } from '../components/StarterGrid'
@@ -16,6 +16,8 @@ import type { TreeNode } from '../types/chat'
 export const ChatPage: React.FC = () => {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
   const [selectedNode, setSelectedNode] = useState<TreeNode | null>(null)
+  const [inputValue, setInputValue] = useState('')
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   const handleStarterClick = (starter: ChatStarter) => {
     console.log('Chat starter clicked:', starter)
@@ -23,7 +25,14 @@ export const ChatPage: React.FC = () => {
 
   const handleQuestionClick = (question: string) => {
     console.log('Suggested question clicked:', question)
-    // TODO: Send question to chat input
+    // Populate the input field with the selected question
+    setInputValue(question)
+    // Focus on the textarea
+    setTimeout(() => {
+      textareaRef.current?.focus()
+      // Scroll to bottom to show the input
+      textareaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    }, 100)
   }
 
   const handleNewChat = () => {
@@ -122,6 +131,9 @@ export const ChatPage: React.FC = () => {
               {/* Input Field */}
               <div className="flex-1 relative">
                 <textarea
+                  ref={textareaRef}
+                  value={inputValue}
+                  onChange={(e) => setInputValue(e.target.value)}
                   placeholder="Press '/' to focus input"
                   rows={3}
                   className="

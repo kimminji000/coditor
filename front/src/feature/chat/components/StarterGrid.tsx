@@ -21,18 +21,31 @@ export const StarterGrid: React.FC<StarterGridProps> = ({
   onQuestionClick,
 }) => {
   const [selectedStarter, setSelectedStarter] = useState<ChatStarter | null>(null)
+  const [isAnimating, setIsAnimating] = useState(false)
 
   const handleStarterClick = (starter: ChatStarter) => {
-    setSelectedStarter(starter)
-    onStarterClick?.(starter)
+    setIsAnimating(true)
+    setTimeout(() => {
+      setSelectedStarter(starter)
+      setIsAnimating(false)
+      onStarterClick?.(starter)
+    }, 150)
   }
 
   const handleReset = () => {
-    setSelectedStarter(null)
+    setIsAnimating(true)
+    setTimeout(() => {
+      setSelectedStarter(null)
+      setIsAnimating(false)
+    }, 150)
   }
 
   const handleChange = () => {
-    setSelectedStarter(null)
+    setIsAnimating(true)
+    setTimeout(() => {
+      setSelectedStarter(null)
+      setIsAnimating(false)
+    }, 150)
   }
 
   const handleQuestionClick = (question: string) => {
@@ -43,18 +56,32 @@ export const StarterGrid: React.FC<StarterGridProps> = ({
   // Show detail view if a starter is selected
   if (selectedStarter) {
     return (
-      <StarterDetailView
-        starter={selectedStarter}
-        onReset={handleReset}
-        onChange={handleChange}
-        onQuestionClick={handleQuestionClick}
-      />
+      <div
+        className={`
+          w-full
+          transition-all duration-300 ease-in-out
+          ${isAnimating ? 'opacity-0 scale-95' : 'opacity-100 scale-100'}
+        `}
+      >
+        <StarterDetailView
+          starter={selectedStarter}
+          onReset={handleReset}
+          onChange={handleChange}
+          onQuestionClick={handleQuestionClick}
+        />
+      </div>
     )
   }
 
   // Show grid view
   return (
-    <div className="w-full">
+    <div
+      className={`
+        w-full
+        transition-all duration-300 ease-in-out
+        ${isAnimating ? 'opacity-0 scale-95' : 'opacity-100 scale-100'}
+      `}
+    >
       {/* Title */}
       <div className="mb-6">
         <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">

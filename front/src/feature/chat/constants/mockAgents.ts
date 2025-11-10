@@ -39,10 +39,10 @@ export const mockChatStarters: ChatStarter[] = [
     suggestedQuestions: [
       'Review this React component for performance issues',
       'Help me design a scalable database schema for an e-commerce platform',
-      'What's the best way to implement JWT authentication in Node.js?',
-      'Debug this recursive function that's causing a stack overflow',
+      "What's the best way to implement JWT authentication in Node.js?",
+      "Debug this recursive function that's causing a stack overflow",
       'Suggest architecture patterns for a microservices-based system',
-      'Optimize this SQL query that's taking too long to execute',
+      "Optimize this SQL query that's taking too long to execute",
     ],
     capabilities: ['Code Generation', 'Debugging', 'Architecture Design'],
   },

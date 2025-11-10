@@ -104,10 +104,15 @@ export const StarterDetailView: React.FC<StarterDetailViewProps> = ({
                 rounded-lg
                 hover:border-blue-400 dark:hover:border-blue-500
                 hover:shadow-md
+                hover:scale-[1.02]
+                active:scale-[0.98]
                 transition-all duration-200
                 text-left
                 group
               "
+              style={{
+                animationDelay: `${index * 50}ms`,
+              }}
             >
               {/* Question Number */}
               <span
@@ -121,14 +126,14 @@ export const StarterDetailView: React.FC<StarterDetailViewProps> = ({
                   rounded
                   group-hover:bg-blue-100 dark:group-hover:bg-blue-900
                   group-hover:text-blue-600 dark:group-hover:text-blue-400
-                  transition-colors
+                  transition-colors duration-200
                 "
               >
                 {index + 1}
               </span>
 
               {/* Question Text */}
-              <span className="text-sm text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-gray-100">
+              <span className="text-sm text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-gray-100 transition-colors duration-200">
                 {question}
               </span>
             </button>

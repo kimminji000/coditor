@@ -23,6 +23,8 @@ export const StarterCard: React.FC<StarterCardProps> = ({ starter, onClick }) =>
         rounded-xl
         hover:border-blue-400 dark:hover:border-blue-500
         hover:shadow-lg
+        hover:scale-[1.02]
+        active:scale-[0.98]
         transition-all duration-200
         text-left
         group
