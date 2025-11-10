@@ -7,6 +7,7 @@ import { ArchivePage } from '@/feature/archive/pages/ArchivePage'
 import { ArchiveProjectDetailPage } from '@/feature/archive/pages/ArchiveProjectDetailPage'
 import { ChatLayout } from '@/feature/chat/layout/ChatLayout'
 import { ChatPage } from '@/feature/chat/pages/ChatPage'
+import { DashboardPage } from '@/feature/chat/pages/DashboardPage'
 import { ProjectsPage } from '@/feature/projects/pages/ProjectsPage'
 import { TagsPage } from '@/feature/tags/pages/TagsPage'
 import { ErrorBoundary } from '@/shared/layout/ErrorBoundary'
@@ -47,7 +48,7 @@ const router = createBrowserRouter([
       },
       {
         path: 'dashboard',
-        element: <ChatPage />, // TODO: Replace with actual DashboardPage when implemented
+        element: <DashboardPage />,
       },
     ],
   },
