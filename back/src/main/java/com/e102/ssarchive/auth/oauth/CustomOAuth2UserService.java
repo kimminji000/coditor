@@ -85,7 +85,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
                 "https://api.github.com/user/emails",
                 HttpMethod.GET,
                 entity,
-                new ParameterizedTypeReference<List<Map<String, Object>>>() {}
+                new ParameterizedTypeReference<>() {}
             );
 
             if (response.getBody() != null) {
