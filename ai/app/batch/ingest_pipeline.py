@@ -12,6 +12,7 @@ def run_daily_ingest(query="project", pages_per_day=1):
     """
     GitHub → LLM → Spring → Qdrant 자동화 파이프라인
     """
+
     for page in range(1, pages_per_day + 1):
         repos = search_repositories(query, page=page)
         print(f"\n{page}페이지 ({len(repos)}개) 처리 중...")

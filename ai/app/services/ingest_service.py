@@ -21,13 +21,15 @@ def ingest_projects_from_folder(projects_dir: str = "projects"):
 
             print(f"[{idx}/{len(files)}] {filename} 처리 중...")
 
+            # Spring 서버 전송 → projectId 획득
             project_uuid = save_to_spring(project)
 
+            # 텍스트 변환 → 임베딩 생성
             text = project_to_text(project)
-
             vector = create_embedding(text)
 
-            save_to_qdrant(project_uuid, vector)
+            # Qdrant 벡터 및 URL 저장
+            save_to_qdrant(project_uuid, vector, project.get("link"))
 
         except Exception as e:
             print(f"{filename} 처리 실패: {e}\n")
