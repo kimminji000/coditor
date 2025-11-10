@@ -15,9 +15,10 @@ export const ChatLayout: React.FC = () => {
   // Determine active item based on current path
   const getActiveItem = () => {
     const path = location.pathname
-    if (path.includes('/projects')) return 'projects'
-    if (path.includes('/tags')) return 'tags'
+    if (path.startsWith('/projects')) return 'projects'
+    if (path.startsWith('/tags')) return 'tags'
     if (path.includes('/dashboard')) return 'dashboard'
+    if (path.startsWith('/chat')) return 'chat'
     return 'chat'
   }
 
@@ -25,8 +26,8 @@ export const ChatLayout: React.FC = () => {
     const routes: Record<string, string> = {
       chat: '/chat',
       dashboard: '/chat/dashboard',
-      projects: '/chat/projects',
-      tags: '/chat/tags',
+      projects: '/projects',
+      tags: '/tags',
     }
 
     const targetRoute = routes[itemId]
