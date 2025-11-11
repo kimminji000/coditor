@@ -2,8 +2,12 @@ import React from 'react'
 import { MdClose } from 'react-icons/md'
 import { NavLink } from 'react-router-dom'
 
-import type { Tag } from '@/feature/explore/types'
 import { navItems } from '@/shared/constants/navigation'
+
+interface Tag {
+  id: string
+  name: string
+}
 
 interface TopNavProps {
   searchQuery?: string

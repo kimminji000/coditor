@@ -15,12 +15,13 @@ def test_single_repo():
     """
     GitHub → 분석 → Spring → Qdrant 전체 파이프라인 테스트 (단일 프로젝트)
     """
+
     repos = search_repositories("프로젝트", page=1)
     if not repos:
         print("검색 결과 없음")
         return
 
-    repo = repos[0] 
+    repo = repos[0]
     print(f"테스트 대상: {repo['html_url']}")
 
     # 메타데이터 추출

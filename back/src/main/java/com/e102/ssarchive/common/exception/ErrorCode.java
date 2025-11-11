@@ -41,6 +41,11 @@ public enum ErrorCode {
     // IDEA
     IDEA_NOT_FOUND("IDEA_001", HttpStatus.NOT_FOUND, "아이디어를 찾을 수 없습니다."),
 
+    // GITHUB
+    GITHUB_INVALID_TOKEN("GITHUB_001", HttpStatus.UNAUTHORIZED, "GitHub 토큰이 유효하지 않습니다."),
+    GITHUB_FORBIDDEN("GITHUB_002", HttpStatus.FORBIDDEN, "GitHub 리소스에 접근할 권한이 없습니다."),
+    GITHUB_REPO_NOT_FOUND("GITHUB_003", HttpStatus.NOT_FOUND, "GitHub 레포지토리를 찾을 수 없습니다."),
+
     // MY PROJECT
     NOT_FOUND_MY_PROJECT("MY_PROJECT_001", HttpStatus.NOT_FOUND, "존재하지 않는 사용자 프로젝트");
     private final String code;

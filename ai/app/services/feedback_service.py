@@ -8,6 +8,7 @@ def generate_feedback_with_llm(idea: dict, projects: list[dict]) -> dict:
     """
     LLM에 아이디어와 유사 프로젝트 정보를 전달해 피드백 생성
     """
+
     prompt = build_prompt(idea, projects)
 
     raw_response = call_claude(prompt, FEEDBACK_MODEL, f"{CLAUDE_URL}/messages")
@@ -27,6 +28,7 @@ def build_prompt(idea: dict, projects: list[dict]) -> str:
     """
     아이디어 + 유사 프로젝트 리스트를 LLM이 이해하기 쉽게 포맷팅
     """
+
     formatted_projects = "\n\n".join(
         [
             f"- {p.get('title')} ({p.get('track')})\n  요약: {p.get('summary')}\n  주요 특징: {', '.join(p.get('character', []))}"
