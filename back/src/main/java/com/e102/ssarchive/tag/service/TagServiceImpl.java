@@ -15,6 +15,7 @@ import com.e102.ssarchive.search.entity.TagDocument;
 import com.e102.ssarchive.search.mapper.TagDocumentMapper;
 import com.e102.ssarchive.search.repository.TagSearchRepository;
 import com.e102.ssarchive.tag.dto.response.RelatedTagResponse;
+import com.e102.ssarchive.tag.dto.response.TagCountStats; // ⭐️ Import 추가
 import com.e102.ssarchive.tag.dto.response.TagDetailResponse;
 import com.e102.ssarchive.tag.dto.response.TagListResponse;
 import com.e102.ssarchive.tag.dto.response.TagSummaryResponse;
@@ -31,19 +32,19 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
+import java.util.Map; // ⭐️ Import 추가
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DataAccessException; // ⭐️ Import 추가
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.redis.connection.StringRedisConnection;
-import org.springframework.data.redis.core.RedisCallback;
+import org.springframework.data.redis.connection.StringRedisConnection; // ⭐️ Import 추가
+import org.springframework.data.redis.core.RedisCallback; // ⭐️ Import 추가
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ZSetOperations.TypedTuple;
 import org.springframework.retry.annotation.Backoff;
@@ -72,6 +73,11 @@ public class TagServiceImpl implements TagService {
     private static final String HASH_KEY_PREFIX = "tag:info:";
     private final TagCacheRepository tagCacheRepository;
 
+    // ⭐️ (1) 타입별 ZSET 키 상수 정의
+    private static final String ZSET_KEY_TECH = ZSET_KEY_PREFIX + TagType.TECH.name();
+    private static final String ZSET_KEY_DOMAIN = ZSET_KEY_PREFIX + TagType.DOMAIN.name();
+    private static final String ZSET_KEY_FEATURE = ZSET_KEY_PREFIX + TagType.FEATURE.name();
+
     @Override
     @Transactional(readOnly = true)
     public TagListResponse getTags(TagType tagType, Pageable pageable) {
@@ -83,11 +89,13 @@ public class TagServiceImpl implements TagService {
         Set<TypedTuple<String>> zsetResults = redisTemplate.opsForZSet()
             .reverseRangeWithScores(zsetKey, start, end);
 
+        // ⭐️ (2) 결과가 없어도 개수 통계는 조회
         if (zsetResults == null || zsetResults.isEmpty()) {
             return TagListResponse.builder()
                 .content(Collections.emptyList())
                 .hasNext(false)
                 .lastId(start > 0 ? start - 1 : 0)
+                .counts(getTagCountsFromRedis()) // ⭐️ 통계 추가
                 .build();
         }
 
@@ -113,12 +121,79 @@ public class TagServiceImpl implements TagService {
         List<TagSummaryResponse> tagSummaryResponses = getTagInfosFromRedis(tagUuids,
             projectCounts);
 
+        // ⭐️ (3) 개수 통계 조회
+        TagCountStats tagCounts = getTagCountsFromRedis();
+
         long lastId = start + tagSummaryResponses.size() - 1;
 
+        // ⭐️ (4) 최종 응답에 통계 추가
         return TagListResponse.builder()
             .content(tagSummaryResponses)
             .hasNext(hasNext)
             .lastId(lastId)
+            .counts(tagCounts) // ⭐️ 통계 추가
+            .build();
+    }
+
+    /**
+     * ⭐️ (5) Redis에서 전체/타입별 태그 개수를 조회하는 새 메서드
+     */
+    private TagCountStats getTagCountsFromRedis() {
+        List<Object> results;
+        try {
+            // Redis Pipeline을 사용해 4개 ZSET의 ZCARD(개수)를 한 번의 요청으로 가져옵니다.
+            results = redisTemplate.executePipelined((RedisCallback<Object>) connection -> {
+                StringRedisConnection stringConn = (StringRedisConnection) connection;
+                // 순서: 0=ALL, 1=TECH, 2=DOMAIN, 3=FEATURE
+                stringConn.zCard(ZSET_KEY_ALL);
+                stringConn.zCard(ZSET_KEY_TECH);
+                stringConn.zCard(ZSET_KEY_DOMAIN);
+                stringConn.zCard(ZSET_KEY_FEATURE);
+                return null;
+            });
+
+            // null이거나 결과 개수가 4개가 아니면 빈 값 리턴
+            if (results == null || results.size() != 4 || results.contains(null)) {
+                log.warn("[Redis ZCARD] 태그 개수 조회 실패. results: {}", results);
+                return buildEmptyTagCounts();
+            }
+
+        } catch (DataAccessException e) {
+            log.error("[Redis ZCARD] Pipeline 실행 중 오류 발생", e);
+            return buildEmptyTagCounts(); // 에러 발생 시 빈 값 리턴
+        }
+
+        // ⭐️ (6) 조회된 결과를 DTO로 매핑
+        try {
+            Long totalCount = (Long) results.get(0);
+            Map<String, Long> byTypeCounts = Map.of(
+                TagType.TECH.name(), (Long) results.get(1),
+                TagType.DOMAIN.name(), (Long) results.get(2),
+                TagType.FEATURE.name(), (Long) results.get(3)
+            );
+
+            return TagCountStats.builder()
+                .total(totalCount)
+                .byType(byTypeCounts)
+                .build();
+
+        } catch (Exception e) {
+            log.error("[Redis ZCARD] 결과 캐스팅 실패", e);
+            return buildEmptyTagCounts();
+        }
+    }
+
+    /**
+     * ⭐️ (7) 조회 실패 시 반환할 빈 DTO
+     */
+    private TagCountStats buildEmptyTagCounts() {
+        return TagCountStats.builder()
+            .total(0L)
+            .byType(Map.of(
+                TagType.TECH.name(), 0L,
+                TagType.DOMAIN.name(), 0L,
+                TagType.FEATURE.name(), 0L
+            ))
             .build();
     }
 
@@ -276,8 +351,8 @@ public class TagServiceImpl implements TagService {
         ExtractedTagInfo tagInfo = tagExtractor.extractAllTags(projectTags, featureTags);
         Map<String, TagType> allTagDetails = tagInfo.getAllTagDetails().entrySet().stream()
             .collect(HashMap::new,
-            (map, entry) -> map.put(entry.getKey().toLowerCase(), entry.getValue()),
-            HashMap::putAll);
+                (map, entry) -> map.put(entry.getKey().toLowerCase(), entry.getValue()),
+                HashMap::putAll);
         Set<String> projectTagNames = tagInfo.getProjectTagNames().stream()
             .map(String::toLowerCase) // 이름을 소문자로
             .collect(Collectors.toSet());

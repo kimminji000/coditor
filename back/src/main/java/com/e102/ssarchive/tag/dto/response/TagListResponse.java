@@ -12,4 +12,5 @@ public class TagListResponse {
     private List<TagSummaryResponse> content;
     private boolean hasNext;
     private Long lastId;
+    private TagCountStats counts;
 }
