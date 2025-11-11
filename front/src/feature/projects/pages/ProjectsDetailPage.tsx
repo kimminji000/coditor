@@ -1,25 +1,26 @@
 /**
- * Archive V2 - ArchiveProjectDetailPage
- * 2025-11-06: Project detail page for archive feature (standalone layout)
- * 2025-11-11: Migrated to real API integration
+ * Projects Detail Page
+ * 프로젝트 상세 조회 페이지
+ * Archive와 Projects 통합으로 projects/:projectId 경로에서 사용
  */
 
 import { ArrowLeft } from 'lucide-react'
 import React, { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
-import { ArchiveDescriptionSection } from '../components/ArchiveDescriptionSection'
-import { ArchiveDetailHero } from '../components/ArchiveDetailHero'
-import { ArchiveFeatureHighlights } from '../components/ArchiveFeatureHighlights'
-import { ArchiveMainFeatures } from '../components/ArchiveMainFeatures'
-
+import { ArchiveDescriptionSection } from '@/feature/archive/components/ArchiveDescriptionSection'
+import { ArchiveDetailHero } from '@/feature/archive/components/ArchiveDetailHero'
+import { ArchiveFeatureHighlights } from '@/feature/archive/components/ArchiveFeatureHighlights'
+import { ArchiveMainFeatures } from '@/feature/archive/components/ArchiveMainFeatures'
+import type { Language } from '@/feature/archive/constants/i18n'
 import { getProjectDetail } from '@/feature/archive/api/projectApi'
 
-export const ArchiveProjectDetailPage: React.FC = () => {
+export const ProjectsDetailPage: React.FC = () => {
   const params = useParams<{ projectId?: string }>()
   const [project, setProject] = useState<any>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [language] = useState<Language>('ko')
 
   const [isTagExpanded, setIsTagExpanded] = useState<boolean>(false)
   const [expandedFeatureIds, setExpandedFeatureIds] = useState<string[]>([])
@@ -95,7 +96,7 @@ export const ArchiveProjectDetailPage: React.FC = () => {
             <p className="text-gray-600 text-lg">{error}</p>
           </div>
           <Link
-            to="/archive"
+            to="/projects"
             className="inline-flex items-center gap-2 justify-center rounded-lg border border-blue-200 bg-gradient-to-r from-blue-600 to-emerald-600 px-6 py-3 text-sm font-semibold text-white transition-all duration-300 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
           >
             <ArrowLeft size={16} />
@@ -121,7 +122,7 @@ export const ArchiveProjectDetailPage: React.FC = () => {
             </p>
           </div>
           <Link
-            to="/archive"
+            to="/projects"
             className="inline-flex items-center gap-2 justify-center rounded-lg border border-blue-200 bg-gradient-to-r from-blue-600 to-emerald-600 px-6 py-3 text-sm font-semibold text-white transition-all duration-300 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
           >
             <ArrowLeft size={16} />
@@ -140,14 +141,14 @@ export const ArchiveProjectDetailPage: React.FC = () => {
         <div className="border-b border-gray-200 bg-white shadow-sm sticky top-0 z-20">
           <div className="mx-auto max-w-6xl px-6 py-4">
             <Link
-              to="/archive"
+              to="/projects"
               className="inline-flex items-center gap-2 text-sm font-semibold text-gray-600 transition-all duration-300 hover:text-blue-600 group"
             >
               <ArrowLeft
                 size={16}
                 className="transition-transform group-hover:-translate-x-1"
               />
-              Archive로 돌아가기
+              프로젝트 목록으로 돌아가기
             </Link>
           </div>
         </div>
@@ -156,6 +157,7 @@ export const ArchiveProjectDetailPage: React.FC = () => {
         <div className="mx-auto max-w-6xl px-6 py-10 space-y-10">
           <ArchiveDetailHero
             project={project}
+            language={language}
             isTagExpanded={isTagExpanded}
             onToggleTags={onToggleTags}
           />
@@ -183,7 +185,7 @@ export const ArchiveProjectDetailPage: React.FC = () => {
                 SSAFY Project Archive
               </div>
               <Link
-                to="/archive"
+                to="/projects"
                 className="text-sm text-gray-600 hover:text-blue-600 transition-colors"
               >
                 더 많은 프로젝트 보기 →

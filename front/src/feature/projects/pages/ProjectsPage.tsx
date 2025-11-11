@@ -1,22 +1,79 @@
-import React, { useState } from 'react'
-import { MdSearch, MdFolder } from 'react-icons/md'
+/**
+ * Projects Page - 프로젝트 목록 페이지
+ * 북마크 사이드바 + 검색 + 프로젝트 그리드
+ * 2025-11-11: Simplified to basic structure with API integration
+ */
 
+import { Loader, Search } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+
+import { getProjects } from '@/feature/archive/api/projectApi'
+import {
+  createProjectBookmark,
+  deleteProjectBookmark,
+} from '@/feature/archive/api/projectApi'
 import { ProjectCard } from '../components/ProjectCard'
-import { getAllProjects, getBookmarkedProjects } from '../data/projectData'
 import type { Project } from '../types'
 
-/**
- * Projects page component
- * Shows bookmarked projects on the left and all projects in a grid on the right
- * Layout wrapper (flex container) is provided by ChatLayout
- */
-export const ProjectsPage: React.FC = () => {
-  const [projects, setProjects] = useState<Project[]>(getAllProjects())
+export const ProjectsPage = () => {
+  const navigate = useNavigate()
+  const [projects, setProjects] = useState<Project[]>([])
+  const [bookmarkedProjects, setBookmarkedProjects] = useState<Project[]>([])
   const [searchQuery, setSearchQuery] = useState('')
-  const bookmarkedProjects = projects.filter((p) => p.isBookmarked)
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
+  // 프로젝트 목록 로드
+  useEffect(() => {
+    const loadProjects = async () => {
+      try {
+        console.log('[ProjectsPage] 프로젝트 목록 로드')
+        setIsLoading(true)
+        setError(null)
+
+        const response = await getProjects({
+          page: 0,
+          size: 100,
+          sort: 'ordinalDesc',
+        })
+
+        if (response.ok && response.data) {
+          const items = response.data.items.map((item) => ({
+            id: item.id,
+            title: item.title,
+            summary: item.summary,
+            category: item.track,
+            cohort: `기수 ${item.ordinalNum}`,
+            track: item.track,
+            tags: item.tags.map((t) => t.name),
+            views: 0,
+            dateISO: new Date().toISOString(),
+            isBookmarked: item.bookmarks > 0,
+          }))
+
+          setProjects(items)
+          setBookmarkedProjects(items.filter((p) => p.isBookmarked))
+        } else {
+          setError(
+            response.error?.message || '프로젝트 목록을 불러올 수 없습니다',
+          )
+        }
+      } catch (err) {
+        console.error('[ProjectsPage] 에러:', err)
+        setError('네트워크 오류가 발생했습니다')
+      } finally {
+        setIsLoading(false)
+      }
+    }
+
+    loadProjects()
+  }, [])
+
+  // 검색 필터링
   const filteredProjects = projects.filter((project) => {
     if (!searchQuery.trim()) return true
+
     const query = searchQuery.toLowerCase()
     return (
       project.title.toLowerCase().includes(query) ||
@@ -25,112 +82,156 @@ export const ProjectsPage: React.FC = () => {
     )
   })
 
-  const handleToggleBookmark = (projectId: string) => {
-    setProjects((prev) =>
-      prev.map((project) =>
-        project.id === projectId
-          ? { ...project, isBookmarked: !project.isBookmarked }
-          : project,
-      ),
-    )
+  // 북마크 토글
+  const handleToggleBookmark = async (projectId: string) => {
+    try {
+      const project = projects.find((p) => p.id === projectId)
+      if (!project) return
+
+      if (project.isBookmarked) {
+        console.log('[ProjectsPage] 북마크 삭제:', projectId)
+        const response = await deleteProjectBookmark(projectId)
+        if (response.ok) {
+          // 상태 업데이트
+          setProjects((prev) =>
+            prev.map((p) =>
+              p.id === projectId ? { ...p, isBookmarked: false } : p,
+            ),
+          )
+          setBookmarkedProjects((prev) =>
+            prev.filter((p) => p.id !== projectId),
+          )
+        }
+      } else {
+        console.log('[ProjectsPage] 북마크 추가:', projectId)
+        const response = await createProjectBookmark(projectId)
+        if (response.ok) {
+          // 상태 업데이트
+          setProjects((prev) =>
+            prev.map((p) =>
+              p.id === projectId ? { ...p, isBookmarked: true } : p,
+            ),
+          )
+          setBookmarkedProjects((prev) => [
+            ...prev,
+            projects.find((p) => p.id === projectId)!,
+          ])
+        }
+      }
+    } catch (err) {
+      console.error('[ProjectsPage] 북마크 변경 에러:', err)
+    }
+  }
+
+  // 프로젝트 상세 페이지로 이동
+  const handleProjectClick = (projectId: string) => {
+    navigate(`/projects/${projectId}`)
   }
 
   return (
-    <>
-      {/* Left Sidebar - Bookmarked Projects */}
-      <aside className="w-80 h-screen bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col">
-        <div className="p-4 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-            Bookmarked
-          </h2>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-            {bookmarkedProjects.length} projects
+    <div className="flex h-full bg-gray-50">
+      {/* 좌측 사이드바: 북마크 목록 */}
+      <div className="hidden w-72 flex-shrink-0 border-r border-gray-200 bg-white lg:flex lg:flex-col">
+        {/* 헤더 */}
+        <div className="border-b border-gray-200 px-6 py-4">
+          <h2 className="text-lg font-semibold text-gray-900">북마크</h2>
+          <p className="mt-1 text-sm text-gray-600">
+            {bookmarkedProjects.length}개
           </p>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-3">
-          {bookmarkedProjects.length === 0 ? (
-            <div className="text-center py-8 text-gray-500 dark:text-gray-400 text-sm">
-              No bookmarked projects yet
-            </div>
-          ) : (
-            <div className="space-y-2">
+        {/* 북마크 목록 */}
+        <div className="flex-1 overflow-y-auto">
+          {bookmarkedProjects.length > 0 ? (
+            <div className="space-y-1 p-4">
               {bookmarkedProjects.map((project) => (
                 <button
                   key={project.id}
-                  className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-750 transition-colors text-left"
+                  onClick={() => handleProjectClick(project.id)}
+                  className="w-full rounded-lg px-4 py-3 text-left text-sm font-medium text-gray-700 transition-colors hover:bg-blue-50 hover:text-blue-600"
+                  title={project.title}
                 >
-                  <div className="w-8 h-8 rounded bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold text-xs flex-shrink-0">
-                    {project.title.substring(0, 2).toUpperCase()}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
-                      {project.title}
-                    </p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
-                      {project.category}
-                    </p>
+                  <div className="truncate">{project.title}</div>
+                  <div className="truncate text-xs text-gray-500">
+                    {project.cohort}
                   </div>
                 </button>
               ))}
             </div>
+          ) : (
+            <div className="flex items-center justify-center p-8 text-center">
+              <div>
+                <p className="text-sm text-gray-600">북마크된 프로젝트가 없습니다</p>
+              </div>
+            </div>
           )}
         </div>
-      </aside>
+      </div>
 
-      {/* Main Content Area */}
-      <main className="flex-1 flex flex-col overflow-hidden">
-        {/* Header */}
-        <header className="flex items-center justify-between px-6 py-4 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
-          <div className="flex items-center gap-3">
-            <MdFolder className="w-6 h-6 text-gray-600 dark:text-gray-400" />
-            <div>
-              <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">
-                Projects
-              </h1>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
-                Explore SSArchive project collection
-              </p>
-            </div>
-          </div>
-
-          {/* Search Input */}
-          <div className="relative w-96">
-            <MdSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+      {/* 메인 콘텐츠 */}
+      <div className="flex flex-1 flex-col overflow-hidden">
+        {/* 검색 바 */}
+        <div className="border-b border-gray-200 bg-white px-6 py-4">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search projects..."
-              className="w-full pl-10 pr-4 py-2 bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-sm text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="프로젝트명, 기술스택, 키워드로 검색..."
+              className="w-full rounded-lg border border-gray-300 bg-gray-50 py-2.5 pl-10 pr-4 text-sm placeholder-gray-500 transition-all focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
             />
           </div>
-        </header>
+        </div>
 
-        {/* Projects Grid */}
+        {/* 프로젝트 목록 또는 로딩/에러 */}
         <div className="flex-1 overflow-y-auto p-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {filteredProjects.map((project) => (
-              <ProjectCard
-                key={project.id}
-                project={project}
-                onToggleBookmark={handleToggleBookmark}
-              />
-            ))}
-          </div>
-
-          {filteredProjects.length === 0 && (
-            <div className="text-center py-16">
-              <p className="text-gray-500 dark:text-gray-400 text-lg">
-                No projects found
-              </p>
-              <p className="text-gray-400 dark:text-gray-500 text-sm mt-2">
-                Try adjusting your search query
-              </p>
+          {isLoading ? (
+            <div className="flex items-center justify-center">
+              <div className="flex flex-col items-center gap-4">
+                <Loader className="h-8 w-8 animate-spin text-blue-600" />
+                <p className="text-gray-600">프로젝트를 불러오는 중...</p>
+              </div>
+            </div>
+          ) : error ? (
+            <div className="flex items-center justify-center">
+              <div className="rounded-lg bg-red-50 p-6 text-center">
+                <p className="text-sm text-red-800">{error}</p>
+                <button
+                  onClick={() => window.location.reload()}
+                  className="mt-4 inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-700"
+                >
+                  다시 시도
+                </button>
+              </div>
+            </div>
+          ) : filteredProjects.length > 0 ? (
+            <div className="space-y-3">
+              {filteredProjects.map((project) => (
+                <div
+                  key={project.id}
+                  onClick={() => handleProjectClick(project.id)}
+                  className="cursor-pointer"
+                >
+                  <ProjectCard
+                    project={project}
+                    onToggleBookmark={handleToggleBookmark}
+                  />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="flex items-center justify-center">
+              <div className="text-center">
+                <p className="text-gray-600">검색 결과가 없습니다</p>
+                <p className="mt-2 text-sm text-gray-500">
+                  다른 검색어를 시도해보세요
+                </p>
+              </div>
             </div>
           )}
         </div>
-      </main>
-    </>
+      </div>
+    </div>
   )
 }
