@@ -19,7 +19,7 @@ public class SwaggerConfig {
 
         Server server = new Server()
             .url("/api")
-            .description("Production Server (HTTPS)");
+            .description("API Server");
 
         return new OpenAPI()
             .servers(List.of(server))
