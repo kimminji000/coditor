@@ -1,6 +1,6 @@
 from fastapi import HTTPException
 import requests
-from app.config.settings import GPT_URL, CLAUDE_URL, GMS_API_KEY
+from app.config.settings import GMS_API_KEY, GPT_URL, CLAUDE_URL, GEMINI_URL
 
 
 def call_gpt(prompt: str, model: str) -> str:
@@ -68,3 +68,26 @@ def call_claude(prompt: str, model: str, max_tokens: int = 500) -> str:
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"[Claude 호출 실패] {e}")
+
+
+def call_gemini(prompt: str, model: str) -> str:
+    """GEMINI API 호출"""
+    headers = {"Content-Type": "application/json"}
+
+    payload = {"contents": [{"parts": [{"text": prompt}]}]}
+
+    try:
+        # GMS 호출
+        response = requests.post(
+            f"{GEMINI_URL}/models/{model}:generateContent?key={GMS_API_KEY}",
+            headers=headers,
+            json=payload,
+        )
+        response.raise_for_status()
+        data = response.json()
+
+        # GEMINI 응답 추출
+        return data["candidates"][0]["content"]["parts"][0]["text"]
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"[Gemini 호출 실패] {e}")

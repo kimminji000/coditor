@@ -5,6 +5,7 @@ from app.routers import (
     tag_description_router,
     similar_projects_router,
     idea_feedback_router,
+    chat_router,
 )
 from app.batch.scheduler import start_scheduler
 
@@ -40,6 +41,7 @@ app = FastAPI(
 app.include_router(tag_description_router.router)
 app.include_router(similar_projects_router.router)
 app.include_router(idea_feedback_router.router)
+app.include_router(chat_router.router)
 
 
 @app.get("/")
