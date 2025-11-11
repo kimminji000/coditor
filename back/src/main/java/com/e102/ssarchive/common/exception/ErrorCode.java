@@ -24,6 +24,7 @@ public enum ErrorCode {
 
     // AUTH
     INVALID_SIGNIN("AUTH_001",HttpStatus.UNAUTHORIZED, "이메일 또는 비밀번호가 일치하지 않습니다."),
+    INVALID_AUTH_CODE("AUTH_002", HttpStatus.UNAUTHORIZED, "유효하지 않거나 만료된 인증 코드입니다."),
 
     // WebClient (External API Call)
     WEBCLIENT_CLIENT_ERROR("WEBCLIENT_001", HttpStatus.BAD_REQUEST, "외부 API 호출 중 클라이언트 오류 (4xx)"),

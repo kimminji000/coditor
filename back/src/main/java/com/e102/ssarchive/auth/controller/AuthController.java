@@ -1,6 +1,8 @@
 package com.e102.ssarchive.auth.controller;
 
+import com.e102.ssarchive.auth.dto.request.ExchangeTokenRequest;
 import com.e102.ssarchive.auth.dto.request.LoginRequest;
+import com.e102.ssarchive.auth.dto.response.ExchangeTokenResponse;
 import com.e102.ssarchive.auth.dto.response.LoginResponse;
 import com.e102.ssarchive.auth.dto.response.ReissueTokenResponse;
 import com.e102.ssarchive.auth.service.AuthService;
@@ -8,6 +10,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -50,6 +53,13 @@ public class AuthController {
     @GetMapping("/login/github")
     public RedirectView loginWithGitHub() {
         // Spring Security가 /oauth2/authorization/github로 자동으로 리디렉트
-        return new RedirectView("/oauth2/authorization/github");
+        return new RedirectView("/api/oauth2/authorization/github");
+    }
+
+    @Operation(summary = "인증 코드를 토큰으로 교환", description = "OAuth2 로그인 후 받은 일회용 인증 코드를 액세스 토큰과 사용자 정보로 교환합니다.")
+    @PostMapping("/exchange")
+    public ResponseEntity<ExchangeTokenResponse> exchangeToken(
+        @Valid @RequestBody ExchangeTokenRequest request) {
+        return ResponseEntity.ok(authService.exchangeToken(request.code()));
     }
 }

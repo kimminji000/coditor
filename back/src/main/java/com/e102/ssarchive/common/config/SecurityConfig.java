@@ -7,8 +7,6 @@ import com.e102.ssarchive.common.util.CookieUtil;
 import com.e102.ssarchive.common.util.JwtUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -35,6 +33,7 @@ public class SecurityConfig {
     private final CorsProperties corsProperties;
     private final CustomOAuth2UserService customOAuth2UserService;
     private final JwtUtil jwtUtil;
+    private final com.e102.ssarchive.auth.service.AuthCodeService authCodeService;
 
     @Value("${client.origin}")
     private String clientOrigin;
@@ -103,18 +102,19 @@ public class SecurityConfig {
                 // Refresh Token을 HttpOnly 쿠키에 저장
                 CookieUtil.addHttpOnlyCookie(response, "refresh_token", refreshToken, refreshTokenExpiration);
 
-                // URL 인코딩
-                String encodedNickname = URLEncoder.encode(customOAuth2User.getNickname(), StandardCharsets.UTF_8);
-                String encodedName = URLEncoder.encode(customOAuth2User.getName(), StandardCharsets.UTF_8);
+                // 일회용 인증 코드 생성 (accessToken을 URL로 노출하지 않기 위함)
+                String authCode = authCodeService.generateAuthCode(
+                    String.valueOf(customOAuth2User.getUserId()),
+                    customOAuth2User.getNickname(),
+                    customOAuth2User.getName(),
+                    accessToken
+                );
 
-                // 프론트엔드로 리다이렉트 (쿼리 파라미터에 토큰 포함)
+                // 프론트엔드로 리다이렉트 (일회용 코드만 전달)
                 String redirectUrl = String.format(
-                    "%s/auth/callback?accessToken=%s&userUuid=%s&nickname=%s&name=%s",
+                    "%s/auth/callback?code=%s",
                     clientOrigin,
-                    accessToken,
-                    customOAuth2User.getUserId(),
-                    encodedNickname,
-                    encodedName
+                    authCode
                 );
 
                 response.sendRedirect(redirectUrl);
