@@ -115,7 +115,7 @@ export const InteractiveDemoSection: React.FC = () => {
                     {sampleProjects.length}개의 유사 프로젝트를 찾았습니다
                   </p>
                   <Link
-                    to="/archive"
+                    to="/projects"
                     className="text-sm font-semibold text-primary-600 dark:text-primary-300 hover:underline"
                   >
                     전체 보기 →
@@ -215,10 +215,10 @@ export const InteractiveDemoSection: React.FC = () => {
           className="text-center mt-12"
         >
           <Link
-            to="/archive"
+            to="/projects"
             className="inline-flex items-center gap-2 rounded-xl border border-primary-400/50 bg-white/70 dark:bg-background-dark-card/70 px-6 py-3 text-base font-semibold text-primary-600 dark:text-primary-300 hover:border-primary-500 hover:bg-white dark:hover:bg-background-dark-card transition-all duration-200"
           >
-            전체 아카이브 둘러보기
+            전체 프로젝트 둘러보기
             <FiArrowRight className="h-5 w-5" />
           </Link>
         </motion.div>

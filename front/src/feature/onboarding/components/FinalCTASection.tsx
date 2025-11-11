@@ -94,7 +94,7 @@ export const FinalCTASection: React.FC = () => {
 
           {/* Secondary CTA */}
           <Link
-            to="/archive"
+            to="/projects"
             className="group inline-flex items-center gap-3 rounded-2xl border-2 border-white/70 bg-white/10 backdrop-blur-sm px-10 py-5 text-lg font-bold text-white hover:bg-white/20 hover:scale-105 transition-all duration-300"
           >
             <FiArchive className="h-6 w-6 group-hover:rotate-12 transition-transform duration-300" />

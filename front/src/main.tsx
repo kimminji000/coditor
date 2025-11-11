@@ -3,8 +3,6 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 
 import { App } from '@/App'
-import { ArchivePage } from '@/feature/archive/pages/ArchivePage'
-import { ArchiveProjectDetailPage } from '@/feature/archive/pages/ArchiveProjectDetailPage'
 import { ChatLayout } from '@/feature/chat/layout/ChatLayout'
 import { ChatPage } from '@/feature/chat/pages/ChatPage'
 import { DashboardPage } from '@/feature/chat/pages/DashboardPage'
@@ -24,14 +22,6 @@ const router = createBrowserRouter([
       {
         index: true,
         element: <OnboardingPage />,
-      },
-      {
-        path: 'archive',
-        element: <ArchivePage />,
-      },
-      {
-        path: 'archive/:projectId',
-        element: <ArchiveProjectDetailPage />,
       },
       {
         path: '*',
