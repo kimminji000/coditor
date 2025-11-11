@@ -1,11 +1,15 @@
 package com.e102.ssarchive.batch.job;
 
 import com.e102.ssarchive.project.entity.Project;
+import com.e102.ssarchive.project.repository.ProjectCacheRepository;
 import com.e102.ssarchive.project.repository.ProjectRepository;
 import com.e102.ssarchive.search.entity.ProjectDocument;
 import com.e102.ssarchive.search.mapper.ProjectDocumentMapper;
 import com.e102.ssarchive.search.repository.ProjectSearchRepository;
 import jakarta.persistence.EntityManagerFactory;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.batch.core.ExitStatus;
@@ -32,6 +36,7 @@ public class ProjectToEsSyncJob {
     private static final int CHUNK = 500; // 문서 평균 크기에 따라 300~1000 조정
 
     private final ProjectRepository projectRepository;
+    private final ProjectCacheRepository projectCacheRepository;
     private final ProjectSearchRepository projectSearchRepository;
     private final JobRepository jobRepository;
     private final PlatformTransactionManager txm;
@@ -95,15 +100,32 @@ public class ProjectToEsSyncJob {
 
     @Bean
     public ItemWriter<ProjectDocument> projectWriter() {
-        return docs -> {
-            int size = (docs == null) ? 0 : docs.size();
+        return chunk -> {
+            List<ProjectDocument> docs = new java.util.ArrayList<>(chunk.getItems());
+            int size = docs.size();
             log.info("[BATCH] 프로젝트 ES 저장 중: {} 개 프로젝트", size);
             if (size == 0) return;
+
+            // 이번 청크 UUID
+            List<UUID> ids = docs.stream()
+                .map(d -> java.util.UUID.fromString(d.getId()))
+                .toList();
+
+            // 북마크 카운트 일괄 조회
+            Map<UUID, Long> counts = projectCacheRepository.getBookCountsBulk(ids);
+
+            // ES 문서에 북마크 주입
+            for (ProjectDocument d : docs) {
+                UUID id = UUID.fromString(d.getId());
+                Long c = counts.get(id);
+                d.setBookmarks((int) (c == null ? 0L : c));
+            }
 
             projectSearchRepository.saveAll(docs);
             log.info("[BATCH] 프로젝트 ES 저장 성공: {} 개 프로젝트", size);
         };
     }
+
 
     @Bean
     public StepExecutionListener stepReadWriteLogger() {
