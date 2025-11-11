@@ -50,6 +50,6 @@ public class AuthController {
     @GetMapping("/login/github")
     public RedirectView loginWithGitHub() {
         // Spring Security가 /oauth2/authorization/github로 자동으로 리디렉트
-        return new RedirectView("/api/oauth2/authorization/github");
+        return new RedirectView("/oauth2/authorization/github");
     }
 }

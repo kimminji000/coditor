@@ -95,29 +95,31 @@ public class SecurityConfig {
                     customOAuth2User.getUserId(),
                     customOAuth2User.getNickname());
 
-                String encodedName = URLEncoder.encode(customOAuth2User.getName(), StandardCharsets.UTF_8);
-
                 String accessToken = jwtUtil.generateToken(
                     String.valueOf(customOAuth2User.getUserId()));
                 String refreshToken = jwtUtil.generateRefreshToken(
                     String.valueOf(customOAuth2User.getUserId()));
 
+                // Refresh Token을 HttpOnly 쿠키에 저장
                 CookieUtil.addHttpOnlyCookie(response, "refresh_token", refreshToken, refreshTokenExpiration);
 
-                // 클라이언트에 JSON으로 응답
-                response.setContentType("application/json");
-                response.setCharacterEncoding("utf-8");
-                String json = String.format("""
-                    {
-                      "accessToken": "%s",
-                      "userUuid": "%s",
-                      "nickname": "%s",
-                      "name": "%s"
-                    }
-                    """, accessToken, refreshToken, customOAuth2User.getUserId(), customOAuth2User.getNickname(), customOAuth2User.getName());
-                response.getWriter().write(json);
+                // URL 인코딩
+                String encodedNickname = URLEncoder.encode(customOAuth2User.getNickname(), StandardCharsets.UTF_8);
+                String encodedName = URLEncoder.encode(customOAuth2User.getName(), StandardCharsets.UTF_8);
+
+                // 프론트엔드로 리다이렉트 (쿼리 파라미터에 토큰 포함)
+                String redirectUrl = String.format(
+                    "%s/auth/callback?accessToken=%s&userUuid=%s&nickname=%s&name=%s",
+                    clientOrigin,
+                    accessToken,
+                    customOAuth2User.getUserId(),
+                    encodedNickname,
+                    encodedName
+                );
+
+                response.sendRedirect(redirectUrl);
             } else {
-                response.sendRedirect("/");
+                response.sendRedirect(clientOrigin);
             }
         };
     }
