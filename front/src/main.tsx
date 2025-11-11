@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 
 import { App } from '@/App'
+import { AuthPage } from '@/feature/auth/pages/AuthPage'
+import { AuthCallbackPage } from '@/feature/auth/pages/AuthCallbackPage'
 import { ChatLayout } from '@/feature/chat/layout/ChatLayout'
 import { ChatPage } from '@/feature/chat/pages/ChatPage'
 import { DashboardPage } from '@/feature/chat/pages/DashboardPage'
@@ -22,6 +24,14 @@ const router = createBrowserRouter([
       {
         index: true,
         element: <OnboardingPage />,
+      },
+      {
+        path: 'auth',
+        element: <AuthPage />,
+      },
+      {
+        path: 'auth/callback',
+        element: <AuthCallbackPage />,
       },
       {
         path: '*',
