@@ -18,7 +18,7 @@ public class SwaggerConfig {
         String securitySchemeName = "bearerAuth";
 
         Server server = new Server()
-            .url("https://dev.ssarchive.site/api")
+            .url("/api")
             .description("Production Server (HTTPS)");
 
         return new OpenAPI()
