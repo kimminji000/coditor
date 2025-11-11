@@ -2,6 +2,7 @@ import React from 'react'
 import { Tree } from 'react-arborist'
 
 import type { TreeNode } from '../types/chat'
+
 import { CustomTreeNode } from './CustomTreeNode'
 
 interface FolderTreeProps {

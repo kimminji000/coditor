@@ -54,7 +54,9 @@ export const CustomTreeNode: React.FC<NodeRendererProps<TreeNode>> = ({
       <div className="flex-shrink-0">{getIcon()}</div>
 
       {/* Name */}
-      <span className="flex-1 text-sm font-medium truncate">{node.data.name}</span>
+      <span className="flex-1 text-sm font-medium truncate">
+        {node.data.name}
+      </span>
 
       {/* Badge (count) */}
       {node.data.metadata?.badge && (

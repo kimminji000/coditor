@@ -2,18 +2,18 @@
  * Archive V2 - FilterPanel Component
  * 2025-11-06: Resizable filter sidebar with tree structure
  * Enhanced with icons and project counts
+ * 2025-11-11: Migrated technology filters to API integration
  */
 
 import { ChevronDown, ChevronRight, RotateCcw } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import type { Language } from '../constants/i18n'
 import { getTranslation } from '../constants/i18n'
-import { MOCK_PROJECTS, TECHNOLOGIES } from '../constants/mockData'
+import { MOCK_PROJECTS } from '../constants/mockData'
 import { PROJECT_TYPE_ICONS } from '../constants/projectTypeIcons'
 import { TECHNOLOGY_ICONS } from '../constants/technologyIcons'
 import type {
-  CompletionStatus,
   Duration,
   FilterState,
   ProjectType,
@@ -23,8 +23,9 @@ import {
   calculateDurationCounts,
   calculateProjectTypeCounts,
   calculateTeamSizeCounts,
-  calculateTechnologyCounts,
 } from '../utils/filterCounts'
+
+import { getTags } from '@/feature/archive/api/tagApi'
 
 interface FilterPanelProps {
   filters: FilterState
@@ -49,10 +50,46 @@ export const FilterPanel = ({
 }: FilterPanelProps) => {
   const t = getTranslation(language)
 
-  // Calculate counts from MOCK_PROJECTS (memoized for performance)
+  // 기술 스택 태그 API 상태
+  const [technologies, setTechnologies] = useState<
+    Array<{ id: string; name: string; count: number }>
+  >([])
+  const [isLoadingTech, setIsLoadingTech] = useState(true)
+
+  // API로부터 기술 스택 태그 가져오기
+  useEffect(() => {
+    const fetchTechTags = async () => {
+      try {
+        console.log('[API] 기술 스택 태그 조회 요청')
+        setIsLoadingTech(true)
+
+        const response = await getTags({
+          tagType: 'TECH',
+          page: 0,
+          size: 50,
+        })
+
+        if (response.ok && response.data) {
+          const techTags = response.data.content.map((tag) => ({
+            id: tag.tagName.toLowerCase(),
+            name: tag.tagName,
+            count: tag.projectCount,
+          }))
+          setTechnologies(techTags)
+        }
+      } catch (err) {
+        console.error('[API] 기술 스택 태그 조회 에러:', err)
+      } finally {
+        setIsLoadingTech(false)
+      }
+    }
+
+    fetchTechTags()
+  }, [])
+
+  // Calculate counts from MOCK_PROJECTS (프로젝트 타입, 기간, 팀 크기용)
   const counts = useMemo(
     () => ({
-      technologies: calculateTechnologyCounts(MOCK_PROJECTS),
       projectTypes: calculateProjectTypeCounts(MOCK_PROJECTS),
       durations: calculateDurationCounts(MOCK_PROJECTS),
       teamSizes: calculateTeamSizeCounts(MOCK_PROJECTS),
@@ -119,17 +156,23 @@ export const FilterPanel = ({
           onToggle={() => toggleExpanded('technologies')}
         >
           <div className="space-y-1">
-            {TECHNOLOGIES.map((tech) => (
-              <FilterCheckbox
-                key={tech.id}
-                id={`tech-${tech.id}`}
-                label={tech.name}
-                checked={filters.technologies.includes(tech.id)}
-                onChange={() => onTechnologyToggle(tech.id)}
-                icon={TECHNOLOGY_ICONS[tech.id]}
-                count={counts.technologies[tech.id] || 0}
-              />
-            ))}
+            {isLoadingTech ? (
+              <div className="text-center py-4 text-xs text-gray-500">
+                기술 스택 로딩 중...
+              </div>
+            ) : (
+              technologies.map((tech) => (
+                <FilterCheckbox
+                  key={tech.id}
+                  id={`tech-${tech.id}`}
+                  label={tech.name}
+                  checked={filters.technologies.includes(tech.id)}
+                  onChange={() => onTechnologyToggle(tech.id)}
+                  icon={TECHNOLOGY_ICONS[tech.id]}
+                  count={tech.count}
+                />
+              ))
+            )}
           </div>
         </FilterCategory>
 

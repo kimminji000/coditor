@@ -3,8 +3,8 @@
  * 2025-11-06: Main features section with expandable implementation details
  */
 
-import React from 'react'
 import { ChevronDown, ChevronUp } from 'lucide-react'
+import React from 'react'
 
 import type { ProjectFeature } from '../types/project'
 

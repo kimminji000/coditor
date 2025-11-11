@@ -7,8 +7,9 @@ import { Bot, ChevronDown, Loader2, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import type { Language } from '../constants/i18n'
-import { ProjectCard } from './ProjectCard'
 import type { AIAnswer as AIAnswerType } from '../types/ai'
+
+import { ProjectCard } from './ProjectCard'
 
 interface AIAnswerProps {
   answer: AIAnswerType
@@ -86,7 +87,9 @@ export const AIAnswer = ({
         <div className="flex items-center justify-center gap-3 p-8">
           <Loader2 size={20} className="animate-spin text-cyan-400" />
           <span className="text-sm text-gray-400">
-            {language === 'ko' ? 'AI가 답변을 생성하고 있습니다...' : 'AI is generating answer...'}
+            {language === 'ko'
+              ? 'AI가 답변을 생성하고 있습니다...'
+              : 'AI is generating answer...'}
           </span>
         </div>
       )}
@@ -111,7 +114,8 @@ export const AIAnswer = ({
                 className="mb-3 flex items-center gap-2 text-sm font-medium text-cyan-400 hover:text-cyan-300"
               >
                 <span>
-                  {language === 'ko' ? '관련 프로젝트' : 'Related Projects'} ({answer.relatedProjects.length})
+                  {language === 'ko' ? '관련 프로젝트' : 'Related Projects'} (
+                  {answer.relatedProjects.length})
                 </span>
                 <ChevronDown
                   size={16}

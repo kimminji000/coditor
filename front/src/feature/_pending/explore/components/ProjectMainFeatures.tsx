@@ -82,7 +82,9 @@ export const ProjectMainFeatures: React.FC<ProjectMainFeaturesProps> = ({
                       )}
                     </button>
                   </div>
-                  <p className="text-sm text-gray-700 dark:text-text-dark-secondary font-medium">{feature.description}</p>
+                  <p className="text-sm text-gray-700 dark:text-text-dark-secondary font-medium">
+                    {feature.description}
+                  </p>
                 </header>
 
                 <div className="flex flex-wrap items-center gap-2">

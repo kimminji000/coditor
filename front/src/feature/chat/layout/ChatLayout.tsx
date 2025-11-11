@@ -38,7 +38,10 @@ export const ChatLayout: React.FC = () => {
 
   return (
     <div className="flex h-screen bg-gray-50 dark:bg-gray-900">
-      <LeftNavigation activeItem={getActiveItem()} onItemClick={handleNavigation} />
+      <LeftNavigation
+        activeItem={getActiveItem()}
+        onItemClick={handleNavigation}
+      />
       <Outlet />
     </div>
   )

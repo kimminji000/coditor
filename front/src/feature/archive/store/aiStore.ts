@@ -146,8 +146,10 @@ export const useAIStore = create<AIState>((set, get) => ({
           ...get().aiFeedback,
           [projectId]: {
             projectId,
-            summary: 'This project demonstrates strong technical implementation with modern best practices.',
-            technologiesAnalysis: 'The technology stack is well-chosen for the project scope and requirements.',
+            summary:
+              'This project demonstrates strong technical implementation with modern best practices.',
+            technologiesAnalysis:
+              'The technology stack is well-chosen for the project scope and requirements.',
             improvements: [
               'Consider adding comprehensive unit tests',
               'Implement error boundary for better error handling',

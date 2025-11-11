@@ -3,13 +3,9 @@
  * 2025-11-06: Mock AI logic for filter recommendations
  */
 
-import type {
-  FilterRecommendation,
-  QuickPreset,
-  SmartHint,
-} from '../types/ai'
-import type { FilterState } from '../types/project'
 import { TECHNOLOGIES } from '../constants/mockData'
+import type { FilterRecommendation, QuickPreset, SmartHint } from '../types/ai'
+import type { FilterState } from '../types/project'
 
 /**
  * Quick Preset Templates
@@ -81,7 +77,8 @@ export const generateFilterRecommendations = (
 
   // Technology-based recommendations
   if (currentFilters.technologies.length > 0) {
-    const lastSelectedTech = currentFilters.technologies[currentFilters.technologies.length - 1]
+    const lastSelectedTech =
+      currentFilters.technologies[currentFilters.technologies.length - 1]
     const relatedTechs = TECH_PATTERNS[lastSelectedTech] || []
 
     relatedTechs
@@ -169,7 +166,8 @@ export const calculateSimilarity = (
   const tech1Set = new Set(project1.technologies)
   const tech2Set = new Set(project2.technologies)
   const intersection = [...tech1Set].filter((t) => tech2Set.has(t))
-  const techScore = (intersection.length / Math.max(tech1Set.size, tech2Set.size)) * 70
+  const techScore =
+    (intersection.length / Math.max(tech1Set.size, tech2Set.size)) * 70
 
   // Project type match
   const typeScore = project1.projectType === project2.projectType ? 30 : 0

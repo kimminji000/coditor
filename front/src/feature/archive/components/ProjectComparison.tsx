@@ -4,8 +4,8 @@
  * 2025-11-06 Phase 2+: Added Framer Motion modal animations
  */
 
-import { Check, X } from 'lucide-react'
 import { motion } from 'framer-motion'
+import { Check, X } from 'lucide-react'
 
 import type { Language } from '../constants/i18n'
 import { getTranslation } from '../constants/i18n'
@@ -195,7 +195,9 @@ export const ProjectComparison = ({
               </h3>
               <div className="flex flex-wrap gap-2">
                 <span className="text-sm text-gray-400">
-                  {language === 'ko' ? '공통 기술스택:' : 'Shared technologies:'}
+                  {language === 'ko'
+                    ? '공통 기술스택:'
+                    : 'Shared technologies:'}
                 </span>
                 {commonTechs.map((techId) => {
                   const tech = projects[0].technologies.find(
@@ -242,9 +244,7 @@ const ComparisonRow = ({
         <td key={project.id} className="p-4">
           <span
             className={`text-sm ${
-              shouldHighlight
-                ? 'font-semibold text-cyan-400'
-                : 'text-gray-300'
+              shouldHighlight ? 'font-semibold text-cyan-400' : 'text-gray-300'
             }`}
           >
             {values[index]}

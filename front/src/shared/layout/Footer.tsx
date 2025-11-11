@@ -1,10 +1,13 @@
 import React from 'react'
-import { Link } from 'react-router-dom'
 import { HiBookOpen } from 'react-icons/hi'
+import { Link } from 'react-router-dom'
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="relative mt-auto border-t border-gray-700/50" style={{ backgroundColor: '#222426' }}>
+    <footer
+      className="relative mt-auto border-t border-gray-700/50"
+      style={{ backgroundColor: '#222426' }}
+    >
       <div className="mx-auto max-w-7xl px-12 py-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
           {/* 왼쪽: 로고 */}
@@ -40,7 +43,8 @@ export const Footer: React.FC = () => {
             </div>
 
             <p className="text-xs text-gray-400 leading-relaxed">
-              본 사이트의 콘텐츠는 저작권법의 보호를 받는 무단 전재 및 복사 배포를 금합니다
+              본 사이트의 콘텐츠는 저작권법의 보호를 받는 무단 전재 및 복사
+              배포를 금합니다
             </p>
 
             <div className="flex items-center justify-center gap-4 text-xs text-gray-400">
@@ -73,4 +77,3 @@ export const Footer: React.FC = () => {
     </footer>
   )
 }
-

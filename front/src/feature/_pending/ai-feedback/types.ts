@@ -60,4 +60,3 @@ export interface FeedbackResponse {
   error?: string
   loadingTime?: number
 }
-

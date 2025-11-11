@@ -4,22 +4,27 @@
  * 2025-11-06 Phase 2+: Added visualization features (network graph, sunburst, comparison)
  */
 
+import { AnimatePresence } from 'framer-motion'
 import { GitCompareArrows, Menu, Network, PieChart, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { AnimatePresence } from 'framer-motion'
 
-import type { Language } from '../constants/i18n'
-import type { CompletionStatus, Duration, ProjectType, TeamSize } from '../types/project'
 import { FilterPanel } from '../components/FilterPanel'
 import { Header } from '../components/Header'
 import { ProjectComparison } from '../components/ProjectComparison'
 import { ProjectGrid } from '../components/ProjectGrid'
 import { ProjectNetworkGraph } from '../components/ProjectNetworkGraph'
 import { TechnologySunburst } from '../components/TechnologySunburst'
+import type { Language } from '../constants/i18n'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { useFilter } from '../hooks/useFilter'
 import { useProjects } from '../hooks/useProjects'
+import type {
+  CompletionStatus,
+  Duration,
+  ProjectType,
+  TeamSize,
+} from '../types/project'
 import { QUICK_PRESETS } from '../utils/aiRecommendations'
 
 export const ArchivePage = () => {
@@ -108,19 +113,31 @@ export const ArchivePage = () => {
   }
 
   const handleTechnologyToggle = (techId: string) => {
-    trackFilterChange('technology', techId, !filters.technologies.includes(techId))
+    trackFilterChange(
+      'technology',
+      techId,
+      !filters.technologies.includes(techId),
+    )
     toggleTechnology(techId)
   }
 
   const handleProjectTypeToggle = (type: string) => {
     const projectType = type as ProjectType
-    trackFilterChange('projectType', type, !filters.projectTypes.includes(projectType))
+    trackFilterChange(
+      'projectType',
+      type,
+      !filters.projectTypes.includes(projectType),
+    )
     toggleProjectType(projectType)
   }
 
   const handleDurationToggle = (duration: string) => {
     const durationValue = duration as Duration
-    trackFilterChange('duration', duration, !filters.durations.includes(durationValue))
+    trackFilterChange(
+      'duration',
+      duration,
+      !filters.durations.includes(durationValue),
+    )
     toggleDuration(durationValue)
   }
 
@@ -220,7 +237,11 @@ export const ArchivePage = () => {
         {/* Filter Panel - Desktop */}
         <div
           className="hidden h-full overflow-hidden md:block"
-          style={{ width: `${filterPanelWidth}px`, minWidth: '250px', maxWidth: '400px' }}
+          style={{
+            width: `${filterPanelWidth}px`,
+            minWidth: '250px',
+            maxWidth: '400px',
+          }}
         >
           <FilterPanel
             filters={filters}
@@ -320,7 +341,12 @@ export const ArchivePage = () => {
                       className="shrink-0 rounded p-1 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
                       aria-label="검색어 지우기"
                     >
-                      <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <svg
+                        className="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
                         <path
                           strokeLinecap="round"
                           strokeLinejoin="round"
@@ -339,7 +365,9 @@ export const ArchivePage = () => {
                         ? 'bg-gradient-to-r from-blue-600 to-emerald-600 text-white shadow-sm'
                         : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                     }`}
-                    aria-label={aiEnabled ? 'AI 모드 비활성화' : 'AI 모드 활성화'}
+                    aria-label={
+                      aiEnabled ? 'AI 모드 비활성화' : 'AI 모드 활성화'
+                    }
                     aria-pressed={aiEnabled}
                   >
                     <svg
@@ -368,7 +396,11 @@ export const ArchivePage = () => {
                   className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-all duration-200 hover:border-blue-400 hover:bg-blue-50 hover:text-blue-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
                 >
                   <Network size={16} />
-                  <span>{language === 'ko' ? '🔗 프로젝트 관계도' : '🔗 Project Network'}</span>
+                  <span>
+                    {language === 'ko'
+                      ? '🔗 프로젝트 관계도'
+                      : '🔗 Project Network'}
+                  </span>
                 </button>
 
                 {/* Sunburst Button */}
@@ -377,7 +409,11 @@ export const ArchivePage = () => {
                   className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-all duration-200 hover:border-blue-400 hover:bg-blue-50 hover:text-blue-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
                 >
                   <PieChart size={16} />
-                  <span>{language === 'ko' ? '📊 기술스택 분포' : '📊 Tech Distribution'}</span>
+                  <span>
+                    {language === 'ko'
+                      ? '📊 기술스택 분포'
+                      : '📊 Tech Distribution'}
+                  </span>
                 </button>
 
                 {/* Comparison Toggle Button */}
@@ -390,7 +426,11 @@ export const ArchivePage = () => {
                   }`}
                 >
                   <GitCompareArrows size={16} />
-                  <span>{language === 'ko' ? '⚖️ 프로젝트 비교' : '⚖️ Compare Projects'}</span>
+                  <span>
+                    {language === 'ko'
+                      ? '⚖️ 프로젝트 비교'
+                      : '⚖️ Compare Projects'}
+                  </span>
                   {selectedProjects.length > 0 && (
                     <span className="ml-1 rounded bg-blue-100 px-1.5 py-0.5 text-xs text-blue-700">
                       {selectedProjects.length}

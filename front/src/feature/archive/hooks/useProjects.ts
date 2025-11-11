@@ -1,108 +1,176 @@
 /**
  * Archive V2 - useProjects Hook
  * 2025-11-06: Project data fetching and filtering
+ * 2025-11-11: Migrated to real API integration
  */
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
-import type { FilterState } from '../types/project'
-import { MOCK_PROJECTS } from '../constants/mockData'
+import type { FilterState, Project } from '../types/project'
+
+import { getProjects } from '@/feature/archive/api/projectApi'
+import { searchProjects } from '@/feature/archive/api/searchApi'
+import type { ProjectSearchRequest } from '@/shared/api/types'
 
 interface UseProjectsOptions {
   filters: FilterState
-  delay?: number // Simulate network delay for loading states
+  page?: number
+  size?: number
 }
 
-export const useProjects = ({ filters, delay = 300 }: UseProjectsOptions) => {
+export const useProjects = ({
+  filters,
+  page = 0,
+  size = 30,
+}: UseProjectsOptions) => {
+  const [projects, setProjects] = useState<Project[]>([])
   const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<Error | null>(null)
-
-  // Simulate initial data fetch
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false)
-    }, delay)
-
-    return () => clearTimeout(timer)
-  }, [delay])
-
-  // Filter projects based on current filters
-  const filteredProjects = useMemo(() => {
-    let results = MOCK_PROJECTS
-
-    // Filter by technologies
-    if (filters.technologies.length > 0) {
-      results = results.filter((project) =>
-        project.technologies.some((tech) =>
-          filters.technologies.includes(tech.id),
-        ),
-      )
-    }
-
-    // Filter by project types
-    if (filters.projectTypes.length > 0) {
-      results = results.filter((project) =>
-        filters.projectTypes.includes(project.projectType),
-      )
-    }
-
-    // Filter by durations
-    if (filters.durations.length > 0) {
-      results = results.filter((project) =>
-        filters.durations.includes(project.duration),
-      )
-    }
-
-    // Filter by team sizes
-    if (filters.teamSizes.length > 0) {
-      results = results.filter((project) =>
-        filters.teamSizes.includes(project.teamSize),
-      )
-    }
-
-    // Filter by search query
-    if (filters.searchQuery.trim().length > 0) {
-      const query = filters.searchQuery.toLowerCase().trim()
-      results = results.filter(
-        (project) =>
-          project.title.toLowerCase().includes(query) ||
-          project.description.toLowerCase().includes(query) ||
-          project.technologies.some((tech) =>
-            tech.name.toLowerCase().includes(query),
-          ),
-      )
-    }
-
-    return results
-  }, [filters])
-
-  // Simulate filter change loading
   const [isFiltering, setIsFiltering] = useState(false)
+  const [error, setError] = useState<Error | null>(null)
+  const [totalCount, setTotalCount] = useState(0)
 
-  useEffect(() => {
-    setIsFiltering(true)
-    const timer = setTimeout(() => {
-      setIsFiltering(false)
-    }, 100) // Quick optimistic update
-
-    return () => clearTimeout(timer)
-  }, [filters])
-
-  const retry = () => {
+  // API 호출 함수
+  const fetchProjects = useCallback(async () => {
     setIsLoading(true)
+    setIsFiltering(true)
     setError(null)
-    setTimeout(() => {
+
+    try {
+      // 필터가 있으면 검색 API, 없으면 목록 API 사용
+      const hasFilters =
+        filters.technologies.length > 0 ||
+        filters.projectTypes.length > 0 ||
+        filters.searchQuery.trim().length > 0
+
+      if (hasFilters) {
+        // 검색 API 사용
+        console.log('[API] 프로젝트 검색 요청:', {
+          technologies: filters.technologies,
+          keyword: filters.searchQuery,
+        })
+
+        const request: ProjectSearchRequest = {
+          tags: filters.technologies.map((techId) => ({
+            type: 'TECH',
+            name: techId,
+          })),
+          keyword: filters.searchQuery,
+          sort: 'ordinalDesc',
+          page,
+          size,
+        }
+
+        const response = await searchProjects(request)
+
+        if (response.ok && response.data) {
+          // API 응답을 Project 타입으로 매핑
+          const mappedProjects: Project[] = response.data.items.map((item) => ({
+            id: item.id,
+            title: item.title,
+            description: item.summary,
+            technologies: item.tags
+              .filter((tag) => tag.type === 'TECH')
+              .map((tag) => ({
+                id: tag.name.toLowerCase(),
+                name: tag.name,
+                category: 'other' as const, // 기본값
+              })),
+            projectType: 'web-app' as const, // 기본값 (API에서 제공하지 않음)
+            duration: '4-weeks' as const, // 기본값
+            teamSize: '4-5' as const, // 기본값
+            completionStatus: 'completed' as const,
+            author: {
+              id: 'unknown',
+              name: 'SSAFY',
+              initials: 'SF',
+            },
+            source: 'ssafy' as const,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+            viewCount: 0,
+            bookmarkCount: item.bookmarks,
+          }))
+
+          setProjects(mappedProjects)
+          setTotalCount(response.data.total)
+        } else {
+          setError(new Error(response.error?.message || '검색에 실패했습니다'))
+        }
+      } else {
+        // 목록 API 사용
+        console.log('[API] 프로젝트 목록 요청:', { page, size })
+
+        const response = await getProjects({
+          page,
+          size,
+          sort: 'ordinalDesc',
+        })
+
+        if (response.ok && response.data) {
+          // API 응답을 Project 타입으로 매핑
+          const mappedProjects: Project[] = response.data.items.map((item) => ({
+            id: item.id,
+            title: item.title,
+            description: item.summary,
+            technologies: item.tags
+              .filter((tag) => tag.type === 'TECH')
+              .map((tag) => ({
+                id: tag.name.toLowerCase(),
+                name: tag.name,
+                category: 'other' as const, // 기본값
+              })),
+            projectType: 'web-app' as const, // 기본값
+            duration: '4-weeks' as const, // 기본값
+            teamSize: '4-5' as const, // 기본값
+            completionStatus: 'completed' as const,
+            author: {
+              id: 'unknown',
+              name: 'SSAFY',
+              initials: 'SF',
+            },
+            source: 'ssafy' as const,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+            viewCount: 0,
+            bookmarkCount: item.bookmarks,
+          }))
+
+          setProjects(mappedProjects)
+          setTotalCount(response.data.total)
+        } else {
+          setError(
+            new Error(
+              response.error?.message || '프로젝트 조회에 실패했습니다',
+            ),
+          )
+        }
+      }
+    } catch (err) {
+      console.error('[API] 프로젝트 조회 에러:', err)
+      setError(new Error('네트워크 오류가 발생했습니다'))
+    } finally {
       setIsLoading(false)
-    }, delay)
-  }
+      setIsFiltering(false)
+    }
+  }, [filters, page, size])
+
+  // 필터 변경 시 API 호출
+  useEffect(() => {
+    fetchProjects()
+  }, [fetchProjects])
+
+  // 재시도
+  const retry = useCallback(() => {
+    fetchProjects()
+  }, [fetchProjects])
 
   return {
-    projects: filteredProjects,
+    projects,
     isLoading,
     isFiltering,
     error,
     retry,
-    totalCount: MOCK_PROJECTS.length,
-    filteredCount: filteredProjects.length,
+    totalCount,
+    filteredCount: projects.length,
   }
 }

@@ -4,8 +4,8 @@
  * 2025-11-06 Phase 2+: Added Framer Motion stagger animations
  */
 
-import { AlertCircle, RefreshCw } from 'lucide-react'
 import { AnimatePresence, motion } from 'framer-motion'
+import { AlertCircle, RefreshCw } from 'lucide-react'
 
 import type { Language } from '../constants/i18n'
 import { getTranslation } from '../constants/i18n'

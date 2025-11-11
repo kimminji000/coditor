@@ -1,9 +1,15 @@
 import React, { useState, useRef, useEffect } from 'react'
-import { MdLightbulb, MdAttachFile, MdMic, MdImage, MdSend } from 'react-icons/md'
+import {
+  MdLightbulb,
+  MdAttachFile,
+  MdMic,
+  MdImage,
+  MdSend,
+} from 'react-icons/md'
 
-import { StarterGrid } from '../components/StarterGrid'
-import { ChatSidebar } from '../components/ChatSidebar'
 import { ChatMessageList } from '../components/ChatMessageList'
+import { ChatSidebar } from '../components/ChatSidebar'
+import { StarterGrid } from '../components/StarterGrid'
 import { mockChatStarters } from '../constants/mockAgents'
 import { mockTreeData } from '../constants/mockTreeData'
 import type { ChatStarter } from '../types/agent'
@@ -23,8 +29,13 @@ export const ChatPage: React.FC = () => {
   const [sessions, setSessions] = useState<ChatSession[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [treeData, setTreeData] = useState<TreeNode[]>(mockTreeData)
-  const [selectedStarter, setSelectedStarter] = useState<ChatStarter | null>(null)
-  const [projectContext, setProjectContext] = useState<{ id: string; name: string } | null>(null)
+  const [selectedStarter, setSelectedStarter] = useState<ChatStarter | null>(
+    null,
+  )
+  const [projectContext, setProjectContext] = useState<{
+    id: string
+    name: string
+  } | null>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   // Update Logs folder with sessions dynamically
@@ -57,7 +68,9 @@ export const ChatPage: React.FC = () => {
   const getRelativeTime = (dateString: string): string => {
     const date = new Date(dateString)
     const now = new Date()
-    const diffInMinutes = Math.floor((now.getTime() - date.getTime()) / (1000 * 60))
+    const diffInMinutes = Math.floor(
+      (now.getTime() - date.getTime()) / (1000 * 60),
+    )
 
     if (diffInMinutes < 60) return `${diffInMinutes}m`
     if (diffInMinutes < 1440) return `${Math.floor(diffInMinutes / 60)}h`
@@ -70,7 +83,7 @@ export const ChatPage: React.FC = () => {
   const createNewSession = (
     firstMessage?: string,
     starter?: ChatStarter,
-    project?: { id: string; name: string }
+    project?: { id: string; name: string },
   ): ChatSession => {
     const sessionId = `session-${Date.now()}`
     const messages: ChatMessage[] = []
@@ -106,18 +119,24 @@ export const ChatPage: React.FC = () => {
         role: 'user',
         content: firstMessage,
         timestamp: new Date().toISOString(),
-        starterContext: starter ? { id: starter.id, name: starter.name } : undefined,
+        starterContext: starter
+          ? { id: starter.id, name: starter.name }
+          : undefined,
         projectContext: project,
       })
     }
 
     const newSession: ChatSession = {
       id: sessionId,
-      title: firstMessage ? firstMessage.slice(0, 50) + (firstMessage.length > 50 ? '...' : '') : '새 대화',
+      title: firstMessage
+        ? firstMessage.slice(0, 50) + (firstMessage.length > 50 ? '...' : '')
+        : '새 대화',
       messages,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
-      starterContext: starter ? { id: starter.id, name: starter.name } : undefined,
+      starterContext: starter
+        ? { id: starter.id, name: starter.name }
+        : undefined,
       projectContext: project,
     }
 
@@ -132,7 +151,11 @@ export const ChatPage: React.FC = () => {
 
     // Create new session if none exists
     if (!currentSession) {
-      const newSession = createNewSession(content, selectedStarter || undefined, projectContext || undefined)
+      const newSession = createNewSession(
+        content,
+        selectedStarter || undefined,
+        projectContext || undefined,
+      )
       setCurrentSession(newSession)
       setSessions((prev) => [newSession, ...prev])
 
@@ -143,7 +166,9 @@ export const ChatPage: React.FC = () => {
           role: 'assistant',
           content: getAIResponse(content, selectedStarter),
           timestamp: new Date().toISOString(),
-          starterContext: selectedStarter ? { id: selectedStarter.id, name: selectedStarter.name } : undefined,
+          starterContext: selectedStarter
+            ? { id: selectedStarter.id, name: selectedStarter.name }
+            : undefined,
           projectContext: projectContext || undefined,
         }
 
@@ -155,7 +180,7 @@ export const ChatPage: React.FC = () => {
             updatedAt: new Date().toISOString(),
           }
           setSessions((prevSessions) =>
-            prevSessions.map((s) => (s.id === prev.id ? updatedSession : s))
+            prevSessions.map((s) => (s.id === prev.id ? updatedSession : s)),
           )
           return updatedSession
         })
@@ -182,7 +207,7 @@ export const ChatPage: React.FC = () => {
           updatedAt: new Date().toISOString(),
         }
         setSessions((prevSessions) =>
-          prevSessions.map((s) => (s.id === prev.id ? updatedSession : s))
+          prevSessions.map((s) => (s.id === prev.id ? updatedSession : s)),
         )
         return updatedSession
       })
@@ -206,7 +231,7 @@ export const ChatPage: React.FC = () => {
             updatedAt: new Date().toISOString(),
           }
           setSessions((prevSessions) =>
-            prevSessions.map((s) => (s.id === prev.id ? updatedSession : s))
+            prevSessions.map((s) => (s.id === prev.id ? updatedSession : s)),
           )
           return updatedSession
         })
@@ -218,7 +243,10 @@ export const ChatPage: React.FC = () => {
   }
 
   // Simulate AI response based on starter context
-  const getAIResponse = (userMessage: string, starter: ChatStarter | null): string => {
+  const getAIResponse = (
+    userMessage: string,
+    starter: ChatStarter | null,
+  ): string => {
     if (starter) {
       switch (starter.id) {
         case 'tech-stack-analyzer':
@@ -266,7 +294,10 @@ export const ChatPage: React.FC = () => {
       setCurrentSession(session)
       setSelectedStarter(null)
       setProjectContext(session.projectContext || null)
-    } else if (node.type === 'chat' && (node.id.startsWith('my-') || node.id.startsWith('archive-'))) {
+    } else if (
+      node.type === 'chat' &&
+      (node.id.startsWith('my-') || node.id.startsWith('archive-'))
+    ) {
       // If it's a project node, set project context
       setProjectContext({
         id: node.id,
@@ -353,9 +384,24 @@ export const ChatPage: React.FC = () => {
               <div className="mb-3 flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
                 <span>AI가 응답 중입니다</span>
                 <div className="flex gap-1">
-                  <span className="animate-bounce" style={{ animationDelay: '0ms' }}>.</span>
-                  <span className="animate-bounce" style={{ animationDelay: '150ms' }}>.</span>
-                  <span className="animate-bounce" style={{ animationDelay: '300ms' }}>.</span>
+                  <span
+                    className="animate-bounce"
+                    style={{ animationDelay: '0ms' }}
+                  >
+                    .
+                  </span>
+                  <span
+                    className="animate-bounce"
+                    style={{ animationDelay: '150ms' }}
+                  >
+                    .
+                  </span>
+                  <span
+                    className="animate-bounce"
+                    style={{ animationDelay: '300ms' }}
+                  >
+                    .
+                  </span>
                 </div>
               </div>
             )}

@@ -36,11 +36,17 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
           text-white shadow-md
         `}
       >
-        {isUser ? <MdPerson className="w-6 h-6" /> : <MdSmartToy className="w-6 h-6" />}
+        {isUser ? (
+          <MdPerson className="w-6 h-6" />
+        ) : (
+          <MdSmartToy className="w-6 h-6" />
+        )}
       </div>
 
       {/* Message Content */}
-      <div className={`flex-1 max-w-3xl ${isUser ? 'items-end' : 'items-start'}`}>
+      <div
+        className={`flex-1 max-w-3xl ${isUser ? 'items-end' : 'items-start'}`}
+      >
         <div
           className={`
             px-4 py-3 rounded-2xl
@@ -52,7 +58,9 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
             shadow-sm
           `}
         >
-          <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.content}</p>
+          <p className="text-sm leading-relaxed whitespace-pre-wrap">
+            {message.content}
+          </p>
         </div>
         <span className="text-xs text-gray-500 dark:text-gray-400 mt-1 block px-2">
           {new Date(message.timestamp).toLocaleTimeString('ko-KR', {

@@ -55,7 +55,8 @@ export const FeedbackSummary: React.FC<FeedbackSummaryProps> = ({
                 day: 'numeric',
                 hour: '2-digit',
                 minute: '2-digit',
-              })} 생성
+              })}{' '}
+              생성
             </p>
           </div>
         </div>
@@ -90,4 +91,3 @@ export const FeedbackSummary: React.FC<FeedbackSummaryProps> = ({
     </section>
   )
 }
-

@@ -50,7 +50,11 @@ export const ArchiveHero = ({
             }`}
           >
             {/* Search Icon - Fixed */}
-            <Search size={20} className="shrink-0 text-gray-400" aria-hidden="true" />
+            <Search
+              size={20}
+              className="shrink-0 text-gray-400"
+              aria-hidden="true"
+            />
 
             {/* Search Input */}
             <input
@@ -104,12 +108,20 @@ export const ArchiveHero = ({
               <span className="flex items-center gap-1.5">
                 {aiEnabled ? (
                   <>
-                    <Sparkles size={16} className="shrink-0" aria-hidden="true" />
+                    <Sparkles
+                      size={16}
+                      className="shrink-0"
+                      aria-hidden="true"
+                    />
                     <span>AI</span>
                   </>
                 ) : (
                   <>
-                    <Sparkles size={16} className="shrink-0" aria-hidden="true" />
+                    <Sparkles
+                      size={16}
+                      className="shrink-0"
+                      aria-hidden="true"
+                    />
                     <span>AI</span>
                   </>
                 )}

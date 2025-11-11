@@ -3,6 +3,7 @@
  * Maps technology IDs to react-icons components
  */
 
+import { FaJava } from 'react-icons/fa'
 import {
   SiReact,
   SiVuedotjs,
@@ -27,9 +28,11 @@ import {
   SiOpenai,
   SiChainlink,
 } from 'react-icons/si'
-import { FaJava } from 'react-icons/fa'
 
-export const TECHNOLOGY_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+export const TECHNOLOGY_ICONS: Record<
+  string,
+  React.ComponentType<{ className?: string }>
+> = {
   react: SiReact,
   vue: SiVuedotjs,
   typescript: SiTypescript,

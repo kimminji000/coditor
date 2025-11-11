@@ -1,6 +1,7 @@
 import React from 'react'
 import { FaHistory, FaSearch, FaChevronRight, FaTimes } from 'react-icons/fa'
 import { useNavigate } from 'react-router-dom'
+
 import type { AIFeedbackResult } from '../types'
 
 interface FeedbackHistorySectionProps {
@@ -27,13 +28,19 @@ export const FeedbackHistorySection: React.FC<FeedbackHistorySectionProps> = ({
     const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24))
 
     if (diffDays === 0) {
-      return date.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
+      return date.toLocaleTimeString('ko-KR', {
+        hour: '2-digit',
+        minute: '2-digit',
+      })
     } else if (diffDays === 1) {
       return '어제'
     } else if (diffDays < 7) {
       return `${diffDays}일 전`
     } else {
-      return date.toLocaleDateString('ko-KR', { month: 'short', day: 'numeric' })
+      return date.toLocaleDateString('ko-KR', {
+        month: 'short',
+        day: 'numeric',
+      })
     }
   }
 
@@ -123,7 +130,8 @@ export const FeedbackHistorySection: React.FC<FeedbackHistorySectionProps> = ({
                           유사 프로젝트 {feedback.similarProjects.length}개
                         </span>
                         <span className="text-xs font-semibold text-gray-600 dark:text-text-dark-tertiary">
-                          확장 아이디어 {feedback.expansionOpportunities.length}개
+                          확장 아이디어 {feedback.expansionOpportunities.length}
+                          개
                         </span>
                         <span className="text-xs font-semibold text-gray-600 dark:text-text-dark-tertiary">
                           한계점 {feedback.limitations.length}개
@@ -161,4 +169,3 @@ export const FeedbackHistorySection: React.FC<FeedbackHistorySectionProps> = ({
     </section>
   )
 }
-

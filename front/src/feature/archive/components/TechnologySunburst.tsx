@@ -4,10 +4,10 @@
  * Shows technology adoption and decline over time with smooth flowing areas
  */
 
+import * as d3 from 'd3'
+import { motion } from 'framer-motion'
 import { X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
-import * as d3 from 'd3'
 
 import type { Language } from '../constants/i18n'
 import type { Project } from '../types/project'
@@ -39,7 +39,9 @@ export const TechnologySunburst = ({
   const tooltipRef = useRef<HTMLDivElement>(null)
   const [selectedTech, setSelectedTech] = useState<string | null>(null)
   const [renderError, setRenderError] = useState<string | null>(null)
-  const [techStats, setTechStats] = useState<{ name: string; count: number }[]>([])
+  const [techStats, setTechStats] = useState<{ name: string; count: number }[]>(
+    [],
+  )
 
   useEffect(() => {
     console.log('[TechnologySunburst] useEffect triggered', {
@@ -49,13 +51,21 @@ export const TechnologySunburst = ({
 
     if (!svgRef.current) {
       console.warn('[TechnologySunburst] svgRef.current is null')
-      setRenderError(language === 'ko' ? 'SVG 참조를 찾을 수 없습니다' : 'SVG reference not found')
+      setRenderError(
+        language === 'ko'
+          ? 'SVG 참조를 찾을 수 없습니다'
+          : 'SVG reference not found',
+      )
       return
     }
 
     if (projects.length === 0) {
       console.warn('[TechnologySunburst] No projects data')
-      setRenderError(language === 'ko' ? '프로젝트 데이터가 없습니다' : 'No project data available')
+      setRenderError(
+        language === 'ko'
+          ? '프로젝트 데이터가 없습니다'
+          : 'No project data available',
+      )
       return
     }
 
@@ -74,7 +84,11 @@ export const TechnologySunburst = ({
 
       if (monthlyData.length === 0) {
         console.warn('[TechnologySunburst] No monthly data generated')
-        setRenderError(language === 'ko' ? '시계열 데이터를 생성할 수 없습니다' : 'Cannot generate time-series data')
+        setRenderError(
+          language === 'ko'
+            ? '시계열 데이터를 생성할 수 없습니다'
+            : 'Cannot generate time-series data',
+        )
         return
       }
 
@@ -82,114 +96,119 @@ export const TechnologySunburst = ({
       console.log('[TechnologySunburst] Clearing previous chart')
       d3.select(svgRef.current).selectAll('*').remove()
 
-    // Dimensions
-    const margin = { top: 40, right: 120, bottom: 60, left: 60 }
-    const width = 900
-    const height = 500
-    const innerWidth = width - margin.left - margin.right
-    const innerHeight = height - margin.top - margin.bottom
+      // Dimensions
+      const margin = { top: 40, right: 120, bottom: 60, left: 60 }
+      const width = 900
+      const height = 500
+      const innerWidth = width - margin.left - margin.right
+      const innerHeight = height - margin.top - margin.bottom
 
-    // Create SVG
-    const svg = d3
-      .select(svgRef.current)
-      .attr('viewBox', `0 0 ${width} ${height}`)
-      .style('max-width', '100%')
-      .style('height', 'auto')
+      // Create SVG
+      const svg = d3
+        .select(svgRef.current)
+        .attr('viewBox', `0 0 ${width} ${height}`)
+        .style('max-width', '100%')
+        .style('height', 'auto')
 
-    const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`)
+      const g = svg
+        .append('g')
+        .attr('transform', `translate(${margin.left},${margin.top})`)
 
-    // Parse dates
-    const parseDate = d3.timeParse('%Y-%m')
-    const formatDate = d3.timeFormat('%Y년 %m월')
+      // Parse dates
+      const parseDate = d3.timeParse('%Y-%m')
+      const formatDate = d3.timeFormat('%Y년 %m월')
 
-    const dates = monthlyData.map((d) => parseDate(d.month)!)
+      const dates = monthlyData.map((d) => parseDate(d.month)!)
 
-    // X scale (time)
-    const xScale = d3.scaleTime().domain(d3.extent(dates) as [Date, Date]).range([0, innerWidth])
+      // X scale (time)
+      const xScale = d3
+        .scaleTime()
+        .domain(d3.extent(dates) as [Date, Date])
+        .range([0, innerWidth])
 
-    // Stack data
-    const techNames = techList.map((t) => t.name)
-    const stack = d3
-      .stack<MonthData>()
-      .keys(techNames)
-      .offset(d3.stackOffsetSilhouette) // Center the stream
-      .order(d3.stackOrderInsideOut)
+      // Stack data
+      const techNames = techList.map((t) => t.name)
+      const stack = d3
+        .stack<MonthData>()
+        .keys(techNames)
+        .offset(d3.stackOffsetSilhouette) // Center the stream
+        .order(d3.stackOrderInsideOut)
 
-    const series = stack(monthlyData)
+      const series = stack(monthlyData)
 
-    // Y scale (project count)
-    const yExtent = d3.extent(series.flat(2)) as [number, number]
-    const yScale = d3
-      .scaleLinear()
-      .domain(yExtent)
-      .range([innerHeight, 0])
-      .nice()
+      // Y scale (project count)
+      const yExtent = d3.extent(series.flat(2)) as [number, number]
+      const yScale = d3
+        .scaleLinear()
+        .domain(yExtent)
+        .range([innerHeight, 0])
+        .nice()
 
-    // Color scale based on trend
-    const trendColors: Record<string, string> = {
-      new: '#00d9ff', // Cyan - new technologies
-      growing: '#10b981', // Green - growing usage
-      stable: '#f59e0b', // Yellow - stable usage
-      declining: '#ff0066', // Pink - declining usage
-    }
+      // Color scale based on trend
+      const trendColors: Record<string, string> = {
+        new: '#00d9ff', // Cyan - new technologies
+        growing: '#10b981', // Green - growing usage
+        stable: '#f59e0b', // Yellow - stable usage
+        declining: '#ff0066', // Pink - declining usage
+      }
 
-    const colorScale = (techName: string) => {
-      const tech = techList.find((t) => t.name === techName)
-      return tech ? trendColors[tech.trend] : '#6b7280'
-    }
-
-    // Area generator
-    const area = d3
-      .area<d3.SeriesPoint<MonthData>>()
-      .x((_d, i) => xScale(dates[i]))
-      .y0((d) => yScale(d[0]))
-      .y1((d) => yScale(d[1]))
-      .curve(d3.curveBasis) // Smooth curves
-
-    // Create areas (streams)
-    const streams = g
-      .selectAll('.stream')
-      .data(series)
-      .join('path')
-      .attr('class', 'stream')
-      .attr('d', area)
-      .style('fill', (d) => colorScale(d.key))
-      .style('opacity', (d) => {
-        const tech = techList.find((t) => t.name === d.key)
-        return tech?.trend === 'stable' ? 0.4 : 0.8
-      })
-      .style('stroke', '#0a0e27')
-      .style('stroke-width', '1px')
-      .style('cursor', 'pointer')
-      .on('mouseenter', function (event, d) {
-        const techName = d.key
+      const colorScale = (techName: string) => {
         const tech = techList.find((t) => t.name === techName)
+        return tech ? trendColors[tech.trend] : '#6b7280'
+      }
 
-        // Highlight
-        d3.selectAll('.stream').style('opacity', 0.3)
-        d3.select(this).style('opacity', 1).style('stroke-width', '2px')
+      // Area generator
+      const area = d3
+        .area<d3.SeriesPoint<MonthData>>()
+        .x((_d, i) => xScale(dates[i]))
+        .y0((d) => yScale(d[0]))
+        .y1((d) => yScale(d[1]))
+        .curve(d3.curveBasis) // Smooth curves
 
-        // Show tooltip
-        if (tooltipRef.current && tech) {
-          const tooltip = d3.select(tooltipRef.current)
+      // Create areas (streams)
+      const streams = g
+        .selectAll('.stream')
+        .data(series)
+        .join('path')
+        .attr('class', 'stream')
+        .attr('d', area)
+        .style('fill', (d) => colorScale(d.key))
+        .style('opacity', (d) => {
+          const tech = techList.find((t) => t.name === d.key)
+          return tech?.trend === 'stable' ? 0.4 : 0.8
+        })
+        .style('stroke', '#0a0e27')
+        .style('stroke-width', '1px')
+        .style('cursor', 'pointer')
+        .on('mouseenter', function (event, d) {
+          const techName = d.key
+          const tech = techList.find((t) => t.name === techName)
 
-          let trendEmoji = ''
-          let trendText = ''
-          if (tech.trend === 'new') {
-            trendEmoji = '🆕'
-            trendText = language === 'ko' ? '신규' : 'New'
-          } else if (tech.trend === 'growing') {
-            trendEmoji = '📈'
-            trendText = language === 'ko' ? '성장' : 'Growing'
-          } else if (tech.trend === 'stable') {
-            trendEmoji = '⚖️'
-            trendText = language === 'ko' ? '안정' : 'Stable'
-          } else {
-            trendEmoji = '📉'
-            trendText = language === 'ko' ? '감소' : 'Declining'
-          }
+          // Highlight
+          d3.selectAll('.stream').style('opacity', 0.3)
+          d3.select(this).style('opacity', 1).style('stroke-width', '2px')
 
-          tooltip.style('display', 'block').html(`
+          // Show tooltip
+          if (tooltipRef.current && tech) {
+            const tooltip = d3.select(tooltipRef.current)
+
+            let trendEmoji = ''
+            let trendText = ''
+            if (tech.trend === 'new') {
+              trendEmoji = '🆕'
+              trendText = language === 'ko' ? '신규' : 'New'
+            } else if (tech.trend === 'growing') {
+              trendEmoji = '📈'
+              trendText = language === 'ko' ? '성장' : 'Growing'
+            } else if (tech.trend === 'stable') {
+              trendEmoji = '⚖️'
+              trendText = language === 'ko' ? '안정' : 'Stable'
+            } else {
+              trendEmoji = '📉'
+              trendText = language === 'ko' ? '감소' : 'Declining'
+            }
+
+            tooltip.style('display', 'block').html(`
             <div class="text-sm font-semibold text-cyan-400">${techName}</div>
             <div class="text-xs text-gray-400 mt-1">
               ${language === 'ko' ? '총 프로젝트' : 'Total Projects'}: ${tech.totalCount}
@@ -199,57 +218,61 @@ export const TechnologySunburst = ({
             </div>
           `)
 
-          const [mouseX, mouseY] = d3.pointer(event, svg.node())
-          tooltip.style('left', `${mouseX + 10}px`).style('top', `${mouseY - 20}px`)
-        }
+            const [mouseX, mouseY] = d3.pointer(event, svg.node())
+            tooltip
+              .style('left', `${mouseX + 10}px`)
+              .style('top', `${mouseY - 20}px`)
+          }
 
-        setSelectedTech(techName)
-      })
-      .on('mouseleave', function (_event, d) {
-        const tech = techList.find((t) => t.name === d.key)
-        const baseOpacity = tech?.trend === 'stable' ? 0.4 : 0.8
-
-        // Reset
-        d3.selectAll('.stream').style('opacity', (d: any) => {
-          const t = techList.find((tech) => tech.name === d.key)
-          return t?.trend === 'stable' ? 0.4 : 0.8
+          setSelectedTech(techName)
         })
-        d3.select(this).style('opacity', baseOpacity).style('stroke-width', '1px')
+        .on('mouseleave', function (_event, d) {
+          const tech = techList.find((t) => t.name === d.key)
+          const baseOpacity = tech?.trend === 'stable' ? 0.4 : 0.8
 
-        if (tooltipRef.current) {
-          d3.select(tooltipRef.current).style('display', 'none')
-        }
+          // Reset
+          d3.selectAll('.stream').style('opacity', (d: any) => {
+            const t = techList.find((tech) => tech.name === d.key)
+            return t?.trend === 'stable' ? 0.4 : 0.8
+          })
+          d3.select(this)
+            .style('opacity', baseOpacity)
+            .style('stroke-width', '1px')
 
-        setSelectedTech(null)
-      })
+          if (tooltipRef.current) {
+            d3.select(tooltipRef.current).style('display', 'none')
+          }
 
-    // X Axis
-    const xAxis = d3
-      .axisBottom(xScale)
-      .ticks(d3.timeMonth.every(1))
-      .tickFormat((d) => formatDate(d as Date))
+          setSelectedTech(null)
+        })
 
-    g.append('g')
-      .attr('transform', `translate(0,${innerHeight})`)
-      .call(xAxis)
-      .selectAll('text')
-      .style('text-anchor', 'end')
-      .attr('dx', '-.8em')
-      .attr('dy', '.15em')
-      .attr('transform', 'rotate(-45)')
-      .style('fill', '#e0e7ff')
-      .style('font-size', '11px')
+      // X Axis
+      const xAxis = d3
+        .axisBottom(xScale)
+        .ticks(d3.timeMonth.every(1))
+        .tickFormat((d) => formatDate(d as Date))
 
-    // Y Axis (hidden but keeps scale)
-    g.append('g')
-      .call(d3.axisLeft(yScale).ticks(5))
-      .selectAll('text')
-      .style('fill', '#e0e7ff')
-      .style('font-size', '11px')
+      g.append('g')
+        .attr('transform', `translate(0,${innerHeight})`)
+        .call(xAxis)
+        .selectAll('text')
+        .style('text-anchor', 'end')
+        .attr('dx', '-.8em')
+        .attr('dy', '.15em')
+        .attr('transform', 'rotate(-45)')
+        .style('fill', '#e0e7ff')
+        .style('font-size', '11px')
 
-    // Style axis lines
-    g.selectAll('.domain').style('stroke', '#6b7280')
-    g.selectAll('.tick line').style('stroke', '#6b7280')
+      // Y Axis (hidden but keeps scale)
+      g.append('g')
+        .call(d3.axisLeft(yScale).ticks(5))
+        .selectAll('text')
+        .style('fill', '#e0e7ff')
+        .style('font-size', '11px')
+
+      // Style axis lines
+      g.selectAll('.domain').style('stroke', '#6b7280')
+      g.selectAll('.tick line').style('stroke', '#6b7280')
 
       // Entrance animation
       streams
@@ -267,7 +290,11 @@ export const TechnologySunburst = ({
       setRenderError(null)
     } catch (error) {
       console.error('[TechnologySunburst] Rendering error:', error)
-      setRenderError(language === 'ko' ? '시각화를 렌더링할 수 없습니다' : 'Cannot render visualization')
+      setRenderError(
+        language === 'ko'
+          ? '시각화를 렌더링할 수 없습니다'
+          : 'Cannot render visualization',
+      )
     }
   }, [projects, language])
 
@@ -295,7 +322,9 @@ export const TechnologySunburst = ({
         <div className="absolute left-0 right-0 top-0 z-10 flex items-center justify-between border-b border-gray-700/50 bg-[#0a0e27]/95 px-6 py-4 backdrop-blur-sm">
           <div>
             <h2 className="text-xl font-bold text-cyan-400">
-              {language === 'ko' ? '📊 기술스택 트렌드' : '📊 Technology Trends'}
+              {language === 'ko'
+                ? '📊 기술스택 트렌드'
+                : '📊 Technology Trends'}
             </h2>
             <p className="mt-1 text-sm text-gray-400">
               {language === 'ko'
@@ -329,7 +358,9 @@ export const TechnologySunburst = ({
               {techStats.length > 0 ? (
                 <div className="rounded-lg border border-gray-700/50 bg-[#0a0e27]/50 p-6">
                   <h3 className="mb-4 text-lg font-semibold text-cyan-400">
-                    {language === 'ko' ? '📊 기술스택 사용 통계' : '📊 Technology Usage Statistics'}
+                    {language === 'ko'
+                      ? '📊 기술스택 사용 통계'
+                      : '📊 Technology Usage Statistics'}
                   </h3>
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
                     {techStats.map((tech, index) => (
@@ -341,7 +372,9 @@ export const TechnologySunburst = ({
                           <span className="flex h-6 w-6 items-center justify-center rounded-full bg-cyan-500/20 text-xs font-bold text-cyan-400">
                             {index + 1}
                           </span>
-                          <span className="font-medium text-gray-200">{tech.name}</span>
+                          <span className="font-medium text-gray-200">
+                            {tech.name}
+                          </span>
                         </div>
                         <span className="rounded-full bg-blue-500/20 px-3 py-1 text-sm font-semibold text-blue-400">
                           {tech.count}
@@ -353,7 +386,9 @@ export const TechnologySunburst = ({
               ) : (
                 <div className="rounded-lg border border-gray-700/50 bg-[#0a0e27]/50 p-12 text-center">
                   <p className="text-gray-400">
-                    {language === 'ko' ? '기술스택 데이터를 찾을 수 없습니다' : 'No technology data found'}
+                    {language === 'ko'
+                      ? '기술스택 데이터를 찾을 수 없습니다'
+                      : 'No technology data found'}
                   </p>
                 </div>
               )}
@@ -413,11 +448,16 @@ export const TechnologySunburst = ({
           </h3>
           <div className="space-y-1 text-xs text-gray-400">
             <div>
-              {language === 'ko' ? '총 프로젝트' : 'Total Projects'}: {projects.length}
+              {language === 'ko' ? '총 프로젝트' : 'Total Projects'}:{' '}
+              {projects.length}
             </div>
             <div>
               {language === 'ko' ? '총 기술스택' : 'Total Technologies'}:{' '}
-              {new Set(projects.flatMap((p) => p.technologies.map((t) => t.id))).size}
+              {
+                new Set(
+                  projects.flatMap((p) => p.technologies.map((t) => t.id)),
+                ).size
+              }
             </div>
             {selectedTech && (
               <div className="mt-2 border-t border-gray-700/50 pt-2 text-cyan-400">
@@ -452,7 +492,10 @@ function buildTimeSeriesData(projects: Project[]): {
     }
 
     const yearMonth = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
-    const monthLabel = date.toLocaleDateString('ko-KR', { year: 'numeric', month: 'short' })
+    const monthLabel = date.toLocaleDateString('ko-KR', {
+      year: 'numeric',
+      month: 'short',
+    })
 
     if (!monthMap[yearMonth]) {
       monthMap[yearMonth] = []

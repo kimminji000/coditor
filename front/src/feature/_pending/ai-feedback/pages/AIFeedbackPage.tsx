@@ -1,10 +1,12 @@
 import React, { useState } from 'react'
-import { AppLayout } from '@/shared/layout/AppLayout'
-import type { AIFeedbackResult } from '../types'
+
 import { FeedbackHistorySection } from '../components/FeedbackHistorySection'
 import { IdeaInputSection } from '../components/IdeaInputSection'
 import { MainAnalysisSection } from '../components/MainAnalysisSection'
 import { SimilarProjectsSection } from '../components/SimilarProjectsSection'
+import type { AIFeedbackResult } from '../types'
+
+import { AppLayout } from '@/shared/layout/AppLayout'
 
 /**
  * AI 피드백 페이지
@@ -219,7 +221,9 @@ export const AIFeedbackPage: React.FC = () => {
             AI 아이디어 피드백
           </h1>
           <p className="text-xl text-gray-600 dark:text-text-dark-secondary max-w-3xl mx-auto leading-relaxed">
-            프로젝트 아이디어를 입력하면 AI가 아카이빙된 프로젝트 정보를 기반으로 유사한 프로젝트를 분석하고, 기술적 차별점, 확장 가능성, 한계점을 종합적으로 평가해드립니다.
+            프로젝트 아이디어를 입력하면 AI가 아카이빙된 프로젝트 정보를
+            기반으로 유사한 프로젝트를 분석하고, 기술적 차별점, 확장 가능성,
+            한계점을 종합적으로 평가해드립니다.
           </p>
         </div>
 
@@ -266,9 +270,7 @@ export const AIFeedbackPage: React.FC = () => {
         {activeTab === 'result' && feedbackResult && (
           <div className="space-y-12 animate-fade-in">
             {/* 유사한 프로젝트 */}
-            <SimilarProjectsSection
-              projects={feedbackResult.similarProjects}
-            />
+            <SimilarProjectsSection projects={feedbackResult.similarProjects} />
 
             {/* AI 종합 분석 리포트 (차별점, 확장방향, 한계점, 요약 포함) */}
             <MainAnalysisSection feedback={feedbackResult} />
@@ -286,4 +288,3 @@ export const AIFeedbackPage: React.FC = () => {
     </AppLayout>
   )
 }
-

@@ -1,10 +1,12 @@
 import React from 'react'
-import { useParams, Link } from 'react-router-dom'
 import { FaArrowLeft, FaExternalLinkAlt } from 'react-icons/fa'
-import { AppLayout } from '@/shared/layout/AppLayout'
-import type { AIFeedbackResult } from '../types'
+import { useParams, Link } from 'react-router-dom'
+
 import { MainAnalysisSection } from '../components/MainAnalysisSection'
 import { SimilarProjectsSection } from '../components/SimilarProjectsSection'
+import type { AIFeedbackResult } from '../types'
+
+import { AppLayout } from '@/shared/layout/AppLayout'
 
 /**
  * AI 피드백 상세 페이지
@@ -104,13 +106,16 @@ export const FeedbackDetailPage: React.FC = () => {
                     피드백 상세
                   </h1>
                   <p className="text-sm text-gray-600 dark:text-text-dark-tertiary mt-1">
-                    {new Date(feedback.generatedAt).toLocaleDateString('ko-KR', {
-                      year: 'numeric',
-                      month: 'long',
-                      day: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
+                    {new Date(feedback.generatedAt).toLocaleDateString(
+                      'ko-KR',
+                      {
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      },
+                    )}
                   </p>
                 </div>
               </div>
@@ -140,4 +145,3 @@ export const FeedbackDetailPage: React.FC = () => {
     </AppLayout>
   )
 }
-

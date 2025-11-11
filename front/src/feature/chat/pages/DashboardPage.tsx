@@ -91,10 +91,18 @@ export const DashboardPage: React.FC = () => {
                 <TechStackChart />
               </div>
               <div className="mt-4 space-y-2">
-                <TechItem name="TypeScript" percentage={35} color="bg-blue-500" />
+                <TechItem
+                  name="TypeScript"
+                  percentage={35}
+                  color="bg-blue-500"
+                />
                 <TechItem name="React" percentage={28} color="bg-cyan-500" />
                 <TechItem name="Python" percentage={20} color="bg-green-500" />
-                <TechItem name="Node.js" percentage={17} color="bg-purple-500" />
+                <TechItem
+                  name="Node.js"
+                  percentage={17}
+                  color="bg-purple-500"
+                />
               </div>
             </div>
 
@@ -107,7 +115,9 @@ export const DashboardPage: React.FC = () => {
                 <GrowthChart />
               </div>
               <div className="mt-4 flex items-center justify-between text-sm">
-                <span className="text-gray-600 dark:text-gray-400">최근 6개월</span>
+                <span className="text-gray-600 dark:text-gray-400">
+                  최근 6개월
+                </span>
                 <span className="text-green-600 dark:text-green-400 font-semibold">
                   ↗ 15% 증가
                 </span>
@@ -191,30 +201,45 @@ interface StatCardProps {
   color: 'blue' | 'purple' | 'green' | 'orange'
 }
 
-const StatCard: React.FC<StatCardProps> = ({ icon, title, value, change, trend, color }) => {
+const StatCard: React.FC<StatCardProps> = ({
+  icon,
+  title,
+  value,
+  change,
+  trend,
+  color,
+}) => {
   const colorClasses = {
     blue: 'bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400',
-    purple: 'bg-purple-100 dark:bg-purple-900 text-purple-600 dark:text-purple-400',
+    purple:
+      'bg-purple-100 dark:bg-purple-900 text-purple-600 dark:text-purple-400',
     green: 'bg-green-100 dark:bg-green-900 text-green-600 dark:text-green-400',
-    orange: 'bg-orange-100 dark:bg-orange-900 text-orange-600 dark:text-orange-400',
+    orange:
+      'bg-orange-100 dark:bg-orange-900 text-orange-600 dark:text-orange-400',
   }
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 hover:shadow-lg transition-shadow">
       <div className="flex items-center justify-between mb-3">
-        <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${colorClasses[color]}`}>
+        <div
+          className={`w-10 h-10 rounded-lg flex items-center justify-center ${colorClasses[color]}`}
+        >
           {icon}
         </div>
         <span
           className={`text-xs font-semibold px-2 py-1 rounded ${
-            trend === 'up' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+            trend === 'up'
+              ? 'bg-green-100 text-green-700'
+              : 'bg-red-100 text-red-700'
           }`}
         >
           {change}
         </span>
       </div>
       <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">{title}</p>
-      <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">{value}</p>
+      <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+        {value}
+      </p>
     </div>
   )
 }
@@ -230,11 +255,18 @@ const TechItem: React.FC<TechItemProps> = ({ name, percentage, color }) => {
   return (
     <div>
       <div className="flex items-center justify-between mb-1">
-        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{name}</span>
-        <span className="text-sm text-gray-600 dark:text-gray-400">{percentage}%</span>
+        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+          {name}
+        </span>
+        <span className="text-sm text-gray-600 dark:text-gray-400">
+          {percentage}%
+        </span>
       </div>
       <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-        <div className={`${color} h-2 rounded-full`} style={{ width: `${percentage}%` }} />
+        <div
+          className={`${color} h-2 rounded-full`}
+          style={{ width: `${percentage}%` }}
+        />
       </div>
     </div>
   )
@@ -248,7 +280,9 @@ const TechStackChart: React.FC = () => {
         <div className="absolute inset-0 rounded-full border-8 border-transparent border-t-cyan-500 dark:border-t-cyan-600" />
         <div className="absolute inset-0 rounded-full border-8 border-transparent border-r-green-500 dark:border-r-green-600" />
         <div className="absolute inset-0 rounded-full border-8 border-transparent border-b-purple-500 dark:border-b-purple-600" />
-        <span className="text-3xl font-bold text-gray-900 dark:text-gray-100">18</span>
+        <span className="text-3xl font-bold text-gray-900 dark:text-gray-100">
+          18
+        </span>
       </div>
       <p className="mt-4 text-sm text-gray-600 dark:text-gray-400">기술 스택</p>
     </div>
@@ -265,7 +299,9 @@ const GrowthChart: React.FC = () => {
             className="w-full bg-gradient-to-t from-blue-500 to-blue-400 dark:from-blue-600 dark:to-blue-500 rounded-t-lg transition-all hover:opacity-80"
             style={{ height: `${value}%` }}
           />
-          <span className="text-xs text-gray-600 dark:text-gray-400">{index + 1}월</span>
+          <span className="text-xs text-gray-600 dark:text-gray-400">
+            {index + 1}월
+          </span>
         </div>
       ))}
     </div>
@@ -279,7 +315,11 @@ interface FeedbackItemProps {
   content: string
 }
 
-const FeedbackItem: React.FC<FeedbackItemProps> = ({ type, title, content }) => {
+const FeedbackItem: React.FC<FeedbackItemProps> = ({
+  type,
+  title,
+  content,
+}) => {
   const typeConfig = {
     strength: {
       icon: '💪',
@@ -305,7 +345,9 @@ const FeedbackItem: React.FC<FeedbackItemProps> = ({ type, title, content }) => 
       <span className="text-2xl">{config.icon}</span>
       <div className="flex-1">
         <div className="flex items-center gap-2 mb-1">
-          <span className={`text-sm font-semibold ${config.textColor}`}>{title}</span>
+          <span className={`text-sm font-semibold ${config.textColor}`}>
+            {title}
+          </span>
         </div>
         <p className="text-sm text-gray-700 dark:text-gray-300">{content}</p>
       </div>
@@ -321,7 +363,12 @@ interface ProjectCardProps {
   difficulty: string
 }
 
-const ProjectCard: React.FC<ProjectCardProps> = ({ title, description, tags, difficulty }) => {
+const ProjectCard: React.FC<ProjectCardProps> = ({
+  title,
+  description,
+  tags,
+  difficulty,
+}) => {
   const difficultyColor = {
     초급: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300',
     중급: 'bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-300',
@@ -341,7 +388,9 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ title, description, tags, dif
             {difficulty}
           </span>
         </div>
-        <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">{description}</p>
+        <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+          {description}
+        </p>
         <div className="flex flex-wrap gap-2">
           {tags.map((tag, index) => (
             <span

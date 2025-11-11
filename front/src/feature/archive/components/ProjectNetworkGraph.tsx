@@ -4,9 +4,9 @@
  * 2025-11-06 Phase 2+: Added Framer Motion modal animations
  */
 
+import { motion } from 'framer-motion'
 import { X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
-import { motion } from 'framer-motion'
 import ForceGraph2D from 'react-force-graph-2d'
 
 import type { Language } from '../constants/i18n'
@@ -85,7 +85,9 @@ export const ProjectNetworkGraph = ({
         // Calculate shared technologies
         const tech1Ids = proj1.technologies.map((t) => t.id)
         const tech2Ids = proj2.technologies.map((t) => t.id)
-        const sharedCount = tech1Ids.filter((id) => tech2Ids.includes(id)).length
+        const sharedCount = tech1Ids.filter((id) =>
+          tech2Ids.includes(id),
+        ).length
 
         // Only create link if they share technologies
         if (sharedCount > 0) {
@@ -120,8 +122,13 @@ export const ProjectNetworkGraph = ({
 
   // Handle node hover
   const handleNodeHover = useCallback((node: GraphNode | null) => {
-    if (graphRef.current && typeof graphRef.current === 'object' && 'canvasRef' in graphRef.current) {
-      const canvasRefFn = graphRef.current.canvasRef as () => HTMLCanvasElement | null
+    if (
+      graphRef.current &&
+      typeof graphRef.current === 'object' &&
+      'canvasRef' in graphRef.current
+    ) {
+      const canvasRefFn = graphRef.current
+        .canvasRef as () => HTMLCanvasElement | null
       const canvas = canvasRefFn()
       if (canvas) {
         canvas.style.cursor = node ? 'pointer' : 'default'
@@ -131,9 +138,17 @@ export const ProjectNetworkGraph = ({
 
   // Auto-zoom to fit
   useEffect(() => {
-    if (graphRef.current && typeof graphRef.current === 'object' && 'zoomToFit' in graphRef.current) {
+    if (
+      graphRef.current &&
+      typeof graphRef.current === 'object' &&
+      'zoomToFit' in graphRef.current
+    ) {
       setTimeout(() => {
-        const zoomToFit = (graphRef.current as { zoomToFit: (duration: number, padding: number) => void }).zoomToFit
+        const zoomToFit = (
+          graphRef.current as {
+            zoomToFit: (duration: number, padding: number) => void
+          }
+        ).zoomToFit
         zoomToFit(400, 50)
       }, 100)
     }
@@ -229,7 +244,14 @@ export const ProjectNetworkGraph = ({
 
               // Draw node
               ctx.beginPath()
-              ctx.arc(graphNode.x, graphNode.y, graphNode.size, 0, 2 * Math.PI, false)
+              ctx.arc(
+                graphNode.x,
+                graphNode.y,
+                graphNode.size,
+                0,
+                2 * Math.PI,
+                false,
+              )
               ctx.fillStyle = graphNode.color
               ctx.fill()
 

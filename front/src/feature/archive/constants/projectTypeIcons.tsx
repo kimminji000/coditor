@@ -11,10 +11,13 @@ import {
   FiCpu,
   FiMoreHorizontal,
 } from 'react-icons/fi'
-import { SiBitcoin } from 'react-icons/si'
 import { IoGameController } from 'react-icons/io5'
+import { SiBitcoin } from 'react-icons/si'
 
-export const PROJECT_TYPE_ICONS: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
+export const PROJECT_TYPE_ICONS: Record<
+  string,
+  React.ComponentType<{ size?: number; className?: string }>
+> = {
   'web-app': FiGlobe,
   mobile: FiSmartphone,
   iot: FiCpu,
