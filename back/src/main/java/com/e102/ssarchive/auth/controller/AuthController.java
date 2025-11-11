@@ -1,9 +1,7 @@
 package com.e102.ssarchive.auth.controller;
 
 import com.e102.ssarchive.auth.dto.request.ExchangeTokenRequest;
-import com.e102.ssarchive.auth.dto.request.LoginRequest;
 import com.e102.ssarchive.auth.dto.response.ExchangeTokenResponse;
-import com.e102.ssarchive.auth.dto.response.LoginResponse;
 import com.e102.ssarchive.auth.dto.response.ReissueTokenResponse;
 import com.e102.ssarchive.auth.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -27,13 +25,6 @@ import org.springframework.web.servlet.view.RedirectView;
 public class AuthController {
 
     private final AuthService authService;
-
-    @Operation(summary = "자체 로그인", description = "이메일과 비밀번호를 이용해 로그인을 수행합니다.")
-    @PostMapping("/login")
-    public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest loginRequest,
-        HttpServletResponse response) {
-        return ResponseEntity.ok(authService.login(loginRequest, response));
-    }
 
     @Operation(summary = "로그아웃", description = "로그아웃을 수행합니다.")
     @PostMapping("/logout")
