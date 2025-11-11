@@ -1,9 +1,9 @@
 import React from 'react'
 
 import { HeroSection } from '../components/HeroSection'
-import { SolutionSection } from '../components/SolutionSection'
-import { FeaturesSection } from '../components/FeaturesSection'
-import { InteractiveDemoSection } from '../components/InteractiveDemoSection'
+import { IntroSection } from '../components/IntroSection'
+import { ValueSection } from '../components/ValueSection'
+import { FeatureSection } from '../components/FeatureSection'
 import { FinalCTASection } from '../components/FinalCTASection'
 
 export const OnboardingPage: React.FC = () => {
@@ -12,14 +12,14 @@ export const OnboardingPage: React.FC = () => {
       {/* Section 1: Hero */}
       <HeroSection />
 
-      {/* Section 2: Solution */}
-      <SolutionSection />
+      {/* Section 2: Intro */}
+      <IntroSection />
 
-      {/* Section 3: Features */}
-      <FeaturesSection />
+      {/* Section 3: Value */}
+      <ValueSection />
 
-      {/* Section 4: Interactive Demo */}
-      <InteractiveDemoSection />
+      {/* Section 4: Features */}
+      <FeatureSection />
 
       {/* Section 5: Final CTA */}
       <FinalCTASection />

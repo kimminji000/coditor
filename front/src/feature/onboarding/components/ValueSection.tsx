@@ -1,62 +1,62 @@
 import React from 'react'
 import { motion } from 'framer-motion'
-import { FiGithub, FiCode, FiEye, FiLock, FiGlobe, FiZap } from 'react-icons/fi'
+import { FiCalendar, FiBook, FiGithub, FiUser, FiTrendingUp, FiTarget } from 'react-icons/fi'
 
-export const FeaturesSection: React.FC = () => {
-  const features = [
+export const ValueSection: React.FC = () => {
+  const values = [
     {
-      icon: '🚀',
-      text: 'AI 기반 자동 매칭',
+      icon: '📅',
+      text: '매일 성장을 기록하세요',
     },
     {
-      icon: '📊',
-      text: '실시간 트렌드 분석',
+      icon: '⚡',
+      text: '그 자리에서 배우고 해결하세요',
     },
     {
-      icon: '👁️',
-      text: '전체 프로젝트 미리보기',
+      icon: '📦',
+      text: '자동으로 아카이빙되는 나만의 성장 스토리',
     },
     {
-      icon: '🔒',
-      text: '안전한 아이디어 보호',
+      icon: '🎯',
+      text: '내 속도로, 내 방식대로',
     },
   ]
 
-  const useCases = [
+  const valueCards = [
     {
       id: 1,
-      icon: FiGithub,
-      label: '과거 프로젝트',
+      icon: FiCalendar,
+      label: '일관된 기록',
       color: '#253140',
     },
     {
       id: 2,
-      icon: FiCode,
-      label: 'AI 분석',
+      icon: FiBook,
+      label: 'TIL 자동화',
       color: '#296CF2',
     },
     {
       id: 3,
-      icon: FiEye,
-      label: '유사도 검색',
+      icon: FiTrendingUp,
+      label: '성장 추적',
       color: '#253140',
     },
     {
       id: 4,
-      icon: FiLock,
-      label: '차별화 전략',
+      icon: FiGithub,
+      label: 'GitHub 연동',
       color: '#296CF2',
     },
     {
       id: 5,
-      icon: FiGlobe,
-      label: '트렌드 분석',
+      icon: FiTarget,
+      label: '목표 달성',
       color: '#253140',
     },
     {
       id: 6,
-      icon: FiZap,
-      label: '빠른 시작',
+      icon: FiUser,
+      label: '개인화',
       color: '#296CF2',
     },
   ]
@@ -75,12 +75,12 @@ export const FeaturesSection: React.FC = () => {
               className="text-4xl md:text-5xl lg:text-6xl font-bold mb-8 leading-tight"
               style={{ color: '#253140' }}
             >
-              프로젝트 준비를
+              개발자의 성장을
               <br />
-              <span style={{ color: '#296CF2' }}>몇 분 만에.</span>
+              <span style={{ color: '#296CF2' }}>자동으로.</span>
             </motion.h2>
 
-            {/* Features List */}
+            {/* Values List */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -88,7 +88,7 @@ export const FeaturesSection: React.FC = () => {
               viewport={{ once: true }}
               className="space-y-6"
             >
-              {features.map((feature, index) => (
+              {values.map((value, index) => (
                 <motion.div
                   key={index}
                   initial={{ opacity: 0, x: -20 }}
@@ -97,19 +97,19 @@ export const FeaturesSection: React.FC = () => {
                   viewport={{ once: true }}
                   className="flex items-center gap-4"
                 >
-                  <span className="text-3xl">{feature.icon}</span>
+                  <span className="text-3xl">{value.icon}</span>
                   <span
                     className="text-lg font-medium"
                     style={{ color: '#253140' }}
                   >
-                    {feature.text}
+                    {value.text}
                   </span>
                 </motion.div>
               ))}
             </motion.div>
           </div>
 
-          {/* Right: Use Cases Grid */}
+          {/* Right: Value Cards Grid */}
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             whileInView={{ opacity: 1, scale: 1 }}
@@ -117,11 +117,11 @@ export const FeaturesSection: React.FC = () => {
             viewport={{ once: true }}
             className="grid grid-cols-2 gap-6"
           >
-            {useCases.map((useCase, index) => {
-              const Icon = useCase.icon
+            {valueCards.map((card, index) => {
+              const Icon = card.icon
               return (
                 <motion.div
-                  key={useCase.id}
+                  key={card.id}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: 0.4 + index * 0.1 }}
@@ -131,7 +131,7 @@ export const FeaturesSection: React.FC = () => {
                 >
                   <div
                     className="inline-flex h-12 w-12 items-center justify-center rounded-xl mb-4 transition-transform duration-300 group-hover:scale-110"
-                    style={{ backgroundColor: useCase.color }}
+                    style={{ backgroundColor: card.color }}
                   >
                     <Icon className="h-6 w-6 text-white" />
                   </div>
@@ -139,7 +139,7 @@ export const FeaturesSection: React.FC = () => {
                     className="text-lg font-bold"
                     style={{ color: '#253140' }}
                   >
-                    {useCase.label}
+                    {card.label}
                   </h3>
                 </motion.div>
               )

@@ -1,27 +1,27 @@
 import React from 'react'
 import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
-import { FiArrowRight, FiArchive, FiCpu, FiZap } from 'react-icons/fi'
+import { FiArrowRight, FiGithub, FiBook, FiTrendingUp } from 'react-icons/fi'
 
 export const HeroSection: React.FC = () => {
   const highlights = [
     {
       id: 1,
-      icon: FiArchive,
-      label: '프로젝트 데이터베이스',
-      description: '13기까지의 모든 SSAFY 프로젝트',
+      icon: FiBook,
+      label: 'TIL 자동화',
+      description: '코드에서 자동으로 추출되는 학습 기록',
     },
     {
       id: 2,
-      icon: FiCpu,
-      label: 'AI 분석',
-      description: 'LLM 기반 유사도 분석',
+      icon: FiTrendingUp,
+      label: 'JIT 학습 튜터',
+      description: '그 자리에서 배우는 실시간 기술 가이드',
     },
     {
       id: 3,
-      icon: FiZap,
-      label: '트렌드 인사이트',
-      description: '수상작 분석과 기술 스택',
+      icon: FiGithub,
+      label: 'GitHub 아카이빙',
+      description: '자동으로 기록되는 성장의 여정',
     },
   ]
 
@@ -36,11 +36,11 @@ export const HeroSection: React.FC = () => {
           className="text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-bold tracking-tight mb-8"
           style={{ color: '#253140' }}
         >
-          SSAFY 프로젝트를
+          개발의 하루가 곧,
           <br />
-          <span style={{ color: '#296CF2' }}>AI로 분석</span>하고
+          당신의 <span style={{ color: '#296CF2' }}>성장 기록</span>이
           <br />
-          차별화하세요.
+          된다.
         </motion.h1>
 
         {/* Subheadline */}
@@ -51,36 +51,26 @@ export const HeroSection: React.FC = () => {
           className="text-lg md:text-xl lg:text-2xl mb-12 max-w-3xl mx-auto"
           style={{ color: '#253140', opacity: 0.7 }}
         >
-          SSArchive는 SSAFY 학생들을 위한 AI 기반 프로젝트 아이디어 플랫폼입니다.
+          매일의 코드가 쌓여 만드는 당신만의 개발 아카이브
           <br />
-          아이디어 탐색부터 차별화 전략까지, 모든 과정을 한 곳에서.
+          GitHub과 연동하고, 자동으로 기록되는 성장을 경험하세요.
         </motion.p>
 
-        {/* CTA Buttons - Vercel Style */}
+        {/* CTA Button - Vercel Style */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.3 }}
-          className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-20"
+          className="flex justify-center items-center mb-20"
         >
           <Link
-            to="/chat"
-            className="inline-flex items-center justify-center gap-2 rounded-lg px-8 py-4 text-base font-semibold text-white transition-all duration-200 hover:scale-105 shadow-lg"
+            to="/auth"
+            className="inline-flex items-center justify-center gap-3 rounded-lg px-10 py-5 text-lg font-semibold text-white transition-all duration-200 hover:scale-105 shadow-lg"
             style={{ backgroundColor: '#296CF2' }}
           >
-            AI 채팅 시작하기
+            <FiGithub className="h-6 w-6" />
+            GitHub 연동 시작하기
             <FiArrowRight className="h-5 w-5" />
-          </Link>
-          <Link
-            to="/projects"
-            className="inline-flex items-center justify-center gap-2 rounded-lg border-2 px-8 py-4 text-base font-semibold transition-all duration-200 hover:scale-105"
-            style={{
-              borderColor: '#253140',
-              color: '#253140',
-              backgroundColor: 'transparent'
-            }}
-          >
-            프로젝트 둘러보기
           </Link>
         </motion.div>
 

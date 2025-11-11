@@ -1,7 +1,7 @@
 import React from 'react'
 import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
-import { FiMessageCircle, FiArchive, FiArrowRight } from 'react-icons/fi'
+import { FiMessageCircle, FiArrowRight } from 'react-icons/fi'
 
 export const FinalCTASection: React.FC = () => {
   return (
@@ -41,9 +41,9 @@ export const FinalCTASection: React.FC = () => {
           className="text-4xl md:text-5xl lg:text-7xl font-extrabold tracking-tight mb-8 leading-tight"
           style={{ color: 'white' }}
         >
-          지금 바로
+          오늘부터 시작하는
           <br />
-          <span style={{ color: '#296CF2' }}>프로젝트를 시작</span>하세요
+          <span style={{ color: '#296CF2' }}>개발자의 성장 기록</span>
         </motion.h2>
 
         {/* Subtext */}
@@ -55,9 +55,9 @@ export const FinalCTASection: React.FC = () => {
           className="text-lg md:text-xl mb-12 max-w-2xl mx-auto"
           style={{ color: 'white', opacity: 0.8 }}
         >
-          AI 코치와 대화를 시작하거나,
+          GitHub과 연동하고 자동으로 기록되는
           <br />
-          과거 프로젝트를 탐색해보세요.
+          성장의 여정을 시작하세요.
         </motion.p>
 
         {/* CTA Buttons */}
@@ -70,29 +70,15 @@ export const FinalCTASection: React.FC = () => {
         >
           {/* Primary CTA */}
           <Link
-            to="/chat"
+            to="/auth"
             className="group relative inline-flex items-center justify-center gap-3 rounded-2xl px-10 py-5 text-lg font-bold transition-all duration-300 hover:scale-105 shadow-2xl overflow-hidden"
             style={{ backgroundColor: '#296CF2', color: 'white' }}
           >
             {/* Shine Effect */}
             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
             <FiMessageCircle className="h-6 w-6 relative z-10" />
-            <span className="relative z-10">AI 채팅 시작하기</span>
+            <span className="relative z-10">GitHub 연동 시작하기</span>
             <FiArrowRight className="h-5 w-5 relative z-10 group-hover:translate-x-1 transition-transform duration-300" />
-          </Link>
-
-          {/* Secondary CTA */}
-          <Link
-            to="/projects"
-            className="group inline-flex items-center justify-center gap-3 rounded-2xl border-2 px-10 py-5 text-lg font-bold transition-all duration-300 hover:scale-105"
-            style={{
-              borderColor: 'rgba(255, 255, 255, 0.3)',
-              color: 'white',
-              backgroundColor: 'rgba(255, 255, 255, 0.05)'
-            }}
-          >
-            <FiArchive className="h-6 w-6 group-hover:rotate-12 transition-transform duration-300" />
-            <span>프로젝트 둘러보기</span>
           </Link>
         </motion.div>
 
@@ -105,9 +91,9 @@ export const FinalCTASection: React.FC = () => {
           className="grid grid-cols-1 sm:grid-cols-3 gap-8 max-w-4xl mx-auto"
         >
           {[
-            { value: '1,200+', label: '누적 프로젝트' },
-            { value: '13기', label: '수상작 포함' },
-            { value: 'AI', label: '분석 가능' },
+            { value: 'GitHub', label: '자동 연동' },
+            { value: 'TIL', label: '자동 생성' },
+            { value: 'AI', label: '튜터 지원' },
           ].map((stat, index) => (
             <motion.div
               key={index}
@@ -146,7 +132,7 @@ export const FinalCTASection: React.FC = () => {
           className="mt-16 text-sm"
           style={{ color: 'white', opacity: 0.5 }}
         >
-          SSAFY 학생을 위한 프로젝트 준비 플랫폼
+          개발자를 위한 자동 성장 기록 플랫폼
         </motion.p>
       </div>
     </section>
