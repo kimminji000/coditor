@@ -1,0 +1,15 @@
+# Minimal Essential Plugins for Pipeline Jobs
+
+# Pipeline Core
+workflow-aggregator
+workflow-job
+
+# Git & GitLab
+git
+gitlab-plugin
+
+# Credentials
+credentials
+
+# Webhook
+generic-webhook-trigger

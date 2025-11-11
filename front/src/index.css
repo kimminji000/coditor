@@ -1,0 +1,305 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ========== 테마 CSS 변수 ========== */
+:root {
+  /* Primary Colors - Blue */
+  --theme-primary: #5096F2;
+  --theme-primary-light: #57AAF2;
+  --theme-primary-dark: #4E94BF;
+  
+  /* Secondary Colors - Sky Blue */
+  --theme-secondary: #88D4F2;
+  --theme-secondary-light: #C1EBFF;
+  --theme-secondary-dark: #2A9DD9;
+  
+  /* Accent Colors - Green */
+  --theme-accent: #70BF4B;
+  --theme-accent-light: #A3E888;
+  --theme-accent-dark: #4A9530;
+  
+  /* Yellow Accent */
+  --theme-yellow: #F2DC6B;
+  --theme-yellow-light: #FFF5D6;
+  --theme-yellow-dark: #D4B43F;
+  
+  /* Purple Element */
+  --theme-purple: #886BF2;
+  --theme-purple-light: #C3B4FF;
+  --theme-purple-dark: #6041CC;
+  
+  /* Background - Light Mode */
+  --theme-bg: #FAFBFC;
+  --theme-bg-card: #FFFFFF;
+  --theme-bg-elevated: #FFFFFF;
+  
+  /* Text - Light Mode */
+  --theme-text: #1A1C1E;
+  --theme-text-secondary: #3A3C3E;
+  --theme-text-tertiary: #5A5C5E;
+  
+  /* Border - Light Mode */
+  --theme-border: #D4D6D8;
+  --theme-border-strong: #B8BABC;
+}
+
+/* Dark Mode Theme Variables */
+.dark {
+  /* Background - Dark Mode */
+  --theme-bg: #222426;
+  --theme-bg-card: #2A2C2E;
+  --theme-bg-elevated: #34363A;
+  
+  /* Text - Dark Mode */
+  --theme-text: #F2F2F2;
+  --theme-text-secondary: #C8CACC;
+  --theme-text-tertiary: #9A9C9E;
+  
+  /* Border - Dark Mode */
+  --theme-border: #3A3C3E;
+  --theme-border-strong: #4A4C4E;
+}
+
+/* Custom Animations */
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes glow {
+  0%,
+  100% {
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(59, 130, 246, 0.6);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.6s ease-out forwards;
+  opacity: 0;
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.animate-glow {
+  animation: glow 2s ease-in-out infinite;
+}
+
+/* ========== Glassmorphism Utilities ========== */
+
+/* Glass Effect - Light Mode */
+.glass-light {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(136, 212, 242, 0.3);
+}
+
+/* Glass Effect - Dark Mode */
+.glass-dark {
+  background: rgba(42, 44, 46, 0.7);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(136, 212, 242, 0.1);
+}
+
+/* Glass Card - Elevated */
+.glass-card {
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(10px) saturate(150%);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  border: 1px solid rgba(136, 212, 242, 0.2);
+  box-shadow: 0 4px 16px 0 rgba(87, 170, 242, 0.08);
+}
+
+.dark .glass-card {
+  background: rgba(42, 44, 46, 0.95);
+  border: 1px solid rgba(136, 212, 242, 0.15);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+}
+
+/* Frosted Glass - Subtle */
+.glass-frosted {
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+.dark .glass-frosted {
+  background: rgba(34, 36, 38, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* ========== Custom Scrollbar ========== */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--theme-bg);
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--theme-accent) 0%, var(--theme-accent-dark) 100%);
+  border-radius: 5px;
+  border: 2px solid var(--theme-bg);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, var(--theme-accent-light) 0%, var(--theme-accent) 100%);
+}
+
+/* ========== Global Styles ========== */
+html,
+body,
+#root {
+  height: 100%;
+  background: var(--theme-bg);
+  color: var(--theme-text);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Smooth transitions for theme switch */
+* {
+  transition-property: background-color, border-color, color;
+  transition-duration: 0.2s;
+  transition-timing-function: ease-in-out;
+}
+
+/* Preserve specific animations */
+.animate-fade-in-up,
+.animate-float,
+.animate-glow,
+.marquee__track {
+  transition: none;
+}
+
+/* ===== Marquee (Right → Left) ===== */
+.marquee {
+  /* container styles via Tailwind classes in component */
+}
+
+.marquee__viewport {
+  position: relative;
+  width: 100%;
+}
+
+.marquee__track {
+  display: flex;
+  width: max-content;
+  gap: 2rem;
+  will-change: transform;
+  animation: marquee-scroll var(--marquee-duration, 30000ms) linear infinite;
+}
+
+.marquee__content {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0; /* vertical padding to grow hit area */
+}
+
+.marquee__pill {
+  white-space: nowrap;
+  font-size: 0.875rem; /* text-sm */
+  line-height: 1.25rem;
+  font-weight: 600;
+  color: #3A3C3E;
+  background: rgba(243, 244, 246, 0.8);
+  border: 1px solid rgba(209, 213, 219, 0.6);
+  border-radius: 9999px;
+  padding: 0.5rem 1rem; /* px-4 py-2 */
+  transition: all 0.3s ease;
+}
+
+.dark .marquee__pill {
+  color: var(--theme-text-secondary);
+  background: rgba(136, 212, 242, 0.08);
+  border: 1px solid rgba(136, 212, 242, 0.12);
+}
+
+.marquee__pill:hover {
+  background: rgba(136, 107, 242, 0.15);
+  border-color: rgba(136, 107, 242, 0.4);
+  color: #6041CC;
+  transform: scale(1.05);
+}
+
+.dark .marquee__pill:hover {
+  background: rgba(112, 191, 75, 0.15);
+  border-color: rgba(112, 191, 75, 0.25);
+}
+
+.marquee__fade-left {
+  background: linear-gradient(
+    90deg,
+    rgba(136, 212, 242, 0.15) 0%,
+    rgba(136, 212, 242, 0) 100%
+  );
+  z-index: 10;
+}
+
+.dark .marquee__fade-left {
+  background: linear-gradient(
+    90deg,
+    rgba(42, 44, 46, 0.4) 0%,
+    rgba(42, 44, 46, 0) 100%
+  );
+}
+
+.marquee__fade-right {
+  background: linear-gradient(
+    270deg,
+    rgba(136, 212, 242, 0.15) 0%,
+    rgba(136, 212, 242, 0) 100%
+  );
+  z-index: 10;
+}
+
+.dark .marquee__fade-right {
+  background: linear-gradient(
+    270deg,
+    rgba(42, 44, 46, 0.4) 0%,
+    rgba(42, 44, 46, 0) 100%
+  );
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+/* Reduced motion: stop animation but keep content visible */
+@media (prefers-reduced-motion: reduce) {
+  .marquee__track {
+    animation: none !important;
+  }
+}

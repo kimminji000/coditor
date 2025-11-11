@@ -1,0 +1,110 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "Porest",
+  "ordinal_num": 4,
+  "summary": "나미야 잡화점의 기적을 모티브로 한 소통/치유 서비스",
+  "description": "Porest는 현대인을 위한 익명 기반 고민 상담 플랫폼입니다. 지치고 힘든 사람들이 마음을 터놓을 수 있는 따뜻한 소통의 공간을 제공합니다. 사용자는 AR 캐릭터를 활용한 화상 상담으로 얼굴을 가리고 익명으로 상담하거나, 편지 형식의 우편함 기능으로 고민을 나누고, AI 기반 감정 분석을 통해 구름이와 대화하며, 스티커로 매일의 감정을 기록할 수 있습니다. VR 힐링 영상, 힐링 음악, 드로잉 등 다양한 힐링 콘텐츠도 함께 제공하여 사용자의 정서적 안정을 돕습니다.",
+  "planning_background": "현대 사회에서 심리적 스트레스와 고민은 증가하지만, 주변 사람들에게 속마음을 털어놓기 어려워하는 사람들이 많습니다. 특히 얼굴을 마주하거나 신원이 노출되는 것을 꺼려하는 사람들은 전문 상담 서비스 이용에 심리적 장벽을 느낍니다. 기존 상담 플랫폼은 실명 기반이거나 비용 부담이 크며, 일상적인 고민을 나눌 수 있는 가벼운 소통 공간이 부족한 실정입니다. POREST는 익명성을 보장하면서도 신뢰할 수 있는 상담 환경을 제공하기 위해 기획되었습니다. AR 기술로 얼굴을 가리면서도 화상으로 소통하고, 편지 형식의 비동기 상담으로 부담 없이 고민을 나누며, 감정 일기와 AI 대화로 자기 성찰을 돕는 종합적인 멘탈 케어 플랫폼입니다.",
+  "project_features": [
+    {
+      "name": "AR 캐릭터 기반 화상 상담",
+      "description": "AR 이모지로 얼굴을 가리고 익명으로 실시간 화상 상담을 진행하며, STT 기반 비속어 필터링으로 건전한 상담 환경을 유지합니다.",
+      "tech_tags": ["WebRTC", "Socket.io", "DeepAR", "OpenTok", "PeerJS", "Face-API"],
+      "tech_description": "WebRTC와 PeerJS로 P2P 화상 통신을 구현하고, Socket.io로 실시간 채팅과 시그널링을 처리합니다. DeepAR SDK를 활용해 AR 이펙트를 적용하며, Face-API.js로 감정 인식을 하고 Web Speech API의 STT 기능으로 음성 비속어를 필터링합니다."
+    },
+    {
+      "name": "익명 편지 기반 고민 상담",
+      "description": "편지 형식으로 고민을 작성해 우체통에 넣으면 다른 사용자가 선택해 답장을 주고받는 비동기 익명 상담 시스템입니다.",
+      "tech_tags": ["Firebase Firestore", "Vuex"],
+      "tech_description": "Firebase Firestore를 실시간 데이터베이스로 활용하여 편지 데이터를 저장하고 동기화합니다. Vuex로 상담 상태와 편지 목록을 중앙 집중식으로 관리하며, 익명 닉네임 자동 생성 서비스로 사용자 프라이버시를 보호합니다."
+    },
+    {
+      "name": "감정 분석 기반 AI 하소연 방",
+      "description": "사용자가 하소연을 입력하면 감정을 분석하여 구름이 캐릭터가 그에 맞는 반응과 위로를 제공하는 AI 대화 기능입니다.",
+      "tech_tags": [],
+      "tech_description": ""
+    },
+    {
+      "name": "스티커 기반 감정 일기",
+      "description": "매일의 감정을 스티커로 선택하고 일기를 작성하여 감정 변화를 시각적으로 추적할 수 있는 캘린더 기반 기록 시스템입니다.",
+      "tech_tags": [],
+      "tech_description": ""
+    },
+    {
+      "name": "유저 신고 및 제재 시스템",
+      "description": "상담 중 부적절한 언행을 한 사용자를 신고하고, 관리자가 신고 내역을 검토하여 일정 기간 이용 정지 조치를 취하는 시스템입니다.",
+      "tech_tags": ["Redis"],
+      "tech_description": "Redis를 활용하여 신고 상태와 제재 정보를 빠르게 조회하고, Spring Security로 제재된 사용자의 접근을 차단합니다. QueryDSL로 복잡한 신고 조회 쿼리를 동적으로 생성하며, 페이징 처리로 대량의 신고 데이터를 효율적으로 관리합니다."
+    }
+  ],
+  "characteristics": [
+    "AR 기술 기반 익명 화상 상담",
+    "STT 비속어 필터링 시스템",
+    "편지 형식의 비동기 익명 소통",
+    "감정 분석 AI 대화 기능",
+    "스티커 기반 감정 일기 추적"
+  ],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/porest.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108360",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108370",
+  "target": "심리적 스트레스와 고민을 가진 현대인",
+  "limitation": "익명 기반 상담 플랫폼의 특성상 악의적인 사용자나 신뢰성 낮은 상담이 제공될 위험이 있으며, 전문 상담사가 아닌 일반 사용자 간 상담이므로 심각한 정신 건강 문제에 대한 적절한 해결책을 제공하기 어렵습니다. AR 화상 상담과 감정 분석 AI는 기술적으로 흥미롭지만, 실제로 깊이 있는 상담 효과를 내기에는 한계가 있으며, 사용자 유입과 활성 사용자 확보가 어려워 상담 매칭이 제때 이루어지지 않을 수 있습니다. 또한 Firebase 기반 실시간 데이터베이스는 트래픽이 증가할 경우 비용 부담이 커지며, 수익 모델이 명확하지 않아 지속 가능한 운영에 어려움이 있습니다. 개인 정보 보호와 익명성 보장이 핵심이지만, 악용 사례 발생 시 법적 책임 소재가 불분명할 수 있습니다.",
+  "extensibility": "전문 심리 상담사 인증 시스템을 도입하여 일반 사용자 상담과 전문 상담을 구분하고, 유료 전문 상담 서비스를 제공하여 수익 모델을 확보할 수 있습니다. 감정 분석 AI를 고도화하여 사용자의 장기적인 감정 패턴을 분석하고, 우울증이나 불안 징후를 조기에 감지하여 전문 기관 연계 서비스를 제공할 수 있습니다. 커뮤니티 기능을 추가하여 비슷한 고민을 가진 사용자들끼리 그룹 상담이나 자조 모임을 형성하도록 지원할 수 있으며, 기업 복지 프로그램이나 학교 상담 서비스로 B2B 시장에 진출할 수 있습니다. 또한 감정 일기 데이터를 기반으로 개인 맞춤형 힐링 콘텐츠를 추천하고, 명상, 수면 유도 콘텐츠 등을 확장하여 종합 멘탈 헬스 케어 플랫폼으로 발전시킬 수 있습니다.",
+  "tags": {
+    "domain": ["헬스케어", "소셜", "멘탈케어"],
+    "feature": ["화상상담", "채팅", "감정분석", "익명상담", "신고", "일기", "AI대화", "추천", "필터링", "캘린더"],
+    "tech": {
+      "FE": ["Vue", "Vuex", "Vue Router", "Three.js", "Swiper", "Axios", "Syncfusion"],
+      "BE": ["Spring Boot", "Spring Security", "Spring Data JPA", "QueryDSL", "Swagger", "JavaMailSender"],
+      "DB": ["MySQL", "Redis", "Firebase Firestore"],
+      "AI_ML": ["Face-API.js"],
+      "Mobile": [],
+      "Infra_DevOps": ["Docker", "Docker Compose", "Nginx", "Jenkins"],
+      "IoT_Hardware": [],
+      "Tool": ["GitLab", "Jira", "Figma"],
+      "Etc": ["WebRTC", "Socket.io", "PeerJS", "OpenTok", "DeepAR", "JWT", "Firebase", "Web Speech API"]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 702,
+    "총코드라인수": 0,
+    "실제읽은파일수": 31,
+    "읽은파일목록": [
+      "README.md",
+      "frontend/package.json",
+      "backend/build.gradle",
+      "video-chat-server/package.json",
+      "frontend/src/router/index.js",
+      "frontend/src/App.vue",
+      "backend/src/main/java/com/hanmaum/counseling/presentation/account/AccountController.java",
+      "backend/src/main/java/com/hanmaum/counseling/presentation/post/counsel/CounselController.java",
+      "backend/src/main/java/com/hanmaum/counseling/presentation/emotion/EmotionController.java",
+      "backend/src/main/java/com/hanmaum/counseling/presentation/post/letter/LetterController.java",
+      "backend/src/main/java/com/hanmaum/counseling/presentation/ban/BanReportController.java",
+      "backend/src/main/java/com/hanmaum/counseling/domain/emotion/service/EmotionServiceImpl.java",
+      "backend/src/main/java/com/hanmaum/counseling/domain/post/counsel/service/CounselServiceImpl.java",
+      "backend/src/main/java/com/hanmaum/counseling/commons/RedisService.java",
+      "backend/src/main/java/com/hanmaum/counseling/config/FireBaseConfig.java",
+      "video-chat-server/server.js",
+      "backend/src/main/java/com/hanmaum/counseling/domain/post/story/service/StoryServiceImpl.java",
+      "frontend/src/views/room/AllRoomPage.vue",
+      "frontend/src/views/feeling-record/FeelingRecordPage.vue",
+      "frontend/src/views/joy/JoyMainPage.vue",
+      "frontend/src/views/mailbox/WriteLetterPage.vue",
+      "frontend/src/views/mailbox/RandomMailPage.vue",
+      "frontend/src/store/index.js",
+      "frontend/src/db.js",
+      "backend/src/main/java/com/hanmaum/counseling/domain/account/service/AccountService.java",
+      "backend/src/main/java/com/hanmaum/counseling/presentation/account/UserController.java",
+      "backend/src/main/java/com/hanmaum/counseling/domain/post/story/Story.java",
+      "backend/src/main/java/com/hanmaum/counseling/commons/EmailService.java",
+      "backend/src/main/java/com/hanmaum/counseling/domain/ban/service/BanServiceImpl.java",
+      "exec/infra/live_server/video_chat/public/js/script.js",
+      "exec/infra/live_server/video_chat/public/js/face-ar.js",
+      "backend/src/main/java/com/hanmaum/counseling/presentation/post/story/StoryController.java",
+      "exec/infra/main_server/docker-compose.yml"
+    ]
+  }
+}

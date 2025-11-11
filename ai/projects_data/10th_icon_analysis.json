@@ -1,0 +1,106 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "아이콘",
+  "ordinal_num": 10,
+  "summary": "AI아ㅘ 스마트 싱스, 워치를 활용한 청각장애인 부모의 아기 돌봄 보조 서비스",
+  "description": "아이콘(AI-Contact)은 청각 장애 부모를 위한 육아 지원 서비스로, AI를 활용해 아기의 울음 소리를 감지하고 분석하여 배고픔, 불편함, 아픔, 피곤 등 4가지 상태로 구분합니다. 카메라를 통한 얼굴 인식으로 엎드려 자거나 침대 밖으로 벗어나는 등의 위험한 자세를 감지하며, 스마트싱스와 갤럭시 워치를 통해 실시간 알림을 전달합니다. 또한 OpenAI 기반 AI 챗봇으로 육아 상담을 제공하고, 육아 일기와 통계 기능으로 아기의 성장 과정을 기록하고 관리할 수 있습니다.",
+  "planning_background": "청각 장애 부모는 아기의 울음소리를 듣지 못해 아기의 상태를 즉시 파악하기 어려우며, 이는 육아에 큰 불안감과 어려움을 야기합니다. 기존의 시각적 알림만으로는 아기가 왜 우는지, 어떤 상태인지 구체적으로 알 수 없어 적절한 대응이 어렵습니다. 아이콘은 AI 기술로 울음을 분석하여 아기의 상태를 구체적으로 파악하고, 다양한 IoT 기기와 연동하여 즉각적이고 직관적인 알림을 제공함으로써 청각 장애 부모의 육아 불안을 해소하고자 개발되었습니다.",
+  "project_features": [
+    {
+      "name": "아기 울음 감지 및 분석",
+      "description": "가정 환경의 다양한 소음 속에서 아기 울음을 실시간으로 감지하고 AI로 분석하여 배고픔, 불편함, 아픔, 피곤 4가지 상태로 구분해 알려줍니다.",
+      "tech_tags": ["YAMNet", "TensorFlow.js", "WebAudio API", "Kafka"],
+      "tech_description": "YAMNet 모델로 실시간 오디오를 분석하여 아기 울음을 감지하고, TensorFlow.js로 브라우저에서 직접 추론을 수행합니다. 감지된 울음은 Kafka를 통해 분석 서비스로 전달되어 상태를 판별합니다."
+    },
+    {
+      "name": "위험 자세 감지",
+      "description": "카메라를 통한 얼굴 인식으로 아기가 엎드려 자거나 침대 밖으로 벗어나는 등 위험한 자세를 실시간으로 감지하여 부모에게 알립니다.",
+      "tech_tags": ["Face-API.js", "WebRTC"],
+      "tech_description": "Face-API.js의 SSD MobileNet과 FaceLandmark 모델을 활용하여 실시간으로 아기 얼굴을 감지하고, 얼굴이 감지되지 않으면 위험 상황으로 판단하여 즉시 알림을 발송합니다."
+    },
+    {
+      "name": "스마트싱스 연동 알림",
+      "description": "삼성 스마트싱스와 연동하여 아기 상태에 따라 미리 설정한 루틴을 자동 실행하고 갤럭시 워치로 진동 알림을 전송합니다.",
+      "tech_tags": ["SmartThings API", "OAuth2", "Firebase Cloud Messaging"],
+      "tech_description": "SmartThings API로 사용자의 IoT 기기를 제어하고, OAuth2로 안전한 인증을 구현했습니다. FCM을 통해 갤럭시 워치 앱으로 푸시 알림을 전송하여 즉각적인 대응이 가능합니다."
+    },
+    {
+      "name": "AI 육아 상담 챗봇",
+      "description": "육아 관련 질문에 대해 전문적인 답변을 제공하는 AI 챗봇으로 24시간 육아 상담이 가능합니다.",
+      "tech_tags": ["OpenAI API", "Spring AI", "MongoDB"],
+      "tech_description": "OpenAI GPT 모델을 Spring AI로 통합하여 육아 전문 챗봇을 구현했습니다. MongoDB에 대화 컨텍스트를 저장하여 연속적인 대화가 가능하도록 설계했습니다."
+    },
+    {
+      "name": "육아 일기 및 통계",
+      "description": "매일의 육아 기록을 사진과 함께 일기로 작성하고, 아기 울음 패턴을 시각화한 통계 차트로 성장 과정을 체계적으로 관리합니다.",
+      "tech_tags": ["Chart.js", "Oracle Cloud Storage"],
+      "tech_description": "Chart.js로 도넛 차트와 멀티 라인 차트를 구현하여 울음 패턴을 시각화하고, Oracle Cloud Object Storage에 이미지를 저장하여 안정적인 파일 관리를 구현했습니다."
+    }
+  ],
+  "characteristics": [
+    "청각 장애 부모를 위한 AI 기반 육아 지원 서비스",
+    "울음 소리와 영상을 동시 분석하는 멀티모달 감지",
+    "IoT 기기 연동으로 즉각적 알림 전달",
+    "마이크로서비스 아키텍처로 확장 가능한 설계",
+    "웨어러블 기기 지원으로 접근성 극대화"
+  ],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/10th_icon.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108441",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108329",
+  "target": "청각 장애 부모",
+  "limitation": "이 서비스는 청각 장애 부모라는 특수한 타겟을 대상으로 하여 시장 규모가 제한적이며, 일반 육아 앱 대비 사업성이 낮을 수 있습니다. AI 울음 분석의 정확도가 환경 소음이나 녹음 품질에 크게 영향을 받을 수 있으며, 실제 상용화를 위해서는 대규모 학습 데이터 확보가 필요합니다. 스마트싱스와 갤럭시 워치 등 특정 브랜드 제품에 의존적이어서 사용자의 기기 선택이 제한됩니다. 또한 카메라를 통한 지속적인 모니터링은 프라이버시 우려와 배터리 소모 문제를 야기할 수 있습니다.",
+  "extensibility": "이 프로젝트는 청각 장애뿐만 아니라 시각 장애 부모를 위한 음성 안내 기능을 추가하여 더 넓은 장애인 부모 커뮤니티를 지원할 수 있습니다. 울음 분석 AI를 고도화하여 질병 조기 진단이나 발달 장애 예측 등 의료 분야로 확장 가능하며, 축적된 육아 데이터를 기반으로 맞춤형 육아 솔루션을 제공하는 구독 서비스로 발전시킬 수 있습니다. 또한 다국어 지원과 문화권별 육아 방식을 반영하여 글로벌 서비스로 확장하고, 보육 시설이나 병원과 연계하여 B2B 시장으로 진출할 가능성도 있습니다.",
+  "tags": {
+    "domain": ["헬스케어", "AI", "IoT"],
+    "feature": ["음성인식", "영상분석", "실시간알림", "챗봇", "통계분석", "일기작성", "IoT제어", "웨어러블연동", "위험감지", "상태분석"],
+    "tech": {
+      "FE": ["React", "TypeScript", "Vite", "Tailwind CSS", "Zustand", "React Query", "React Router", "Chart.js", "TensorFlow.js", "Face-API.js", "Three.js", "WaveSurfer.js"],
+      "BE": ["Spring Boot", "Spring Cloud", "Spring AI", "OpenFeign", "Eureka"],
+      "DB": ["MariaDB", "MongoDB"],
+      "AI_ML": ["TensorFlow.js", "Face-API.js", "YAMNet", "OpenAI API"],
+      "Mobile": ["Flutter", "Firebase Messaging"],
+      "Infra_DevOps": ["Docker", "Kafka", "Prometheus", "Oracle Cloud Storage", "Nginx"],
+      "IoT_Hardware": ["SmartThings API", "Bluetooth Low Energy", "Galaxy Watch"],
+      "Tool": ["GitLab"],
+      "Etc": ["Firebase Cloud Messaging", "OAuth2", "JWT", "WebRTC", "WebAudio API"]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 200,
+    "총코드라인수": 15000,
+    "실제읽은파일수": 33,
+    "읽은파일목록": [
+      "README.md",
+      "front/package.json",
+      "front/src/App.tsx",
+      "front/src/routes/router.tsx",
+      "back/common-service/src/main/java/ssafy/icon/commonservice/domain/member/controller/AuthController.java",
+      "back/common-service/src/main/java/ssafy/icon/commonservice/domain/member/controller/MemberController.java",
+      "back/common-service/src/main/java/ssafy/icon/commonservice/domain/diary/controller/DiaryController.java",
+      "back/chat-service/src/main/java/ssafy/icon/chatservice/domain/conversation/controller/ConversationController.java",
+      "back/analyze-service/src/main/java/ssafy/icon/analyzeservice/domain/analyze/controller/CryAnalyzeController.java",
+      "back/analyze-service/src/main/java/ssafy/icon/analyzeservice/domain/analyze/controller/StatisticsController.java",
+      "wearos/icon/pubspec.yaml",
+      "front/src/pages/detection/DetectionPage.tsx",
+      "front/src/apis/Voice.ts",
+      "front/src/pages/chat/ChatPage.tsx",
+      "back/common-service/build.gradle",
+      "back/chat-service/build.gradle",
+      "back/common-service/src/main/java/ssafy/icon/commonservice/domain/smartthings/controller/SmartThingsController.java",
+      "front/src/apis/SmartThings.ts",
+      "front/src/apis/Chart.ts",
+      "front/src/apis/Diary.ts",
+      "front/src/pages/setting/ble/BlePage.tsx",
+      "wearos/icon/lib/main.dart",
+      "back/alarm-service/src/main/java/ssafy/icon/alarmservice/domain/alarm/controller/AlarmController.java",
+      "back/alarm-service/src/main/java/ssafy/icon/alarmservice/global/kafka/KafkaBabyStatusConsumer.java",
+      "back/analyze-service/src/main/java/ssafy/icon/analyzeservice/domain/analyze/client/ColabApiClient.java",
+      "back/chat-service/src/main/java/ssafy/icon/chatservice/domain/conversation/service/ConversationService.java",
+      "front/src/service/initFirebase.ts",
+      "front/src/stores/detection.ts",
+      "front/src/pages/record/RecordPage.tsx"
+    ]
+  }
+}

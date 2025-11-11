@@ -1,0 +1,53 @@
+# Elasticsearch 보안 설정
+
+# 클러스터 이름
+cluster.name: "docker-cluster"
+
+# 네트워크 설정
+network.host: 0.0.0.0
+
+# HTTP 포트
+http.port: 9200
+
+# 노드 이름
+node.name: "elasticsearch-node-1"
+
+# 노드 역할
+node.roles: [ master, data, ingest ]
+
+# 디스커버리 설정 (단일 노드)
+discovery.type: single-node
+
+# ===== 보안 설정 =====
+
+# X-Pack Security 활성화
+xpack.security.enabled: true
+
+# TLS/SSL 설정 - HTTP (REST API)
+xpack.security.http.ssl:
+  enabled: true
+  key: /usr/share/elasticsearch/config/certificates/instance/instance.key
+  certificate: /usr/share/elasticsearch/config/certificates/instance/instance.crt
+  certificate_authorities: [ "/usr/share/elasticsearch/config/certificates/ca/ca.crt" ]
+  verification_mode: certificate
+
+# TLS/SSL 설정 - Transport (노드 간 통신)
+xpack.security.transport.ssl:
+  enabled: true
+  key: /usr/share/elasticsearch/config/certificates/instance/instance.key
+  certificate: /usr/share/elasticsearch/config/certificates/instance/instance.crt
+  certificate_authorities: [ "/usr/share/elasticsearch/config/certificates/ca/ca.crt" ]
+  verification_mode: certificate
+
+# ===== 감사 로깅 =====
+xpack.security.audit.enabled: true
+xpack.security.audit.logfile.events.include: [ "access_granted", "access_denied", "anonymous_access_denied", "authentication_failed", "connection_granted", "connection_denied", "tampered_request", "run_as_granted", "run_as_denied" ]
+
+# ===== 모니터링 =====
+
+# ===== 기타 보안 설정 =====
+# 익명 접근 비활성화
+
+# API 키 활성화
+
+# Token 서비스 활성화

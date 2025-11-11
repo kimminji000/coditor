@@ -1,0 +1,635 @@
+# 운영 환경 Docker Compose 설정
+# 블루-그린 배포를 지원합니다
+
+networks:
+  devops-network:
+    driver: bridge
+  backend-network:
+    driver: bridge
+  monitoring-network:
+    driver: bridge
+  # 개발 환경 네트워크 (외부 네트워크 참조)
+  unified-dev-network:
+    external: true
+    name: dev_unified-dev-network
+
+volumes:
+  mysql_data:
+  jenkins_home:
+  # prometheus_data:  # 주석 처리 - ELK만 사용
+  # grafana_data:     # 주석 처리 - ELK만 사용
+  elasticsearch_data:
+  elasticsearch_certs:
+  # logstash_data:    # 주석 처리 - Logstash 미사용
+  # logstash_logs:    # 주석 처리 - Logstash 미사용
+  kibana_data:
+  # rabbitmq_data:    # 주석 처리 - RabbitMQ 미사용
+  qdrant_data:
+  # n8n_data:         # 주석 처리 - n8n 미사용
+
+services:
+  # ========================================
+  # NGINX - 리버스 프록시 & 로드밸런서
+  # ========================================
+  nginx:
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile
+    container_name: nginx-prod
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:rw  # nginx 설정 파일 (운영 + 개발)
+      - ./nginx/certs:/etc/letsencrypt:rw
+      - ./nginx/certs/www:/var/www/certbot:rw
+    environment:
+      - ENVIRONMENT=${ENVIRONMENT}
+      - DOMAIN_FRONTEND=${DOMAIN_FRONTEND}
+      - DOMAIN_API=${DOMAIN_API}
+      - DOMAIN_GITLAB=${DOMAIN_GITLAB}
+      - DOMAIN_JENKINS=${DOMAIN_JENKINS}
+      - ACTIVE_ENVIRONMENT=${ACTIVE_ENVIRONMENT:-blue}
+    networks:
+      - devops-network
+      - unified-dev-network  # 개발 환경 컨테이너 접근용
+    depends_on:
+      - spring-boot-blue
+      # - spring-boot-green
+      - fastapi-blue
+      # - fastapi-green
+      - react-blue
+      # - react-green
+      - jenkins
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Certbot for Let's Encrypt
+  certbot:
+    image: certbot/certbot:latest
+    container_name: certbot-prod
+    volumes:
+      - ./nginx/certs:/etc/letsencrypt:rw
+      - ./nginx/certs/www:/var/www/certbot:rw
+    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
+    networks:
+      - devops-network
+
+  # ========================================
+  # Jenkins - CI/CD
+  # ========================================
+  jenkins:
+    build:
+      context: ./jenkins
+      dockerfile: Dockerfile
+    container_name: jenkins-prod
+    restart: always
+    privileged: true
+    user: root
+    ports:
+      - "${JENKINS_AGENT_PORT}:50000"
+    environment:
+      - DOCKER_MOUNT_PATH=/home/ubuntu/S13P31E102
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./:/workspace
+    networks:
+      - devops-network
+      - backend-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ========================================
+  # MySQL - 데이터베이스 (주석 처리 - 외부 RDS 사용)
+  # ========================================
+  # mysql-prod:
+  #   image: mysql:8.0
+  #   container_name: mysql-prod
+  #   restart: always
+  #   ports:
+  #     - "${MYSQL_PORT:-3306}:3306"
+  #   environment:
+  #     MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+  #     MYSQL_DATABASE: ${MYSQL_DATABASE}
+  #     MYSQL_USER: ${MYSQL_USER}
+  #     MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+  #   volumes:
+  #     - mysql_data:/var/lib/mysql
+  #     - ./database/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+  #   networks:
+  #     - backend-network
+  #   command: --default-authentication-plugin=mysql_native_password
+  #   healthcheck:
+  #     test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 5
+  #   logging:
+  #     driver: "json-file"
+  #     options:
+  #       max-size: "10m"
+  #       max-file: "3"
+
+  # MySQL Exporter (Prometheus) - 주석 처리 - ELK만 사용
+  # mysql-exporter:
+  #   image: prom/mysqld-exporter:latest
+  #   container_name: mysql-exporter-prod
+  #   restart: always
+  #   environment:
+  #     DATA_SOURCE_NAME: "${MYSQL_USER}:${MYSQL_PASSWORD}@(mysql-prod:3306)/"
+  #   networks:
+  #     - backend-network
+  #     - monitoring-network
+  #   depends_on:
+  #     - mysql-prod
+
+  # ========================================
+  # Spring Boot (Blue Environment)
+  # ========================================
+  spring-boot-blue:
+    build:
+      context: ../back
+      dockerfile: Dockerfile.prod
+    container_name: spring-boot-blue
+    restart: always
+    environment:
+      SERVER_PORT: 8080
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILE}
+      SPRING_DATASOURCE_URL: ${SPRING_DB_URL}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DB_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DB_PASSWORD}
+      REDIS_HOST: ${ELASTICACHE_ENDPOINT}
+      REDIS_PORT: ${ELASTICACHE_PORT}
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      SPRING_ELASTICSEARCH_URIS: ${SPRING_ELASTICSEARCH_URIS}
+      SPRING_ELASTICSEARCH_USERNAME: ${ELASTICSEARCH_USERNAME}
+      SPRING_ELASTICSEARCH_PASSWORD: ${ELASTICSEARCH_PASSWORD}
+      WEBCLIENT_AI_SERVER_BASE_URL: ${WEBCLIENT_AI_SERVER_BASE_URL_BLUE}
+    networks:
+      - devops-network
+      - backend-network
+    depends_on:
+      fastapi-blue:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/api/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ========================================
+  # Spring Boot (Green Environment)
+  # ========================================
+  # spring-boot-green:
+  #   build:
+  #     context: ../back
+  #     dockerfile: Dockerfile.prod
+  #   container_name: spring-boot-green
+  #   restart: always
+  #   environment:
+  #     SERVER_PORT: 8080
+  #     SPRING_PROFILES_ACTIVE: ${SPRING_PROFILE}
+  #     SPRING_DATASOURCE_URL: ${SPRING_DB_URL}
+  #     SPRING_DATASOURCE_USERNAME: ${SPRING_DB_USERNAME}
+  #     SPRING_DATASOURCE_PASSWORD: ${SPRING_DB_PASSWORD}
+  #     REDIS_HOST: ${ELASTICACHE_ENDPOINT}
+  #     REDIS_PORT: ${ELASTICACHE_PORT}
+  #     REDIS_PASSWORD: ${REDIS_PASSWORD}
+  #     SPRING_ELASTICSEARCH_URIS: ${SPRING_ELASTICSEARCH_URIS}
+  #     WEBCLIENT_AI_SERVER_BASE_URL: ${WEBCLIENT_AI_SERVER_BASE_URL_GREEN}
+  #   networks:
+  #     - devops-network
+  #     - backend-network
+  #   depends_on:
+  #     - fastapi-green
+  #   healthcheck:
+  #     test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/api/actuator/health"]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 3
+  #     start_period: 30s
+  #   logging:
+  #     driver: "json-file"
+  #     options:
+  #       max-size: "10m"
+  #       max-file: "3"
+
+  # ========================================
+  # FastAPI (Blue Environment)
+  # ========================================
+  fastapi-blue:
+    build:
+      context: ../ai
+      dockerfile: Dockerfile.prod
+    container_name: fastapi-blue
+    restart: always
+    environment:
+      FASTAPI_ENV: ${FASTAPI_ENV}
+      DATABASE_URL: ${FASTAPI_DB_URL}
+      SPRING_BASE_URL: ${SPRING_BASE_URL}
+      QDRANT_URL: ${QDRANT_URL}
+      GPT_URL: ${GPT_URL}
+      CLAUDE_URL: ${CLAUDE_URL}
+      GMS_API_KEY: ${GMS_API_KEY}
+      FEEDBACK_MODEL: ${FEEDBACK_MODEL}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL}
+      TAG_MODEL: ${TAG_MODEL}
+      GITHUB_TOKEN: ${GITHUB_TOKEN}
+      GITHUB_API: ${GITHUB_API}
+    networks:
+      - devops-network
+      - backend-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ========================================
+  # FastAPI (Green Environment)
+  # ========================================
+  # fastapi-green:
+  #   build:
+  #     context: ../ai
+  #     dockerfile: Dockerfile.prod
+  #   container_name: fastapi-green
+  #   restart: always
+  #   environment:
+  #     FASTAPI_ENV: ${FASTAPI_ENV}
+  #     DATABASE_URL: ${FASTAPI_DB_URL}
+  #     SPRING_BASE_URL: ${SPRING_BASE_URL}
+  #     QDRANT_URL: ${QDRANT_URL}
+  #     GPT_URL: ${GPT_URL}
+  #     CLAUDE_URL: ${CLAUDE_URL}
+  #     GMS_API_KEY: ${GMS_API_KEY}
+  #     FEEDBACK_MODEL: ${FEEDBACK_MODEL}
+  #     EMBEDDING_MODEL: ${EMBEDDING_MODEL}
+  #     TAG_MODEL: ${TAG_MODEL}
+  #   networks:
+  #     - devops-network
+  #     - backend-network
+  #   healthcheck:
+  #     test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 3
+  #     start_period: 20s
+  #   logging:
+  #     driver: "json-file"
+  #     options:
+  #       max-size: "10m"
+  #       max-file: "3"
+
+  # ========================================
+  # React (Blue Environment)
+  # ========================================
+  react-blue:
+    build:
+      context: ../front
+      dockerfile: Dockerfile.prod
+    container_name: react-blue
+    restart: always
+    networks:
+      - devops-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:80 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ========================================
+  # React (Green Environment)
+  # ========================================
+  # react-green:
+  #   build:
+  #     context: ../front
+  #     dockerfile: Dockerfile.prod
+  #   container_name: react-green
+  #   restart: always
+  #   networks:
+  #     - devops-network
+  #   healthcheck:
+  #     test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:80"]
+  #     interval: 30s
+  #     timeout: 3s
+  #     retries: 3
+  #   logging:
+  #     driver: "json-file"
+  #     options:
+  #       max-size: "10m"
+  #       max-file: "3"
+
+  # ========================================
+  # Prometheus - 메트릭 수집 (주석 처리 - ELK만 사용)
+  # ========================================
+  # prometheus:
+  #   image: prom/prometheus:latest
+  #   container_name: prometheus-prod
+  #   restart: always
+  #   command:
+  #     - '--config.file=/etc/prometheus/prometheus.yml'
+  #     - '--storage.tsdb.path=/prometheus'
+  #     - '--web.console.libraries=/usr/share/prometheus/console_libraries'
+  #     - '--web.console.templates=/usr/share/prometheus/consoles'
+  #   volumes:
+  #     - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+  #     - prometheus_data:/prometheus
+  #   networks:
+  #     - monitoring-network
+  #     - backend-network
+  #     - devops-network
+  #   healthcheck:
+  #     test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:9090/-/healthy"]
+  #     interval: 30s
+  #     timeout: 5s
+  #     retries: 3
+  #   logging:
+  #     driver: "json-file"
+  #     options:
+  #       max-size: "10m"
+  #       max-file: "3"
+
+  # ========================================
+  # Grafana - 메트릭 시각화 (주석 처리 - ELK만 사용)
+  # ========================================
+  # grafana:
+  #   image: grafana/grafana:latest
+  #   container_name: grafana-prod
+  #   restart: always
+  #   environment:
+  #     - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-admin}
+  #     - GF_INSTALL_PLUGINS=grafana-piechart-panel
+  #   volumes:
+  #     - grafana_data:/var/lib/grafana
+  #     - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+  #   networks:
+  #     - monitoring-network
+  #     - devops-network
+  #   depends_on:
+  #     - prometheus
+  #   healthcheck:
+  #     test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000/api/health"]
+  #     interval: 30s
+  #     timeout: 5s
+  #     retries: 3
+  #   logging:
+  #     driver: "json-file"
+  #     options:
+  #       max-size: "10m"
+  #       max-file: "3"
+
+  # ========================================
+  # Node Exporter - 시스템 메트릭 (주석 처리 - ELK만 사용)
+  # ========================================
+  # node-exporter:
+  #   image: prom/node-exporter:latest
+  #   container_name: node-exporter-prod
+  #   restart: always
+  #   command:
+  #     - '--path.procfs=/host/proc'
+  #     - '--path.sysfs=/host/sys'
+  #     - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
+  #   volumes:
+  #     - /proc:/host/proc:ro
+  #     - /sys:/host/sys:ro
+  #     - /:/rootfs:ro
+  #   networks:
+  #     - monitoring-network
+  #   logging:
+  #     driver: "json-file"
+  #     options:
+  #       max-size: "10m"
+  #       max-file: "3"
+
+  # ========================================
+  # ELK Stack - 로그 수집 및 분석
+  # ========================================
+  # Elasticsearch
+  elasticsearch-prod:
+    build:
+      context: ./monitoring/elasticsearch
+      dockerfile: Dockerfile
+    image: prod-elasticsearch:9.2.0
+    container_name: elasticsearch-prod
+    restart: always
+    ports:
+      - "${ELASTICSEARCH_PORT}:9200"
+      - "${ELASTICSEARCH_GRPC_PORT}:9300"
+    environment:
+      - discovery.type=${ELASTICSEARCH_DISCOVERY_TYPE}
+      - xpack.security.enabled=${ELASTICSEARCH_SECURITY_ENABLED}
+      - ES_JAVA_OPTS=${ELASTICSEARCH_JAVA_OPTS}
+      - ELASTIC_PASSWORD=${ELASTICSEARCH_PASSWORD}
+    volumes:
+      - ./monitoring/elasticsearch/config/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml:ro
+      - ./monitoring/certificates:/usr/share/elasticsearch/config/certificates:ro
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    networks:
+      - backend-network
+      - monitoring-network
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 1G
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fk -u elastic:${ELASTICSEARCH_PASSWORD} https://localhost:9200/_cluster/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Logstash - 미사용 (주석 처리)
+  # logstash-prod:
+  #   image: docker.elastic.co/logstash/logstash:9.2.0
+  #   container_name: logstash-prod
+  #   restart: always
+  #   ports:
+  #     - "${LOGSTASH_PORT}:5000"
+  #     - "${LOGSTASH_API_PORT}:9600"
+  #   environment:
+  #     - LS_JAVA_OPTS=${LOGSTASH_JAVA_OPTS}
+  #     - ELASTICSEARCH_HOST=${LOGSTASH_ELASTICSEARCH_HOST}
+  #     - xpack.monitoring.enabled=true
+  #     - xpack.monitoring.elasticsearch.hosts=http://${LOGSTASH_ELASTICSEARCH_HOST}:9200
+  #   volumes:
+  #     - logstash_data:/usr/share/logstash/data
+  #     - ./monitoring/logstash/pipeline:/usr/share/logstash/pipeline:ro
+  #   networks:
+  #     - backend-network
+  #     - monitoring-network
+  #   depends_on:
+  #     - elasticsearch-prod
+  #   healthcheck:
+  #     test: ["CMD", "curl", "-f", "http://localhost:9600"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 5
+  #     start_period: 60s
+  #   logging:
+  #     driver: "json-file"
+  #     options:
+  #       max-size: "10m"
+  #       max-file: "3"
+
+  # Kibana
+  kibana-prod:
+    image: docker.elastic.co/kibana/kibana:9.2.0
+    container_name: kibana-prod
+    restart: always
+    ports:
+      - "${KIBANA_PORT}:5601"
+    environment:
+      - SERVER_NAME=kibana-prod
+      - SERVER_BASEPATH=/kibana
+      - SERVER_REWRITEBASEPATH=true
+      - ELASTICSEARCH_HOSTS=${KIBANA_ELASTICSEARCH_HOSTS}
+      - I18N_LOCALE=${KIBANA_LOCALE}
+      - TELEMETRY_ENABLED=false
+      - TELEMETRY_OPTIN=false
+      - XPACK_SECURITY_ENABLED=true
+      - XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY=prod-encryption-key-min-32-chars-long
+      - ELASTICSEARCH_USERNAME=${KIBANA_ELASTICSEARCH_USERNAME}
+      - ELASTICSEARCH_PASSWORD=${KIBANA_ELASTICSEARCH_PASSWORD}
+      - ELASTICSEARCH_SSL_CERTIFICATEAUTHORITIES=/usr/share/kibana/config/certificates/ca/ca.crt
+      - ELASTICSEARCH_SSL_VERIFICATIONMODE=certificate
+    volumes:
+      - kibana_data:/usr/share/kibana/data
+      - ./monitoring/certificates:/usr/share/kibana/config/certificates:ro
+    networks:
+      - backend-network
+      - monitoring-network
+      - devops-network
+    depends_on:
+      - elasticsearch-prod
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5601/kibana/api/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ========================================
+  # RabbitMQ - 메시지 브로커 (주석 처리 - 미사용)
+  # ========================================
+  # rabbitmq-prod:
+  #   image: rabbitmq:3-management-alpine
+  #   container_name: rabbitmq-prod
+  #   restart: always
+  #   ports:
+  #     - "${RABBITMQ_PORT}:5672"
+  #     - "${RABBITMQ_MANAGEMENT_PORT}:15672"
+  #   environment:
+  #     RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+  #     RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+  #   volumes:
+  #     - rabbitmq_data:/var/lib/rabbitmq
+  #   networks:
+  #     - backend-network
+  #   healthcheck:
+  #     test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 5
+  #   logging:
+  #     driver: "json-file"
+  #     options:
+  #       max-size: "10m"
+  #       max-file: "3"
+
+  # ========================================
+  # Qdrant - 벡터 데이터베이스
+  # ========================================
+  qdrant-prod:
+    image: qdrant/qdrant:latest
+    container_name: qdrant-prod
+    restart: always
+    ports:
+      - "${QDRANT_PORT}:6333"
+      - "${QDRANT_GRPC_PORT}:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    networks:
+      - backend-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ========================================
+  # n8n - 워크플로우 자동화 (주석 처리 - 미사용)
+  # Note: Redis uses AWS ElastiCache in production
+  # ========================================
+  # GitHub MCP Server - stdio 방식으로 FastAPI 내부에서 실행됨 (별도 컨테이너 불필요)
+  # ========================================
+  # n8n-prod (주석 처리 - 미사용)
+  # ========================================
+  # n8n-prod:
+  #   image: n8nio/n8n:latest
+  #   container_name: n8n-prod
+  #   restart: always
+  #   ports:
+  #     - "${N8N_PORT}:5678"
+  #   volumes:
+  #     - n8n_data:/home/node/.n8n
+  #   environment:
+  #     - N8N_PROTOCOL=${N8N_PROTOCOL}
+  #     - N8N_HOST=${N8N_HOST}
+  #     - N8N_PORT=${N8N_INTERNAL_PORT}
+  #     - WEBHOOK_URL=${N8N_WEBHOOK_URL}
+  #     - GENERIC_TIMEZONE=${N8N_TIMEZONE}
+  #     - N8N_REDIS_HOST=${ELASTICACHE_ENDPOINT}
+  #     - N8N_REDIS_PORT=${ELASTICACHE_PORT}
+  #   networks:
+  #     - backend-network
+  #     - devops-network
+  #   healthcheck:
+  #     test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:5678/healthz"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 3
+  #   logging:
+  #     driver: "json-file"
+  #     options:
+  #       max-size: "10m"
+  #       max-file: "3"

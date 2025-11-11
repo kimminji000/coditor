@@ -1,0 +1,92 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "SSAFY SCHOOL",
+  "ordinal_num": 6,
+  "summary": "SSAFY 메타버스 플랫폼 서비스",
+  "description": "SSAFY SCHOOL은 삼성청년SW아카데미(SSAFY) 광주 캠퍼스를 메타버스로 구현한 3D 가상 캠퍼스 플랫폼입니다. 코로나19로 인해 오프라인 강의를 경험하지 못한 교육생들을 위해 개발되었으며, Unity 기반의 메타버스 환경에서 실제 캠퍼스와 유사한 공간을 탐험하고, 아바타를 통해 다른 사용자들과 실시간으로 소통할 수 있습니다. 화상채팅, 화면공유, 강의실 수업, 출석체크, 마일리지 시스템, 캐릭터 커스터마이징, 당구 게임 등 다양한 기능을 제공하여 실제 캠퍼스 생활과 유사한 경험을 온라인에서 제공합니다.",
+  "planning_background": "코로나19 팬데믹으로 인해 SSAFY 교육과정이 전면 비대면으로 전환되면서, 교육생들은 동기들과의 소통과 협업, 캠퍼스 생활의 즐거움을 경험할 수 없게 되었습니다. 특히 팀 프로젝트나 스터디 활동에서 대면 소통의 부재는 큰 아쉬움으로 남았습니다. 이러한 문제를 해결하기 위해 메타버스 기술을 활용하여 가상 공간에서도 실제와 같은 캠퍼스 경험을 제공하고자 했습니다. Unity 3D 엔진으로 실제 SSAFY 광주 캠퍼스를 재현하고, 실시간 화상채팅과 다양한 상호작용 기능을 통해 비대면 교육의 한계를 극복하려 했습니다.",
+  "project_features": [
+    {
+      "name": "메타버스 캠퍼스",
+      "description": "Unity로 구현된 3D 가상 캠퍼스에서 아바타를 조작하여 자유롭게 이동하고, 실시간으로 다른 사용자들과 만나 소통할 수 있습니다.",
+      "tech_tags": ["Unity", "Photon"],
+      "tech_description": "Unity 3D 엔진으로 캠퍼스를 모델링하고 Photon Cloud를 활용하여 멀티플레이어 환경에서 캐릭터 동기화와 실시간 상호작용을 구현했습니다."
+    },
+    {
+      "name": "화상 채팅 및 화면 공유",
+      "description": "4인/6인 테이블에서 화상 채팅이 가능하고, 강의장에서는 교육자가 화면을 공유하여 실시간 강의를 진행할 수 있습니다.",
+      "tech_tags": ["WebRTC", "Socket.io"],
+      "tech_description": "WebRTC 기술로 P2P 화상 통신을 구현하고, Socket.io를 통해 시그널링 서버를 구축하여 실시간 화상채팅과 화면공유 기능을 제공합니다."
+    },
+    {
+      "name": "출석 체크 시스템",
+      "description": "메타버스 내에서 입실/퇴실 체크가 가능하고, 출석 현황을 달력 형태로 시각화하여 확인할 수 있습니다.",
+      "tech_tags": [],
+      "tech_description": ""
+    },
+    {
+      "name": "마일리지 상점",
+      "description": "출석과 활동을 통해 획득한 마일리지로 캐릭터 의상, 액세서리, 헤어스타일 등을 구매하여 아바타를 커스터마이징할 수 있습니다.",
+      "tech_tags": [],
+      "tech_description": ""
+    },
+    {
+      "name": "당구 게임",
+      "description": "Python 코드를 작성하여 당구 시뮬레이션을 실행하는 게임화 기능으로, 알고리즘 학습과 재미를 동시에 제공합니다.",
+      "tech_tags": ["Django"],
+      "tech_description": "Django 서버에서 사용자가 작성한 Python 코드를 실행하고 AST 파싱을 통해 안전하게 코드를 평가하여 당구 시뮬레이션 결과를 반환합니다."
+    }
+  ],
+  "characteristics": [
+    "실제 SSAFY 캠퍼스를 3D로 정밀하게 재현한 메타버스 환경",
+    "실시간 멀티플레이어 상호작용과 화상 소통 지원",
+    "게임화 요소를 통한 학습 동기 부여와 재미 제공",
+    "마일리지 시스템으로 지속적인 참여 유도"
+  ],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/6th_ssafy_school.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108334",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108351",
+  "target": "싸피 교육생",
+  "limitation": "메타버스 플랫폼의 특성상 Unity 클라이언트 프로그램을 별도로 다운로드하고 설치해야 하는 진입 장벽이 존재합니다. 또한 3D 그래픽 렌더링을 위한 일정 수준의 하드웨어 사양이 요구되어 저사양 기기 사용자의 접근성이 제한됩니다. 교육 기관 한정 서비스로 일반 사용자 확장이 어렵고, 지속적인 콘텐츠 업데이트와 서버 운영 비용 문제로 장기적 운영 지속성이 불투명합니다. 기존 메타버스 플랫폼들과의 차별화 요소가 교육 특화 기능에 한정되어 있다는 한계도 있습니다.",
+  "extensibility": "현재 SSAFY 광주 캠퍼스에 한정된 서비스를 전국 5개 캠퍼스로 확장하여 캠퍼스 간 교류와 협업을 지원할 수 있습니다. AI 튜터 기능을 추가하여 24시간 코딩 질의응답과 학습 도우미 역할을 수행하게 할 수 있고, 기업 채용 박람회나 특강을 메타버스에서 개최하여 교육과 취업을 연계할 수 있습니다. 또한 블록체인 기반 NFT 시스템을 도입하여 학습 성과나 프로젝트 결과물을 디지털 자산화하고, VR 기기 지원을 통해 더욱 몰입감 있는 가상 캠퍼스 경험을 제공할 수 있습니다.",
+  "tags": {
+    "domain": ["교육", "메타버스", "소셜"],
+    "feature": ["화상채팅", "화면공유", "출석체크", "캐릭터커스터마이징", "실시간소통", "게임", "마일리지", "강의", "채팅"],
+    "tech": {
+      "FE": ["React", "Axios", "React Router", "Sweetalert2", "Swiper"],
+      "BE": ["Spring Boot", "Spring Security", "JPA", "QueryDSL", "JWT", "Swagger"],
+      "DB": ["MySQL"],
+      "AI_ML": [],
+      "Mobile": [],
+      "Infra_DevOps": ["Docker", "Nginx", "Jenkins"],
+      "IoT_Hardware": [],
+      "Tool": ["Unity", "Photon", "GitLab", "Jira"],
+      "Etc": ["WebRTC", "Socket.io", "Django", "Django REST Framework"]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 276,
+    "총코드라인수": 15000,
+    "실제읽은파일수": 20,
+    "읽은파일목록": [
+      "README.md",
+      "backend/build.gradle",
+      "backend/src/main/java/com/ssafy/api/controller/UserController.java",
+      "backend/src/main/java/com/ssafy/api/controller/GameController.java",
+      "backend/src/main/java/com/ssafy/api/controller/CommunityController.java",
+      "backend/src/main/java/com/ssafy/api/controller/CheckController.java",
+      "backend/src/main/java/com/ssafy/api/controller/BugReportController.java",
+      "backend/src/main/java/com/ssafy/db/entity/User.java",
+      "backend/src/main/java/com/ssafy/db/entity/Inventory.java",
+      "backend/src/main/resources/application.properties",
+      "frontend/package.json",
+      "frontend/src/App/App.js",
+      "frontend/src/Page/Login.js",
+      "frontend/src/Page/Home.js",
+      "Coding-Test-Server/CTS/requirements.txt",
+      "Coding-Test-Server/CTS/code_test/views.py"
+    ]
+  }
+}

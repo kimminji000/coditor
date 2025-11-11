@@ -1,0 +1,554 @@
+# 개발 환경 Docker Compose 설정
+# 포트 오프셋을 사용하여 운영 환경과 충돌 방지
+
+networks:
+  unified-dev-network:
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: 172.24.0.0/16
+          gateway: 172.24.0.1
+
+volumes:
+  mysql_data_dev:
+  jenkins_home_dev:
+    external: true
+    name: s13p31e102_jenkins_home_dev
+  redis_data_dev:
+  elasticsearch_data_dev:
+  logstash_data_dev:
+  kibana_data_dev:
+  rabbitmq_data_dev:
+  qdrant_data_dev:
+  n8n_data_dev:
+
+services:
+  # ========================================
+  # NGINX - 리버스 프록시 & 로드밸런서 (개발)
+  # ========================================
+  nginx:
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile
+    container_name: nginx-dev
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      # - ./nginx/templates:/etc/nginx/templates:ro  # 템플릿 사용 안함
+      - ./nginx/conf.d:/etc/nginx/conf.d:rw
+      - ./nginx/certs:/etc/letsencrypt:rw
+      - ./nginx/certs/www:/var/www/certbot:rw
+    environment:
+      - DOMAIN_FRONTEND=${DOMAIN_FRONTEND}
+      - DOMAIN_API=${DOMAIN_API}
+      - ACTIVE_ENVIRONMENT=${ACTIVE_ENVIRONMENT:-blue}
+    networks:
+      unified-dev-network:
+        ipv4_address: 172.24.10.10
+    depends_on:
+      - spring-boot-blue
+      # - spring-boot-green
+      - fastapi-blue
+      # - fastapi-green
+      - react-blue
+      # - react-green
+      - jenkins
+
+  # Certbot for Let's Encrypt (개발)
+  certbot:
+    image: certbot/certbot:latest
+    container_name: certbot-dev
+    volumes:
+      - ./nginx/certs:/etc/letsencrypt:rw
+      - ./nginx/certs/www:/var/www/certbot:rw
+    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
+    networks:
+      unified-dev-network:
+        ipv4_address: 172.24.99.10
+
+  # ========================================
+  # MySQL - 데이터베이스 (개발)
+  # ========================================
+  mysql-dev:
+    image: mysql:8.0
+    container_name: mysql-dev
+    restart: always
+    ports:
+      - "${MYSQL_PORT:-13306}:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - mysql_data_dev:/var/lib/mysql
+      - ./database/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      unified-dev-network:
+        ipv4_address: 172.24.10.20
+    command: --default-authentication-plugin=mysql_native_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ========================================
+  # Spring Boot (개발 - Blue)
+  # ========================================
+  spring-boot-blue:
+    build:
+      context: ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/back
+      dockerfile: Dockerfile
+    image: dev-spring-boot-blue:latest
+    container_name: spring-boot-blue-dev
+    restart: always
+    ports:
+      - "${BLUE_BACKEND_PORT:-18080}:8080"
+    environment:
+      SERVER_PORT: 8080
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILE:-dev}
+      SPRING_DATASOURCE_URL: ${SPRING_DB_URL}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DB_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DB_PASSWORD}
+      REDIS_HOST: ${REDIS_HOST}
+      REDIS_PORT: ${REDIS_PORT}
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      SPRING_ELASTICSEARCH_URIS: ${SPRING_ELASTICSEARCH_URIS}
+      WEBCLIENT_AI_SERVER_BASE_URL: ${WEBCLIENT_AI_SERVER_BASE_URL_BLUE}
+    networks:
+      unified-dev-network:
+        ipv4_address: 172.24.20.10
+    depends_on:
+      mysql-dev:
+        condition: service_healthy
+      redis-dev:
+        condition: service_healthy
+      fastapi-blue:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/api/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+  # ========================================
+  # Spring Boot (개발 - Green)
+  # ========================================
+  # spring-boot-green:
+  #   build:
+  #     context: ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/back
+  #     dockerfile: Dockerfile
+  #   image: dev-spring-boot-green:latest
+  #   container_name: spring-boot-green-dev
+  #   restart: always
+  #   ports:
+  #     - "${GREEN_BACKEND_PORT:-18081}:8080"
+  #   environment:
+  #     SERVER_PORT: 8080
+  #     SPRING_PROFILES_ACTIVE: ${SPRING_PROFILE:-dev}
+  #     SPRING_DATASOURCE_URL: ${SPRING_DB_URL}
+  #     SPRING_DATASOURCE_USERNAME: ${SPRING_DB_USERNAME}
+  #     SPRING_DATASOURCE_PASSWORD: ${SPRING_DB_PASSWORD}
+  #     REDIS_HOST: ${REDIS_HOST}
+  #     REDIS_PORT: ${REDIS_PORT}
+  #     REDIS_PASSWORD: ${REDIS_PASSWORD}
+  #     SPRING_ELASTICSEARCH_URIS: ${SPRING_ELASTICSEARCH_URIS}
+  #     WEBCLIENT_AI_SERVER_BASE_URL: ${WEBCLIENT_AI_SERVER_BASE_URL_GREEN}
+  #   networks:
+  #     unified-dev-network:
+  #       ipv4_address: 172.24.20.11
+  #   depends_on:
+  #     mysql-dev:
+  #       condition: service_healthy
+  #     redis-dev:
+  #       condition: service_healthy
+  #     fastapi-green:
+  #       condition: service_started
+  #   healthcheck:
+  #     test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/api/actuator/health"]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 12
+  #     start_period: 60s
+
+  # ========================================
+  # FastAPI (개발 - Blue)
+  # ========================================
+  fastapi-blue:
+    build:
+      context: ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/ai
+      dockerfile: Dockerfile.dev
+    image: dev-fastapi-blue:latest
+    container_name: fastapi-blue-dev
+    restart: always
+    ports:
+      - "${FASTAPI_PORT:-18000}:8000"
+    environment:
+      FASTAPI_ENV: ${FASTAPI_ENV:-development}
+      DATABASE_URL: ${FASTAPI_DB_URL}
+      SPRING_BASE_URL: ${SPRING_BASE_URL}
+      QDRANT_URL: ${QDRANT_URL}
+      GPT_URL: ${GPT_URL}
+      CLAUDE_URL: ${CLAUDE_URL}
+      GMS_API_KEY: ${GMS_API_KEY}
+      FEEDBACK_MODEL: ${FEEDBACK_MODEL}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL}
+      TAG_MODEL: ${TAG_MODEL}
+    volumes:
+      - ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/ai/app:/app/app
+    networks:
+      unified-dev-network:
+        ipv4_address: 172.24.20.20
+    depends_on:
+      mysql-dev:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+
+  # ========================================
+  # FastAPI (개발 - Green)
+  # ========================================
+  # fastapi-green:
+  #   build:
+  #     context: ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/ai
+  #     dockerfile: Dockerfile.dev
+  #   image: dev-fastapi-green:latest
+  #   container_name: fastapi-green-dev
+  #   restart: always
+  #   ports:
+  #     - "${FASTAPI_GREEN_PORT}:8000"
+  #   environment:
+  #     FASTAPI_ENV: ${FASTAPI_ENV:-development}
+  #     DATABASE_URL: ${FASTAPI_DB_URL}
+  #     SPRING_BASE_URL: ${SPRING_BASE_URL}
+  #     QDRANT_URL: ${QDRANT_URL}
+  #     GPT_URL: ${GPT_URL}
+  #     CLAUDE_URL: ${CLAUDE_URL}
+  #     GMS_API_KEY: ${GMS_API_KEY}
+  #     FEEDBACK_MODEL: ${FEEDBACK_MODEL}
+  #     EMBEDDING_MODEL: ${EMBEDDING_MODEL}
+  #     TAG_MODEL: ${TAG_MODEL}
+  #   volumes:
+  #     - ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/ai/app:/app/app
+  #   networks:
+  #     unified-dev-network:
+  #       ipv4_address: 172.24.20.21
+  #   depends_on:
+  #     mysql-dev:
+  #       condition: service_healthy
+  #   healthcheck:
+  #     test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+  #     interval: 5s
+  #     timeout: 3s
+  #     retries: 5
+  #     start_period: 30s
+
+  # ========================================
+  # React (개발 - Blue)
+  # ========================================
+  react-blue:
+    build:
+      context: ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/front
+      dockerfile: Dockerfile
+    image: dev-react-blue:latest
+    container_name: react-blue-dev
+    restart: always
+    ports:
+      - "${REACT_BLUE_PORT}:5173"
+    volumes:
+      - ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/front:/app
+      - /app/node_modules
+    networks:
+      unified-dev-network:
+        ipv4_address: 172.24.20.30
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+      - REACT_APP_API_URL=${REACT_APP_API_URL_BLUE}
+
+  # ========================================
+  # React (개발 - Green)
+  # ========================================
+  # react-green:
+  #   build:
+  #     context: ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/front
+  #     dockerfile: Dockerfile
+  #   image: dev-react-green:latest
+  #   container_name: react-green-dev
+  #   restart: always
+  #   ports:
+  #     - "${REACT_GREEN_PORT}:5173"
+  #   volumes:
+  #     - ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/front:/app
+  #     - /app/node_modules
+  #   networks:
+  #     unified-dev-network:
+  #       ipv4_address: 172.24.20.31
+  #   environment:
+  #     - CHOKIDAR_USEPOLLING=true
+  #     - REACT_APP_API_URL=${REACT_APP_API_URL_GREEN}
+
+  # ========================================
+  # Jenkins (개발)
+  # ========================================
+  jenkins:
+    build:
+      context: ./jenkins
+      dockerfile: Dockerfile
+    container_name: jenkins-dev
+    restart: always
+    privileged: true
+    user: root
+    ports:
+      - "${JENKINS_PORT:-19080}:8080"
+      - "${JENKINS_AGENT_PORT}:50000"
+    environment:
+      - DOCKER_MOUNT_PATH=/home/ubuntu/S13P31E102
+      - JENKINS_OPTS=--prefix=/jenkins
+      - JAVA_OPTS=-Xms2g -Xmx3g -XX:+UseG1GC -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -Djava.awt.headless=true -Dhudson.slaves.NodeProvisioner.initialDelay=0 -Dhudson.slaves.NodeProvisioner.MARGIN=50 -Dhudson.slaves.NodeProvisioner.MARGIN0=0.85
+    volumes:
+      - jenkins_home_dev:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /home/ubuntu/S13P31E102:/workspace
+    networks:
+      unified-dev-network:
+        ipv4_address: 172.24.100.10
+    deploy:
+      resources:
+        limits:
+          cpus: '4'
+          memory: 4G
+        reservations:
+          cpus: '2'
+          memory: 2G
+
+  # ========================================
+  # Adminer - 데이터베이스 관리 도구 (개발 전용)
+  # ========================================
+  adminer:
+    image: adminer:latest
+    container_name: adminer-dev
+    restart: always
+    ports:
+      - "${ADMINER_PORT}:8080"
+    networks:
+      unified-dev-network:
+        ipv4_address: 172.24.100.60
+    depends_on:
+      - mysql-dev
+    environment:
+      ADMINER_DEFAULT_SERVER: ${ADMINER_DEFAULT_SERVER}
+
+  # ========================================
+  # Redis - 캐싱 및 세션 관리 (개발)
+  # ========================================
+  redis-dev:
+    image: redis:7-alpine
+    container_name: redis-dev
+    restart: always
+    ports:
+      - "${REDIS_EXTERNAL_PORT}:6379"
+    volumes:
+      - redis_data_dev:/data
+    networks:
+      unified-dev-network:
+        ipv4_address: 172.24.10.30
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # Redis Insight - Redis GUI 관리 도구 (개발)
+  redis-insight-dev:
+    image: redis/redisinsight:latest
+    container_name: redis-insight-dev
+    restart: always
+    user: "0:0"  # Run as root to avoid permission issues
+    ports:
+      - "${REDIS_INSIGHT_PORT}:5540"
+    volumes:
+      - redis_data_dev:/data
+    networks:
+      unified-dev-network:
+        ipv4_address: 172.24.100.50
+    depends_on:
+      - redis-dev
+
+  # ========================================
+  # ELK Stack - 로그 수집 및 분석 (개발)
+  # ========================================
+  # Elasticsearch
+  elasticsearch-dev:
+    build:
+      context: ./monitoring/elasticsearch
+      dockerfile: Dockerfile
+    image: dev-elasticsearch:9.2.0
+    container_name: elasticsearch-dev
+    restart: always
+    ports:
+      - "${ELASTICSEARCH_PORT}:9200"
+      - "${ELASTICSEARCH_GRPC_PORT}:9300"
+    environment:
+      - discovery.type=${ELASTICSEARCH_DISCOVERY_TYPE}
+      - xpack.security.enabled=${ELASTICSEARCH_SECURITY_ENABLED}
+      - ES_JAVA_OPTS=${ELASTICSEARCH_JAVA_OPTS}
+      - ELASTIC_PASSWORD=${ELASTICSEARCH_PASSWORD}
+    volumes:
+      - ./monitoring/elasticsearch/config/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml:ro
+      - ./monitoring/certificates:/usr/share/elasticsearch/config/certificates:ro
+      - elasticsearch_data_dev:/usr/share/elasticsearch/data
+    networks:
+      unified-dev-network:
+        ipv4_address: 172.24.10.40
+    cpus: 1.0
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fk -u elastic:${ELASTICSEARCH_PASSWORD} https://localhost:9200/_cluster/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Logstash
+  # logstash-dev:
+  #   image: docker.elastic.co/logstash/logstash:9.2.0
+  #   container_name: logstash-dev
+  #   restart: always
+  #   ports:
+  #     - "${LOGSTASH_PORT}:5000"
+  #     - "${LOGSTASH_API_PORT}:9600"
+  #   environment:
+  #     - LS_JAVA_OPTS=${LOGSTASH_JAVA_OPTS}
+  #     - ELASTICSEARCH_HOST=${LOGSTASH_ELASTICSEARCH_HOST}
+  #     - ELASTICSEARCH_MONITORING_HOSTS=${ELASTICSEARCH_MONITORING_HOSTS}
+  #     - ELASTICSEARCH_USERNAME=${KIBANA_ELASTICSEARCH_USERNAME}
+  #     - ELASTICSEARCH_PASSWORD=${KIBANA_ELASTICSEARCH_PASSWORD}
+  #   volumes:
+  #     - logstash_data_dev:/usr/share/logstash/data
+  #     - ./monitoring/logstash/pipeline:/usr/share/logstash/pipeline:ro
+  #     - ./monitoring/logstash/config/logstash.yml:/usr/share/logstash/config/logstash.yml:ro
+  #     - ./monitoring/certificates:/usr/share/logstash/config/certificates:ro
+  #   networks:
+  #     unified-dev-network:
+  #       ipv4_address: 172.24.10.50
+  #   depends_on:
+  #     - elasticsearch-dev
+  #   healthcheck:
+  #     test: ["CMD", "curl", "-f", "http://localhost:9600"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 5
+
+  # Kibana
+  kibana-dev:
+    image: docker.elastic.co/kibana/kibana:9.2.0
+    container_name: kibana-dev
+    restart: always
+    ports:
+      - "${KIBANA_PORT}:5601"
+    environment:
+      - SERVER_NAME=kibana-dev
+      - SERVER_BASEPATH=/kibana
+      - SERVER_REWRITEBASEPATH=true
+      - ELASTICSEARCH_HOSTS=${KIBANA_ELASTICSEARCH_HOSTS}
+      - I18N_LOCALE=${KIBANA_LOCALE}
+      - TELEMETRY_ENABLED=false
+      - TELEMETRY_OPTIN=false
+      - XPACK_SECURITY_ENABLED=true
+      - XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY=dev-encryption-key-min-32-chars-long
+      - ELASTICSEARCH_USERNAME=${KIBANA_ELASTICSEARCH_USERNAME}
+      - ELASTICSEARCH_PASSWORD=${KIBANA_ELASTICSEARCH_PASSWORD}
+      - ELASTICSEARCH_SSL_CERTIFICATEAUTHORITIES=/usr/share/kibana/config/certificates/ca/ca.crt
+      - ELASTICSEARCH_SSL_VERIFICATIONMODE=certificate
+    volumes:
+      - kibana_data_dev:/usr/share/kibana/data
+      - ./monitoring/certificates:/usr/share/kibana/config/certificates:ro
+    networks:
+      unified-dev-network:
+        ipv4_address: 172.24.100.20
+    depends_on:
+      - elasticsearch-dev
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5601/api/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # ========================================
+  # RabbitMQ - 메시지 브로커 (개발)
+  # ========================================
+  rabbitmq-dev:
+    image: rabbitmq:3-management-alpine
+    container_name: rabbitmq-dev
+    restart: always
+    ports:
+      - "${RABBITMQ_PORT}:5672"   # AMQP 포트
+      - "${RABBITMQ_MANAGEMENT_PORT}:15672"  # 관리 UI 포트
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    volumes:
+      - rabbitmq_data_dev:/var/lib/rabbitmq
+    networks:
+      unified-dev-network:
+        ipv4_address: 172.24.100.30
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # ========================================
+  # Qdrant - 벡터 데이터베이스 (개발)
+  # ========================================
+  qdrant-dev:
+    image: qdrant/qdrant:latest
+    container_name: qdrant-dev
+    restart: always
+    ports:
+      - "${QDRANT_PORT}:6333"  # HTTP API
+      - "${QDRANT_GRPC_PORT}:6334"  # gRPC API
+    volumes:
+      - qdrant_data_dev:/qdrant/storage
+    networks:
+      unified-dev-network:
+        ipv4_address: 172.24.10.60
+
+  # ========================================
+  # n8n - 워크플로우 자동화 (개발)
+  # ========================================
+  n8n-dev:
+    image: n8nio/n8n:latest
+    container_name: n8n-dev
+    restart: always
+    ports:
+      - "${N8N_PORT}:5678"
+    volumes:
+      - n8n_data_dev:/home/node/.n8n
+    environment:
+      - N8N_PROTOCOL=${N8N_PROTOCOL}
+      - N8N_HOST=${N8N_HOST}
+      - N8N_PORT=5678
+      - WEBHOOK_URL=${N8N_WEBHOOK_URL}
+      - GENERIC_TIMEZONE=${N8N_TIMEZONE}
+      - N8N_REDIS_HOST=${N8N_REDIS_HOST}
+      - N8N_REDIS_PORT=${N8N_REDIS_PORT}
+    networks:
+      unified-dev-network:
+        ipv4_address: 172.24.100.40
+    depends_on:
+      - redis-dev
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:5678/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 3

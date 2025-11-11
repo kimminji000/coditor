@@ -1,0 +1,91 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "심심한 사과",
+  "ordinal_num": 10,
+  "summary": "과제와 게임을 통한 현대인 문해력 학습 서비스",
+  "description": "심심한 사과는 OECD 조사 기준 75%에 달하는 실질 문맹률 문제를 해결하기 위한 문해력 학습 플랫폼입니다. 사용자는 간편 문해력 테스트로 자신의 수준을 파악하고, 매일 개인 맞춤 학습(정독 훈련, 문장 삽입, 주제 찾기, 어휘 학습, 순서 맞추기)을 통해 문해력을 향상시킬 수 있습니다. 실시간 어휘 퀴즈 대결 게임으로 재미있게 학습하며, 그래프와 달력을 통해 자신의 학습 기록과 능력치를 확인할 수 있습니다. AI가 사용자 답안을 분석하고 모범 답안과의 유사도를 제공하여 효과적인 학습을 돕습니다.",
+  "planning_background": "'심심한 사과? 더 화나'라는 사과문 논란과 같이 최근 문해력 저하가 사회적 문제로 대두되고 있습니다. 우리나라 기본 문맹률은 1%에 가깝지만, OECD 조사에 따르면 읽은 문장의 뜻을 정확하게 파악하지 못하는 실질 문맹률은 75%에 달합니다. 길다 싶으면 세 줄 요약부터 찾고, 한 문장을 읽고 또 읽는 현실 속에서 체계적인 문해력 향상 서비스의 필요성을 느껴 개발하게 되었습니다. 개인 맞춤형 학습과 게임화 요소를 통해 지속 가능하고 재미있는 문해력 학습 경험을 제공하고자 했습니다.",
+  "project_features": [
+    {
+      "name": "간편 문해력 테스트",
+      "description": "12문제로 구성된 간편한 테스트를 통해 자신의 문해력 수준을 빠르게 파악하고, SNS나 링크를 통해 친구, 지인들과 점수를 공유하며 함께 학습 동기를 부여받을 수 있습니다.",
+      "tech_tags": [],
+      "tech_description": ""
+    },
+    {
+      "name": "개인 맞춤 일일 학습",
+      "description": "학습 유형, 학습 요소, 수준에 따라 매일 세 가지 맞춤 학습을 추천받아 정독 훈련, 지문 요약, 문장 삽입, 순서 맞추기, 어휘 학습 등 5가지 유형의 다양한 문제를 풀며 인지 능력과 추론 능력을 향상시킵니다.",
+      "tech_tags": ["fastText", "Mecab", "APScheduler"],
+      "tech_description": "fastText와 Mecab을 활용하여 한국어 자모 단위 분석과 형태소 분석을 수행하고, APScheduler로 매일 자동으로 개인화된 학습 콘텐츠를 생성 및 추천합니다."
+    },
+    {
+      "name": "AI 답안 분석 및 유사도 평가",
+      "description": "사용자가 작성한 답안을 AI가 분석하여 모범 답안과의 유사도를 계산하고, 어휘 일치도와 문장 벡터 유사도를 종합적으로 평가하여 구체적인 피드백을 제공합니다.",
+      "tech_tags": ["fastText", "Mecab", "Flask"],
+      "tech_description": "Flask 서버에서 Mecab으로 형태소를 분석하고, fastText 모델을 사용하여 문장과 단어 벡터 간 코사인 유사도를 계산해 답안의 정확도를 평가합니다."
+    },
+    {
+      "name": "실시간 어휘 퀴즈 대결",
+      "description": "최대 6명이 참여 가능한 실시간 어휘 퀴즈 방을 만들어 친구들과 함께 경쟁하며, 시간에 따른 힌트(글자 수, 초성)를 활용해 정답을 맞추고, ELO 레이팅 시스템 기반의 랭킹을 통해 경쟁력을 높입니다.",
+      "tech_tags": ["WebSocket", "STOMP", "Redis"],
+      "tech_description": "Spring WebSocket과 STOMP 프로토콜로 실시간 양방향 통신을 구현하고, Redis를 활용해 게임 방 정보와 세션 데이터를 관리하여 빠른 응답 속도를 보장합니다."
+    },
+    {
+      "name": "학습 기록 및 능력치 분석",
+      "description": "달력 형태로 일별 학습 기록을 확인하고, 5가지 능력(사실 이해력, 추론력, 어휘력, 인지력, 속독력)을 레이더 차트로 시각화하여 평균 대비 자신의 강점과 약점을 파악할 수 있습니다.",
+      "tech_tags": ["Chart.js", "React-Calendar"],
+      "tech_description": "Chart.js를 사용하여 레이더 차트로 능력치를 시각화하고, React-Calendar로 월별 학습 기록을 직관적으로 표시하여 학습 패턴을 분석합니다."
+    }
+  ],
+  "characteristics": ["실질 문맹률 75% 문제 해결에 집중", "자모 단위 AI 분석으로 정확한 답안 평가", "ELO 레이팅 기반 실시간 대결 시스템", "5가지 능력치 레이더 차트 시각화", "MSA 아키텍처로 서비스별 독립 배포"],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/10th_humble-apoligies.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108439",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108428",
+  "target": "학생",
+  "limitation": "이 프로젝트는 문해력 향상이라는 교육적 목표를 추구하지만, 실제 시장에서의 수익 모델이 불명확하며 사용자의 지속적인 참여를 유도할 인센티브 구조가 부족합니다. 또한 문해력 수준 평가 기준의 객관성과 신뢰성을 확보하기 어렵고, 고품질 학습 콘텐츠를 지속적으로 생산하는데 많은 비용이 소요됩니다. 경쟁 서비스와의 차별화가 명확하지 않으며, 특히 성인 대상 문해력 교육 시장의 규모와 수요가 제한적일 수 있습니다.",
+  "extensibility": "현재의 문해력 학습 플랫폼을 기반으로 기업 대상 B2B 직무 문서 작성 교육 서비스로 확장할 수 있으며, GPT API를 연동하여 더욱 정교한 답안 평가와 개인화된 피드백을 제공할 수 있습니다. 또한 영어, 일본어 등 다국어 문해력 학습으로 서비스를 확대하고, 학교나 학원과 연계한 교육 기관용 대시보드를 제공하여 교육 현장에서 활용 가능합니다. 장기적으로는 문해력 인증 시스템을 도입하여 취업이나 진학에 활용 가능한 공인 자격으로 발전시킬 수 있습니다.",
+  "tags": {
+    "domain": ["교육", "AI", "게임"],
+    "feature": ["문해력 테스트", "맞춤형 학습", "실시간 대결", "AI 분석", "능력치 평가", "학습 기록", "어휘 퀴즈", "답안 유사도", "랭킹 시스템"],
+    "tech": {
+      "FE": ["React", "Next.js", "TypeScript", "Tailwind", "Zustand", "React Query", "Chart.js", "React-Calendar", "Axios", "React Router", "Sweetalert2", "React-Howler"],
+      "BE": ["Spring Boot", "Spring Cloud Gateway", "Spring Cloud Netflix", "Spring Cloud OpenFeign", "Spring WebFlux", "Flask", "Spring Security", "Spring Data JPA"],
+      "DB": ["MySQL", "Redis"],
+      "AI_ML": ["fastText", "Mecab", "Scikit-learn"],
+      "Mobile": [],
+      "Infra_DevOps": ["Docker", "Jenkins", "AWS Lightsail", "AWS S3", "AWS RDS", "Nginx", "Ubuntu"],
+      "IoT_Hardware": [],
+      "Tool": ["GitLab", "Jira", "Notion", "Mattermost"],
+      "Etc": ["WebSocket", "STOMP", "Kafka", "JWT", "OAuth2", "APScheduler", "Gson"]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 200,
+    "총코드라인수": 15000,
+    "실제읽은파일수": 20,
+    "읽은파일목록": [
+      "README.md",
+      "user-service/src/main/java/com/a508/userservice/user/controller/UserController.java",
+      "client/package.json",
+      "recommend/requirements.txt",
+      "game-service/build.gradle",
+      "study-service/build.gradle",
+      "user-service/build.gradle",
+      "client/src/app/(main)/(home)/home/page.tsx",
+      "game-service/src/main/java/com/a508/gameservice/game/controller/GameRoomController.java",
+      "study-service/src/main/java/com/a508/studyservice/controller/ProblemController.java",
+      "client/src/app/(intro)/quiz/solve/_components/Quiz.tsx",
+      "client/src/app/(main)/(learn)/learn/summary/_components/Summary.tsx",
+      "client/src/app/(main)/(game)/game/rooms/[roomId]/_component/QuizWrapper.tsx",
+      "recommend/recommend/app.py",
+      "client/src/app/(main)/(home)/mypage/analysis/page.tsx",
+      "client/src/stores/websocketStore.ts",
+      "study-service/src/main/java/com/a508/studyservice/controller/SolvedController.java",
+      "client/src/app/(intro)/signup/_components/Interest.tsx",
+      "apigateway-service/src/main/resources/application.yaml",
+      "discoveryservice/src/main/resources/application.yaml"
+    ]
+  }
+}

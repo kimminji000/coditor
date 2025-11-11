@@ -1,0 +1,150 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "SAI",
+  "ordinal_num": 12,
+  "summary": "블록코딩 기반 AI 실습 서비스",
+  "description": "SAI는 AI 학습에 대한 진입 장벽을 낮추기 위해 설계된 SSAFY 교육생 맞춤형 블록 코딩 플랫폼입니다. 사용자는 직관적인 블록 인터페이스를 통해 AI 모델 학습 흐름(pip install, 데이터 로딩, 학습, 추론 등)을 시각적으로 구성하고, 'Run' 버튼 클릭만으로 실제 학습 코드를 로컬 PC에서 실행할 수 있습니다. 학습 결과에 대한 AI 피드백 시스템은 오류 원인 분석 및 해결 방법, 성능 개선을 위한 파라미터 추천 등을 제공하며, 튜토리얼 및 실습 모드를 통해 단계별 학습을 지원합니다.",
+  "planning_background": "기존 AI 실습 환경은 복잡한 설치 및 구성 과정으로 인해 초보 학습자들이 쉽게 접근하기 어려웠습니다. 이론 강의와 실제 실습 사이의 간극이 커서 학습자들이 실전 경험을 쌓는 데 어려움을 겪는 경우가 많았습니다. 또한, GPU 서버 비용 문제와 동시 접속 한계는 실습 환경 제공의 걸림돌이었습니다. SAI는 이러한 문제들을 해결하기 위해, 블록 코딩이라는 직관적인 방식으로 AI 학습 과정을 시각화하고, 모든 학습 및 추론 과정을 사용자의 로컬 PC에서 실행하도록 설계하여 진입 장벽을 낮추고 실습 중심의 학습 경험을 제공하고자 했습니다.",
+  "project_features": [
+    {
+      "name": "AI 블록 코딩 및 실시간 파이썬 코드 변환",
+      "description": "사용자는 GUI 환경에서 블록을 드래그 앤 드롭하여 AI 모델 학습 과정을 구성합니다. 블록을 조립하는 즉시 해당 흐름이 실제 파이썬 코드로 변환되어 표시되므로, 코드 구조를 직관적으로 이해하고 실전 환경에도 대비할 수 있습니다.",
+      "tech_tags": [
+        "C#",
+        "WinForms",
+        "Blockly",
+        "Python"
+      ],
+      "tech_description": "C# WinForms 기반의 데스크톱 애플리케이션에서 Blockly 라이브러리를 활용하여 블록 코딩 UI를 구현했습니다. 사용자가 블록을 조작하면 JavaScript를 통해 파이썬 코드가 생성되고, 이 코드는 C# 애플리케이션 내에서 파일로 저장되어 실제 AI 학습에 사용됩니다."
+    },
+    {
+      "name": "학습 결과 기반 AI 피드백 시스템",
+      "description": "AI 모델 학습 실행 후, 발생한 오류 블록의 원인을 분석하고 해결 방법을 제시합니다. 또한, 학습 결과(지표, 그래프)에 대한 해석과 성능 개선을 위한 파라미터 추천 등 맞춤형 피드백을 제공하여 학습 효율을 높입니다.",
+      "tech_tags": [
+        "OpenAI API"
+      ],
+      "tech_description": "C# 데스크톱 애플리케이션이 파이썬 AI 스크립트의 실행 결과(로그, 에러, 학습 지표)를 백엔드(Spring Boot)로 전송합니다. 백엔드는 OpenAI API를 활용하여 이 결과를 분석하고, 학습자에게 필요한 맞춤형 피드백을 생성하여 데스크톱 애플리케이션으로 다시 전달합니다."
+    },
+    {
+      "name": "라벨링 체험 및 데이터셋 제공",
+      "description": "이미지 탐지 모델 학습에 필수적인 라벨링(Classification, BoundingBox, Segmentation) 과정을 직접 체험할 수 있습니다. 튜토리얼 모드에서는 바나나 데이터셋을, 실습 모드에서는 가위바위보 데이터셋을 제공하여 다양한 실습 경험을 제공합니다.",
+      "tech_tags": [
+        "Python",
+        "YOLO",
+        "OpenCV"
+      ],
+      "tech_description": "Python 기반의 AI 스크립트에서 YOLO 모델과 OpenCV를 활용하여 이미지 라벨링 및 데이터셋 처리를 구현했습니다. 사용자가 데스크톱 앱에서 라벨링을 체험하면, 해당 정보가 파이썬 스크립트에 반영되어 실제 AI 모델 학습에 활용될 수 있도록 연동됩니다."
+    },
+    {
+      "name": "학습 결과 Notion Export 및 모델 다운로드",
+      "description": "학습 완료 후 생성된 파이썬 코드와 AI 피드백을 Notion 페이지로 내보내기 기능을 지원합니다. 또한, 학습된 AI 모델을 다운로드하고, 생성된 코드에 자동 주석을 추가하는 기능을 제공하여 학습 내용을 효과적으로 정리하고 공유할 수 있습니다.",
+      "tech_tags": [
+        "Notion API",
+        "AWS S3"
+      ],
+      "tech_description": "Spring Boot 백엔드에서 Notion API를 연동하여 학습 결과(코드, 피드백)를 Notion 페이지로 게시하는 기능을 구현했습니다. 학습된 모델 파일은 AWS S3에 저장되며, 사용자는 백엔드 API를 통해 S3에서 모델을 다운로드할 수 있습니다."
+    }
+  ],
+  "characteristics": [
+    "블록 코딩 기반 AI 학습 시각화로 초보자 접근성 강화",
+    "C#·React·Spring Boot·Python을 결합한 멀티스택 통합 시스템",
+    "로컬 학습·추론 수행을 통한 비용 절감 및 데이터 보안 강화",
+    "AI 피드백 기반 자기 주도 학습 환경 제공"
+  ],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/12th_SAI",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108455",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108469",
+  "target": "AI 학습 초보자",
+  "limitation": "현재는 이미지 탐지 모델 학습에 특화되어 있어, 다른 종류의 AI 모델(예: 자연어 처리, 시계열 분석) 학습에는 적용하기 어렵습니다. 로컬 PC 환경에 의존하므로, 사용자의 PC 사양에 따라 AI 학습 성능에 큰 차이가 발생할 수 있습니다. 블록 코딩 인터페이스가 제공하는 파라미터 설정 범위가 제한적이어서, 고급 사용자가 세밀한 모델 튜닝을 하기에는 한계가 있습니다. AI 피드백 시스템은 OpenAI API에 의존하므로, API 사용량에 따른 비용과 외부 서비스의 안정성에 영향을 받을 수 있습니다.",
+  "extensibility": "블록 코딩 라이브러리를 확장하여 자연어 처리, 시계열 분석 등 다양한 AI 모델 학습을 지원하는 블록들을 추가할 수 있습니다. 또한, 웹 기반의 블록 코딩 환경을 제공하여 사용자가 별도의 데스크톱 애플리케이션 설치 없이 웹 브라우저에서 AI 학습을 체험할 수 있도록 확장할 수 있습니다. 학습된 모델을 배포하고 API로 제공하는 기능을 추가하여, 사용자가 직접 만든 AI 모델을 실제 서비스에 연동해보는 경험을 제공할 수 있습니다. 장기적으로는 AI 학습 커뮤니티 기능을 도입하여, 사용자들이 자신만의 블록 조합이나 학습 노하우, 데이터셋을 공유하고 협력 학습을 진행할 수 있는 플랫폼으로 발전시킬 수 있습니다.",
+  "tags": {
+    "domain": [
+      "교육",
+      "AI",
+      "개발도구"
+    ],
+    "feature": [
+      "블록코딩",
+      "AI학습",
+      "라벨링",
+      "AI피드백",
+      "튜토리얼",
+      "코드변환",
+      "모델다운로드",
+      "Notion연동"
+    ],
+    "tech": {
+      "FE": [
+        "React",
+        "Vite",
+        "Tailwind",
+        "MUI",
+        "Lottie"
+      ],
+      "BE": [
+        "Java",
+        "Spring Boot",
+        "Spring Security",
+        "JPA",
+        "WebSocket"
+      ],
+      "DB": [
+        "PostgreSQL",
+        "Redis",
+        "MongoDB"
+      ],
+      "AI_ML": [
+        "Python",
+        "YOLO",
+        "OpenCV",
+        "PyTorch",
+        "OpenAI API"
+      ],
+      "Mobile": [],
+      "Infra_DevOps": [
+        "Docker",
+        "Nginx",
+        "Jenkins",
+        "AWS EC2",
+        "AWS S3"
+      ],
+      "IoT_Hardware": [],
+      "Tool": [
+        "C#",
+        "WinForms",
+        "Blockly",
+        "Visual Studio",
+        "GitLab",
+        "Jira",
+        "Notion",
+        "Figma"
+      ],
+      "Etc": [
+        "JWT",
+        "OAuth2"
+      ]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 0,
+    "총코드라인수": 0,
+    "실제읽은파일수": 13,
+    "읽은파일목록": [
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_SAI/README.md",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_SAI/backend/build.gradle",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_SAI/frontend/package.json",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_SAI/app/SAI/SAI/SAI.App/Forms/MainForm.cs",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_SAI/app/SAI/SAI/SAI.App/presenters/BlocklyPresenter.cs",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_SAI/app/SAI/SAI.Application/Service/BlocklyService.cs",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_SAI/backend/src/main/java/com/sai/backend/service/AiService.java",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_SAI/backend/src/main/java/com/sai/backend/controller/AiController.java",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_SAI/app/SAI/SAI/SAI.App/Forms/Dialogs/DialogConfirmExit.cs",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_SAI/app/SAI/SAI/SAI.App/Forms/Dialogs/DialogSetting.cs",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_SAI/app/SAI/SAI/SAI.App/presenters/AiNotionPresenter.cs",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_SAI/app/SAI/SAI/SAI.App/presenters/YoloPracticePresenter.cs",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_SAI/app/SAI/SAI/SAI.App/presenters/YoloTutorialPresenter.cs"
+    ]
+  }
+}

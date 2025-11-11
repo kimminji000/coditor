@@ -1,0 +1,538 @@
+// Blue-Green 배포 전용 Jenkins Pipeline
+// 백엔드와 프론트엔드를 포함한 전체 시스템 Blue-Green 전환
+
+pipeline {
+    agent any
+
+    parameters {
+        choice(
+            name: 'DEPLOY_ENV',
+            choices: ['dev', 'prod'],
+            description: '배포 환경 선택'
+        )
+        choice(
+            name: 'TARGET_COLOR',
+            choices: ['blue', 'green'],
+            description: '배포 대상 색상'
+        )
+        choice(
+            name: 'DEPLOY_COMPONENT',
+            choices: ['all', 'backend', 'frontend', 'ai'],
+            description: '배포할 컴포넌트'
+        )
+        booleanParam(
+            name: 'BUILD_IMAGES',
+            defaultValue: true,
+            description: '새 이미지 빌드 여부'
+        )
+        booleanParam(
+            name: 'AUTO_SWITCH_TRAFFIC',
+            defaultValue: false,
+            description: '배포 후 자동 트래픽 전환'
+        )
+        booleanParam(
+            name: 'RUN_TESTS',
+            defaultValue: true,
+            description: '헬스체크 실행 여부'
+        )
+        booleanParam(
+            name: 'ROLLBACK_ON_FAILURE',
+            defaultValue: true,
+            description: '실패 시 자동 롤백'
+        )
+    }
+
+    environment {
+        // 기본 경로 설정
+        WORKSPACE_PATH = "${WORKSPACE}"
+        INFRA_PATH = "${WORKSPACE}/infra"
+        NGINX_SCRIPTS_PATH = "${WORKSPACE}/infra/nginx/scripts"
+
+        // Docker 설정
+        DOCKER_MOUNT_PATH = '/home/ubuntu/S13P31E102'
+
+        // 현재 활성 환경 확인 (Blue or Green)
+        CURRENT_ACTIVE = ''
+
+        // 배포 타임스탬프
+        DEPLOY_TIMESTAMP = "${new Date().format('yyyyMMdd_HHmmss')}"
+    }
+
+    options {
+        buildDiscarder(logRotator(numToKeepStr: '20'))
+        timeout(time: 45, unit: 'MINUTES')
+        timestamps()
+        disableConcurrentBuilds()
+    }
+
+    stages {
+        stage('Preparation') {
+            steps {
+                script {
+                    echo "========================================="
+                    echo "Blue-Green Deployment Pipeline"
+                    echo "========================================="
+                    echo "Environment: ${params.DEPLOY_ENV}"
+                    echo "Target Color: ${params.TARGET_COLOR}"
+                    echo "Component: ${params.DEPLOY_COMPONENT}"
+                    echo "Build Images: ${params.BUILD_IMAGES}"
+                    echo "Auto Switch: ${params.AUTO_SWITCH_TRAFFIC}"
+                    echo "========================================="
+
+                    // 현재 활성 환경 확인
+                    def configFile = "${INFRA_PATH}/nginx/conf.d/${params.DEPLOY_ENV}.conf"
+
+                    sh """
+                        # 현재 활성 색상 확인
+                        if grep -q "server spring-boot-blue" ${configFile} 2>/dev/null; then
+                            echo "blue" > current_active.txt
+                        else
+                            echo "green" > current_active.txt
+                        fi
+                    """
+
+                    env.CURRENT_ACTIVE = readFile('current_active.txt').trim()
+                    echo "Current Active Environment: ${env.CURRENT_ACTIVE}"
+
+                    if (env.CURRENT_ACTIVE == params.TARGET_COLOR) {
+                        echo "⚠️  WARNING: Target color is already active!"
+                    }
+                }
+            }
+        }
+
+        stage('Pre-Deployment Checks') {
+            steps {
+                script {
+                    echo "=== Running Pre-Deployment Checks ==="
+
+                    sh """
+                        # Docker 서비스 확인
+                        docker ps > /dev/null 2>&1 || {
+                            echo "Error: Docker is not running"
+                            exit 1
+                        }
+
+                        # 필요한 스크립트 확인
+                        if [ ! -f ${NGINX_SCRIPTS_PATH}/switch-blue-green.sh ]; then
+                            echo "Error: switch-blue-green.sh not found"
+                            exit 1
+                        fi
+
+                        # 권한 설정
+                        chmod +x ${NGINX_SCRIPTS_PATH}/*.sh
+
+                        # 대상 컨테이너 상태 확인
+                        echo "Checking target containers..."
+                        if [ "${params.DEPLOY_ENV}" = "dev" ]; then
+                            SUFFIX="-dev"
+                        else
+                            SUFFIX=""
+                        fi
+
+                        # 컨테이너 존재 여부 확인
+                        if [ "${params.DEPLOY_COMPONENT}" = "all" ] || [ "${params.DEPLOY_COMPONENT}" = "backend" ]; then
+                            docker ps -a | grep "spring-boot-${params.TARGET_COLOR}\${SUFFIX}" || {
+                                echo "Warning: spring-boot-${params.TARGET_COLOR}\${SUFFIX} container not found"
+                            }
+                        fi
+
+                        if [ "${params.DEPLOY_COMPONENT}" = "all" ] || [ "${params.DEPLOY_COMPONENT}" = "ai" ]; then
+                            docker ps -a | grep "fastapi-${params.TARGET_COLOR}\${SUFFIX}" || {
+                                echo "Warning: fastapi-${params.TARGET_COLOR}\${SUFFIX} container not found"
+                            }
+                        fi
+
+                        if [ "${params.DEPLOY_COMPONENT}" = "all" ] || [ "${params.DEPLOY_COMPONENT}" = "frontend" ]; then
+                            docker ps -a | grep "react-${params.TARGET_COLOR}\${SUFFIX}" || {
+                                echo "Warning: react-${params.TARGET_COLOR}\${SUFFIX} container not found"
+                            }
+                        fi
+                    """
+                }
+            }
+        }
+
+        stage('Build & Deploy Components') {
+            when {
+                expression { params.BUILD_IMAGES == true }
+            }
+            parallel {
+                stage('Deploy Backend') {
+                    when {
+                        expression {
+                            params.DEPLOY_COMPONENT == 'all' || params.DEPLOY_COMPONENT == 'backend'
+                        }
+                    }
+                    steps {
+                        script {
+                            echo "=== Deploying Backend to ${params.TARGET_COLOR} ==="
+
+                            def composeFile = params.DEPLOY_ENV == 'prod' ?
+                                'docker-compose.prod.yml' : 'docker-compose.dev.yml'
+
+                            sh """
+                                cd ${INFRA_PATH}
+
+                                # 컨테이너 suffix 설정
+                                if [ "${params.DEPLOY_ENV}" = "dev" ]; then
+                                    CONTAINER_SUFFIX="-dev"
+                                else
+                                    CONTAINER_SUFFIX=""
+                                fi
+
+                                # Spring Boot 배포
+                                echo "Deploying spring-boot-${params.TARGET_COLOR}\${CONTAINER_SUFFIX}..."
+                                docker-compose -f ${composeFile} up -d --build \\
+                                    spring-boot-${params.TARGET_COLOR}
+
+                                # 헬스체크 대기
+                                echo "Waiting for Spring Boot to be healthy..."
+                                for i in {1..30}; do
+                                    if docker exec spring-boot-${params.TARGET_COLOR}\${CONTAINER_SUFFIX} \\
+                                        wget --quiet --tries=1 --spider http://localhost:8080/api/actuator/health; then
+                                        echo "✓ Spring Boot is healthy"
+                                        break
+                                    fi
+                                    echo "Waiting... (\$i/30)"
+                                    sleep 5
+                                done
+                            """
+                        }
+                    }
+                }
+
+                stage('Deploy AI Service') {
+                    when {
+                        expression {
+                            params.DEPLOY_COMPONENT == 'all' || params.DEPLOY_COMPONENT == 'ai'
+                        }
+                    }
+                    steps {
+                        script {
+                            echo "=== Deploying AI Service to ${params.TARGET_COLOR} ==="
+
+                            def composeFile = params.DEPLOY_ENV == 'prod' ?
+                                'docker-compose.prod.yml' : 'docker-compose.dev.yml'
+
+                            sh """
+                                cd ${INFRA_PATH}
+
+                                # 컨테이너 suffix 설정
+                                if [ "${params.DEPLOY_ENV}" = "dev" ]; then
+                                    CONTAINER_SUFFIX="-dev"
+                                else
+                                    CONTAINER_SUFFIX=""
+                                fi
+
+                                # FastAPI 배포
+                                echo "Deploying fastapi-${params.TARGET_COLOR}\${CONTAINER_SUFFIX}..."
+                                docker-compose -f ${composeFile} up -d --build \\
+                                    fastapi-${params.TARGET_COLOR}
+
+                                # 헬스체크 대기
+                                echo "Waiting for FastAPI to be healthy..."
+                                for i in {1..30}; do
+                                    if docker exec fastapi-${params.TARGET_COLOR}\${CONTAINER_SUFFIX} \\
+                                        curl -f http://localhost:8000/health 2>/dev/null; then
+                                        echo "✓ FastAPI is healthy"
+                                        break
+                                    fi
+                                    echo "Waiting... (\$i/30)"
+                                    sleep 5
+                                done
+                            """
+                        }
+                    }
+                }
+
+                stage('Deploy Frontend') {
+                    when {
+                        expression {
+                            params.DEPLOY_COMPONENT == 'all' || params.DEPLOY_COMPONENT == 'frontend'
+                        }
+                    }
+                    steps {
+                        script {
+                            echo "=== Deploying Frontend to ${params.TARGET_COLOR} ==="
+
+                            def composeFile = params.DEPLOY_ENV == 'prod' ?
+                                'docker-compose.prod.yml' : 'docker-compose.dev.yml'
+
+                            sh """
+                                cd ${INFRA_PATH}
+
+                                # 컨테이너 suffix 설정
+                                if [ "${params.DEPLOY_ENV}" = "dev" ]; then
+                                    CONTAINER_SUFFIX="-dev"
+                                    HEALTH_PORT="5173"
+                                else
+                                    CONTAINER_SUFFIX=""
+                                    HEALTH_PORT="80"
+                                fi
+
+                                # React 배포
+                                echo "Deploying react-${params.TARGET_COLOR}\${CONTAINER_SUFFIX}..."
+                                docker-compose -f ${composeFile} up -d --build \\
+                                    react-${params.TARGET_COLOR}
+
+                                # 헬스체크 대기
+                                echo "Waiting for React to be healthy..."
+                                for i in {1..30}; do
+                                    if docker exec react-${params.TARGET_COLOR}\${CONTAINER_SUFFIX} \\
+                                        wget --quiet --tries=1 --spider http://localhost:\${HEALTH_PORT}; then
+                                        echo "✓ React is healthy"
+                                        break
+                                    fi
+                                    echo "Waiting... (\$i/30)"
+                                    sleep 5
+                                done
+                            """
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('Health Check - Target Environment') {
+            when {
+                expression { params.RUN_TESTS == true }
+            }
+            steps {
+                script {
+                    echo "=== Running Health Checks on ${params.TARGET_COLOR} ==="
+
+                    sh """
+                        # 컨테이너 suffix 설정
+                        if [ "${params.DEPLOY_ENV}" = "dev" ]; then
+                            SUFFIX="-dev"
+                        else
+                            SUFFIX=""
+                        fi
+
+                        # 헬스체크 결과 저장 변수
+                        HEALTH_STATUS=0
+
+                        # Backend 헬스체크
+                        if [ "${params.DEPLOY_COMPONENT}" = "all" ] || [ "${params.DEPLOY_COMPONENT}" = "backend" ]; then
+                            echo "Checking Spring Boot..."
+                            if docker exec spring-boot-${params.TARGET_COLOR}\${SUFFIX} \\
+                                wget --quiet --tries=1 --spider http://localhost:8080/api/actuator/health; then
+                                echo "✓ Spring Boot is healthy"
+                            else
+                                echo "✗ Spring Boot health check failed"
+                                HEALTH_STATUS=1
+                            fi
+                        fi
+
+                        # AI Service 헬스체크
+                        if [ "${params.DEPLOY_COMPONENT}" = "all" ] || [ "${params.DEPLOY_COMPONENT}" = "ai" ]; then
+                            echo "Checking FastAPI..."
+                            if docker exec fastapi-${params.TARGET_COLOR}\${SUFFIX} \\
+                                curl -f http://localhost:8000/health 2>/dev/null; then
+                                echo "✓ FastAPI is healthy"
+                            else
+                                echo "✗ FastAPI health check failed"
+                                HEALTH_STATUS=1
+                            fi
+                        fi
+
+                        # Frontend 헬스체크
+                        if [ "${params.DEPLOY_COMPONENT}" = "all" ] || [ "${params.DEPLOY_COMPONENT}" = "frontend" ]; then
+                            echo "Checking React..."
+                            if [ "${params.DEPLOY_ENV}" = "dev" ]; then
+                                PORT="5173"
+                            else
+                                PORT="80"
+                            fi
+
+                            if docker exec react-${params.TARGET_COLOR}\${SUFFIX} \\
+                                wget --quiet --tries=1 --spider http://localhost:\${PORT}; then
+                                echo "✓ React is healthy"
+                            else
+                                echo "✗ React health check failed"
+                                HEALTH_STATUS=1
+                            fi
+                        fi
+
+                        exit \${HEALTH_STATUS}
+                    """
+                }
+            }
+        }
+
+        stage('Switch Traffic') {
+            when {
+                expression { params.AUTO_SWITCH_TRAFFIC == true }
+            }
+            steps {
+                script {
+                    echo "=== Switching Traffic to ${params.TARGET_COLOR} ==="
+
+                    // 운영 환경에서는 수동 승인 요구
+                    if (params.DEPLOY_ENV == 'prod') {
+                        timeout(time: 15, unit: 'MINUTES') {
+                            def userInput = input(
+                                message: "Switch traffic to ${params.TARGET_COLOR} in PRODUCTION?",
+                                ok: 'Switch Traffic',
+                                parameters: [
+                                    booleanParam(
+                                        name: 'CONFIRM',
+                                        defaultValue: false,
+                                        description: 'Confirm traffic switch to production'
+                                    )
+                                ]
+                            )
+
+                            if (!userInput) {
+                                error("Traffic switch cancelled by user")
+                            }
+                        }
+                    }
+
+                    // 트래픽 전환 실행
+                    sh """
+                        echo "Switching traffic to ${params.TARGET_COLOR}..."
+                        cd ${NGINX_SCRIPTS_PATH}
+
+                        # Blue-Green 전환 스크립트 실행
+                        ./switch-blue-green.sh ${params.TARGET_COLOR} ${params.DEPLOY_ENV}
+
+                        echo "✓ Traffic successfully switched to ${params.TARGET_COLOR}"
+                    """
+
+                    // 전환 후 검증
+                    sh """
+                        echo "Verifying traffic switch..."
+                        sleep 5
+
+                        # 도메인 설정
+                        if [ "${params.DEPLOY_ENV}" = "dev" ]; then
+                            DOMAIN="dev.ssarchive.site"
+                        else
+                            DOMAIN="ssarchive.site"
+                        fi
+
+                        # 실제 트래픽 확인
+                        echo "Testing endpoints..."
+                        curl -s -o /dev/null -w "%{http_code}" https://\${DOMAIN}/health || true
+                        curl -s -o /dev/null -w "%{http_code}" https://\${DOMAIN}/api/actuator/health || true
+                    """
+                }
+            }
+        }
+
+        stage('Cleanup Old Environment') {
+            when {
+                expression {
+                    params.AUTO_SWITCH_TRAFFIC == true &&
+                    env.CURRENT_ACTIVE != params.TARGET_COLOR
+                }
+            }
+            steps {
+                script {
+                    echo "=== Cleanup Old Environment (${env.CURRENT_ACTIVE}) ==="
+
+                    timeout(time: 5, unit: 'MINUTES') {
+                        def userInput = input(
+                            message: "Stop old ${env.CURRENT_ACTIVE} containers?",
+                            ok: 'Stop Containers',
+                            parameters: [
+                                booleanParam(
+                                    name: 'STOP_OLD',
+                                    defaultValue: false,
+                                    description: 'Stop old environment containers to save resources'
+                                )
+                            ]
+                        )
+
+                        if (userInput) {
+                            sh """
+                                # 컨테이너 suffix 설정
+                                if [ "${params.DEPLOY_ENV}" = "dev" ]; then
+                                    SUFFIX="-dev"
+                                else
+                                    SUFFIX=""
+                                fi
+
+                                echo "Stopping old ${env.CURRENT_ACTIVE} containers..."
+                                docker stop spring-boot-${env.CURRENT_ACTIVE}\${SUFFIX} || true
+                                docker stop fastapi-${env.CURRENT_ACTIVE}\${SUFFIX} || true
+                                docker stop react-${env.CURRENT_ACTIVE}\${SUFFIX} || true
+
+                                echo "✓ Old containers stopped"
+                            """
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            script {
+                echo "========================================="
+                echo "✓ Blue-Green Deployment Successful!"
+                echo "========================================="
+                echo "Environment: ${params.DEPLOY_ENV}"
+                echo "Active Color: ${params.TARGET_COLOR}"
+                echo "Component: ${params.DEPLOY_COMPONENT}"
+                echo "Timestamp: ${env.DEPLOY_TIMESTAMP}"
+                echo "========================================="
+
+                // 성공 알림 (Slack, Email 등)
+                // slackSend(...)
+            }
+        }
+
+        failure {
+            script {
+                echo "========================================="
+                echo "✗ Blue-Green Deployment Failed!"
+                echo "========================================="
+
+                if (params.ROLLBACK_ON_FAILURE && params.AUTO_SWITCH_TRAFFIC) {
+                    echo "Attempting automatic rollback..."
+
+                    try {
+                        sh """
+                            cd ${NGINX_SCRIPTS_PATH}
+                            # 이전 활성 환경으로 롤백
+                            ./switch-blue-green.sh ${env.CURRENT_ACTIVE} ${params.DEPLOY_ENV}
+                            echo "✓ Rolled back to ${env.CURRENT_ACTIVE}"
+                        """
+                    } catch (Exception e) {
+                        echo "✗ Rollback failed: ${e.message}"
+                    }
+                }
+
+                // 실패 알림 (Slack, Email 등)
+                // slackSend(...)
+            }
+        }
+
+        always {
+            script {
+                // 로그 및 아티팩트 저장
+                sh """
+                    # 배포 로그 저장
+                    docker ps -a > docker_status_${env.DEPLOY_TIMESTAMP}.log
+                    docker logs nginx-${params.DEPLOY_ENV} --tail 100 > nginx_logs_${env.DEPLOY_TIMESTAMP}.log 2>&1 || true
+                """
+
+                // 아티팩트 보관
+                archiveArtifacts artifacts: '*.log', allowEmptyArchive: true
+
+                // 작업공간 정리 (선택적)
+                cleanWs(
+                    deleteDirs: false,
+                    patterns: [
+                        [pattern: '*.log', type: 'INCLUDE'],
+                        [pattern: '*.txt', type: 'INCLUDE']
+                    ]
+                )
+            }
+        }
+    }
+}

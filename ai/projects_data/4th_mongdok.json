@@ -1,0 +1,107 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "몽실이네 독서실",
+  "ordinal_num": 4,
+  "summary": "화상 공유 기반 비대면 자기 주도 학습 플랫폼 서비스",
+  "description": "온라인 환경에서도 오프라인 독서실처럼 타인과 함께 공부하는 경험을 제공하는 화상 공유 기반 자기 주도 학습 플랫폼입니다. 사용자는 가상 열람실에 입장하여 실시간으로 다른 사용자들의 공부 모습을 웹캠으로 공유하며, 자동 타이머로 공부 시간을 기록하고, 개인 책상을 꾸미고, 스터디 캘린더로 학습 패턴을 시각화할 수 있습니다. 백색소음 재생 기능과 방명록 기능을 통해 혼자 공부하는 외로움을 해소하고 청중효과를 활용하여 학습 동기를 유지할 수 있도록 돕습니다.",
+  "planning_background": "코로나19 이후 비대면 학습이 일상화되면서 혼자 공부하는 학습자들의 집중력 저하와 동기 부족 문제가 심화되었습니다. 오프라인 독서실에서 타인의 시선을 의식하며 공부하는 청중효과는 집중력 향상에 효과적이지만, 온라인 환경에서는 이러한 경험을 제공하는 서비스가 부족했습니다. 기존 화상회의 도구는 단순 소통에 초점이 맞춰져 있어 학습 데이터 기록이나 동기부여 기능이 미흡했습니다. 이에 실시간 화상 공유를 통해 온라인에서도 함께 공부하는 분위기를 조성하고, 자동 타이머와 캘린더로 학습 이력을 관리하며, 개인 맞춤형 학습 공간을 제공하는 통합 플랫폼의 필요성이 대두되었습니다.",
+  "project_features": [
+    {
+      "name": "실시간 화상 공유 캠 스터디",
+      "description": "같은 열람실의 사용자들이 웹캠으로 공부 모습을 실시간 공유하며 청중효과를 통해 집중력을 높입니다.",
+      "tech_tags": ["OpenVidu", "WebRTC", "SockJS", "STOMP"],
+      "tech_description": "OpenVidu를 통해 WebRTC 기반의 실시간 비디오 스트리밍을 구현하였으며, SockJS와 STOMP 프로토콜로 양방향 실시간 통신을 처리하여 다중 사용자 간 비디오 세션을 안정적으로 관리합니다."
+    },
+    {
+      "name": "자동 공부 시간 추적 타이머",
+      "description": "공부 시작 시 자동으로 타이머가 작동하며, 휴식 시간과 공부 시간을 구분하여 실제 학습 시간을 정확히 기록합니다.",
+      "tech_tags": ["Redis", "WebSocket"],
+      "tech_description": "Redis를 활용하여 사용자별 좌석 정보와 타임스탬프를 실시간으로 저장하고, WebSocket을 통해 공부/휴식 상태 변경 시 즉시 타이머 데이터를 동기화하며, MariaDB에 최종 학습 로그를 영구 저장합니다."
+    },
+    {
+      "name": "시각화된 스터디 캘린더",
+      "description": "GitHub 잔디 스타일의 히트맵으로 월간 공부량을 표시하고, 특정 날짜 클릭 시 시간대별 학습 패턴을 확인할 수 있습니다.",
+      "tech_tags": [],
+      "tech_description": ""
+    },
+    {
+      "name": "개인 맞춤 책상 꾸미기",
+      "description": "드래그 가능한 메모, D-DAY 카운터, 다짐 메시지, 방명록을 자유롭게 배치하여 나만의 학습 공간을 구성합니다.",
+      "tech_tags": ["Vue-Moveable", "Vuex"],
+      "tech_description": "Vue-Moveable 라이브러리로 메모와 위젯의 드래그, 회전, 크기 조정 기능을 구현하고, Vuex를 통해 좌표와 스타일 상태를 중앙 관리하며, 변경 사항을 서버에 즉시 저장하여 다음 접속 시에도 레이아웃이 유지되도록 합니다."
+    },
+    {
+      "name": "백색소음 플레이어",
+      "description": "빗소리, 장작 타는 소리, 귀뚜라미 소리 등 3가지 백색소음을 제공하여 집중력을 높입니다.",
+      "tech_tags": ["AWS S3"],
+      "tech_description": "AWS S3에 백색소음 오디오 파일을 호스팅하고, HTML5 Audio API를 활용하여 무한 반복 재생 및 볼륨 조절 기능을 구현하며, 사용자가 선택한 소리를 즉시 스트리밍하여 버퍼링 없이 재생합니다."
+    }
+  ],
+  "characteristics": [
+    "실시간 화상 공유로 청중효과 구현",
+    "자동 타이머로 정확한 학습 시간 측정",
+    "GitHub 잔디 스타일 학습 시각화",
+    "마이크로서비스 기반 3개 서버 분리",
+    "Redis Pub/Sub 실시간 좌석 동기화"
+  ],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/mongdok.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108359",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108339",
+  "target": "학생",
+  "limitation": "실시간 화상 스트리밍은 다수의 사용자가 동시 접속 시 서버 부하와 네트워크 대역폭 소모가 급증하여 확장성에 한계가 있습니다. OpenVidu 서버의 동시 세션 수 제한과 비용 문제로 인해 서비스 규모를 키우기 어렵고, 개인 서버 환경에서는 안정적인 운영이 어렵습니다. 화상 공유 기능이 핵심임에도 카메라를 켜지 않고 사용하는 사용자를 제한할 방법이 없어 서비스 의도와 실제 사용 패턴 간 괴리가 발생할 수 있습니다. 또한 타이머와 캘린더 기능만으로는 차별화된 가치를 제공하기 어렵고, 유료 화상 독서실 서비스와 경쟁 시 수익 모델 확보가 불확실합니다.",
+  "extensibility": "AI 기반 집중도 분석 기능을 추가하여 웹캠 영상을 분석해 사용자의 자세, 시선, 움직임을 추적하고 집중하지 않는 시간을 감지하여 실질적인 학습 시간을 더 정밀하게 측정할 수 있습니다. 스터디 그룹 및 스터디 플래너 기능을 도입하여 친구들과 함께 목표를 설정하고 달성률을 공유하며, 그룹 내 랭킹 시스템으로 경쟁 심리를 자극할 수 있습니다. 음성 인식 기술을 활용한 타이머 제어 기능을 추가하여 손을 사용하지 않고도 공부/휴식 상태를 전환하고, 학습 내용을 음성으로 기록하는 기능을 제공할 수 있습니다. 포인트 및 뱃지 시스템을 도입하여 누적 학습 시간에 따라 보상을 제공하고, 프리미엄 테마, 고급 통계 분석, 광고 제거 등의 유료 기능을 추가하여 수익 모델을 확보할 수 있습니다.",
+  "tags": {
+    "domain": ["교육", "화상", "자기계발"],
+    "feature": ["화상공유", "타이머", "캘린더", "시각화", "실시간통신", "좌석관리", "학습기록", "백색소음", "방명록", "프로필"],
+    "tech": {
+      "FE": ["Vue", "Vuex", "Vue Router", "Axios", "SockJS Client", "STOMP", "OpenVidu Browser", "Swiper", "Lottie", "Vue Moveable", "Storybook"],
+      "BE": ["Spring Boot", "Gradle", "Maven", "Lombok", "Swagger"],
+      "DB": ["MariaDB", "Redis", "JPA"],
+      "AI_ML": [],
+      "Mobile": [],
+      "Infra_DevOps": ["Docker", "Jenkins", "Nginx", "AWS S3"],
+      "IoT_Hardware": [],
+      "Tool": ["GitLab", "Figma", "Adobe After Effects", "Adobe Illustrator"],
+      "Etc": ["WebRTC", "OpenVidu", "WebSocket", "SockJS", "STOMP", "JWT", "Kakao OAuth"]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 258,
+    "총코드라인수": 0,
+    "실제읽은파일수": 30,
+    "읽은파일목록": [
+      "README.md",
+      "FrontEnd/package.json",
+      "BackEnd/MongdokLogin/pom.xml",
+      "BackEnd/MongdokRoom/build.gradle",
+      "BackEnd/MongsilDesk/pom.xml",
+      "BackEnd/MongdokLogin/src/main/java/com/web/mongdok/controller/KakaoLoginController.java",
+      "BackEnd/MongdokRoom/src/main/java/com/mongdok/websocket/controller/RoomController.java",
+      "BackEnd/MongdokRoom/src/main/java/com/mongdok/websocket/controller/MessageController.java",
+      "BackEnd/MongdokRoom/src/main/java/com/mongdok/websocket/controller/SeatController.java",
+      "BackEnd/MongsilDesk/src/main/java/com/mongdok/desk/controller/CalendarController.java",
+      "BackEnd/MongsilDesk/src/main/java/com/mongdok/desk/controller/BoardController.java",
+      "BackEnd/MongsilDesk/src/main/java/com/mongdok/desk/controller/DeskController.java",
+      "BackEnd/MongsilDesk/src/main/java/com/mongdok/desk/controller/DdayController.java",
+      "BackEnd/MongsilDesk/src/main/java/com/mongdok/desk/controller/MemoController.java",
+      "BackEnd/MongdokRoom/src/main/java/com/mongdok/websocket/service/RoomServiceImpl.java",
+      "BackEnd/MongdokRoom/src/main/java/com/mongdok/websocket/service/StudyLogServiceImpl.java",
+      "BackEnd/MongdokRoom/src/main/java/com/mongdok/websocket/config/WebSockConfig.java",
+      "BackEnd/MongdokRoom/src/main/java/com/mongdok/websocket/config/RedisConfig.java",
+      "BackEnd/MongdokRoom/src/main/java/com/mongdok/websocket/repository/SeatRepository.java",
+      "BackEnd/MongsilDesk/src/main/java/com/mongdok/desk/service/impl/CalendarServiceImpl.java",
+      "BackEnd/MongdokLogin/src/main/java/com/web/mongdok/service/KakaoAPI.java",
+      "FrontEnd/src/routes/index.js",
+      "FrontEnd/src/views/Room.vue",
+      "FrontEnd/src/views/Desk.vue",
+      "FrontEnd/src/store/modules/openvidu.js",
+      "FrontEnd/src/api/openvidu.js",
+      "FrontEnd/src/components/RoomDesk.vue",
+      "FrontEnd/src/components/ui/DivBgmPlayer.vue",
+      "FrontEnd/src/components/ui/DivCalendar.vue",
+      "FrontEnd/src/main.js"
+    ]
+  }
+}

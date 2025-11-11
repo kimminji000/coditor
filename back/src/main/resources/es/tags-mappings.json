@@ -1,0 +1,30 @@
+{
+  "properties": {
+    "id": {
+      "type": "keyword"
+    },
+    "type": {
+      "type": "keyword",
+      "normalizer": "lower_kw"
+    },
+    "name": {
+      "type": "text",
+      "analyzer": "ngram_analyzer",
+      "search_analyzer": "nori_lower",
+      "fields": {
+        "keyword": {
+          "type": "keyword",
+          "normalizer": "lower_kw"
+        }
+      }
+    },
+    "nameSuggest": {
+      "type": "completion",
+      "analyzer": "suggest_index",
+      "search_analyzer": "suggest_search"
+    },
+    "projectCount": {
+      "type": "integer"
+    }
+  }
+}
