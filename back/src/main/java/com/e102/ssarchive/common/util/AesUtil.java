@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 public class AesUtil {
 
     @Value("${aes.private.key}")
-    private static String privateKey;
+    private String privateKey;
 
     private SecretKeySpec keySpec;
     private static final String ALGO = "AES";

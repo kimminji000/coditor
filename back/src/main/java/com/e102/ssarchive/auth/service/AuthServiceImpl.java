@@ -14,7 +14,6 @@ import com.e102.ssarchive.user.repository.UserRepository;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import java.time.Duration;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -100,16 +99,6 @@ public class AuthServiceImpl implements AuthService{
         if (authCodeData == null) {
             throw new BusinessException(ErrorCode.INVALID_AUTH_CODE);
         }
-
-        String encrypted;
-        try {
-            encrypted = aesUtil.encrypt(authCodeData.getAccessToken());
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-
-        redisTemplate.opsForValue()
-            .set("github:token:" + authCodeData.getUserUuid(), encrypted, Duration.ofHours(1));
 
         return new ExchangeTokenResponse(
             authCodeData.getAccessToken(),
