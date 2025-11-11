@@ -29,28 +29,25 @@ public class GithubServiceImpl implements GithubService {
     @Qualifier("githubWebClient")
     private final WebClient webClient;
 
-    // ⭐️ DB 저장을 위한 Repository 주입
     private final MyProjectRepository myProjectRepository;
     private final UserRepository userRepository;
 
     @Override
-    @Transactional // ⭐️ DB 저장 로직이 추가되었으므로 트랜잭션 적용
+    @Transactional
     public List<GithubRepoNameResponse> getMyRepos(String userUuid, String githubToken) {
         log.info("[GitHub] 내 레포지토리 목록 조회 요청 for user: {}", userUuid);
 
-        // 1. (DB) 사용자 엔티티 조회
         User user = userRepository.findById(UUID.fromString(userUuid))
             .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
 
-        // 2. (DB) 이 사용자가 이미 저장한 레포 ID 목록 조회 (중복 저장 방지용)
         Set<Long> existingRepoIds = myProjectRepository.findRepoIdsByUserUuid(user.getUuid());
         log.info("[GitHub] User {} has {} existing repos in DB.", userUuid, existingRepoIds.size());
 
-        List<GithubRepoNameResponse> githubRepos;
+        List<GithubRepoNameResponse> allReposIncludingForks;
         try {
-            // 3. (API) GitHub에서 레포 목록 전체 호출
-            githubRepos = webClient.get()
-                .uri("/user/repos?type=owner&sort=updated")
+            // 3. (API) type=all로 모든 레포 (포크 포함) 호출
+            allReposIncludingForks = webClient.get()
+                .uri("/user/repos?type=all&sort=updated")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + githubToken)
                 .retrieve()
                 .bodyToFlux(GithubRepoNameResponse.class)
@@ -58,20 +55,26 @@ public class GithubServiceImpl implements GithubService {
                 .block();
         } catch (WebClientResponseException e) {
             log.error("GitHub API /user/repos 호출 실패: {}", e.getMessage());
-            if (e.getStatusCode() == HttpStatus.UNAUTHORIZED) { // 401
+            if (e.getStatusCode() == HttpStatus.UNAUTHORIZED) {
                 throw new BusinessException(ErrorCode.GITHUB_INVALID_TOKEN);
             }
-            if (e.getStatusCode() == HttpStatus.FORBIDDEN) { // 403
+            if (e.getStatusCode() == HttpStatus.FORBIDDEN) {
                 throw new BusinessException(ErrorCode.GITHUB_FORBIDDEN);
             }
             throw new BusinessException(ErrorCode.WEBCLIENT_CLIENT_ERROR);
         }
 
-        if (githubRepos == null || githubRepos.isEmpty()) {
+        if (allReposIncludingForks == null || allReposIncludingForks.isEmpty()) {
             return List.of();
         }
 
-        // 4. (Logic) API 응답 중 DB에 없는 *새로운* 레포만 필터링
+        // ⭐️ 4. (Logic) ⭐️
+        // ⭐️ API 응답 중 'isFork == false' 인 (포크가 아닌) 레포만 필터링 ⭐️
+        List<GithubRepoNameResponse> githubRepos = allReposIncludingForks.stream()
+            .filter(repo -> !repo.isFork()) // ⭐️ 포크된 레포 제외
+            .toList();
+
+        // 5. (Logic) 필터링된 목록 중에서 DB에 없는 새로운 레포만 필터링
         List<MyProject> newProjectsToSave = githubRepos.stream()
             .filter(repo -> !existingRepoIds.contains(repo.getRepoId()))
             .map(repoDto -> MyProject.builder()
@@ -81,13 +84,13 @@ public class GithubServiceImpl implements GithubService {
                 .build())
             .toList();
 
-        // 5. (DB) 새로운 레포가 있으면 일괄 저장
+        // 6. (DB) 새로운 레포가 있으면 일괄 저장
         if (!newProjectsToSave.isEmpty()) {
             myProjectRepository.saveAll(newProjectsToSave);
-            log.info("[GitHub] Saved {} new repos to DB for user {}.", newProjectsToSave.size(), userUuid);
+            log.info("[GitHub] Saved {} new (non-fork) repos to DB for user {}.", newProjectsToSave.size(), userUuid);
         }
 
-        // 6. (Return) API에서 조회한 *전체* 목록을 클라이언트에 반환
+        // 7. (Return) ⭐️ 포크가 제외된 최종 목록 ⭐️을 클라이언트에 반환
         return githubRepos;
     }
 

@@ -5,16 +5,17 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-/**
- * 레포지토리 목록 조회 시 (이름만)
- */
 @Data
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class GithubRepoNameResponse {
 
-    @JsonProperty("Id")
+    @JsonProperty("id")
     private Long repoId;
 
-    private String name; // 레포지토리 이름
+    @JsonProperty("name")
+    private String name;
+
+    @JsonProperty("fork")
+    private boolean isFork;
 }
