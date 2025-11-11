@@ -17,7 +17,6 @@ def test_single_repo():
     """
     GitHub → LLM → Spring → Qdrant 파이프라인 테스트
     """
-
     repos = search_repositories("프로젝트", page=1)
     if not repos:
         print("검색 결과 없음")
