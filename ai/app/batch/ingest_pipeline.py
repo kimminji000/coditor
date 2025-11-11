@@ -12,7 +12,6 @@ def run_daily_ingest(query="project", pages_per_day=1):
     """
     GitHub → LLM → Spring → Qdrant 자동화 파이프라인
     """
-
     for page in range(1, pages_per_day + 1):
         repos = search_repositories(query, page=page)
         print(f"\n{page}페이지 ({len(repos)}개) 처리 중...")
@@ -25,13 +24,13 @@ def run_daily_ingest(query="project", pages_per_day=1):
                 print(f"중복 건너뜀: {repo_url}")
                 continue
 
-            # GitHub 메타데이터 추출
+            # 메타데이터 추출
             project_meta = extract_metadata(repo)
             if not project_meta:  # README 없는 경우 스킵
                 print(f"README 없음 → {repo['html_url']} 스킵")
                 continue
 
-            # 주요 파일 구조 추출
+            # 주요 파일 추출
             full_name = project_meta.get("full_name", "")
             if "/" not in full_name:
                 print(f"저장소 이름 형식 오류: {full_name}")
@@ -45,7 +44,13 @@ def run_daily_ingest(query="project", pages_per_day=1):
                 print(f"분석 실패: {repo_url}")
                 continue
 
-            # Spring 서버 전송 → projectId 획득
+            # log
+            # os.makedirs("logs", exist_ok=True)
+            # filename = f"logs/project_data_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+            # with open(filename, "w", encoding="utf-8") as f:
+            #     json.dump(analyzed.model_dump(), f, ensure_ascii=False, indent=2)
+
+            # Spring에 저장 → project_id 획득
             project_id = save_to_spring(analyzed_project)
 
             # 텍스트 변환 → 임베딩 생성
