@@ -44,8 +44,8 @@ export const AuthCallbackPage: React.FC = () => {
       // Temporary: Show success message and redirect
       setTimeout(() => {
         console.log('OAuth callback processed successfully')
-        // For now, redirect to home since dashboard doesn't exist yet
-        navigate('/')
+        // Redirect to chat page after successful authentication
+        navigate('/chat')
       }, 2000)
     } catch (err) {
       setStatus('error')

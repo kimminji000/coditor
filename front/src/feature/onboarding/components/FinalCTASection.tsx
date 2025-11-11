@@ -7,7 +7,7 @@ export const FinalCTASection: React.FC = () => {
   return (
     <section
       className="relative min-h-screen flex items-center justify-center px-6 md:px-12 lg:px-16 py-24"
-      style={{ backgroundColor: '#253140' }}
+      style={{ backgroundColor: '#111827' }}
     >
       {/* Decorative Elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -24,9 +24,9 @@ export const FinalCTASection: React.FC = () => {
           viewport={{ once: true }}
           className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-wider mb-8"
           style={{
-            backgroundColor: 'rgba(41, 108, 242, 0.1)',
+            backgroundColor: 'rgba(41, 108, 242, 0.3)',
             color: '#296CF2',
-            border: '1px solid rgba(41, 108, 242, 0.3)'
+            border: '1px solid rgba(41, 108, 242, 0.5)'
           }}
         >
           시작하기
@@ -53,7 +53,7 @@ export const FinalCTASection: React.FC = () => {
           transition={{ duration: 0.8, delay: 0.2 }}
           viewport={{ once: true }}
           className="text-lg md:text-xl mb-12 max-w-2xl mx-auto"
-          style={{ color: 'white', opacity: 0.8 }}
+          style={{ color: 'white', opacity: 0.9 }}
         >
           GitHub과 연동하고 자동으로 기록되는
           <br />
@@ -103,7 +103,7 @@ export const FinalCTASection: React.FC = () => {
               viewport={{ once: true }}
               className="rounded-2xl p-6 transition-all duration-300 hover:scale-105"
               style={{
-                backgroundColor: 'rgba(255, 255, 255, 0.08)',
+                backgroundColor: 'rgba(255, 255, 255, 0.15)',
                 border: '1px solid rgba(255, 255, 255, 0.15)'
               }}
             >
@@ -115,7 +115,7 @@ export const FinalCTASection: React.FC = () => {
               </div>
               <div
                 className="text-sm font-medium"
-                style={{ color: 'white', opacity: 0.8 }}
+                style={{ color: 'white', opacity: 1.0 }}
               >
                 {stat.label}
               </div>

@@ -1,5 +1,6 @@
 import React from 'react'
 import { motion } from 'framer-motion'
+import { Link } from 'react-router-dom'
 import { FiGithub, FiArrowRight } from 'react-icons/fi'
 
 interface GitHubConnectCardProps {
@@ -84,6 +85,19 @@ export const GitHubConnectCard: React.FC<GitHubConnectCardProps> = ({
             <FiArrowRight className="h-5 w-5 relative z-10 group-hover:translate-x-1 transition-transform duration-300" />
           )}
         </button>
+
+        {/* Test Button - Skip to Chat */}
+        <Link
+          to="/chat"
+          className="block w-full text-center mt-4 px-6 py-3 text-sm font-medium rounded-xl transition-all duration-200 hover:scale-[1.02]"
+          style={{
+            color: '#296CF2',
+            border: '1px solid #296CF2',
+            backgroundColor: 'transparent'
+          }}
+        >
+          테스트: 채팅으로 바로가기
+        </Link>
 
         {/* Info Text */}
         <p
