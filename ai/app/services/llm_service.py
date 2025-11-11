@@ -72,6 +72,7 @@ def call_claude(prompt: str, model: str, max_tokens: int = 500) -> str:
 
 def call_gemini(prompt: str, model: str) -> str:
     """GEMINI API 호출"""
+
     headers = {"Content-Type": "application/json"}
 
     payload = {"contents": [{"parts": [{"text": prompt}]}]}
