@@ -9,7 +9,6 @@ def save_to_spring(project: ProjectAnalysisResult) -> str:
     """
     Spring 서버에 프로젝트 데이터를 넘기고 projectId를 반환
     """
-
     try:
         project_data = project.model_dump()
 
@@ -36,7 +35,6 @@ def get_project(project_uuid: str) -> dict:
     """
     특정 UUID의 프로젝트 상세 정보를 조회
     """
-
     try:
         response = requests.get(f"{SPRING_PROJECT_API_URL}/{project_uuid}")
         response.raise_for_status()

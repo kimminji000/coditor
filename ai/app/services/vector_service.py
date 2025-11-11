@@ -46,7 +46,6 @@ def already_exists(repo_url: str) -> bool:
     """
     Qdrant에서 동일 GitHub URL 존재 여부 확인
     """
-
     try:
         result, _ = qdrant_client.scroll(
             collection_name=COLLECTION_NAME,

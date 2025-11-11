@@ -16,7 +16,6 @@ def analyze(project_data: dict, key_files: dict) -> ProjectAnalysisResult:
     """
     GitHub 프로젝트 메타데이터 + 주요 파일 코드 기반으로 프로젝트 JSON 구조로 분석 수행
     """
-
     try:
         # 프롬프트 로드
         base_dir = os.path.dirname(os.path.dirname(__file__))
