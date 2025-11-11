@@ -17,6 +17,7 @@ if __name__ == "__main__":
     try:
         ingest_projects_from_folder(projects_dir)
         print("\n모든 프로젝트 인제스트 완료")
+
     except Exception as e:
         print(f"\n인제스트 중 오류 발생: {e}")
         sys.exit(1)

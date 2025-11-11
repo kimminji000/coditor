@@ -21,8 +21,8 @@ public class GitHubOAuth2UserInfo implements OAuth2UserInfo {
     }
 
     @Override
-    public String getEmail() {
-        return (String) attributes.get("email");
+    public String getNickname() {
+        return (String) attributes.get("login");
     }
 
     @Override

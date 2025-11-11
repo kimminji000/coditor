@@ -1,25 +1,24 @@
 package com.e102.ssarchive.auth.oauth;
 
-import lombok.Getter;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.oauth2.core.user.OAuth2User;
-
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import java.util.UUID;
+import lombok.Getter;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 
 @Getter
 public class CustomOAuth2User implements OAuth2User {
 
     private final UUID userId;
-    private final String email;
+    private final String nickname;
     private final String name;
     private final Map<String, Object> attributes;
 
-    public CustomOAuth2User(UUID userId, String email, String name, Map<String, Object> attributes) {
+    public CustomOAuth2User(UUID userId, String nickname, String name, Map<String, Object> attributes) {
         this.userId = userId;
-        this.email = email;
+        this.nickname = nickname;
         this.name = name;
         this.attributes = attributes;
     }

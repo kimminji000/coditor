@@ -7,6 +7,7 @@ def search_repositories(query: str, page: int = 1, per_page: int = 30):
     검색어(query)로 GitHub 저장소 검색
     - sort=best match 기준
     """
+
     url = f"{GITHUB_API}/search/repositories"
     params = {
         "q": query,
@@ -32,6 +33,7 @@ def get_repo_topics(owner: str, repo: str):
     """
     GitHub 저장소의 topics 조회
     """
+
     url = f"{GITHUB_API}/repos/{owner}/{repo}/topics"
     headers = {
         "Authorization": f"Bearer {GITHUB_TOKEN}",
@@ -49,6 +51,7 @@ def get_readme(owner: str, repo: str):
     """
     GitHub 저장소의 README.md 추출
     """
+
     url = f"{GITHUB_API}/repos/{owner}/{repo}/readme"
     res = requests.get(url, headers={"Authorization": f"Bearer {GITHUB_TOKEN}"})
     if res.status_code == 200:
@@ -62,6 +65,7 @@ def get_repo_tree(owner: str, repo: str):
     GitHub 전체 파일 트리 구조 조회
     - main 브랜치 우선, 실패 시 master 브랜치로 fallback
     """
+
     for branch in ["main", "master"]:
         url = f"{GITHUB_API}/repos/{owner}/{repo}/git/trees/{branch}?recursive=1"
         res = requests.get(url, headers={"Authorization": f"Bearer {GITHUB_TOKEN}"})
@@ -78,6 +82,7 @@ def get_file_content(owner: str, repo: str, path: str):
     """
     GitHub 특정 파일의 내용(Base64 디코딩)
     """
+
     url = f"{GITHUB_API}/repos/{owner}/{repo}/contents/{path}"
     res = requests.get(url, headers={"Authorization": f"Bearer {GITHUB_TOKEN}"})
     if res.status_code != 200:
