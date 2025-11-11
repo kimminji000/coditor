@@ -62,7 +62,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 
         if (user == null) {
             // 새 사용자 생성
-            log.info("Creating new OAuth2 user: {} ({})", oAuth2UserInfo.getNickname(), oAuth2UserInfo.getProvider());
+            log.info("OAuth2 사용자 신규 생성: {} ({})", oAuth2UserInfo.getNickname(), oAuth2UserInfo.getProvider());
             user = User.builder()
                     .nickname(oAuth2UserInfo.getNickname())
                     .name(oAuth2UserInfo.getName())
@@ -71,7 +71,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
                     .build();
         } else {
             // 기존 사용자 정보 업데이트 (이름이나 닉네임이 변경되었을 수 있음)
-            log.info("Updating existing OAuth2 user: {} ({})", oAuth2UserInfo.getNickname(), oAuth2UserInfo.getProvider());
+            log.info("OAuth2 기존 사용자 업데이트: {} ({})", oAuth2UserInfo.getNickname(), oAuth2UserInfo.getProvider());
             user.setNickname(oAuth2UserInfo.getNickname());
             user.setName(oAuth2UserInfo.getName());
         }
