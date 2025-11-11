@@ -1,0 +1,97 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "싸뛰드하우스",
+  "ordinal_num": 9,
+  "summary": "개인 맞춤형 AIoT 스마트 미러 서비스",
+  "description": "싸뛰드하우스는 일상생활에서 사용하는 거울을 스마트 미러로 변환하여 사용자에게 생활 밀착형 서비스를 제공하는 AIoT 플랫폼입니다. 얼굴 인식 기술을 통한 자동 로그인으로 개인 맞춤형 서비스에 접근할 수 있으며, 실시간 날씨와 버스 도착 정보를 한눈에 확인하고, AI 기반 퍼스널 컬러 진단과 의상 매칭 추천을 받을 수 있습니다. 또한 삼성 헬스와 연동하여 건강 데이터를 거울에서 바로 확인할 수 있어, 아침 준비 시간을 효율적으로 관리하면서 개인화된 라이프스타일 정보를 얻을 수 있습니다.",
+  "planning_background": "현대인들은 바쁜 일상 속에서 매일 거울 앞에서 시간을 보내지만, 단순히 외모를 확인하는 용도로만 거울을 사용하고 있습니다. 출근이나 외출 준비 시 날씨 확인, 대중교통 정보 검색, 옷 선택 등을 위해 스마트폰을 반복적으로 확인해야 하는 불편함이 있었습니다. 이러한 일상의 비효율성을 해결하고자, 거울이라는 친숙한 인터페이스에 IoT 기술을 접목하여 사용자가 준비 과정에서 필요한 모든 정보를 한 곳에서 확인할 수 있는 스마트 미러 서비스를 기획하게 되었습니다.",
+  "project_features": [
+    {
+      "name": "얼굴 인식 기반 계정 관리",
+      "description": "카메라를 통한 얼굴 인식으로 별도의 입력 없이 자동으로 로그인되며, 여러 사용자가 공유하는 환경에서도 각자의 개인화된 정보를 안전하게 제공받을 수 있습니다.",
+      "tech_tags": ["OpenCV", "Dlib", "JWT"],
+      "tech_description": "OpenCV와 Dlib 라이브러리를 활용한 얼굴 검출 및 특징점 추출로 사용자를 식별하고, JWT 토큰 기반 인증으로 보안성을 확보했습니다. 얼굴 벡터 데이터는 MySQL에 저장되어 빠른 매칭이 가능합니다."
+    },
+    {
+      "name": "AI 퍼스널 컬러 진단",
+      "description": "사용자의 얼굴 사진을 분석하여 봄/여름/가을/겨울 웜톤과 쿨톤을 진단하고, 개인에게 어울리는 13가지 색상을 추천하여 메이크업과 의상 선택에 도움을 줍니다.",
+      "tech_tags": ["AWS S3", "Redis"],
+      "tech_description": "컴퓨터 비전 기술로 피부톤을 LAB 색공간으로 변환 분석하며, 진단 결과와 이미지는 AWS S3에 저장됩니다. Redis 캐싱으로 하루 진단 횟수를 제한하여 서버 부하를 관리합니다."
+    },
+    {
+      "name": "의상 컬러 매칭 진단",
+      "description": "착용한 의상의 색상을 추출하여 사용자의 퍼스널 컬러와 비교 분석하고, 조화도 점수를 제공하여 코디네이션의 적합성을 평가해줍니다.",
+      "tech_tags": ["OpenCV", "MongoDB"],
+      "tech_description": "OpenCV로 의상 영역을 검출하고 주요 색상을 추출한 후, 퍼스널 컬러와의 색차를 계산하여 점수화합니다. 진단 기록은 MongoDB에 저장되어 히스토리 관리가 가능합니다."
+    },
+    {
+      "name": "실시간 버스 도착 정보",
+      "description": "GPS 기반으로 주변 정류장을 검색하고 즐겨찾기 정류장을 등록하여, 실시간 버스 도착 시간과 노선 정보를 거울에서 바로 확인할 수 있습니다.",
+      "tech_tags": [],
+      "tech_description": ""
+    },
+    {
+      "name": "헬스커넥트 연동 건강 데이터",
+      "description": "안드로이드 헬스커넥트와 연동하여 삼성 헬스의 걸음 수, 칼로리, 수면 데이터를 수집하고, 거울에서 일별/월별 건강 통계를 시각화하여 보여줍니다.",
+      "tech_tags": ["WebSocket"],
+      "tech_description": "Android Health Connect API로 건강 데이터를 수집하고, WebSocket을 통해 실시간으로 미러와 동기화합니다. 수집된 데이터는 시계열 분석이 가능하도록 구조화되어 저장됩니다."
+    }
+  ],
+  "characteristics": [
+    "얼굴 인식 기반 자동 개인화 서비스",
+    "머신러닝 활용 퍼스널 컬러 진단",
+    "실시간 생활 정보 통합 제공",
+    "모바일-미러 양방향 데이터 동기화",
+    "라즈베리파이 기반 IoT 디바이스 구현"
+  ],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/9th_sttude-house.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108426",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108418",
+  "target": "일반 사용자",
+  "limitation": "스마트 미러는 하드웨어 제작 비용이 높고 일반 가정에 보급하기 위한 대량 생산 체계가 필요하나, 현재는 프로토타입 수준에 머물러 있습니다. 퍼스널 컬러 진단의 정확도가 조명 환경에 크게 의존하며, 전문가 진단 대비 신뢰도가 낮을 수 있습니다. 또한 거울이라는 고정된 위치의 디바이스 특성상 모바일 기기 대비 사용 빈도가 제한적이며, 지속적인 서비스 운영을 위한 수익 모델이 불명확합니다.",
+  "extensibility": "스마트 미러의 카메라와 디스플레이를 활용하여 홈트레이닝 가이드, 화상 통화, 메이크업 튜토리얼 등의 인터랙티브 콘텐츠로 확장할 수 있습니다. 음성 인식 기능을 추가하여 핸즈프리 조작이 가능한 AI 비서로 발전시킬 수 있으며, 가족 구성원별 일정 관리와 메시지 전달 기능을 통해 가정용 커뮤니케이션 허브로 활용할 수 있습니다. 또한 피부 상태 분석, 체중 관리 등의 헬스케어 기능을 강화하여 개인 건강 관리 플랫폼으로 진화할 수 있습니다.",
+  "tags": {
+    "domain": ["IoT", "헬스케어", "라이프스타일"],
+    "feature": ["얼굴인식", "컬러진단", "의상매칭", "건강관리", "실시간정보", "개인화", "데이터시각화", "자동로그인", "일정관리"],
+    "tech": {
+      "FE": ["React", "TypeScript", "Redux", "Styled-components", "Chart.js", "React Router", "Axios", "MUI", "React-datepicker"],
+      "BE": ["Spring Boot", "FastAPI", "Spring Cloud Gateway", "Eureka", "JPA"],
+      "DB": ["MySQL", "MongoDB", "Redis"],
+      "AI_ML": ["OpenCV", "Dlib", "Scikit-learn", "NumPy", "Pandas", "Matplotlib"],
+      "Mobile": ["Kotlin", "Android SDK"],
+      "Infra_DevOps": ["AWS S3", "Docker"],
+      "IoT_Hardware": ["Raspberry Pi"],
+      "Tool": ["GitLab", "Swagger"],
+      "Etc": ["WebSocket", "JWT", "OAuth2", "Jasypt"]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 500,
+    "총코드라인수": 50000,
+    "실제읽은파일수": 20,
+    "읽은파일목록": [
+      "README.md",
+      "backend/makeup/app/main.py",
+      "backend/makeup/requirements.txt",
+      "backend/account/src/main/java/com/sstude/account/controller/AccountController.java",
+      "backend/busstation/src/main/java/com/sstude/busstation/controller/BusInfoController.java",
+      "backend/health/src/main/java/com/sstude/health/controller/HealthController.java",
+      "backend/makeup/app/personal_color_analysis/personal_color.py",
+      "backend/makeup/app/clothes_analysis/clothes_score.py",
+      "frontend/package.json",
+      "frontend/src/App.tsx",
+      "frontend/src/components/Weather/Weather.tsx",
+      "frontend/src/components/Personal/Main/PersonalCalender.tsx",
+      "Android/SSTUDE/app/src/main/kotlin/com/free/health/MainActivity.kt",
+      "backend/account/build.gradle",
+      "backend/account/src/main/resources/application.yml",
+      "frontend/src/components/Bus/Bus.tsx",
+      "frontend/src/components/Health/TodayHealth.tsx",
+      "frontend/src/components/Login/Login.tsx",
+      "backend/static/src/main/java/com/sstude/statistics/controller/StatisticsController.java",
+      "backend/gateway/src/main/java/com/sstude/gateway/filter/AuthenticationFilter.java"
+    ]
+  }
+}

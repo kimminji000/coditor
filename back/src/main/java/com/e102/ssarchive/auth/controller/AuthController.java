@@ -10,10 +10,12 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.view.RedirectView;
 
 @Tag(name = "Auth", description = "인증 관련 API")
 @RestController
@@ -42,5 +44,12 @@ public class AuthController {
     public ResponseEntity<ReissueTokenResponse> reissueToken(HttpServletRequest request) {
         String accessToken = authService.reissueToken(request);
         return ResponseEntity.ok(new ReissueTokenResponse(accessToken));
+    }
+
+    @Operation(summary = "GitHub OAuth2 로그인", description = "GitHub OAuth2 로그인을 시작합니다.")
+    @GetMapping("/login/github")
+    public RedirectView loginWithGitHub() {
+        // Spring Security가 /oauth2/authorization/github로 자동으로 리디렉트
+        return new RedirectView("/api/oauth2/authorization/github");
     }
 }

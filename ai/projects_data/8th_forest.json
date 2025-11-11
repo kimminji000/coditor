@@ -55,7 +55,7 @@
     "domain": ["교육", "에듀테크", "온라인학습"],
     "feature": ["문제제작", "자동채점", "성적분석", "실시간필기", "클래스관리", "OCR변환", "시각화", "학습관리", "문제배포", "결과분석"],
     "tech": {
-      "FE": ["Next.js", "React", "TypeScript", "Redux", "Redux Toolkit", "React Query", "Styled-components", "Chart.js", "react-chartjs-2", "react-sketch-canvas", "react-pdf", "html2canvas", "jspdf", "Swiper", "react-icons", "react-cropper", "sweetalert2"],
+      "FE": ["Next.js", "React", "TypeScript", "Redux", "Redux Toolkit", "React Query", "Styled-components", "Chart.js", "html2canvas", "jspdf", "Swiper"],
       "BE": ["Spring Boot", "Spring Security", "Spring Data JPA", "QueryDSL", "Spring WebFlux", "Flask"],
       "DB": ["MySQL", "MongoDB"],
       "AI_ML": ["Google Cloud Vision API"],

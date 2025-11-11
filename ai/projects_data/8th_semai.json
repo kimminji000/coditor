@@ -1,0 +1,95 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "SEMAI",
+  "ordinal_num": 8,
+  "summary": "이미지 기반 볼트 이상 진단 AI 서비스",
+  "description": "반도체 장비기업 SEMES와 함께한 기업 연계 프로젝트로, 반도체 공장에서 천장 레일을 통해 소재를 운반하는 OHT(Overhead Hoist Transport) 장비의 바퀴를 결속하는 볼트 이상 유무를 이미지를 통해 자동으로 진단하는 인공지능 모델과 프로그램입니다. YOLOv5를 사용한 볼트 검출과 RegNet을 활용한 볼트 상태 분류(정상/유실/파단/풀림)를 통해 실시간으로 OHT 휠의 안전성을 진단하며, 전이학습을 통한 모델 성능 향상과 Isolation Forest 기반 이상 휠 탐지 기능을 제공합니다.",
+  "planning_background": "삼성전자 P1라인에만 1850대의 OHT가 가동되는 등 반도체 공장에서 OHT는 핵심 물류 장비입니다. OHT 휠의 볼트는 장비 운행 중 진동과 하중으로 인해 풀림, 파단, 유실 등의 문제가 발생할 수 있으며, 이는 생산 라인 중단과 막대한 손실로 이어집니다. 기존에는 작업자가 육안으로 수천 대의 OHT를 직접 검사해야 했으며, 이는 시간과 인력이 많이 소요되고 휴먼에러 발생 가능성이 높았습니다. 이러한 문제를 해결하기 위해 AI 기반 자동 진단 시스템을 개발하여 검사 효율성과 정확성을 크게 향상시켰습니다.",
+  "project_features": [
+    {
+      "name": "휠 볼트 이상 자동 진단",
+      "description": "OHT 휠 이미지를 입력받아 YOLOv5로 볼트를 검출하고 RegNet으로 각 볼트의 상태를 정상, 유실, 파단, 풀림으로 분류하여 실시간으로 진단 결과를 제공합니다.",
+      "tech_tags": ["YOLOv5", "RegNet", "PyTorch"],
+      "tech_description": "YOLOv5 s6 모델로 휠 이미지에서 볼트 위치를 검출한 후, RegNet_Y_1.6 분류 모델로 각 볼트 상태를 판별합니다. 이진 분류 옵션을 통해 정상 볼트의 풀림 상태를 추가로 검사하여 진단 정확도를 높였습니다."
+    },
+    {
+      "name": "전이학습 기반 모델 개선",
+      "description": "실제 운영 중 축적된 볼트 이미지 데이터를 활용하여 분류 모델을 재학습시켜 현장 환경에 최적화된 진단 성능을 제공합니다.",
+      "tech_tags": [],
+      "tech_description": ""
+    },
+    {
+      "name": "이상 휠 탐지 및 교체 예측",
+      "description": "Isolation Forest 알고리즘으로 누적 불량 볼트 수가 비정상적인 휠을 탐지하고, 과거 52주 데이터를 기반으로 차주 교체 예상 휠 개수를 예측합니다.",
+      "tech_tags": ["Isolation Forest", "Scikit-learn"],
+      "tech_description": "Isolation Forest로 정상 범주를 벗어난 이상 휠을 자동 탐지하고, 선형 회귀 모델로 유실, 파단, 풀림 볼트 수를 입력받아 향후 교체가 필요한 휠 개수를 예측합니다. 3D 산점도로 시각화하여 직관적인 분석을 제공합니다."
+    },
+    {
+      "name": "실시간 검사 현황 대시보드",
+      "description": "Server-Sent Event를 통해 OHT 검사 진행 상황을 실시간으로 확인하고, 휠별 검사 완료 상태와 결과를 즉시 확인할 수 있습니다.",
+      "tech_tags": ["SSE", "WebSocket"],
+      "tech_description": "Spring Boot의 SseEmitter를 활용하여 검사 진행 상황을 실시간으로 클라이언트에 push합니다. 휠별 검사 완료 상태를 단계적으로 업데이트하고, 검사 종료 시 자동으로 결과를 대시보드에 반영합니다."
+    },
+    {
+      "name": "검사 이력 관리 및 레포트",
+      "description": "모든 검사 기록을 데이터베이스에 저장하고, 기간, OHT 번호, 휠 위치별로 조회 및 필터링하여 Excel 파일로 다운로드할 수 있습니다.",
+      "tech_tags": ["Apache POI"],
+      "tech_description": "JPA를 활용한 복잡한 쿼리 조건으로 검사 이력을 조회하고, Apache POI를 사용하여 스타일이 적용된 Excel 파일을 생성합니다. 검사 ID, 일자, 시간, 호기, 휠 위치, 결과 등의 상세 정보를 포함합니다."
+    }
+  ],
+  "characteristics": [
+    "YOLOv5와 RegNet을 결합한 2단계 AI 진단으로 높은 정확도 달성",
+    "실시간 SSE 기반 검사 진행 상황 모니터링",
+    "Isolation Forest 기반 이상 휠 자동 탐지",
+    "전이학습을 통한 지속적인 모델 성능 개선",
+    "3D 시각화를 통한 직관적인 데이터 분석"
+  ],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/8th_semai.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108405",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108408",
+  "target": "반도체 제조 기업",
+  "limitation": "이 프로젝트는 특정 기업(SEMES)의 OHT 장비와 볼트 규격에 최적화되어 있어 다른 제조사의 장비나 다른 산업 분야로의 확장에는 추가적인 데이터 수집과 모델 재학습이 필요합니다. 또한 실제 생산 현장의 조명 조건, 카메라 각도, 먼지 등 환경 변수에 따른 이미지 품질 편차가 진단 정확도에 영향을 줄 수 있으며, 실시간 처리를 위한 고성능 GPU 인프라가 필수적이라는 비용적 한계가 있습니다. 아울러 볼트 이상의 원인 분석이나 예방 조치 제안 같은 고급 기능은 제공하지 못하며, 단순 진단에 그친다는 기능적 한계도 존재합니다.",
+  "extensibility": "이 프로젝트는 볼트뿐만 아니라 다양한 부품의 결함 검사로 확장 가능하며, 드론이나 로봇과 연계하여 자동 순회 검사 시스템으로 발전시킬 수 있습니다. 진동 센서, 온도 센서 등 IoT 데이터와 융합하여 예지보전 시스템으로 고도화할 수 있으며, 검사 결과를 기반으로 한 자동 정비 스케줄링 및 부품 재고 관리 시스템과의 연동도 가능합니다. 더 나아가 다양한 제조업 분야의 품질 검사 자동화 솔루션으로 범용화할 수 있으며, 축적된 데이터를 활용한 설비 수명 예측 및 최적 교체 주기 산출 등의 고급 분석 기능으로 확장 가능합니다.",
+  "tags": {
+    "domain": ["제조", "AI", "자동화"],
+    "feature": ["이미지 분석", "이상 탐지", "실시간 모니터링", "예측", "대시보드", "리포트", "데이터 시각화", "자동 진단", "전이학습"],
+    "tech": {
+      "FE": ["React", "TypeScript", "Redux", "Styled-components", "React Router", "Axios", "Echarts", "Echarts-gl", "Material-UI", "Electron"],
+      "BE": ["Spring Boot", "JPA", "JWT", "Swagger"],
+      "DB": ["MySQL"],
+      "AI_ML": ["PyTorch", "YOLOv5", "Scikit-learn", "TorchVision", "Pandas", "NumPy", "OpenCV"],
+      "Mobile": [],
+      "Infra_DevOps": [],
+      "IoT_Hardware": [],
+      "Tool": ["GitLab", "Jira", "Notion", "Figma", "Slack"],
+      "Etc": ["FastAPI", "SSE", "Apache POI", "Gson", "Commons-io"]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 500,
+    "총코드라인수": 20000,
+    "실제읽은파일수": 20,
+    "읽은파일목록": [
+      "README.md",
+      "backend/semes/build.gradle",
+      "frontend/package.json",
+      "ai/api/main.py",
+      "backend/semes/src/main/java/com/ssafy/semes/dashboard/controller/DashboardController.java",
+      "backend/semes/src/main/java/com/ssafy/semes/wheelcheck/controller/WheelCheckController.java",
+      "backend/semes/src/main/java/com/ssafy/semes/transition/controller/TransitionController.java",
+      "backend/semes/src/main/java/com/ssafy/semes/report/controller/ReportController.java",
+      "backend/semes/src/main/java/com/ssafy/semes/ohtcheck/controller/OHTCheckController.java",
+      "frontend/src/App.tsx",
+      "ai/requirements.txt",
+      "frontend/src/pages/DashboardPage.jsx",
+      "frontend/src/pages/TransferPage.tsx",
+      "frontend/src/pages/PredictPage.tsx",
+      "ai/api/classification/RegNet.py",
+      "ai/api/anomaly/isolation_forest.py",
+      "ai/api/classification/Transfer.py",
+      "backend/semes/src/main/java/com/ssafy/semes/user/controller/UserController.java"
+    ]
+  }
+}

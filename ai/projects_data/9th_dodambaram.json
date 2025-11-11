@@ -55,7 +55,7 @@
     "domain": ["교육", "헬스케어", "아동"],
     "feature": ["인지훈련", "발달지원", "게임화", "VR체험", "음성메시지", "성과분석", "프로필관리", "그림그리기", "발음훈련", "시각화"],
     "tech": {
-      "FE": ["TypeScript", "React Native", "Recoil", "react-native-chart-kit", "react-native-webview", "react-native-gesture-handler", "react-native-screens", "react-native-svg"],
+      "FE": ["TypeScript", "React Native", "Recoil"],
       "BE": ["Spring Boot", "JPA"],
       "DB": ["PostgreSQL", "H2"],
       "AI_ML": [],

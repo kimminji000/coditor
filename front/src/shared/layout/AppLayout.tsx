@@ -1,9 +1,13 @@
 import React from 'react'
 
-import type { Tag } from '@/feature/explore/types'
 import { Footer } from '@/shared/layout/Footer'
 import { TopNav } from '@/shared/layout/TopNav'
 import { TopMarquee } from '@/shared/TopMarquee'
+
+interface Tag {
+  id: string
+  name: string
+}
 
 interface AppLayoutProps {
   children: React.ReactNode

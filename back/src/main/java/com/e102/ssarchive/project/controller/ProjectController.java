@@ -5,6 +5,8 @@ import com.e102.ssarchive.project.dto.response.ProjectBookmarkResponse;
 import com.e102.ssarchive.project.dto.response.ProjectCreateResponse;
 import com.e102.ssarchive.project.dto.response.ProjectListResponse;
 import com.e102.ssarchive.project.dto.response.ProjectDetailResponse;
+import com.e102.ssarchive.project.dto.response.SimilarProjectListResponse;
+import com.e102.ssarchive.project.dto.response.SimilarProjectListResponse.SimilarProject;
 import com.e102.ssarchive.project.service.ProjectService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -67,6 +69,13 @@ public class ProjectController {
                                                                          @Parameter(hidden = true) Authentication authentication) {
         String userUuid = authentication.getPrincipal().toString();
         ProjectBookmarkResponse response = projectService.deleteProjectBookmark(projectUuid, userUuid);
+        return ResponseEntity.ok(response);
+    }
+
+    @Operation(summary = "유사 프로젝트 목록 조회 API", description = "프로젝트에 대한 유사 프로젝트를 조회합니다")
+    @GetMapping("{projectUuid}/similar-projects")
+    public ResponseEntity<SimilarProjectListResponse> searchSimilarProjects(@PathVariable String projectUuid) {
+        SimilarProjectListResponse response = projectService.getSimilarProjects(projectUuid);
         return ResponseEntity.ok(response);
     }
 

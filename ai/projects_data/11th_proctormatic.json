@@ -1,0 +1,98 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "프록토매틱",
+  "ordinal_num": 11,
+  "summary": "온라인 시험 AI 감독 서비스",
+  "description": "프록토매틱(Proctormatic)은 감독 없는 차세대 AI 온라인 시험 감독 서비스입니다. 시험 주최자는 AI 기반 자동 감독 시스템으로 실시간 감시와 영상 검증의 수작업 부담을 줄이고, 응시자별 이상행동 요약 보고서를 통해 효율적으로 시험을 관리할 수 있습니다. 응시자는 얼굴 비식별화 기술로 개인정보를 보호받으며 안전한 시험 환경에서 응시할 수 있습니다. MediaPipe와 YOLO를 활용하여 홍채 움직임 추적, 복수 인원 감지, 부정행위 물품 탐지 등 다양한 이상행동을 실시간으로 감지하고 기록합니다.",
+  "planning_background": "온라인 시험 시장이 확대되면서 감독 인력 부족과 비용 증가 문제가 심각해지고 있습니다. 기존 온라인 시험은 감독관이 수동으로 모니터링해야 하여 인력 낭비가 크고, 딥페이크 등 사이버 범죄와 개인정보 유출 위협도 증가하고 있습니다. 또한 응시자들은 자신의 얼굴이 녹화되고 저장되는 것에 대한 프라이버시 침해 우려를 갖고 있습니다. 이러한 문제를 해결하기 위해 AI 기반 자동 감독과 실시간 비식별화 기술을 결합하여, 주최자와 응시자 모두에게 효율적이고 안전한 온라인 시험 환경을 제공하고자 했습니다.",
+  "project_features": [
+    {
+      "name": "AI 기반 실시간 이상행동 감지",
+      "description": "MediaPipe를 활용한 홍채 움직임 추적으로 시선 이탈을 감지하고, YOLO 11 모델로 휴대폰, 이어폰 등 부정행위 물품을 실시간으로 탐지하여 이상행동을 자동 기록합니다.",
+      "tech_tags": ["MediaPipe", "YOLO", "TensorFlow.js", "WebRTC"],
+      "tech_description": "MediaPipe Face Mesh로 468개 얼굴 랜드마크를 추적하여 홍채 위치 기반 시선 방향을 계산하고, YOLO 11로 실시간 객체 탐지를 수행합니다. 감지된 이상행동은 타임스탬프와 함께 서버에 자동 전송되어 보고서를 생성합니다."
+    },
+    {
+      "name": "실시간 얼굴 비식별화",
+      "description": "응시자의 프라이버시를 보호하기 위해 웹캠 영상과 신분증 사진의 얼굴 부분을 실시간으로 모자이크 처리하여 개인정보 유출 위험을 차단합니다.",
+      "tech_tags": ["face-api.js", "Tesseract.js", "Canvas API"],
+      "tech_description": "face-api.js로 얼굴을 감지하고 Canvas API로 원형 가우시안 블러를 적용하여 실시간 비식별화를 구현합니다. Tesseract.js OCR로 신분증 텍스트도 자동 마스킹하여 완전한 비식별화를 보장합니다."
+    },
+    {
+      "name": "본인인증 및 신분증 대조",
+      "description": "이메일 인증과 Face API를 통해 웹캠 얼굴과 신분증 얼굴의 유사도를 측정하여 본인 확인을 자동화하고 대리시험을 방지합니다.",
+      "tech_tags": ["face-api.js", "Redis"],
+      "tech_description": "face-api.js의 얼굴 인식 모델로 웹캠과 신분증 얼굴의 특징 벡터를 추출하여 유사도를 계산하고, Redis에 인증 코드를 저장하여 이메일 기반 2단계 인증을 구현합니다."
+    },
+    {
+      "name": "응시자 요약 보고서",
+      "description": "시험 중 발생한 모든 이상행동을 시간대별로 정리하여 응시자별 상세 보고서를 제공하고, 이벤트 타임라인으로 시각화하여 효율적인 사후 검증을 지원합니다.",
+      "tech_tags": ["Celery", "AWS S3"],
+      "tech_description": "Celery로 비동기 영상 처리 작업을 수행하고, 분석된 이상행동 데이터를 시간순으로 정렬하여 보고서를 생성합니다. 녹화된 영상은 S3에 저장되어 필요시 검증 가능합니다."
+    },
+    {
+      "name": "시험 예약 및 관리 시스템",
+      "description": "시험 주최자가 시험 일정, 응시 인원, 입실 시간 등을 설정하여 온라인 시험을 예약하고, 진행 상태별로 시험을 조회하고 관리할 수 있는 통합 대시보드를 제공합니다.",
+      "tech_tags": ["Django REST Framework", "APScheduler"],
+      "tech_description": "Django REST Framework로 시험 CRUD API를 구현하고, APScheduler로 시험 시작/종료 시간에 따른 상태 자동 변경을 처리합니다. 시험별 고유 URL을 생성하여 응시자 접근을 관리합니다."
+    }
+  ],
+  "characteristics": [
+    "AI 자동 감독으로 인력 비용 90% 절감",
+    "실시간 얼굴 비식별화로 프라이버시 완벽 보호",
+    "홍채 추적 기반 정밀한 시선 이탈 감지",
+    "YOLO 11 활용 부정행위 물품 자동 탐지",
+    "응시자별 이상행동 타임라인 보고서 제공"
+  ],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/11th_proctormatic.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108326",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108301",
+  "target": "교육기관",
+  "limitation": "현재 시스템은 웹캠 품질과 조명 환경에 따라 얼굴 인식 정확도가 크게 좌우되어 일관된 감독 품질을 보장하기 어렵습니다. YOLO 모델의 객체 탐지가 특정 물품에 한정되어 있어 새로운 부정행위 도구에 대한 대응이 제한적입니다. 실시간 영상 처리와 AI 분석에 상당한 컴퓨팅 자원이 필요하여 대규모 동시 시험 운영 시 서버 비용이 급증할 수 있습니다. 또한 완전한 비식별화로 인해 실제 부정행위 발생 시 법적 증거로 활용하기 어려운 한계가 있습니다.",
+  "extensibility": "향후 GPT 기반 자연어 처리를 통해 음성 인식 기반 부정행위 감지 기능을 추가할 수 있습니다. 블록체인 기술을 도입하여 시험 결과의 위변조 방지와 검증 가능한 시험 이력 관리 시스템으로 확장 가능합니다. 메타버스 환경에서의 3D 시험 공간 구현으로 더욱 실감나는 온라인 시험 경험을 제공할 수 있습니다. 또한 시험 유형별 맞춤형 AI 감독 모델을 개발하여 자격증, 대학입시, 기업 채용 등 다양한 시험 분야로 서비스를 확대할 수 있습니다.",
+  "tags": {
+    "domain": ["교육", "AI", "보안"],
+    "feature": ["얼굴인식", "실시간감독", "비식별화", "이상행동감지", "본인인증", "시험예약", "보고서생성", "영상분석", "시선추적", "객체탐지"],
+    "tech": {
+      "FE": ["React", "TypeScript", "Zustand", "Axios", "MUI", "Swiper", "face-api.js", "MediaPipe", "TensorFlow.js", "Tesseract.js", "onnxruntime-web"],
+      "BE": ["Django", "Django REST Framework", "Django REST Framework SimpleJWT", "Celery"],
+      "DB": ["MySQL", "Redis"],
+      "AI_ML": ["YOLO", "MediaPipe", "face-api.js", "TensorFlow", "PyTorch", "OpenCV", "ultralytics"],
+      "Mobile": [],
+      "Infra_DevOps": ["Docker", "AWS S3", "APScheduler", "boto3"],
+      "IoT_Hardware": [],
+      "Tool": ["Swagger", "GitLab"],
+      "Etc": ["WebRTC", "Canvas API", "ffmpeg", "MoviePy"]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 200,
+    "총코드라인수": 15000,
+    "실제읽은파일수": 21,
+    "읽은파일목록": [
+      "README.md",
+      "backend/requirements.txt",
+      "frontend/package.json",
+      "backend/proctormatic/settings.py",
+      "backend/exams/views.py",
+      "backend/takers/views.py",
+      "backend/takers/ai.py",
+      "frontend/src/App.tsx",
+      "frontend/src/pages/taker/TakerHome.tsx",
+      "frontend/src/pages/taker/ExamPage.tsx",
+      "frontend/src/hooks/mediapipeHooks/useGazeDetection.ts",
+      "frontend/src/hooks/mediapipeHooks/useCircularMosaic.ts",
+      "frontend/src/hooks/OCR.ts",
+      "backend/accounts/views.py",
+      "backend/takers/models.py",
+      "backend/exams/models.py",
+      "backend/helpdesks/views.py",
+      "backend/coins/views.py",
+      "frontend/src/hooks/mediapipeHooks/useRecording.ts",
+      "frontend/src/hooks/mediapipeHooks/useFaceMesh.ts",
+      "frontend/src/hooks/webcamHooks/useFaceTracking.tsx"
+    ]
+  }
+}

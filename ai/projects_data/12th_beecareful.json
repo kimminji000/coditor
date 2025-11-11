@@ -9,7 +9,7 @@
     {
       "name": "AI 기반 꿀벌 질병 진단",
       "description": "양봉가가 벌통 내부 사진을 촬영하여 업로드하면 AI가 자동으로 질병을 분석합니다. 유충과 성충을 구분하여 바로아응애, 부저병, 백묵병, DWV 등을 탐지하고, 감염된 개체 수와 위치를 표시한 분석 이미지와 함께 상세 레포트를 제공합니다.",
-      "tech_tags": ["YOLOv8", "ONNX", "OpenCV", "Ultralytics", "S3"],
+      "tech_tags": ["YOLOv8", "ONNX", "OpenCV", "Ultralytics", "AWS S3"],
       "tech_description": "YOLOv8로 꿀벌 개체와 질병을 실시간 탐지하고, ONNX로 모델을 최적화하여 추론 속도를 향상시켰습니다. OpenCV로 이미지 전처리와 어노테이션을 수행하며, S3를 통해 원본/분석 이미지를 관리합니다."
     },
     {

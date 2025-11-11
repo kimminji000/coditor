@@ -49,7 +49,7 @@
     "domain": ["개발도구", "보안", "컴플라이언스"],
     "feature": ["검증", "분석", "대시보드", "통계", "경고", "검색", "연동", "관리", "모니터링"],
     "tech": {
-      "FE": ["Vue", "Vuex", "Vue Router", "Axios", "Chart.js", "vue-chartjs", "Sass", "vue-infinite-loading", "vuex-persistedstate", "sweetalert2"],
+      "FE": ["Vue", "Vuex", "Vue Router", "Axios", "Chart.js", "vue-chartjs", "Sass"],
       "BE": ["Spring Boot", "Spring Security", "Spring Data JPA", "Swagger", "ModelMapper", "Lombok", "Gson", "RestTemplate"],
       "DB": ["MariaDB"],
       "AI_ML": [],

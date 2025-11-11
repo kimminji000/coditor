@@ -31,3 +31,6 @@ dist-ssr
 
 # env
 .env*
+
+# Claude.md
+*CLAUDE.md*

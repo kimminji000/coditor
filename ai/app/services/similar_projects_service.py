@@ -14,6 +14,7 @@ def find_similar_projects_by_vector(
     - base_uuid가 있으면: 자기 자신 제외
     - base_uuid가 없으면: 전체 결과 반환
     """
+
     if not query_vector or not isinstance(query_vector, list):
         raise HTTPException(status_code=400, detail="유효한 벡터가 필요합니다.")
 
