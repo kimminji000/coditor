@@ -4,7 +4,6 @@ from app.db.vector_client import get_qdrant_client
 from app.routers import (
     tag_description_router,
     similar_projects_router,
-    idea_feedback_router,
 )
 from app.batch.scheduler import start_scheduler
 
@@ -18,13 +17,13 @@ async def lifespan(app: FastAPI):
     app.state.qdrant_client = client
 
     # APScheduler 실행
-    scheduler = start_scheduler()
-    app.state.scheduler = scheduler
+    # scheduler = start_scheduler()
+    # app.state.scheduler = scheduler
     yield
 
     # 서버 종료 시 스케줄러 중지
-    scheduler.shutdown()
-    print("APScheduler 중지")
+    # scheduler.shutdown()
+    # print("APScheduler 중지")
     print("FastAPI 서버 종료 중...")
 
 
@@ -39,7 +38,6 @@ app = FastAPI(
 
 app.include_router(tag_description_router.router)
 app.include_router(similar_projects_router.router)
-app.include_router(idea_feedback_router.router)
 
 
 @app.get("/")
