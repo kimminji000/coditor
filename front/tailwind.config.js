@@ -4,6 +4,9 @@ export default {
   darkMode: 'class',
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['Paperozi', 'sans-serif'],
+      },
       colors: {
         // Primary: Blue - 메인 브랜드 컬러 (#57AAF2, #5096F2, #4E94BF)
         primary: {

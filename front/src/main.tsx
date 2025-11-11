@@ -3,11 +3,12 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 
 import { App } from '@/App'
-import { ArchivePage } from '@/feature/archive/pages/ArchivePage'
-import { ArchiveProjectDetailPage } from '@/feature/archive/pages/ArchiveProjectDetailPage'
+import { AuthPage } from '@/feature/auth/pages/AuthPage'
+import { AuthCallbackPage } from '@/feature/auth/pages/AuthCallbackPage'
 import { ChatLayout } from '@/feature/chat/layout/ChatLayout'
 import { ChatPage } from '@/feature/chat/pages/ChatPage'
 import { DashboardPage } from '@/feature/chat/pages/DashboardPage'
+import { OnboardingPage } from '@/feature/onboarding/pages/OnboardingPage'
 import { ProjectsPage } from '@/feature/projects/pages/ProjectsPage'
 import { TagsPage } from '@/feature/tags/pages/TagsPage'
 import { ErrorBoundary } from '@/shared/layout/ErrorBoundary'
@@ -22,15 +23,15 @@ const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <ArchivePage />,
+        element: <OnboardingPage />,
       },
       {
-        path: 'archive',
-        element: <ArchivePage />,
+        path: 'auth',
+        element: <AuthPage />,
       },
       {
-        path: 'archive/:projectId',
-        element: <ArchiveProjectDetailPage />,
+        path: 'auth/callback',
+        element: <AuthCallbackPage />,
       },
       {
         path: '*',
