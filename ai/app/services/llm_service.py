@@ -3,10 +3,11 @@ import requests
 from app.config.settings import GPT_URL, CLAUDE_URL, GMS_API_KEY
 
 
-def call_gpt(prompt: str, model: str, max_tokens: int = 500) -> str:
+def call_gpt(prompt: str, model: str) -> str:
     """
     GPT API 호출
     """
+
     headers = {
         "Content-Type": "application/json",
         "Authorization": f"Bearer {GMS_API_KEY}",
@@ -14,7 +15,6 @@ def call_gpt(prompt: str, model: str, max_tokens: int = 500) -> str:
 
     payload = {
         "model": model,
-        "max_tokens": max_tokens,
         "messages": [
             {"role": "developer", "content": "Answer in Korean"},
             {"role": "user", "content": prompt},
@@ -41,6 +41,7 @@ def call_claude(prompt: str, model: str, max_tokens: int = 500) -> str:
     """
     Claude API 호출
     """
+
     headers = {
         "Content-Type": "application/json",
         "x-api-key": GMS_API_KEY,

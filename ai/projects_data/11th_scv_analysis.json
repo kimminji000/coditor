@@ -1,0 +1,91 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "SCV",
+  "ordinal_num": 11,
+  "summary": "블록 코딩 인터페이스를 활용한 딥러닝 모델 개발 플랫폼",
+  "description": "SCV(SSAFY COMPUTER VISION)는 프로그래밍 지식이 없어도 블록 코딩 방식으로 딥러닝 모델을 쉽게 구성하고 실행할 수 있는 시각화 기반 AI 모델링 플랫폼입니다. 드래그 앤 드롭으로 신경망 레이어를 조합하여 모델을 설계하고, 실시간으로 코드를 확인하며, MNIST, CIFAR10 등의 데이터셋으로 학습 및 테스트를 수행할 수 있습니다. 사용자는 학습된 모델의 정확도, 손실값, Confusion Matrix, Feature Activation 등 다양한 분석 결과를 시각적으로 확인하고, GitHub로 모델을 내보내거나 가져올 수 있습니다.",
+  "planning_background": "딥러닝 기술이 발전하면서 다양한 산업 분야에서 AI 활용이 증가하고 있지만, 복잡한 프로그래밍 지식과 수학적 이해가 필요해 비전공자들의 진입 장벽이 높은 실정입니다. 기존 딥러닝 프레임워크들은 코드 작성이 필수적이며, 모델 구조를 시각적으로 이해하기 어렵고, 학습 결과를 직관적으로 파악하기 힘들다는 문제점이 있습니다. 이러한 문제를 해결하기 위해 블록 코딩 방식의 직관적인 인터페이스로 누구나 쉽게 딥러닝 모델을 만들고 실험할 수 있는 교육용 플랫폼을 개발하게 되었습니다.",
+  "project_features": [
+    {
+      "name": "블록 기반 모델 설계",
+      "description": "드래그 앤 드롭으로 Conv2d, Linear, ReLU 등의 레이어 블록을 조합하여 신경망을 시각적으로 설계하고 실시간으로 PyTorch 코드 변환을 확인합니다.",
+      "tech_tags": ["Zustand", "@hello-pangea/dnd", "Monaco Editor"],
+      "tech_description": "Zustand로 블록 상태를 전역 관리하며, @hello-pangea/dnd 라이브러리로 드래그 앤 드롭 인터랙션을 구현하고, Monaco Editor로 실시간 코드 프리뷰를 제공하여 사용자 친화적인 모델 설계 환경을 구축합니다."
+    },
+    {
+      "name": "모델 학습 및 테스트",
+      "description": "설계한 모델을 MNIST, Fashion-MNIST, CIFAR10 등의 데이터셋으로 학습시키고 테스트 정확도와 손실값을 실시간으로 확인하며 사용자 이미지로 직접 테스트합니다.",
+      "tech_tags": ["PyTorch", "FastAPI", "MinIO"],
+      "tech_description": "FastAPI로 구축한 AI 서버에서 PyTorch 기반 모델 학습을 수행하고, MinIO에 학습된 모델과 결과를 저장하여 분산 환경에서도 안정적인 학습 파이프라인을 운영합니다."
+    },
+    {
+      "name": "유사 모델 검색",
+      "description": "Conv2d 레이어를 선택하면 CKA 유사도 기반으로 가장 유사한 레이어를 가진 다른 모델을 찾아 구조와 성능을 비교하고 GPT 분석 설명을 제공합니다.",
+      "tech_tags": ["Milvus", "Redis", "OpenAI API"],
+      "tech_description": "Milvus 벡터 데이터베이스에 CKA 벡터를 저장하여 유사도 검색을 수행하고, Redis로 검색 결과를 캐싱하며, OpenAI API를 통해 모델 비교 분석 텍스트를 생성하여 사용자에게 인사이트를 제공합니다."
+    },
+    {
+      "name": "결과 시각화 및 분석",
+      "description": "학습된 모델의 Confusion Matrix, Feature Activation Map, Activation Maximization, 레이어별 파라미터 수 등 다양한 분석 결과를 시각화합니다.",
+      "tech_tags": ["Canvas API"],
+      "tech_description": "Canvas API와 React 컴포넌트로 Confusion Matrix 테이블과 Feature Map을 렌더링하고, 학습 히스토리 차트와 레이어별 파라미터 통계를 시각적으로 표현합니다."
+    },
+    {
+      "name": "GitHub 연동",
+      "description": "학습된 모델을 PyTorch 코드로 변환하여 GitHub 레포지토리에 자동으로 커밋하거나, 기존 레포지토리에서 모델 코드를 가져와서 블록으로 변환합니다.",
+      "tech_tags": ["OAuth2", "GitHub API"],
+      "tech_description": "OAuth2로 GitHub 인증을 처리하고, GitHub REST API를 통해 레포지토리 생성, 파일 커밋, 파일 읽기 등의 작업을 수행하여 모델 코드의 버전 관리와 공유 기능을 구현합니다."
+    }
+  ],
+  "characteristics": [
+    "비전공자도 쉽게 사용 가능한 블록 코딩 인터페이스",
+    "실시간 PyTorch 코드 변환 및 프리뷰",
+    "CKA 기반 유사 모델 검색과 GPT 비교 분석",
+    "다양한 시각화를 통한 모델 성능 분석",
+    "GitHub 연동을 통한 코드 공유 및 협업"
+  ],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/11th_scv.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108322",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108295",
+  "target": "학생",
+  "limitation": "이 프로젝트는 교육용 플랫폼으로서 실무에서 요구되는 대규모 데이터셋이나 복잡한 모델 아키텍처(Transformer, GAN 등)를 지원하지 않아 산업 현장 적용에 한계가 있습니다. 또한 블록 코딩 방식의 특성상 세밀한 하이퍼파라미터 튜닝이나 커스텀 손실 함수 정의가 제한적이며, 학습 시간이 오래 걸리는 모델의 경우 실시간 피드백이 어렵습니다. 비즈니스 모델 관점에서는 유사한 해외 서비스들과의 차별화가 부족하고, 지속적인 GPU 서버 운영 비용 문제로 수익화가 어려울 수 있습니다.",
+  "extensibility": "향후 RNN, LSTM, Transformer 등 다양한 신경망 아키텍처 블록을 추가하고, 자연어 처리나 시계열 데이터 분석으로 지원 도메인을 확장할 수 있습니다. 또한 AutoML 기능을 통해 자동으로 최적의 모델 구조를 찾아주거나, 전이학습을 지원하여 사전 학습된 모델을 활용할 수 있도록 발전시킬 수 있습니다. 교육 플랫폼으로서 학습 진도 관리, 과제 제출, 평가 시스템을 추가하고, 기업 맞춤형 AI 교육 솔루션으로 B2B 시장에 진출할 수 있으며, 모델 마켓플레이스를 통해 사용자들이 만든 모델을 공유하고 거래하는 생태계를 구축할 수 있습니다.",
+  "tags": {
+    "domain": ["교육", "AI", "개발도구"],
+    "feature": ["블록코딩", "모델학습", "시각화", "코드생성", "유사도검색", "결과분석", "데이터셋관리", "버전관리", "깃허브연동", "실시간프리뷰"],
+    "tech": {
+      "FE": ["Next.js", "React", "TypeScript", "Zustand", "Tailwind", "Monaco Editor", "Axios"],
+      "BE": ["Spring Boot", "Spring Security", "JPA", "QueryDSL", "OAuth2", "JWT", "Swagger"],
+      "DB": ["MySQL", "Redis"],
+      "AI_ML": ["PyTorch", "FastAPI", "OpenAI API", "Milvus", "Scikit-learn", "OpenCV", "Pandas", "NumPy"],
+      "Mobile": [],
+      "Infra_DevOps": ["Docker", "Kubernetes", "Jenkins", "Nginx", "AWS EC2", "MinIO"],
+      "IoT_Hardware": [],
+      "Tool": ["GitLab", "Jira", "Notion", "Mattermost"],
+      "Etc": []
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 307,
+    "총코드라인수": 0,
+    "실제읽은파일수": 21,
+    "읽은파일목록": [
+      "README.md",
+      "front/scv/package.json",
+      "back/scv/build.gradle",
+      "ai/fastapi/model_train/requirements.txt",
+      "front/scv/src/app/workspace/page.tsx",
+      "front/scv/src/app/workspace/[modelId]/[versionId]/page.tsx",
+      "back/scv/src/main/java/com/scv/domain/model/controller/ModelController.java",
+      "back/scv/src/main/java/com/scv/domain/version/controller/ModelVersionController.java",
+      "front/scv/src/app/edit/[modelId]/[versionId]/page.tsx",
+      "front/scv/src/app/match/[modelId]/[versionId]/page.tsx",
+      "back/scv/src/main/java/com/scv/domain/user/controller/UserController.java",
+      "ai/fastapi/model_search/app.py",
+      "ai/fastapi/model_test/app.py",
+      "ai/fastapi/model_train/app.py"
+    ]
+  }
+}

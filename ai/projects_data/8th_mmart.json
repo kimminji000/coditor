@@ -1,0 +1,90 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "mmARt",
+  "ordinal_num": 8,
+  "summary": "대형마트에서 장을 편리하게 볼 수 있게 돕는 AR 서비스",
+  "description": "mmARt는 대형마트에서 AR 기술을 활용하여 상품의 위치를 실시간으로 안내하는 스마트 쇼핑 내비게이션 서비스입니다. GPS가 작동하지 않는 실내에서 AR과 QR코드를 통해 현재 위치를 파악하고, 장볼구니에 담긴 상품들의 최적 경로를 TSP 알고리즘으로 계산하여 시각적으로 안내합니다. 사용자는 AR 화면을 통해 직관적인 길안내를 받으며, 바코드 스캔으로 상품을 즉시 장봤구니에 추가하고 QR코드로 간편하게 결제할 수 있습니다.",
+  "planning_background": "대형마트에서 원하는 상품을 찾기 위해 매장을 헤매는 것은 시간과 에너지를 낭비하는 일입니다. 특히 처음 방문하는 마트나 매장 구조가 복잡한 경우 더욱 어려움을 겪게 됩니다. 기존의 마트 안내도는 정적이고 직관적이지 못하며, 실시간 위치 추적이 불가능한 실내 환경의 한계가 있었습니다. 이러한 문제를 해결하기 위해 AR 기술과 최단경로 알고리즘을 결합하여 사용자에게 실시간으로 최적의 쇼핑 경로를 제공하는 서비스를 기획했습니다.",
+  "project_features": [
+    {
+      "name": "AR 기반 실내 내비게이션",
+      "description": "QR코드로 현재 위치를 인식하고 AR을 통해 3D 화살표와 경로를 표시하여 목적지까지 직관적으로 안내합니다.",
+      "tech_tags": ["Unity", "AR Foundation", "ARCore"],
+      "tech_description": "Unity의 AR Foundation과 ARCore를 활용하여 실내에서 QR코드 기반 위치 추적과 3D 오브젝트 렌더링을 구현했습니다. 마커 인식을 통해 실시간으로 사용자 위치를 업데이트하며 경로를 재계산합니다."
+    },
+    {
+      "name": "최단 경로 자동 계산",
+      "description": "장볼구니에 담긴 여러 상품들을 가장 효율적으로 수집할 수 있는 최적 경로를 자동으로 계산하여 제공합니다.",
+      "tech_tags": ["TSP Algorithm", "Floyd-Warshall", "2-opt"],
+      "tech_description": "TSP 문제 해결을 위해 Held-Karp 알고리즘과 2-opt 휴리스틱을 적용했습니다. Floyd-Warshall로 모든 지점 간 최단거리를 사전 계산하고, 상품 개수에 따라 최적 알고리즘을 선택합니다."
+    },
+    {
+      "name": "AI 기반 리뷰 감정 분석",
+      "description": "상품 리뷰를 AI가 자동으로 긍정/부정으로 분류하여 구매 결정에 도움을 주는 정보를 제공합니다.",
+      "tech_tags": ["TensorFlow", "BERT"],
+      "tech_description": "TensorFlow와 사전 학습된 한국어 BERT 모델을 파인튜닝하여 리뷰 텍스트의 감정을 분석합니다. FastAPI 서버로 실시간 추론 서비스를 제공하여 리뷰 작성 즉시 감정 분류가 가능합니다."
+    },
+    {
+      "name": "연관 상품 스마트 검색",
+      "description": "단순 키워드 매칭을 넘어 유사어와 연관 상품까지 검색하여 더 나은 검색 경험을 제공합니다.",
+      "tech_tags": ["Elasticsearch"],
+      "tech_description": "Elasticsearch의 한국어 형태소 분석기 nori를 적용하여 자연어 처리 기반 검색을 구현했습니다. 동의어 사전과 fuzzy matching으로 오타나 유사어도 검색 가능하게 했습니다."
+    },
+    {
+      "name": "바코드 스캔 장바구니",
+      "description": "상품 바코드를 스캔하면 자동으로 장봤구니에 추가되고 결제 시 QR코드로 한 번에 처리할 수 있습니다.",
+      "tech_tags": ["ZXing", "QR Code"],
+      "tech_description": "ZXing 라이브러리로 바코드/QR코드 스캔을 구현하고, 스캔된 데이터를 실시간으로 서버와 동기화합니다. 장봤구니 정보를 QR코드로 인코딩하여 빠른 결제가 가능하도록 했습니다."
+    }
+  ],
+  "characteristics": ["AR과 QR코드를 활용한 실내 위치 추적 기술", "TSP 알고리즘 기반 최적 쇼핑 경로 자동 계산", "BERT 모델을 활용한 리뷰 감정 실시간 분석", "Elasticsearch 한국어 형태소 분석 검색", "Unity와 Android 네이티브 통합 하이브리드 앱"],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/8th_mmart.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108406",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108409",
+  "target": "마트 이용객",
+  "limitation": "이 프로젝트는 실제 대형마트와의 제휴 없이는 상용화가 어렵다는 근본적 한계가 있습니다. 마트별로 상품 배치와 매장 구조가 다르기 때문에 각 지점마다 별도의 매핑 작업이 필요하며, 이는 막대한 초기 구축 비용을 요구합니다. 또한 QR코드를 매장 곳곳에 설치해야 하는 인프라 투자가 필수적이나, 기존 마트 입장에서는 투자 대비 수익성이 불분명합니다. AR 기술 특성상 최신 스마트폰이 필요하여 디지털 소외계층의 접근성이 떨어지며, Unity 기반 앱의 용량이 커서 사용자 진입장벽이 높다는 점도 시장성을 제한하는 요인입니다.",
+  "extensibility": "이 서비스는 마트를 넘어 대형 쇼핑몰, 공항, 병원 등 복잡한 실내 공간으로 확장 가능합니다. 특히 시각 장애인을 위한 음성 안내 기능을 추가하여 접근성을 높일 수 있고, 상품 추천 알고리즘을 고도화하여 개인화된 쇼핑 경로를 제공할 수 있습니다. 또한 재고 관리 시스템과 연동하여 실시간 재고 확인 및 대체 상품 추천 기능을 구현하고, 크라우드소싱을 통해 사용자들이 직접 매장 정보를 업데이트하는 참여형 플랫폼으로 발전시킬 수 있습니다. 장기적으로는 매장 내 로봇과 연동하여 상품 픽업 서비스를 제공하는 완전 자동화 쇼핑 시스템으로 진화할 가능성도 있습니다.",
+  "tags": {
+    "domain": ["유통", "AR", "내비게이션"],
+    "feature": ["실내 길안내", "최단경로 계산", "바코드 스캔", "상품 검색", "리뷰 분석", "장바구니 관리", "QR 결제", "카테고리 분류", "할인 상품 추천", "구매 이력 분석"],
+    "tech": {
+      "FE": ["Kotlin", "Jetpack Compose", "Coil", "Retrofit", "Gson", "Unity", "AR Foundation"],
+      "BE": ["Spring Boot", "Kotlin", "JPA", "QueryDSL", "Swagger", "OkHttp"],
+      "DB": ["MySQL", "Redis"],
+      "AI_ML": ["TensorFlow", "BERT", "FastAPI"],
+      "Mobile": ["Android SDK", "ARCore", "ZXing"],
+      "Infra_DevOps": ["Docker", "Jenkins", "Docker Compose", "Nginx"],
+      "IoT_Hardware": [],
+      "Tool": ["GitLab"],
+      "Etc": ["Elasticsearch", "QR Code", "TSP Algorithm", "Floyd-Warshall"]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 224,
+    "총코드라인수": 15000,
+    "실제읽은파일수": 20,
+    "읽은파일목록": [
+      "README.md",
+      "backend/mmart/build.gradle.kts",
+      "frontend/mmARt/app/build.gradle",
+      "backend/mmart/src/main/kotlin/com/ssafy/mmart/controller/ItemController.kt",
+      "backend/mmart/src/main/kotlin/com/ssafy/mmart/controller/GetCartController.kt",
+      "backend/mmart/src/main/kotlin/com/ssafy/mmart/controller/ReviewController.kt",
+      "backend/mmart/src/main/kotlin/com/ssafy/mmart/controller/PaymentController.kt",
+      "ai/sentiment_analysis/requirements.txt",
+      "ai/sentiment_analysis/app/main.py",
+      "ai/shortest-path/app/main.py",
+      "frontend/mmARt/app/src/main/java/com/example/mmart/MainActivity.kt",
+      "frontend/mmARt/app/src/main/java/com/example/mmart/Search.kt",
+      "frontend/mmARt/app/src/main/java/com/example/mmart/GetCart.kt",
+      "frontend/mmARt/app/src/main/java/com/example/mmart/BarcodeScan.kt",
+      "backend/mmart/src/main/kotlin/com/ssafy/mmart/service/ItemService.kt",
+      "backend/mmart/src/main/kotlin/com/ssafy/mmart/service/GetCartService.kt",
+      "backend/mmart/src/main/kotlin/com/ssafy/mmart/service/ReviewService.kt",
+      "Jenkinsfile",
+      "backend/mmart/docker-compose.yml"
+    ]
+  }
+}

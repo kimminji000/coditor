@@ -24,6 +24,7 @@ public enum ErrorCode {
 
     // AUTH
     INVALID_SIGNIN("AUTH_001",HttpStatus.UNAUTHORIZED, "이메일 또는 비밀번호가 일치하지 않습니다."),
+    INVALID_AUTH_CODE("AUTH_002", HttpStatus.UNAUTHORIZED, "유효하지 않거나 만료된 인증 코드입니다."),
 
     // WebClient (External API Call)
     WEBCLIENT_CLIENT_ERROR("WEBCLIENT_001", HttpStatus.BAD_REQUEST, "외부 API 호출 중 클라이언트 오류 (4xx)"),
@@ -39,7 +40,12 @@ public enum ErrorCode {
     USER_NOT_FOUND("USER_001", HttpStatus.NOT_FOUND, "사용자를 찾을 수 없습니다."),
 
     // IDEA
-    IDEA_NOT_FOUND("IDEA_001", HttpStatus.NOT_FOUND, "아이디어를 찾을 수 없습니다.");
+    IDEA_NOT_FOUND("IDEA_001", HttpStatus.NOT_FOUND, "아이디어를 찾을 수 없습니다."),
+
+    // GITHUB
+    GITHUB_INVALID_TOKEN("GITHUB_001", HttpStatus.UNAUTHORIZED, "GitHub 토큰이 유효하지 않습니다."),
+    GITHUB_FORBIDDEN("GITHUB_002", HttpStatus.FORBIDDEN, "GitHub 리소스에 접근할 권한이 없습니다."),
+    GITHUB_REPO_NOT_FOUND("GITHUB_003", HttpStatus.NOT_FOUND, "GitHub 레포지토리를 찾을 수 없습니다.");
 
     private final String code;
     private final HttpStatus status;

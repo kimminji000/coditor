@@ -5,19 +5,49 @@ from app.routers import (
     tag_description_router,
     similar_projects_router,
     idea_feedback_router,
+    mcp_test_router,
 )
+from app.batch.scheduler import start_scheduler
+from app.services.mcp_client import init_mcp_client, shutdown_mcp_client
+from app.config.settings import GITHUB_TOKEN
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     print("🚀 FastAPI 서버 시작 중...")
 
+    # Qdrant 클라이언트 설정
     client = get_qdrant_client()
     app.state.qdrant_client = client
 
+    # MCP 클라이언트 초기화
+    if GITHUB_TOKEN:
+        try:
+            mcp_client = init_mcp_client(GITHUB_TOKEN)
+            app.state.mcp_client = mcp_client
+            print("✅ GitHub MCP 클라이언트 초기화 완료")
+        except Exception as e:
+            logger.error(f"❌ MCP 클라이언트 초기화 실패: {e}")
+            logger.warning("⚠️ MCP 없이 서버를 시작합니다")
+    else:
+        logger.warning("⚠️ GITHUB_TOKEN이 설정되지 않아 MCP 클라이언트를 초기화하지 않습니다")
+
+    # APScheduler 실행
+    scheduler = start_scheduler()
+    app.state.scheduler = scheduler
     yield
 
-    print("🛑 FastAPI 서버 종료 중...")
+    # 서버 종료 시 정리
+    scheduler.shutdown()
+    print("APScheduler 중지")
+
+    shutdown_mcp_client()
+    print("MCP 클라이언트 종료")
+
+    print("FastAPI 서버 종료 중...")
 
 
 app = FastAPI(
@@ -32,6 +62,7 @@ app = FastAPI(
 app.include_router(tag_description_router.router)
 app.include_router(similar_projects_router.router)
 app.include_router(idea_feedback_router.router)
+app.include_router(mcp_test_router.router)
 
 
 @app.get("/")

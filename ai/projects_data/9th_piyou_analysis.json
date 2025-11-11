@@ -1,0 +1,100 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "피유",
+  "ordinal_num": 9,
+  "summary": "모바일 AI를 활용한 아동 식습관, 생활습관 개선 서비스",
+  "description": "피유는 On-Device AI를 활용한 아동 생활 습관 개선 모바일 애플리케이션입니다. 아이들이 카메라 앞에서 식사를 하면 MediaPipe의 모션 인식을 통해 방송 크리에이터 체험을 제공하고, 양치를 하면 캐릭터와 함께 여행하는 콘텐츠를 경험할 수 있습니다. 지정된 시간에 FCM 푸시 알림으로 규칙적인 식사와 양치를 유도하며, 20종의 피유 캐릭터와 다양한 모자를 수집하여 커스터마이징할 수 있습니다. 경험치와 레벨 시스템을 통해 지속적인 사용 동기를 부여합니다.",
+  "planning_background": "최근 맞벌이 가정 증가와 1인 가구 확대로 아이들이 혼자 식사하는 '혼밥 아동'이 늘어나고 있습니다. 혼자 먹는 식사는 편식, 불규칙한 식사 시간, 양치 습관 소홀 등의 문제로 이어집니다. 특히 유아기는 평생 생활습관이 형성되는 중요한 시기임에도 부모의 직접적인 지도가 어려운 상황입니다. 피유는 AI 기술과 게이미피케이션을 결합하여 아이들이 재미있게 올바른 식사와 양치 습관을 형성할 수 있도록 돕는 디지털 친구 역할을 합니다.",
+  "project_features": [
+    {
+      "name": "AI 기반 식사 방송 체험",
+      "description": "카메라 앞에서 식사하면 MediaPipe로 손 동작을 인식해 실시간으로 방송 크리에이터가 된 것처럼 채팅이 올라오며 시청자와 소통하는 경험을 제공합니다.",
+      "tech_tags": ["MediaPipe", "Convex Hull"],
+      "tech_description": "MediaPipe의 Holistic 모델로 손 랜드마크를 추출하고 Convex Hull 알고리즘으로 손 모양을 분석해 식사 동작을 실시간으로 감지하여 인터랙티브한 방송 체험을 구현합니다."
+    },
+    {
+      "name": "양치 여행 VLOG 콘텐츠",
+      "description": "양치질을 하면 모션 인식으로 양치 동작을 판별하고 피유 캐릭터와 함께 세계 여행지를 방문하는 VLOG 형식의 재미있는 콘텐츠 제공합니다.",
+      "tech_tags": ["MediaPipe", "Unity"],
+      "tech_description": "MediaPipe로 양치 동작을 인식하고 Unity에서 여행지 배경과 캐릭터 애니메이션을 렌더링하여 몰입감 있는 양치 경험을 제공합니다."
+    },
+    {
+      "name": "스마트 알림 시스템",
+      "description": "사용자가 설정한 식사 시간 10분 전에 FCM 푸시 알림을 전송하여 규칙적인 식사와 양치 습관 형성을 도와줍니다.",
+      "tech_tags": ["FCM", "Spring Scheduler"],
+      "tech_description": "Firebase Cloud Messaging으로 푸시 알림을 전송하고 Spring Scheduler로 시간별 알림을 관리하여 개인 맞춤형 생활 루틴 알림 서비스를 구현합니다."
+    },
+    {
+      "name": "캐릭터 수집 및 커스터마이징",
+      "description": "20종의 다양한 피유 캐릭터를 수집하고 모자 아이템으로 꾸밀 수 있어 지속적인 사용 동기를 부여합니다.",
+      "tech_tags": [],
+      "tech_description": ""
+    },
+    {
+      "name": "경험치 및 레벨 시스템",
+      "description": "식사와 양치 활동으로 경험치를 획득하고 레벨업하며, 활동하지 않으면 경험치가 감소하는 동기부여 시스템입니다.",
+      "tech_tags": ["Spring Scheduler"],
+      "tech_description": "Spring Scheduler로 매일 자정에 배치 작업을 실행하여 활동 여부에 따라 경험치를 자동 조정하고 레벨 시스템으로 성장 요소를 구현합니다."
+    }
+  ],
+  "characteristics": [
+    "On-Device AI로 실시간 모션 인식",
+    "게이미피케이션을 통한 습관 형성",
+    "방송 크리에이터 롤플레잉 체험",
+    "20종 캐릭터 수집 시스템",
+    "Wear OS 워치 앱 지원"
+  ],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/9th_piyou.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108423",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108415",
+  "target": "아동",
+  "limitation": "이 프로젝트는 카메라 기반 모션 인식에 의존하여 스마트폰이나 태블릿의 카메라 성능과 조명 환경에 따라 인식률이 달라질 수 있습니다. 또한 아이들의 지속적인 흥미 유지를 위해서는 콘텐츠의 주기적인 업데이트가 필요하나, 20종의 캐릭터와 제한된 여행지로는 장기적 사용에 한계가 있습니다. 부모의 개입 없이 아이 스스로 앱을 실행하고 카메라를 설정해야 하는 점도 실제 사용성 측면에서 제약이 될 수 있습니다. 마지막으로 식사와 양치 습관만 다루고 있어 종합적인 생활습관 개선에는 한계가 있습니다.",
+  "extensibility": "향후 AI 기술을 확장하여 식사 내용을 분석해 영양 균형을 평가하고 편식 개선을 위한 맞춤형 미션을 제공할 수 있습니다. 부모용 대시보드를 추가하여 아이의 생활 패턴과 성장 기록을 확인하고 원격으로 칭찬과 보상을 줄 수 있는 기능도 가능합니다. 또한 수면, 운동, 학습 등 다른 생활습관 영역으로 확대하고, 아이들끼리 함께 미션을 수행하는 소셜 기능을 추가하여 또래 집단과의 긍정적 경쟁을 유도할 수 있습니다. IoT 기기와 연동하여 스마트 칫솔이나 식기로 더 정확한 활동 추적도 구현 가능합니다.",
+  "tags": {
+    "domain": ["헬스케어", "교육", "AI"],
+    "feature": ["모션인식", "캐릭터수집", "알림", "게이미피케이션", "커스터마이징", "레벨시스템", "실시간인터랙션"],
+    "tech": {
+      "FE": ["Unity", "Kotlin", "Compose", "Android SDK", "Wear OS"],
+      "BE": ["Spring Boot", "JPA", "Spring Scheduler"],
+      "DB": ["MySQL"],
+      "AI_ML": ["MediaPipe"],
+      "Mobile": ["Android", "Wear OS", "Kotlin"],
+      "Infra_DevOps": ["Docker", "Docker Compose"],
+      "IoT_Hardware": [],
+      "Tool": ["GitLab"],
+      "Etc": ["FCM", "Firebase Admin SDK", "JSON Simple"]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 78,
+    "총코드라인수": 2500,
+    "실제읽은파일수": 22,
+    "읽은파일목록": [
+      "README.md",
+      "backend/spring-server/build.gradle",
+      "backend/spring-server/src/main/java/com/b106_402jeoung/PIYOU/controller/ChildController.java",
+      "backend/spring-server/src/main/java/com/b106_402jeoung/PIYOU/controller/NotificationController.java",
+      "backend/spring-server/src/main/java/com/b106_402jeoung/PIYOU/controller/PiyouController.java",
+      "backend/spring-server/src/main/java/com/b106_402jeoung/PIYOU/controller/HatController.java",
+      "backend/spring-server/src/main/java/com/b106_402jeoung/PIYOU/controller/SchedulerController.java",
+      "backend/spring-server/src/main/java/com/b106_402jeoung/PIYOU/service/PushService.java",
+      "backend/spring-server/src/main/java/com/b106_402jeoung/PIYOU/service/ChildService.java",
+      "backend/spring-server/src/main/java/com/b106_402jeoung/PIYOU/service/PiyouService.java",
+      "backend/spring-server/src/main/java/com/b106_402jeoung/PIYOU/service/SchedulerService.java",
+      "backend/spring-server/src/main/java/com/b106_402jeoung/PIYOU/service/HatService.java",
+      "backend/spring-server/src/main/java/com/b106_402jeoung/PIYOU/entity/Child.java",
+      "backend/spring-server/src/main/java/com/b106_402jeoung/PIYOU/entity/Piyou.java",
+      "backend/spring-server/src/main/java/com/b106_402jeoung/PIYOU/entity/Notification.java",
+      "backend/spring-server/src/main/java/com/b106_402jeoung/PIYOU/entity/Collected.java",
+      "backend/spring-server/src/main/java/com/b106_402jeoung/PIYOU/entity/Hat.java",
+      "backend/spring-server/src/main/java/com/b106_402jeoung/PIYOU/entity/Status.java",
+      "backend/spring-server/src/main/java/com/b106_402jeoung/PIYOU/config/ScheduledConfig.java",
+      "backend/mysql/init.sql",
+      "frontend/PIYOU2/app/build.gradle.kts",
+      "frontend/PIYOU2/app/src/main/java/com/b106_402jeoung/PIYOU/presentation/MainActivity.kt",
+      "docker-compose.yml"
+    ]
+  }
+}

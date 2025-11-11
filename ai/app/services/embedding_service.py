@@ -7,6 +7,7 @@ def create_embedding(input: str) -> list[float]:
     """
     GPT Embedding API 호출
     """
+
     headers = {
         "Content-Type": "application/json",
         "Authorization": f"Bearer {GMS_API_KEY}",

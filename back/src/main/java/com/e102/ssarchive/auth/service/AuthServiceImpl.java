@@ -1,20 +1,20 @@
 package com.e102.ssarchive.auth.service;
 
-import com.e102.ssarchive.auth.dto.request.LoginRequest;
-import com.e102.ssarchive.auth.dto.response.LoginResponse;
+import com.e102.ssarchive.auth.dto.response.ExchangeTokenResponse;
+import com.e102.ssarchive.auth.service.AuthCodeService.AuthCodeData;
 import com.e102.ssarchive.common.exception.BusinessException;
 import com.e102.ssarchive.common.exception.ErrorCode;
+import com.e102.ssarchive.common.util.AesUtil;
 import com.e102.ssarchive.common.util.CookieUtil;
 import com.e102.ssarchive.common.util.JwtUtil;
-import com.e102.ssarchive.user.entity.User;
 import com.e102.ssarchive.user.repository.UserRepository;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -25,33 +25,11 @@ public class AuthServiceImpl implements AuthService{
     private final StringRedisTemplate redisTemplate;
     private final BCryptPasswordEncoder encoder;
     private final JwtUtil jwtUtil;
+    private final AesUtil aesUtil;
+    private final AuthCodeService authCodeService;
 
     @Value("${jwt.refresh-token-expiration}")
     private int refreshTokenExpiration;
-
-    @Override
-    public LoginResponse login(LoginRequest loginRequest, HttpServletResponse response) {
-        User user = userRepository.findByEmail(loginRequest.getEmail())
-            .orElseThrow(() -> new BusinessException(ErrorCode.INVALID_SIGNIN));
-
-        if (!encoder.matches(loginRequest.getPassword(), user.getPassword())) {
-            throw new BusinessException(ErrorCode.INVALID_SIGNIN);
-        }
-
-        String token = jwtUtil.generateToken(String.valueOf(user.getUuid()));
-        String refreshToken = jwtUtil.generateRefreshToken(String.valueOf(user.getUuid()));
-
-        // 쿠키에 refreshToken 저장
-        CookieUtil.addHttpOnlyCookie(response, "refresh_token", refreshToken,
-            refreshTokenExpiration);
-
-        return LoginResponse.builder()
-            .accessToken(token)
-            .userUuid(String.valueOf(user.getUuid()))
-            .name(user.getName())
-            .build();
-
-    }
 
     @Override
     public void logout(HttpServletRequest request, HttpServletResponse response) {
@@ -85,5 +63,21 @@ public class AuthServiceImpl implements AuthService{
             throw new BusinessException(ErrorCode.INVALID_REFRESH_TOKEN);
         }
 
+    }
+
+    @Override
+    public ExchangeTokenResponse exchangeToken(String code) {
+        AuthCodeData authCodeData = authCodeService.validateAndConsume(code);
+
+        if (authCodeData == null) {
+            throw new BusinessException(ErrorCode.INVALID_AUTH_CODE);
+        }
+
+        return new ExchangeTokenResponse(
+            authCodeData.getAccessToken(),
+            authCodeData.getUserUuid(),
+            authCodeData.getNickname(),
+            authCodeData.getName()
+        );
     }
 }

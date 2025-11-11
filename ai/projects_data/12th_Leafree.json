@@ -1,0 +1,140 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "Leafree",
+  "ordinal_num": 12,
+  "summary": "어떤 식물이든 쉽게 키울 수 있는 AI 가정용 스마트팜",
+  "description": "Leafree는 사용자가 식물을 쉽고 재미있게 관리할 수 있도록 돕는 가정용 스마트팜 시스템입니다. STM32 기반의 센서 모듈이 온습도, 조도, 토양 수분 등을 실시간으로 측정하여 최적의 환경을 자동으로 제어합니다. 사용자는 라즈베리파이에 연결된 마이크를 통해 음성으로 식물을 등록하고 상태를 물어볼 수 있으며, Whisper STT 모델이 이를 인식합니다. LLM은 등록된 식물에 맞춰 고유한 페르소나를 가진 AI 캐릭터를 생성하고, 현재 식물의 상태와 감정을 OLED 디스플레이에 표현하며 사용자와 소통합니다. 또한, 안드로이드 앱을 통해 원격으로 식물 상태를 모니터링하고 수동으로 제어할 수 있습니다.",
+  "planning_background": "반려식물 시장이 성장하고 있지만, 많은 사람들이 바쁜 일상과 지식 부족으로 식물 관리에 어려움을 겪고 있습니다. 기존 스마트팜 제품들은 대부분 기능적인 자동화에만 초점을 맞추고 있어, 사용자가 식물과 정서적인 유대감을 형성하기는 어렵습니다. Leafree는 이러한 문제점에서 출발하여, 안정적인 자동 환경 제어 기능에 더해 '소통'과 '재미'라는 감성적 요소를 결합하고자 했습니다. AI 캐릭터와 음성 인식을 통해 식물이 마치 살아있는 반려동물처럼 느껴지게 함으로써, 사용자에게 새로운 형태의 반려식물 경험을 제공하는 것을 목표로 합니다.",
+  "project_features": [
+    {
+      "name": "자동 환경 제어 및 원격 모니터링",
+      "description": "온습도, 조도, CO2, 토양 수분 센서 데이터를 기반으로 팬, LED, 워터 펌프를 자동으로 제어하여 최적의 생육 환경을 유지합니다. 안드로이드 앱을 통해 원격으로 현재 상태를 확인하고 수동으로 각 장치를 제어할 수 있습니다.",
+      "tech_tags": [
+        "STM32",
+        "FreeRTOS",
+        "MQTT"
+      ],
+      "tech_description": "STM32 보드에서 FreeRTOS를 사용하여 센서 데이터 수집과 액추에이터 제어 태스크를 실시간으로 처리합니다. 측정된 데이터와 장치 상태는 MQTT 프로토콜을 통해 Spring Boot 백엔드 서버로 전송되며, 안드로이드 앱은 이 서버와 REST API 및 MQTT 통신을 하여 데이터를 동기화하고 제어 명령을 전달합니다."
+    },
+    {
+      "name": "음성인식 기반 식물 관리",
+      "description": "라즈베리파이에 연결된 마이크에 대고 '상추 등록해줘' 또는 '상태 어때?'와 같이 음성으로 명령을 내릴 수 있습니다. 시스템은 음성을 텍스트로 변환하고 그에 맞는 동작을 수행합니다.",
+      "tech_tags": [
+        "Raspberry Pi",
+        "Whisper STT"
+      ],
+      "tech_description": "라즈베리파이에서 faster-whisper(tiny 모델)를 사용하여 STT(Speech-to-Text) 서버를 구축했습니다. Named Pipe를 통해 QT로 구현된 메인 UI로부터 녹음 시작 명령을 받아 음성을 녹음하고, 텍스트로 변환된 결과를 다시 파이프로 전달하여 QT 애플리케이션이 후속 처리를 하도록 구현했습니다."
+    },
+    {
+      "name": "생성형 AI 캐릭터",
+      "description": "사용자가 음성으로 식물을 등록하면, LLM이 해당 식물의 특성에 맞는 고유한 페르소나(성격, 말투)를 가진 AI 캐릭터를 생성합니다. 이 캐릭터는 현재 식물의 센서 상태에 따라 다른 표정과 메시지를 OLED 디스플레이에 보여주며 사용자와 소통합니다.",
+      "tech_tags": [
+        "LangChain",
+        "OpenAI API"
+      ],
+      "tech_description": "FastAPI로 구현된 LLM 서버는 식물 종류를 입력받아, LangChain을 통해 해당 식물의 특성을 반영한 캐릭터 페르소나 프롬프트를 생성합니다. 이 프롬프트를 OpenAI API(GPT)에 전달하여 캐릭터의 대사를 생성하고, 라즈베리파이는 이 대사를 받아 OLED에 표시합니다."
+    },
+    {
+      "name": "임베디드 GUI 및 디바이스 제어",
+      "description": "라즈베리파이에 연결된 OLED 디스플레이를 통해 현재 식물의 상태, 센서 값, AI 캐릭터의 대사 등을 시각적으로 보여줍니다. 또한, 디스플레이의 터치 인터페이스를 통해 음성인식 없이도 직접 식물을 등록하거나 제어할 수 있습니다.",
+      "tech_tags": [
+        "Raspberry Pi",
+        "Qt",
+        "C++"
+      ],
+      "tech_description": "C++ 기반의 Qt 프레임워크를 사용하여 라즈베리파이에서 동작하는 GUI 애플리케이션을 개발했습니다. 이 애플리케이션은 STT 서버, LLM 서버, STM32 보드와 각각 Named Pipe, REST API, UART 시리얼 통신을 통해 데이터를 주고받으며 전체 시스템의 허브 역할을 수행합니다."
+    }
+  ],
+  "characteristics": [
+    "STM32·라즈베리파이·안드로이드·Spring을 통합한 풀스택 IoT 시스템",
+    "Whisper·LangChain·OpenAI API 기반 감성형 AI 임베디드 서비스",
+    "MQTT·REST API·UART·Named Pipe 등 다중 통신 방식 활용",
+    "FreeRTOS 기반 실시간 센서 데이터 처리 및 액추에이터 제어"
+  ],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/12th_Leafree",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108451",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108465",
+  "target": "반려식물 입문자",
+  "limitation": "현재 시스템은 단일 디바이스만 지원하며, 여러 개의 스마트팜을 하나의 계정으로 통합 관리하는 기능은 없습니다. 음성인식은 'tiny' 모델을 사용하여 라즈베리파이에서 오프라인으로 동작하지만, 이로 인해 인식률이 다소 떨어지며 주변 소음에 취약합니다. AI 캐릭터의 대화 생성은 외부 OpenAI API에 의존하므로 인터넷 연결이 필수적이며, API 사용량에 따른 비용이 발생할 수 있습니다. 또한, 현재는 엽채류 위주의 설정만 가능하여 과실류나 특수 작물을 키우기에는 제약이 있습니다.",
+  "extensibility": "카메라 모듈을 추가하여 식물의 성장 과정을 주기적으로 촬영하고, 이를 타임랩스 영상으로 만들거나 이미지 분석을 통해 병충해를 조기에 진단하는 기능을 구현할 수 있습니다. 또한, 사용자의 스마트팜 데이터를 익명으로 수집하고, 특정 작물에 대한 사용자들의 평균적인 생육 환경(온도, 습도 등) 데이터를 분석하여 '국민 레시피'로 제공하는 커뮤니티 기능을 추가할 수 있습니다. 장기적으로는 교육용 키트로 발전시켜, 학생들이 직접 코드를 수정하며 자신만의 작물 재배 알고리즘을 만들고 AI 캐릭터를 커스터마이징하는 등 SW 및 AI 교육 도구로 활용할 수 있습니다.",
+  "tags": {
+    "domain": [
+      "스마트팜",
+      "AI",
+      "IoT"
+    ],
+    "feature": [
+      "자동제어",
+      "원격모니터링",
+      "음성인식",
+      "생성형AI",
+      "AI캐릭터",
+      "임베디드",
+      "안드로이드"
+    ],
+    "tech": {
+      "FE": [
+        "Android",
+        "Kotlin",
+        "Jetpack Compose"
+      ],
+      "BE": [
+        "Java",
+        "Spring Boot",
+        "Spring Security",
+        "Spring Data JPA",
+        "MQTT"
+      ],
+      "DB": [
+        "MySQL",
+        "Redis"
+      ],
+      "AI_ML": [
+        "Python",
+        "FastAPI",
+        "OpenAI API",
+        "LangChain",
+        "Whisper STT"
+      ],
+      "Mobile": [
+        "Android"
+      ],
+      "Infra_DevOps": [],
+      "IoT_Hardware": [
+        "C++",
+        "Raspberry Pi",
+        "STM32",
+        "FreeRTOS",
+        "Qt"
+      ],
+      "Tool": [
+        "GitLab"
+      ],
+      "Etc": [
+        "JWT",
+        "OAuth2",
+        "FCM"
+      ]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 0,
+    "총코드라인수": 0,
+    "실제읽은파일수": 11,
+    "읽은파일목록": [
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_Leafree/README.md",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_Leafree/Web/backend/build.gradle",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_Leafree/Web/Leafree/app/build.gradle.kts",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_Leafree/LLM/requirements.txt",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_Leafree/EM/STT/STTServer.py",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_Leafree/EM/Water_Solution/Core/Src/main.c",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_Leafree/Web/backend/src/main/java/com/leafree/backend/controller/MemberController.java",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_Leafree/Web/Leafree/app/src/main/java/com/leafree/app/ui/view/MainActivity.kt",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_Leafree/LLM/main.py",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_Leafree/EM/Interface/src/main.cpp",
+      "/Users/pjh/Documents/SSAFY/ssarchive/ai/projects_data/data/12th_Leafree/EM/Air_Solution/Core/Src/main.c"
+    ]
+  }
+}

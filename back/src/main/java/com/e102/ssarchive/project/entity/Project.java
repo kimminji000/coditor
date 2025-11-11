@@ -17,7 +17,7 @@ import lombok.*;
 public class Project extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "track", nullable = false)
+    @Column(name = "track")
     private Track track;
 
     @Column(name = "title", length = 100, nullable = false)
