@@ -103,8 +103,8 @@ export const FinalCTASection: React.FC = () => {
               viewport={{ once: true }}
               className="rounded-2xl p-6 transition-all duration-300 hover:scale-105"
               style={{
-                backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                border: '1px solid rgba(255, 255, 255, 0.1)'
+                backgroundColor: 'rgba(255, 255, 255, 0.08)',
+                border: '1px solid rgba(255, 255, 255, 0.15)'
               }}
             >
               <div

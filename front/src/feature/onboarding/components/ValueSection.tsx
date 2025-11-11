@@ -6,19 +6,19 @@ export const ValueSection: React.FC = () => {
   const values = [
     {
       icon: '📅',
-      text: '매일 성장을 기록하세요',
+      text: '매일 꾸준히, 자동으로 기록됩니다',
     },
     {
       icon: '⚡',
-      text: '그 자리에서 배우고 해결하세요',
+      text: '막힐 때마다 AI가 바로 가르쳐줍니다',
     },
     {
       icon: '📦',
-      text: '자동으로 아카이빙되는 나만의 성장 스토리',
+      text: '나만의 성장 스토리가 쌓입니다',
     },
     {
       icon: '🎯',
-      text: '내 속도로, 내 방식대로',
+      text: '내 속도로, 부담 없이 성장하세요',
     },
   ]
 

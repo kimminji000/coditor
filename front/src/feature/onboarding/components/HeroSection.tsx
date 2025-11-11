@@ -28,20 +28,30 @@ export const HeroSection: React.FC = () => {
   return (
     <section className="relative min-h-screen flex items-center justify-center px-6 md:px-12 lg:px-16 bg-white">
       <div className="relative z-10 max-w-7xl mx-auto text-center w-full py-20">
+        {/* Service Name */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.05 }}
+          className="mb-8"
+        >
+          <h1 className="text-3xl md:text-4xl font-bold" style={{ color: '#296CF2' }}>
+            SSArchive
+          </h1>
+        </motion.div>
+
         {/* Main Headline - Vercel Style */}
-        <motion.h1
+        <motion.h2
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.1 }}
           className="text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-bold tracking-tight mb-8"
           style={{ color: '#253140' }}
         >
-          개발의 하루가 곧,
+          개발의 하루가
           <br />
-          당신의 <span style={{ color: '#296CF2' }}>성장 기록</span>이
-          <br />
-          된다.
-        </motion.h1>
+          당신의 <span style={{ color: '#296CF2' }}>성장</span>이 되는 곳
+        </motion.h2>
 
         {/* Subheadline */}
         <motion.p
@@ -52,8 +62,6 @@ export const HeroSection: React.FC = () => {
           style={{ color: '#253140', opacity: 0.7 }}
         >
           매일의 코드가 쌓여 만드는 당신만의 개발 아카이브
-          <br />
-          GitHub과 연동하고, 자동으로 기록되는 성장을 경험하세요.
         </motion.p>
 
         {/* CTA Button - Vercel Style */}

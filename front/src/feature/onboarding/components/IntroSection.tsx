@@ -63,16 +63,16 @@ export const IntroSection: React.FC = () => {
                 className="text-lg leading-relaxed mb-6"
                 style={{ color: '#253140', opacity: 0.7 }}
               >
-                SSArchive는 GitHub 커밋을 분석해 자동으로 TIL(Today I Learned)을 생성합니다.
-                코드에서 배운 점을 추출하고, 문제 해결 과정을 기록하며,
-                기술 스택의 변화를 추적합니다.
+                GitHub에 코드를 푸시하면, AI가 당신의 학습을 자동으로 분석합니다.
+                오늘 해결한 문제, 배운 기술, 성장 포인트를
+                자동으로 정리해 개발 일지를 만들어드립니다.
               </p>
               <p
                 className="text-lg leading-relaxed"
                 style={{ color: '#253140', opacity: 0.7 }}
               >
-                더 이상 수동으로 TIL을 작성할 필요가 없습니다.
-                코드를 작성하면, 성장은 자동으로 기록됩니다.
+                더 이상 매일 일지를 작성하느라 시간을 쓸 필요가 없습니다.
+                코딩에 집중하세요. 기록은 AI가 대신합니다.
               </p>
             </div>
           </div>
