@@ -29,7 +29,6 @@ export const ProjectsPage = () => {
   useEffect(() => {
     const loadProjects = async () => {
       try {
-        console.log('[ProjectsPage] 프로젝트 목록 로드')
         setIsLoading(true)
         setError(null)
 
@@ -90,7 +89,6 @@ export const ProjectsPage = () => {
       if (!project) return
 
       if (project.isBookmarked) {
-        console.log('[ProjectsPage] 북마크 삭제:', projectId)
         const response = await deleteProjectBookmark(projectId)
         if (response.ok) {
           // 상태 업데이트
@@ -104,7 +102,6 @@ export const ProjectsPage = () => {
           )
         }
       } else {
-        console.log('[ProjectsPage] 북마크 추가:', projectId)
         const response = await createProjectBookmark(projectId)
         if (response.ok) {
           // 상태 업데이트

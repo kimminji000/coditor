@@ -358,11 +358,9 @@ export const ChatPage: React.FC = () => {
 
   const handleStarterClick = (starter: ChatStarter) => {
     setSelectedStarter(starter)
-    console.log('Chat starter clicked:', starter)
   }
 
   const handleQuestionClick = (question: string) => {
-    console.log('Suggested question clicked:', question)
     // Send the question as a message with starter context
     sendMessage(question)
   }
@@ -373,12 +371,10 @@ export const ChatPage: React.FC = () => {
     setProjectContext(null)
     setSelectedNode(null)
     setInputValue('')
-    console.log('New chat started')
   }
 
   const handleSelectNode = (node: TreeNode) => {
     setSelectedNode(node)
-    console.log('Node selected:', node)
 
     // If it's a session in Logs folder, load it
     const session = sessions.find((s) => s.id === node.id)

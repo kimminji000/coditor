@@ -60,7 +60,7 @@ export const LoginPage: React.FC = () => {
   const handleLogin = async () => {
     const result = await login({
       nickname: 'user',
-      password: 'password123'
+      password: 'password123',
     })
 
     if (result.success) {
@@ -91,7 +91,7 @@ const handleSignup = async () => {
   const result = await signup({
     nickname: 'newuser',
     password: 'password123',
-    name: '홍길동'
+    name: '홍길동',
   })
 
   if (result.success) {
@@ -201,12 +201,12 @@ const handleSearch = async () => {
   const request: ProjectSearchRequest = {
     tags: [
       { type: 'TECH', name: 'React' },
-      { type: 'DOMAIN', name: 'Healthcare' }
+      { type: 'DOMAIN', name: 'Healthcare' },
     ],
     keyword: '실시간 채팅',
     sort: 'ordinalDesc',
     page: 0,
-    size: 30
+    size: 30,
   }
 
   const response = await searchProjects(request)
@@ -231,7 +231,7 @@ const { data, execute } = useApi(getTags)
 useEffect(() => {
   execute({
     page: 0,
-    size: 50
+    size: 50,
   })
 }, [execute])
 
@@ -250,6 +250,7 @@ if (data) {
 ```
 
 **응답 예시**:
+
 ```json
 {
   "content": [
@@ -275,6 +276,7 @@ if (data) {
 ```
 
 **주요 필드 설명**:
+
 - `content`: 현재 페이지의 태그 목록 배열
 - `hasNext`: 다음 페이지 존재 여부 (커서 기반 페이지네이션)
 - `lastId`: 다음 조회 시 사용할 커서 값
@@ -314,7 +316,10 @@ const handleInputChange = async (input: string) => {
 ### 6. 프로젝트 북마크
 
 ```tsx
-import { createProjectBookmark, deleteProjectBookmark } from '@/feature/archive/api/projectApi'
+import {
+  createProjectBookmark,
+  deleteProjectBookmark,
+} from '@/feature/archive/api/projectApi'
 
 // 북마크 추가
 const handleBookmark = async (projectUuid: string) => {
@@ -345,7 +350,7 @@ import { createIdea } from '@/feature/chat/api/ideaApi'
 const handleCreateIdea = async () => {
   const response = await createIdea({
     title: '내 프로젝트 아이디어',
-    description: '실시간 채팅 기능이 있는 헬스케어 앱을 만들고 싶습니다.'
+    description: '실시간 채팅 기능이 있는 헬스케어 앱을 만들고 싶습니다.',
   })
 
   if (response.ok) {
@@ -412,18 +417,18 @@ const handleReissueToken = async () => {
 import type {
   ProjectListResponse,
   ProjectSearchRequest,
-  TagType
+  TagType,
 } from '@/shared/api/types'
 
 // 타입 체크 ✅
 const request: ProjectSearchRequest = {
   tags: [{ type: 'TECH', name: 'React' }],
-  keyword: '검색어'
+  keyword: '검색어',
 }
 
 // 컴파일 에러 ❌
 const invalid: ProjectSearchRequest = {
-  tags: [{ type: 'INVALID', name: 'React' }] // 타입 오류!
+  tags: [{ type: 'INVALID', name: 'React' }], // 타입 오류!
 }
 ```
 

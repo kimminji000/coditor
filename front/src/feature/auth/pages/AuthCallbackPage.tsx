@@ -42,7 +42,6 @@ export const AuthCallbackPage: React.FC = () => {
 
       // Temporary: Show success message and redirect
       setTimeout(() => {
-        console.log('OAuth callback processed successfully')
         // Redirect to chat page after successful authentication
         navigate('/chat')
       }, 2000)

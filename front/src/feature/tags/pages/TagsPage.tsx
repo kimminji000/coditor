@@ -28,7 +28,6 @@ export const TagsPage: React.FC = () => {
   useEffect(() => {
     const fetchTags = async () => {
       try {
-        console.log('[API] 태그 목록 조회 요청')
         setIsLoading(true)
         setError(null)
 

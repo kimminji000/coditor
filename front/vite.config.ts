@@ -20,4 +20,23 @@ export default defineConfig({
       'k13e102.p.ssafy.io',
     ],
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          // React 에코시스템을 별도 청크로 분리
+          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+          // 시각화 라이브러리를 별도 청크로 분리
+          visualization: ['d3', 'react-force-graph-2d'],
+          // 아이콘 라이브러리를 별도 청크로 분리
+          icons: ['react-icons', 'lucide-react'],
+          // 상태 관리 & 애니메이션
+          'ui-utils': ['zustand', 'framer-motion'],
+          // 트리 컴포넌트
+          'tree-vendor': ['react-arborist'],
+        },
+      },
+    },
+    chunkSizeWarningLimit: 600,
+  },
 })

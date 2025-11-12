@@ -59,7 +59,7 @@ export const useGitHubAuth = () => {
     }
   }
 
-  const handleCallback = (code: string, state: string) => {
+  const handleCallback = (_code: string, state: string) => {
     const savedState = sessionStorage.getItem('oauth_state')
 
     if (state !== savedState) {
@@ -80,10 +80,6 @@ export const useGitHubAuth = () => {
     // Store token and redirect to dashboard
 
     sessionStorage.removeItem('oauth_state')
-
-    // Temporary: Log code for debugging
-    console.log('GitHub OAuth code received:', code)
-    console.log('Ready for backend integration')
   }
 
   return {
