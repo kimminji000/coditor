@@ -1,6 +1,7 @@
+import { motion } from 'framer-motion'
 import React, { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { motion } from 'framer-motion'
+
 import { useGitHubAuth } from '../hooks/useGitHubAuth'
 
 export const AuthCallbackPage: React.FC = () => {
@@ -19,9 +20,7 @@ export const AuthCallbackPage: React.FC = () => {
     // Handle GitHub OAuth error
     if (error) {
       setStatus('error')
-      setErrorMessage(
-        errorDescription || 'GitHub 인증 중 오류가 발생했습니다.'
-      )
+      setErrorMessage(errorDescription || 'GitHub 인증 중 오류가 발생했습니다.')
       setTimeout(() => navigate('/auth'), 3000)
       return
     }
@@ -47,7 +46,7 @@ export const AuthCallbackPage: React.FC = () => {
         // Redirect to chat page after successful authentication
         navigate('/chat')
       }, 2000)
-    } catch (err) {
+    } catch {
       setStatus('error')
       setErrorMessage('인증 처리 중 오류가 발생했습니다.')
       setTimeout(() => navigate('/auth'), 3000)
@@ -152,10 +151,7 @@ export const AuthCallbackPage: React.FC = () => {
               >
                 연동 실패
               </h2>
-              <p
-                className="mb-6"
-                style={{ color: '#253140', opacity: 0.7 }}
-              >
+              <p className="mb-6" style={{ color: '#253140', opacity: 0.7 }}>
                 {errorMessage}
               </p>
               <p className="text-sm" style={{ color: '#253140', opacity: 0.5 }}>

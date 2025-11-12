@@ -1,7 +1,7 @@
-import React from 'react'
 import { motion } from 'framer-motion'
-import { Link } from 'react-router-dom'
+import React from 'react'
 import { FiArrowRight, FiGithub, FiBook, FiTrendingUp } from 'react-icons/fi'
+import { Link } from 'react-router-dom'
 
 export const HeroSection: React.FC = () => {
   const highlights = [
@@ -35,7 +35,10 @@ export const HeroSection: React.FC = () => {
           transition={{ duration: 0.6, delay: 0.05 }}
           className="mb-8"
         >
-          <h1 className="text-3xl md:text-4xl font-bold" style={{ color: '#296CF2' }}>
+          <h1
+            className="text-3xl md:text-4xl font-bold"
+            style={{ color: '#296CF2' }}
+          >
             SSArchive
           </h1>
         </motion.div>
@@ -100,7 +103,7 @@ export const HeroSection: React.FC = () => {
                 className="rounded-2xl border p-8 text-left transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
                 style={{
                   borderColor: '#F2F2F2',
-                  backgroundColor: '#FAFAFA'
+                  backgroundColor: '#FAFAFA',
                 }}
               >
                 <div

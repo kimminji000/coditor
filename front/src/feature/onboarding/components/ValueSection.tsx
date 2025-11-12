@@ -1,6 +1,13 @@
-import React from 'react'
 import { motion } from 'framer-motion'
-import { FiCalendar, FiBook, FiGithub, FiUser, FiTrendingUp, FiTarget } from 'react-icons/fi'
+import React from 'react'
+import {
+  FiCalendar,
+  FiBook,
+  FiGithub,
+  FiUser,
+  FiTrendingUp,
+  FiTarget,
+} from 'react-icons/fi'
 
 export const ValueSection: React.FC = () => {
   const values = [

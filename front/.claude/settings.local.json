@@ -8,7 +8,13 @@
       "Bash(curl:*)",
       "Bash(npm run lint)",
       "Bash(npm run lint:fix:*)",
-      "Bash(npm run build:*)"
+      "Bash(npm run build:*)",
+      "Bash(cat:*)",
+      "Bash(find:*)",
+      "Bash(timeout 15 npm run dev:*)",
+      "Bash(git checkout:*)",
+      "Bash(temp_original_index.css)",
+      "Bash(pkill:*)"
     ],
     "deny": [],
     "ask": []
