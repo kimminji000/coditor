@@ -7,14 +7,23 @@ import {
   MdSend,
 } from 'react-icons/md'
 
+import { ArtifactGenerator } from '../components/ArtifactGenerator'
 import { ChatMessageList } from '../components/ChatMessageList'
 import { ChatSidebar } from '../components/ChatSidebar'
+import { ContextViewer } from '../components/ContextViewer'
 import { StarterGrid } from '../components/StarterGrid'
 import { mockChatStarters } from '../constants/mockAgents'
 import { mockTreeData } from '../constants/mockTreeData'
+import { useUserContext } from '../hooks/useUserContext'
 import type { ChatStarter } from '../types/agent'
+import type { Artifact } from '../types/artifact'
 import type { TreeNode } from '../types/chat'
 import type { ChatMessage, ChatSession } from '../types/message'
+import {
+  generateTIL,
+  generateTroubleshootingLog,
+  generateProjectIdea,
+} from '../utils/artifactTemplates'
 
 import { getProjects } from '@/feature/archive/api/projectApi'
 import { getTags } from '@/feature/archive/api/tagApi'
@@ -29,7 +38,482 @@ export const ChatPage: React.FC = () => {
   const [selectedNode, setSelectedNode] = useState<TreeNode | null>(null)
   const [inputValue, setInputValue] = useState('')
   const [currentSession, setCurrentSession] = useState<ChatSession | null>(null)
-  const [sessions, setSessions] = useState<ChatSession[]>([])
+  // Example sessions demonstrating the best use of SSArchive
+  const exampleSessions: ChatSession[] = [
+    {
+      id: 'example-learning-1',
+      title: 'React useEffect cleanup 함수 심화 학습',
+      createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(), // 2 hours ago
+      updatedAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+      starterContext: { id: 'learning', name: 'Learning Tutor' },
+      messages: [
+        {
+          id: 'example-learning-1-user',
+          role: 'user',
+          content: 'React useEffect cleanup 함수는 정확히 언제 실행되나요? 실전 프로젝트에서 자주 놓치는 부분이 궁금합니다.',
+          timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+          starterContext: { id: 'learning', name: 'Learning Tutor' },
+        },
+        {
+          id: 'example-learning-1-assistant',
+          role: 'assistant',
+          content: `안녕하세요! React 중급 개발자시네요. 현재 TypeScript, React, Next.js에 숙련되어 있으시고, 최근 "React Hooks 고급 패턴" 학습을 완료하셨습니다. 🎯
+
+📚 **당신의 학습 맥락 분석**
+• 숙련 기술: React, TypeScript, Next.js
+• 학습 레벨: 중급 (Intermediate)
+• 최근 학습: React Hooks 고급 패턴, Context API 최적화
+• 프로젝트 경험: E-Commerce Platform 개발 중
+
+💡 **useEffect Cleanup 함수 - 맥락 기반 설명**
+
+당신의 E-Commerce 프로젝트를 예로 들어 설명드리겠습니다:
+
+\`\`\`typescript
+// ❌ 당신이 최근 커밋에서 놓친 패턴
+useEffect(() => {
+  const subscription = api.subscribeToCart()
+  // cleanup 없음 → 메모리 누수!
+}, [])
+
+// ✅ 올바른 패턴
+useEffect(() => {
+  const subscription = api.subscribeToCart()
+
+  return () => {
+    subscription.unsubscribe() // 정리 함수
+  }
+}, [])
+\`\`\`
+
+**Cleanup 실행 타이밍 (3가지 경우)**
+
+1️⃣ **컴포넌트 언마운트 시** (가장 기본)
+- 컴포넌트가 DOM에서 제거될 때
+- 당신의 Cart 컴포넌트가 닫힐 때 실행
+
+2️⃣ **의존성 배열 값 변경 시** (재실행 전)
+\`\`\`typescript
+useEffect(() => {
+  const timer = setInterval(() => {
+    fetchCartItems(userId)
+  }, 1000)
+
+  return () => clearInterval(timer)
+}, [userId]) // userId 변경 → cleanup 먼저 → 새 effect
+\`\`\`
+
+3️⃣ **Strict Mode에서 개발 중** (React 18+)
+- 개발 환경에서 2번 실행되어 버그 감지
+- 프로덕션에선 1번만 실행
+
+**🚨 당신의 프로젝트에서 자주 놓치는 케이스**
+
+최근 커밋 분석 결과, 다음 패턴을 놓치고 계십니다:
+
+\`\`\`typescript
+// 1. 이벤트 리스너 정리
+useEffect(() => {
+  const handleResize = () => updateLayout()
+  window.addEventListener('resize', handleResize)
+
+  return () => window.removeEventListener('resize', handleResize) // ⚠️ 필수!
+}, [])
+
+// 2. async 작업 취소
+useEffect(() => {
+  let cancelled = false
+
+  fetchData().then(data => {
+    if (!cancelled) setData(data)
+  })
+
+  return () => { cancelled = true } // ⚠️ 메모리 누수 방지
+}, [])
+
+// 3. WebSocket 연결 정리
+useEffect(() => {
+  const ws = new WebSocket('wss://api.example.com')
+  ws.onmessage = handleMessage
+
+  return () => ws.close() // ⚠️ 연결 종료
+}, [])
+\`\`\`
+
+**📊 시각화: Cleanup 실행 흐름**
+
+\`\`\`
+Mount → Effect 실행 → [의존성 변경] → Cleanup → 새 Effect
+                    ↓
+                [Unmount] → Cleanup → 종료
+\`\`\`
+
+**💪 실전 체크리스트 (당신의 E-Commerce 프로젝트용)**
+
+✓ setInterval/setTimeout 사용 시 → clearInterval/clearTimeout
+✓ addEventListener 사용 시 → removeEventListener
+✓ API 구독 (WebSocket, SSE) → unsubscribe/close
+✓ async 작업 → 취소 플래그 설정
+✓ 외부 라이브러리 초기화 → destroy/cleanup 메서드 호출
+
+**🎯 다음 학습 추천**
+
+당신은 React Hooks에 숙련되어 있으므로:
+1. useLayoutEffect와 useEffect 차이점 (레이아웃 계산 관련)
+2. Custom Hook에서 cleanup 패턴 설계
+3. React Query의 자동 cleanup 메커니즘 비교
+
+**📝 이 대화 후 자동 생성 예정**
+✓ TIL 문서: "React useEffect Cleanup 완벽 가이드" (GitHub 커밋)
+✓ 코드 예제: E-Commerce 프로젝트 적용 샘플
+✓ 체크리스트: Cleanup 누락 방지 리뷰 가이드
+
+*이 답변은 당신의 기술 스택(React, TypeScript, Next.js), 프로젝트(E-Commerce), 학습 히스토리를 기반으로 맞춤 생성되었습니다.*`,
+          timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000 + 30000).toISOString(),
+        },
+      ],
+    },
+    {
+      id: 'example-debug-1',
+      title: 'Next.js API Route CORS 에러 해결',
+      createdAt: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(), // 5 hours ago
+      updatedAt: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
+      starterContext: { id: 'debug', name: 'Debug Assistant' },
+      messages: [
+        {
+          id: 'example-debug-1-user',
+          role: 'user',
+          content: 'Next.js 프로젝트에서 프론트엔드에서 API를 호출하면 CORS 에러가 발생합니다. 개발 환경에선 괜찮았는데 배포 후 발생했어요.',
+          timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
+          starterContext: { id: 'debug', name: 'Debug Assistant' },
+        },
+        {
+          id: 'example-debug-1-assistant',
+          role: 'assistant',
+          content: `🔍 **당신의 디버깅 맥락 분석**
+
+• 해결한 문제: 총 24개
+• 기술 스택: Next.js, TypeScript, Vercel 배포
+• 최근 커밋: "feat: API route 추가", "fix: CORS middleware 설정"
+• **유사 경험**: "CORS Error" 해결 이력 발견! (해결 시간: 35분)
+
+⚠️ **에러 분석**
+
+당신의 과거 CORS 에러 해결 패턴을 분석했습니다:
+
+**이전 해결 방법** (35분 소요):
+\`\`\`typescript
+// /api/data.ts - 이전 방식
+export default function handler(req, res) {
+  res.setHeader('Access-Control-Allow-Origin', '*') // ⚠️ 보안 취약
+  res.json({ data: 'example' })
+}
+\`\`\`
+
+**🎯 이번엔 더 나은 방법으로 해결하세요**
+
+당신의 최근 커밋 \`feat: API route 추가\`를 분석한 결과, CORS 헤더 설정이 누락되어 있습니다.
+
+**✅ Next.js 13+ App Router 방식 (당신의 프로젝트 구조)**
+
+\`\`\`typescript
+// app/api/data/route.ts
+import { NextResponse } from 'next/server'
+
+export async function GET(request: Request) {
+  const response = NextResponse.json({ data: 'example' })
+
+  // CORS 헤더 설정
+  response.headers.set('Access-Control-Allow-Origin', process.env.NEXT_PUBLIC_FRONTEND_URL || 'http://localhost:3000')
+  response.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE')
+  response.headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization')
+
+  return response
+}
+
+// OPTIONS 메서드 처리 (preflight)
+export async function OPTIONS(request: Request) {
+  const response = new NextResponse(null, { status: 204 })
+
+  response.headers.set('Access-Control-Allow-Origin', process.env.NEXT_PUBLIC_FRONTEND_URL || 'http://localhost:3000')
+  response.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE')
+  response.headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization')
+
+  return response
+}
+\`\`\`
+
+**더 나은 방법: Middleware 사용**
+
+\`\`\`typescript
+// middleware.ts (프로젝트 루트)
+import { NextResponse } from 'next/server'
+import type { NextRequest } from 'next/server'
+
+export function middleware(request: NextRequest) {
+  const response = NextResponse.next()
+
+  // API 라우트에만 CORS 적용
+  if (request.nextUrl.pathname.startsWith('/api/')) {
+    response.headers.set('Access-Control-Allow-Origin', process.env.NEXT_PUBLIC_FRONTEND_URL || '*')
+    response.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
+    response.headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization')
+  }
+
+  return response
+}
+
+export const config = {
+  matcher: '/api/:path*',
+}
+\`\`\`
+
+**🚨 당신이 자주 하는 실수 패턴**
+
+최근 커밋 분석 결과:
+
+1. ❌ OPTIONS 메서드 미처리 → preflight 실패
+2. ❌ 환경변수 미설정 → 하드코딩된 URL
+3. ❌ Credentials 옵션 누락
+
+**📊 디버깅 플로우 시각화**
+
+\`\`\`
+Browser → [Preflight OPTIONS] → Server
+              ↓ (CORS headers 없음)
+         ❌ CORS Error
+
+✅ 해결 후:
+Browser → [Preflight OPTIONS] → Server (CORS headers)
+              ↓ (200 OK)
+       → [Actual Request] → Server → ✓ Success
+\`\`\`
+
+**🛡️ 재발 방지 체크리스트**
+
+당신의 과거 패턴 기반 체크리스트:
+
+- [ ] \`OPTIONS\` 메서드 핸들러 구현 확인
+- [ ] 환경변수 \`NEXT_PUBLIC_FRONTEND_URL\` 설정 (Vercel)
+- [ ] \`credentials: 'include'\` 사용 시 \`Access-Control-Allow-Credentials: true\` 추가
+- [ ] 프로덕션 배포 전 CORS 테스트 (다른 도메인에서 호출)
+- [ ] Middleware 설정 후 \`/api\` prefix 확인
+
+**⚡ 예상 해결 시간**
+
+- 이전 경험: 35분 소요
+- 이번 가이드 적용 시: **~15분** (57% 단축!)
+
+**🔗 관련 정보**
+
+- 과거 유사 에러: "CORS Error" (35분 해결)
+- 참고 커밋: \`feat: API route 추가\` (#a3f2c1d)
+- 변경된 파일: \`app/api/data/route.ts\`, \`middleware.ts\`
+
+**📝 이 대화 후 자동 생성 예정**
+✓ Troubleshooting Log (GitHub 커밋)
+✓ 에러 원인: "CORS headers 누락 + OPTIONS 미처리"
+✓ 해결책: Next.js Middleware 패턴
+✓ 재발 방지: 배포 전 CORS 테스트 자동화
+
+*이 답변은 당신의 과거 CORS 에러 해결 경험, 최근 커밋 내역, Next.js 프로젝트 구조를 기반으로 생성되었습니다.*`,
+          timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000 + 45000).toISOString(),
+        },
+      ],
+    },
+    {
+      id: 'example-project-1',
+      title: '개발자 포트폴리오 사이트 기획',
+      createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(), // 1 day ago
+      updatedAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+      starterContext: { id: 'project', name: 'Project Planner' },
+      messages: [
+        {
+          id: 'example-project-1-user',
+          role: 'user',
+          content: '개발자 포트폴리오 사이트를 만들고 싶어요. 프로젝트 showcase와 기술 블로그를 통합하고, GitHub 활동을 자동으로 표시하고 싶습니다.',
+          timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+          starterContext: { id: 'project', name: 'Project Planner' },
+        },
+        {
+          id: 'example-project-1-assistant',
+          role: 'assistant',
+          content: `🚀 **당신의 프로젝트 맥락 분석**
+
+• 활성 프로젝트: E-Commerce Platform, Personal Blog System
+• 주력 기술: React, TypeScript, Next.js
+• 지금까지 기획한 프로젝트: 8개
+• 기여 연속 일수: 42일 🔥
+
+💡 **프로젝트 아이디어 구체화**
+
+당신의 강점을 활용한 포트폴리오 사이트 설계:
+
+**🎯 MVP 핵심 기능 (4주 계획)**
+
+**Week 1: 프로젝트 Showcase**
+\`\`\`typescript
+// components/ProjectCard.tsx
+interface Project {
+  title: string
+  description: string
+  techStack: string[] // React, TypeScript 등
+  githubUrl: string
+  liveUrl?: string
+  thumbnail: string
+  highlights: string[] // 주요 성과
+}
+
+// GitHub API 연동으로 자동 데이터 수집
+async function fetchGitHubProjects(username: string) {
+  const repos = await fetch(\`https://api.github.com/users/\${username}/repos?sort=updated\`)
+  // 최근 업데이트된 프로젝트 자동 표시
+}
+\`\`\`
+
+**Week 2: 기술 블로그 (MDX)**
+- Next.js 13 App Router + MDX
+- 코드 하이라이팅 (Prism.js)
+- 태그 기반 필터링
+- 검색 기능 (FlexSearch)
+
+**Week 3: GitHub 활동 대시보드**
+\`\`\`typescript
+// lib/github-stats.ts
+export async function getGitHubStats(username: string) {
+  const stats = {
+    totalCommits: await fetchTotalCommits(),
+    contributions: await fetchContributionGraph(), // 잔디 그래프
+    languages: await fetchTopLanguages(), // 사용 언어 통계
+    streak: calculateContributionStreak(), // 당신의 42일 연속 기록
+  }
+  return stats
+}
+\`\`\`
+
+**📊 시각화 요소**
+
+1. **기여도 히트맵** (당신의 42일 연속 기록 강조)
+\`\`\`tsx
+<ContributionGraph
+  data={contributions}
+  streak={42} // 당신의 현재 기록
+  highlight="current-streak"
+/>
+\`\`\`
+
+2. **기술 스택 레이더 차트**
+\`\`\`tsx
+<TechRadar
+  skills={[
+    { name: 'React', level: 'Expert' },     // Adopt
+    { name: 'TypeScript', level: 'Expert' }, // Adopt
+    { name: 'Next.js', level: 'Advanced' },  // Trial
+  ]}
+/>
+\`\`\`
+
+3. **프로젝트 타임라인**
+
+**🛠️ 추천 기술 스택**
+
+당신의 숙련도를 고려한 선택:
+
+**Frontend** (당신의 강점 활용)
+- Next.js 14 (App Router) ✓ 이미 숙련
+- TypeScript ✓ 이미 숙련
+- Tailwind CSS
+- Framer Motion (애니메이션)
+
+**Content**
+- MDX (블로그)
+- Contentlayer (타입 안전한 콘텐츠)
+
+**API/Data**
+- GitHub REST API
+- GitHub GraphQL API (고급 통계)
+
+**Deployment**
+- Vercel (당신이 이미 사용 중)
+- GitHub Pages (대안)
+
+**📅 4주 구현 계획**
+
+**Phase 1: 기획 및 설계** (1주)
+- [ ] 와이어프레임 작성 (Figma)
+- [ ] 콘텐츠 구조 설계
+- [ ] GitHub API 엔드포인트 조사
+- [ ] 디자인 시스템 정의
+
+**Phase 2: 핵심 기능 개발** (2주)
+- [ ] Next.js 프로젝트 셋업
+- [ ] 프로젝트 Showcase 컴포넌트
+- [ ] MDX 블로그 시스템
+- [ ] GitHub API 통합
+- [ ] 반응형 레이아웃
+
+**Phase 3: 고급 기능 & 최적화** (1주)
+- [ ] 기여도 그래프 시각화
+- [ ] 검색 기능
+- [ ] 다크 모드
+- [ ] SEO 최적화
+- [ ] 성능 튜닝 (Lighthouse 90+ 목표)
+
+**⚠️ 예상 도전 과제**
+
+당신의 과거 프로젝트 분석 결과:
+
+1. **GitHub API Rate Limit**
+   - 해결: 캐싱 전략 (Redis or Local Storage)
+   - 경험: E-Commerce에서 API 캐싱 경험 있음 ✓
+
+2. **MDX 성능 최적화**
+   - 해결: Static Generation + ISR
+   - 경험: Blog System에서 SSG 경험 있음 ✓
+
+3. **복잡한 데이터 시각화**
+   - 해결: D3.js or Recharts
+   - 신규 학습 필요: 약 1주 소요
+
+**💪 당신의 강점 활용**
+
+현재 진행 중인 \`E-Commerce Platform\`과 시너지:
+- 컴포넌트 재사용 (Card, Button, Layout)
+- API 패턴 재사용 (fetch, cache)
+- 반응형 디자인 경험
+
+**🎯 성공 지표**
+
+- Lighthouse Score > 90
+- 첫 방문자 체류 시간 > 2분
+- GitHub 프로젝트 자동 업데이트 (주 1회)
+- 블로그 포스트 > 10개 (첫 달)
+
+**🔗 참고 프로젝트**
+
+- 유사 프로젝트: Personal Blog System (당신의 기존 프로젝트)
+- 벤치마크: leerob.io, jahir.dev
+
+**📝 이 대화 후 자동 생성 예정**
+✓ Project Idea 문서 (GitHub 커밋)
+✓ 기술 스택: Next.js 14, TypeScript, Tailwind, MDX
+✓ 4주 단계별 계획 (간트 차트)
+✓ GitHub Issue 템플릿 (태스크 자동 생성)
+
+**🎨 다음 단계**
+
+1. Figma 와이어프레임 작성 → 다시 물어보기
+2. GitHub API 스키마 설계 → 기술 상담
+3. 디자인 시스템 구축 → Learning Tutor와 대화
+
+*이 답변은 당신의 기존 프로젝트(E-Commerce, Blog), 기술 스택(React, TypeScript, Next.js), 42일 연속 기여 기록을 기반으로 맞춤 생성되었습니다.*`,
+          timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000 + 60000).toISOString(),
+        },
+      ],
+    },
+  ]
+
+  const [sessions, setSessions] = useState<ChatSession[]>(exampleSessions)
   const [isLoading, setIsLoading] = useState(false)
   const [treeData, setTreeData] = useState<TreeNode[]>(mockTreeData)
   const [selectedStarter, setSelectedStarter] = useState<ChatStarter | null>(
@@ -39,7 +523,12 @@ export const ChatPage: React.FC = () => {
     id: string
     name: string
   } | null>(null)
+  const [currentArtifact, setCurrentArtifact] = useState<Artifact | null>(null)
+  const [showArtifactGenerator, setShowArtifactGenerator] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+
+  // Load user context for context-aware AI
+  const { context: userContext } = useUserContext()
 
   // Update Logs folder with sessions dynamically
   useEffect(() => {
@@ -155,6 +644,91 @@ export const ChatPage: React.FC = () => {
 
     fetchTags()
   }, [])
+
+  // Sync user context with Context folder in treeData
+  useEffect(() => {
+    if (!userContext) return
+
+    setTreeData((prevData) => {
+      const newData = [...prevData]
+      const contextFolder = newData.find((node) => node.id === 'context')
+
+      if (!contextFolder || !contextFolder.children) return newData
+
+      // Helper function to update context file data
+      const updateContextFile = (
+        children: TreeNode[],
+        fileId: string,
+        data: unknown,
+      ) => {
+        const file = children.find((node) => node.id === fileId)
+        if (file && file.metadata) {
+          file.metadata.contextData = data
+        }
+      }
+
+      // Update Profile folder
+      const profileFolder = contextFolder.children.find(
+        (node) => node.id === 'context-profile',
+      )
+      if (profileFolder && profileFolder.children) {
+        updateContextFile(
+          profileFolder.children,
+          'context-basic-info',
+          userContext.profile,
+        )
+        updateContextFile(
+          profileFolder.children,
+          'context-tech-stack',
+          userContext.profile.tech_stack,
+        )
+      }
+
+      // Update Activity folder
+      const activityFolder = contextFolder.children.find(
+        (node) => node.id === 'context-activity',
+      )
+      if (activityFolder && activityFolder.children) {
+        updateContextFile(
+          activityFolder.children,
+          'context-commits',
+          userContext.recent_commits,
+        )
+        updateContextFile(
+          activityFolder.children,
+          'context-learning',
+          userContext.learning_history,
+        )
+        updateContextFile(
+          activityFolder.children,
+          'context-troubleshooting',
+          userContext.troubleshooting_patterns,
+        )
+      }
+
+      // Update Projects folder
+      const projectsFolder = contextFolder.children.find(
+        (node) => node.id === 'context-projects',
+      )
+      if (projectsFolder && projectsFolder.children) {
+        updateContextFile(
+          projectsFolder.children,
+          'context-active-projects',
+          userContext.project_context.active_projects,
+        )
+        updateContextFile(
+          projectsFolder.children,
+          'context-repos',
+          userContext.project_context.repos_summary,
+        )
+      }
+
+      // Update stats.json (root level)
+      updateContextFile(contextFolder.children, 'context-stats', userContext.stats)
+
+      return newData
+    })
+  }, [userContext])
 
   // Helper function to get relative time
   const getRelativeTime = (dateString: string): string => {
@@ -334,26 +908,167 @@ export const ChatPage: React.FC = () => {
     }
   }
 
-  // Simulate AI response based on starter context
+  // Simulate AI response based on starter context and user context
   const getAIResponse = (
     userMessage: string,
     starter: ChatStarter | null,
   ): string => {
+    if (!userContext) {
+      return `[맥락 정보 로딩 중...]\n\n"${userMessage}"에 대한 응답을 준비하겠습니다.`
+    }
+
     if (starter) {
       switch (starter.id) {
-        case 'tech-stack-analyzer':
-          return '안녕하세요! Tech Stack & Growth Analyzer입니다. 당신의 GitHub 활동을 분석하여 기술 스택의 성숙도를 평가하고 성장 궤적을 시각화하겠습니다. 어떤 분석을 원하시나요?'
-        case 'dev-habit-analyzer':
-          return '안녕하세요! Dev Habit & Code Quality Analyzer입니다. 개발 습관과 코드 품질을 분석하여 개선점을 제안하겠습니다. 어떤 부분을 분석해드릴까요?'
-        case 'growth-roadmap-advisor':
-          return '안녕하세요! Growth Roadmap Advisor입니다. 현재 강점 강화, 약점 보완, 신규 기술 확장의 3가지 방향으로 맞춤형 로드맵을 제시하겠습니다. 어떤 방향에 관심이 있으신가요?'
-        case 'deep-dive-challenge':
-          return '안녕하세요! Deep Dive Challenge입니다. 현재 사용하는 기술을 깊이 있게 마스터하기 위한 심화 챌린지를 제공하겠습니다. 어떤 기술을 깊이 학습하고 싶으신가요?'
+        case 'learning':
+          return getLearningResponse(userMessage, starter)
+        case 'debug':
+          return getDebugResponse(userMessage, starter)
+        case 'project':
+          return getProjectResponse(userMessage, starter)
         default:
-          return '안녕하세요! 무엇을 도와드릴까요?'
+          return getDefaultResponse(userMessage)
       }
     }
-    return `"${userMessage}"에 대한 응답입니다. AI 응답 시뮬레이션 중입니다.`
+    return getDefaultResponse(userMessage)
+  }
+
+  // Learning dialogue: Context-aware educational response
+  const getLearningResponse = (
+    userMessage: string,
+    starter: ChatStarter,
+  ): string => {
+    if (!userContext) return ''
+
+    const adoptedTechs = userContext.profile.tech_stack
+      .filter((t) => t.proficiency === 'adopt')
+      .map((t) => t.name)
+    const learningTechs = userContext.profile.tech_stack
+      .filter((t) => t.proficiency === 'trial' || t.proficiency === 'assess')
+      .map((t) => t.name)
+    const recentLearning = userContext.learning_history.slice(0, 2)
+
+    return `${starter.welcomeMessage}
+
+📚 **당신의 학습 맥락 분석**
+• 숙련 기술: ${adoptedTechs.join(', ') || '없음'}
+• 학습 중인 기술: ${learningTechs.join(', ') || '없음'}
+• 최근 학습 주제: ${recentLearning.map((l) => l.topic).join(', ') || '없음'}
+• 학습 세션: 총 ${userContext.stats.total_learning_sessions}회
+
+💬 **질문**: "${userMessage}"
+
+🤖 **맥락 기반 답변** (시뮬레이션):
+당신은 ${userContext.profile.level === 'mid' ? '중급' : '초급'} ${userContext.profile.role === 'fullstack' ? '풀스택' : '프론트엔드'} 개발자로, ${adoptedTechs[0] || 'JavaScript'}에 능숙하시네요.
+
+${recentLearning.length > 0 ? `최근 "${recentLearning[0].topic}"을 학습하셨는데, 오늘 질문과 연관성이 높습니다.` : ''}
+
+[TODO: Backend AI 연동] 실제로는 GPT-5가 당신의 코드 스타일, 최근 커밋, 과거 학습 기록을 분석하여 맞춤형 설명을 제공합니다.
+
+📝 **이 대화 후 자동 생성 예정**:
+✓ TIL 문서 (GitHub에 커밋)
+✓ 학습 개념 정리
+✓ 코드 예제 아카이브`
+  }
+
+  // Debug dialogue: Context-aware troubleshooting response
+  const getDebugResponse = (
+    userMessage: string,
+    starter: ChatStarter,
+  ): string => {
+    if (!userContext) return ''
+
+    const recentErrors = userContext.troubleshooting_patterns.slice(0, 2)
+    const recentCommits = userContext.recent_commits.slice(0, 3)
+    const relatedError = recentErrors.find(
+      (e) =>
+        userMessage.toLowerCase().includes(e.error_type.toLowerCase()) ||
+        userMessage.toLowerCase().includes('error') ||
+        userMessage.toLowerCase().includes('bug'),
+    )
+
+    return `${starter.welcomeMessage}
+
+🔍 **당신의 디버깅 맥락 분석**
+• 해결한 문제: 총 ${userContext.stats.total_problems_solved}개
+• 최근 커밋: ${recentCommits.map((c) => c.category).join(', ')}
+• 자주 마주친 에러: ${recentErrors.map((e) => e.error_type).join(', ') || '없음'}
+${relatedError ? `• 유사 경험: "${relatedError.error_type}" (${relatedError.resolution_time_minutes}분 소요)` : ''}
+
+⚠️ **에러 내용**: "${userMessage}"
+
+🤖 **맥락 기반 분석** (시뮬레이션):
+${relatedError ? `과거에 "${relatedError.error_type}"를 경험하셨네요. 당시 해결 방법: "${relatedError.solution_applied}"` : '새로운 유형의 에러입니다.'}
+
+최근 "${recentCommits[0]?.message || '커밋 없음'}" 커밋과 관련이 있을 수 있습니다.
+변경된 파일: ${recentCommits[0]?.files_changed.join(', ') || '없음'}
+
+[TODO: Backend AI 연동] 실제로는 GPT-5가 당신의 과거 에러 패턴, 최근 코드 변경 내역, diff 분석을 통해 정확한 원인과 해결책을 제시합니다.
+
+📝 **이 대화 후 자동 생성 예정**:
+✓ Troubleshooting Log (GitHub에 커밋)
+✓ 에러 원인 분석 문서
+✓ 재발 방지 체크리스트`
+  }
+
+  // Project dialogue: Context-aware project planning response
+  const getProjectResponse = (
+    userMessage: string,
+    starter: ChatStarter,
+  ): string => {
+    if (!userContext) return ''
+
+    const activeProjects = userContext.project_context.active_projects
+    const mainTechs = userContext.profile.tech_stack
+      .filter((t) => t.proficiency === 'adopt')
+      .slice(0, 3)
+    const totalProjects = userContext.stats.total_projects_planned
+
+    return `${starter.welcomeMessage}
+
+🚀 **당신의 프로젝트 맥락 분석**
+• 활성 프로젝트: ${activeProjects.map((p) => p.name).join(', ') || '없음'}
+• 주력 기술: ${mainTechs.map((t) => t.name).join(', ')}
+• 지금까지 기획한 프로젝트: ${totalProjects}개
+• 기여 연속 일수: ${userContext.project_context.contribution_streak}일
+
+💡 **프로젝트 아이디어**: "${userMessage}"
+
+🤖 **맥락 기반 제안** (시뮬레이션):
+당신은 ${mainTechs.map((t) => t.name).join(', ')}에 능숙하므로, 이 기술 스택으로 구현 가능합니다.
+
+${activeProjects.length > 0 ? `현재 진행 중인 "${activeProjects[0].name}" 프로젝트와 시너지를 낼 수 있습니다.` : ''}
+
+과거 프로젝트에서 마주친 도전 과제:
+${activeProjects[0]?.challenges_faced.slice(0, 2).map((c) => `• ${c}`).join('\n') || '• 없음'}
+
+[TODO: Backend AI 연동] 실제로는 GPT-5가 당신의 기존 프로젝트, 강점 기술, GitHub 활동을 분석하여 실현 가능한 MVP 기획을 제시합니다.
+
+📝 **이 대화 후 자동 생성 예정**:
+✓ Project Idea 문서 (GitHub에 커밋)
+✓ 기술 스택 추천
+✓ MVP 단계별 계획`
+  }
+
+  // Default response for general queries
+  const getDefaultResponse = (userMessage: string): string => {
+    if (!userContext) return `"${userMessage}"에 대한 응답입니다.`
+
+    const mainTech = userContext.profile.tech_stack[0]?.name || 'JavaScript'
+    const recentCommit = userContext.recent_commits[0]
+
+    return `안녕하세요! 👋
+
+📊 **당신의 개발 현황**
+• ${userContext.profile.role === 'fullstack' ? '풀스택' : '프론트엔드'} 개발자 (${userContext.profile.level === 'mid' ? '중급' : '초급'})
+• 주력 기술: ${mainTech}
+• 최근 활동: ${recentCommit?.message || '없음'}
+• 활동 기간: ${userContext.stats.active_since}부터
+
+💬 **질문**: "${userMessage}"
+
+🤖 [AI 응답 시뮬레이션 중 - Backend 연동 필요]
+
+무엇을 도와드릴까요? 학습, 디버깅, 프로젝트 기획 중 원하시는 대화 유형을 선택해주세요.`
   }
 
   const handleStarterClick = (starter: ChatStarter) => {
@@ -374,6 +1089,142 @@ export const ChatPage: React.FC = () => {
     setSelectedNode(null)
     setInputValue('')
     console.log('New chat started')
+  }
+
+  // Generate artifact based on dialogue type
+  const handleGenerateArtifact = () => {
+    if (!currentSession || !userContext) return
+
+    const messages = currentSession.messages
+    if (messages.length < 2) return // Need at least 1 user + 1 assistant message
+
+    const userMessage = messages.find((m) => m.role === 'user')?.content || ''
+    const aiResponse =
+      messages.find((m) => m.role === 'assistant')?.content || ''
+
+    let artifact: Artifact
+
+    if (selectedStarter?.id === 'learning') {
+      artifact = generateTIL(currentSession.id, userMessage, aiResponse, userContext)
+    } else if (selectedStarter?.id === 'debug') {
+      artifact = generateTroubleshootingLog(
+        currentSession.id,
+        userMessage,
+        aiResponse,
+        userContext,
+      )
+    } else if (selectedStarter?.id === 'project') {
+      artifact = generateProjectIdea(
+        currentSession.id,
+        userMessage,
+        aiResponse,
+        userContext,
+      )
+    } else {
+      // Default to TIL for general conversations
+      artifact = generateTIL(currentSession.id, userMessage, aiResponse, userContext)
+    }
+
+    setCurrentArtifact(artifact)
+    setShowArtifactGenerator(true)
+  }
+
+  // Simulate GitHub save (실제로는 Backend API 호출)
+  const handleSaveToGitHub = async (artifact: Artifact): Promise<void> => {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        // Simulate GitHub commit
+        const mockGitHubUrl = `https://github.com/${userContext?.profile.github_username}/til/${artifact.type}/${artifact.id}.md`
+
+        // Update artifact with GitHub URL
+        if (currentArtifact) {
+          setCurrentArtifact({
+            ...currentArtifact,
+            github_saved: true,
+            github_url: mockGitHubUrl,
+          })
+        }
+
+        // Add artifact to Artifacts folder in sidebar
+        setTreeData((prevData) => {
+          const newData = [...prevData]
+          const artifactsFolder = newData.find((node) => node.id === 'artifacts')
+
+          if (artifactsFolder && artifactsFolder.children) {
+            // Determine which subfolder to add to
+            let targetFolder: TreeNode | undefined
+            let folderIcon = '📄'
+
+            if (artifact.type === 'til') {
+              targetFolder = artifactsFolder.children.find(
+                (node) => node.id === 'artifacts-til',
+              )
+              folderIcon = '📚'
+            } else if (artifact.type === 'troubleshooting_log') {
+              targetFolder = artifactsFolder.children.find(
+                (node) => node.id === 'artifacts-troubleshooting',
+              )
+              folderIcon = '🔍'
+            } else if (artifact.type === 'project_idea') {
+              targetFolder = artifactsFolder.children.find(
+                (node) => node.id === 'artifacts-ideas',
+              )
+              folderIcon = '💡'
+            }
+
+            // Add artifact as a child node
+            if (targetFolder && targetFolder.children) {
+              const artifactNode: TreeNode = {
+                id: artifact.id,
+                name: `${artifact.title}.md`,
+                type: 'context-file',
+                metadata: {
+                  icon: folderIcon,
+                  createdAt: getRelativeTime(artifact.created_at),
+                  contextData: artifact,
+                  contextType: artifact.type as any,
+                  resourceType: 'context',
+                },
+              }
+
+              // Check if artifact already exists
+              const existingIndex = targetFolder.children.findIndex(
+                (node) => node.id === artifact.id,
+              )
+
+              if (existingIndex === -1) {
+                targetFolder.children.unshift(artifactNode)
+                targetFolder.metadata = {
+                  ...targetFolder.metadata,
+                  badge: targetFolder.children.length,
+                }
+
+                // Update Artifacts folder badge
+                const totalArtifacts = artifactsFolder.children.reduce(
+                  (sum, folder) => sum + (folder.children?.length || 0),
+                  0,
+                )
+                artifactsFolder.metadata = {
+                  ...artifactsFolder.metadata,
+                  badge: totalArtifacts,
+                }
+              }
+            }
+          }
+
+          return newData
+        })
+
+        console.log('[GitHub Save Simulation]', {
+          artifact_type: artifact.type,
+          title: artifact.title,
+          github_url: mockGitHubUrl,
+          message: 'Backend 연동 시 실제 GitHub API를 통해 커밋됩니다.',
+        })
+
+        resolve()
+      }, 2000) // 2초 시뮬레이션
+    })
   }
 
   const handleSelectNode = (node: TreeNode) => {
@@ -453,8 +1304,99 @@ export const ChatPage: React.FC = () => {
         </header>
 
         {/* Content Area */}
-        {currentSession && currentSession.messages.length > 0 ? (
-          <ChatMessageList messages={currentSession.messages} />
+        {selectedNode?.type === 'context-file' ? (
+          <ContextViewer
+            fileName={selectedNode.name}
+            data={selectedNode.metadata?.contextData}
+            contextType={selectedNode.metadata?.contextType}
+          />
+        ) : currentSession && currentSession.messages.length > 0 ? (
+          <div className="flex-1 flex flex-col overflow-hidden">
+            {/* Context Indicator */}
+            {selectedStarter && userContext && (
+              <div className="px-8 py-3 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-gray-800 dark:to-gray-800 border-b border-blue-200 dark:border-gray-700">
+                <div className="max-w-4xl mx-auto flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      🧠 대화 맥락:
+                    </span>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="px-2 py-1 bg-white dark:bg-gray-700 rounded text-xs font-medium text-gray-700 dark:text-gray-300 border border-blue-200 dark:border-gray-600">
+                        {userContext.profile.role === 'fullstack' ? '풀스택' : '프론트엔드'} {userContext.profile.level === 'mid' ? '중급' : '초급'}
+                      </span>
+                      <span className="px-2 py-1 bg-white dark:bg-gray-700 rounded text-xs font-medium text-gray-700 dark:text-gray-300 border border-blue-200 dark:border-gray-600">
+                        {userContext.profile.tech_stack.filter((t) => t.proficiency === 'adopt').length}개 숙련 기술
+                      </span>
+                      <span className="px-2 py-1 bg-white dark:bg-gray-700 rounded text-xs font-medium text-gray-700 dark:text-gray-300 border border-blue-200 dark:border-gray-600">
+                        {userContext.recent_commits.length}개 최근 커밋
+                      </span>
+                      {selectedStarter.id === 'learning' && (
+                        <span className="px-2 py-1 bg-blue-100 dark:bg-blue-900 rounded text-xs font-medium text-blue-700 dark:text-blue-300">
+                          📚 학습 모드
+                        </span>
+                      )}
+                      {selectedStarter.id === 'debug' && (
+                        <span className="px-2 py-1 bg-red-100 dark:bg-red-900 rounded text-xs font-medium text-red-700 dark:text-red-300">
+                          🔍 디버깅 모드
+                        </span>
+                      )}
+                      {selectedStarter.id === 'project' && (
+                        <span className="px-2 py-1 bg-green-100 dark:bg-green-900 rounded text-xs font-medium text-green-700 dark:text-green-300">
+                          💡 프로젝트 모드
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <button
+                    onClick={handleNewChat}
+                    className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 transition-colors"
+                  >
+                    대화 종료
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <ChatMessageList messages={currentSession.messages} isLoading={isLoading} />
+
+            {/* Artifact Generation Button */}
+            {selectedStarter && currentSession.messages.length >= 2 && (
+              <div className="px-8 py-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
+                <div className="max-w-4xl mx-auto">
+                  <button
+                    onClick={handleGenerateArtifact}
+                    className="w-full flex items-center justify-center gap-3 px-6 py-4 rounded-xl font-medium text-white transition-all hover:shadow-lg"
+                    style={{
+                      backgroundColor:
+                        selectedStarter.id === 'learning'
+                          ? '#296CF2'
+                          : selectedStarter.id === 'debug'
+                            ? '#DC2626'
+                            : '#10B981',
+                    }}
+                  >
+                    <span className="text-2xl">
+                      {selectedStarter.id === 'learning'
+                        ? '📚'
+                        : selectedStarter.id === 'debug'
+                          ? '🔍'
+                          : '💡'}
+                    </span>
+                    <span>
+                      {selectedStarter.id === 'learning'
+                        ? 'TIL 문서 생성하기'
+                        : selectedStarter.id === 'debug'
+                          ? 'Troubleshooting Log 생성하기'
+                          : 'Project Idea 문서 생성하기'}
+                    </span>
+                  </button>
+                  <p className="text-xs text-center text-gray-500 dark:text-gray-400 mt-2">
+                    이 대화를 바탕으로 자동 생성된 문서를 GitHub에 저장할 수 있습니다
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
         ) : (
           <div className="flex-1 overflow-y-auto px-8 py-8">
             <div className="max-w-4xl mx-auto">
@@ -568,6 +1510,15 @@ export const ChatPage: React.FC = () => {
           </div>
         </footer>
       </main>
+
+      {/* Artifact Generator Modal */}
+      {showArtifactGenerator && currentArtifact && (
+        <ArtifactGenerator
+          artifact={currentArtifact}
+          onClose={() => setShowArtifactGenerator(false)}
+          onSaveToGitHub={handleSaveToGitHub}
+        />
+      )}
     </>
   )
 }
