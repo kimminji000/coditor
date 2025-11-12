@@ -7,15 +7,13 @@ import com.e102.ssarchive.project.dto.request.ProjectFeatureTagsRequest;
 import com.e102.ssarchive.project.dto.request.ProjectTagsRequest;
 import com.e102.ssarchive.project.dto.response.ProjectForTagResponse;
 import com.e102.ssarchive.project.dto.response.ProjectListByTagResponse;
-import com.e102.ssarchive.project.entity.Project;
-import com.e102.ssarchive.project.entity.ProjectTag;
 import com.e102.ssarchive.project.repository.ProjectRepository;
 import com.e102.ssarchive.project.repository.ProjectTagRepository;
 import com.e102.ssarchive.search.entity.TagDocument;
 import com.e102.ssarchive.search.mapper.TagDocumentMapper;
 import com.e102.ssarchive.search.repository.TagSearchRepository;
 import com.e102.ssarchive.tag.dto.response.RelatedTagResponse;
-import com.e102.ssarchive.tag.dto.response.TagCountStats; // ⭐️ Import 추가
+import com.e102.ssarchive.tag.dto.response.TagCountStats;
 import com.e102.ssarchive.tag.dto.response.TagDetailResponse;
 import com.e102.ssarchive.tag.dto.response.TagListResponse;
 import com.e102.ssarchive.tag.dto.response.TagSummaryResponse;
@@ -25,34 +23,28 @@ import com.e102.ssarchive.tag.entity.TagType;
 import com.e102.ssarchive.tag.repository.TagCacheRepository;
 import com.e102.ssarchive.tag.repository.TagRepository;
 import com.e102.ssarchive.tag.service.TagExtractor.ExtractedTagInfo;
-import java.net.ConnectException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map; // ⭐️ Import 추가
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.dao.DataAccessException; // ⭐️ Import 추가
-import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DataAccessException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.redis.connection.StringRedisConnection; // ⭐️ Import 추가
-import org.springframework.data.redis.core.RedisCallback; // ⭐️ Import 추가
+import org.springframework.data.redis.connection.StringRedisConnection;
+import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ZSetOperations.TypedTuple;
-import org.springframework.retry.annotation.Backoff;
-import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.reactive.function.client.WebClientRequestException;
 
 @Slf4j
 @Service
@@ -95,7 +87,7 @@ public class TagServiceImpl implements TagService {
                 .content(Collections.emptyList())
                 .hasNext(false)
                 .lastId(start > 0 ? start - 1 : 0)
-                .counts(getTagCountsFromRedis()) // ⭐️ 통계 추가
+                .counts(getTagCountsFromRedis())
                 .build();
         }
 
@@ -131,7 +123,7 @@ public class TagServiceImpl implements TagService {
             .content(tagSummaryResponses)
             .hasNext(hasNext)
             .lastId(lastId)
-            .counts(tagCounts) // ⭐️ 통계 추가
+            .counts(tagCounts)
             .build();
     }
 
@@ -422,11 +414,10 @@ public class TagServiceImpl implements TagService {
         }
 
         try {
-            tagSearchRepository.saveAll(docs); // 필요시 BulkOperations로 교체 가능
+            tagSearchRepository.saveAll(docs);
             log.info("[Tag ES] {}건 업서트 완료", docs.size());
         } catch (Exception e) {
             log.error("[Tag ES] saveAll 실패: {}건, 예: {}", docs.size(), e.getMessage(), e);
-            // 필요 시 재시도 등
         }
     }
 
