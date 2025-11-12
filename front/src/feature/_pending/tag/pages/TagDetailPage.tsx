@@ -58,7 +58,9 @@ export const TagDetailPage: React.FC = () => {
             </div>
           </div>
 
-          <h1 className="text-5xl font-bold text-gray-900 dark:text-text-dark-primary mb-4">{tag.name}</h1>
+          <h1 className="text-5xl font-bold text-gray-900 dark:text-text-dark-primary mb-4">
+            {tag.name}
+          </h1>
           <p className="text-xl text-gray-700 dark:text-text-dark-secondary mb-6 max-w-2xl mx-auto">
             {tag.description}
           </p>
@@ -73,7 +75,9 @@ export const TagDetailPage: React.FC = () => {
                     ? '기능'
                     : '기타'}
             </span>
-            <span className="text-gray-600 dark:text-text-dark-tertiary font-medium">프로젝트 {tag.projectCount}개</span>
+            <span className="text-gray-600 dark:text-text-dark-tertiary font-medium">
+              프로젝트 {tag.projectCount}개
+            </span>
             <span
               className={`font-semibold px-3 py-1 rounded-full ${
                 tag.isPopular
@@ -92,13 +96,17 @@ export const TagDetailPage: React.FC = () => {
             <div className="text-3xl font-bold text-primary-500 dark:text-primary-400 mb-2">
               {tag.projectCount}
             </div>
-            <div className="text-gray-600 dark:text-text-dark-secondary font-medium">관련 프로젝트</div>
+            <div className="text-gray-600 dark:text-text-dark-secondary font-medium">
+              관련 프로젝트
+            </div>
           </div>
           <div className="glass-card rounded-xl shadow-lg p-6 text-center hover:shadow-elevated-light dark:hover:shadow-elevated-dark transition-all duration-300">
             <div className="text-3xl font-bold text-secondary-600 dark:text-secondary-400 mb-2">
               {tag.isPopular ? '인기' : '일반'}
             </div>
-            <div className="text-gray-600 dark:text-text-dark-secondary font-medium">태그 상태</div>
+            <div className="text-gray-600 dark:text-text-dark-secondary font-medium">
+              태그 상태
+            </div>
           </div>
           <div className="glass-card rounded-xl shadow-lg p-6 text-center hover:shadow-elevated-light dark:hover:shadow-elevated-dark transition-all duration-300">
             <div className="text-3xl font-bold text-accent-600 dark:text-accent-400 mb-2">
@@ -108,13 +116,17 @@ export const TagDetailPage: React.FC = () => {
                   ? '기술'
                   : '기능'}
             </div>
-            <div className="text-gray-600 dark:text-text-dark-secondary font-medium">카테고리</div>
+            <div className="text-gray-600 dark:text-text-dark-secondary font-medium">
+              카테고리
+            </div>
           </div>
         </div>
 
         {/* 관련 프로젝트 섹션 (목업) */}
         <div>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-text-dark-primary mb-6">관련 프로젝트</h2>
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-text-dark-primary mb-6">
+            관련 프로젝트
+          </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {/* 목업 프로젝트 카드들 */}
             {Array.from(
@@ -130,13 +142,15 @@ export const TagDetailPage: React.FC = () => {
                   <div className="relative z-10">
                     <div className="mb-4">
                       {/* 썸네일 - 자연스러운 그라데이션 */}
-                      <div className={`w-full h-32 rounded-lg mb-3 shadow-sm border ${
-                        index % 3 === 0
-                          ? 'bg-gradient-to-br from-primary-200 to-primary-300 dark:from-primary-800 dark:to-primary-700 border-primary-300 dark:border-primary-600'
-                          : index % 3 === 1
-                            ? 'bg-gradient-to-br from-accent-200 to-accent-300 dark:from-accent-800 dark:to-accent-700 border-accent-300 dark:border-accent-600'
-                            : 'bg-gradient-to-br from-yellow-200 to-yellow-300 dark:from-yellow-800 dark:to-yellow-700 border-yellow-300 dark:border-yellow-600'
-                      }`}></div>
+                      <div
+                        className={`w-full h-32 rounded-lg mb-3 shadow-sm border ${
+                          index % 3 === 0
+                            ? 'bg-gradient-to-br from-primary-200 to-primary-300 dark:from-primary-800 dark:to-primary-700 border-primary-300 dark:border-primary-600'
+                            : index % 3 === 1
+                              ? 'bg-gradient-to-br from-accent-200 to-accent-300 dark:from-accent-800 dark:to-accent-700 border-accent-300 dark:border-accent-600'
+                              : 'bg-gradient-to-br from-yellow-200 to-yellow-300 dark:from-yellow-800 dark:to-yellow-700 border-yellow-300 dark:border-yellow-600'
+                        }`}
+                      ></div>
                       <h3 className="text-lg font-bold text-gray-900 dark:text-text-dark-primary mb-2 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
                         {tag.name} 프로젝트 {index + 1}
                       </h3>

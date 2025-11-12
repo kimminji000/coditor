@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react'
 
-import type { SortOption } from './modals/SortModal'
 import type { TreeNode } from '../types/chat'
+
 import { FolderActions } from './FolderActions'
 import { FolderTree } from './FolderTree'
+import type { SortOption } from './modals/SortModal'
 import { SidebarHeader } from './SidebarHeader'
 import { SidebarSearch } from './SidebarSearch'
 
@@ -47,7 +48,9 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
     // TODO: Implement folder creation in tree data
   }
 
-  const handleBulkAction = (action: 'move' | 'archive' | 'export' | 'delete') => {
+  const handleBulkAction = (
+    action: 'move' | 'archive' | 'export' | 'delete',
+  ) => {
     console.log('Bulk action:', action)
     // TODO: Implement bulk actions
   }

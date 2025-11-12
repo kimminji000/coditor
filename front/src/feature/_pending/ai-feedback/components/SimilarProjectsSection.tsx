@@ -1,6 +1,13 @@
 import React, { useState } from 'react'
-import { FaCopy, FaShareAlt, FaChevronRight, FaChevronDown, FaChevronUp } from 'react-icons/fa'
+import {
+  FaCopy,
+  FaShareAlt,
+  FaChevronRight,
+  FaChevronDown,
+  FaChevronUp,
+} from 'react-icons/fa'
 import { Link } from 'react-router-dom'
+
 import type { SimilarProject } from '../types'
 
 interface SimilarProjectsSectionProps {
@@ -45,8 +52,8 @@ export const SimilarProjectsSection: React.FC<SimilarProjectsSectionProps> = ({
         </span>
       </div>
       <p className="text-gray-600 dark:text-text-dark-secondary text-base leading-relaxed max-w-3xl">
-        기존 아카이빙된 프로젝트 중에서 당신의 아이디어와 유사한 프로젝트들을 찾았습니다. 
-        각 프로젝트의 유사도, 매칭 포인트, 기술스택을 비교해보세요.
+        기존 아카이빙된 프로젝트 중에서 당신의 아이디어와 유사한 프로젝트들을
+        찾았습니다. 각 프로젝트의 유사도, 매칭 포인트, 기술스택을 비교해보세요.
       </p>
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -191,4 +198,3 @@ export const SimilarProjectsSection: React.FC<SimilarProjectsSectionProps> = ({
     </section>
   )
 }
-

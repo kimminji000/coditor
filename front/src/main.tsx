@@ -3,12 +3,15 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 
 import { App } from '@/App'
-import { ArchivePage } from '@/feature/archive/pages/ArchivePage'
-import { ArchiveProjectDetailPage } from '@/feature/archive/pages/ArchiveProjectDetailPage'
+import { AuthCallbackPage } from '@/feature/auth/pages/AuthCallbackPage'
+import { AuthPage } from '@/feature/auth/pages/AuthPage'
 import { ChatLayout } from '@/feature/chat/layout/ChatLayout'
 import { ChatPage } from '@/feature/chat/pages/ChatPage'
 import { DashboardPage } from '@/feature/chat/pages/DashboardPage'
+import { OnboardingPage } from '@/feature/onboarding/pages/OnboardingPage'
+import { ProjectsDetailPage } from '@/feature/projects/pages/ProjectsDetailPage'
 import { ProjectsPage } from '@/feature/projects/pages/ProjectsPage'
+import { TagDetailPage } from '@/feature/tags/pages/TagDetailPage'
 import { TagsPage } from '@/feature/tags/pages/TagsPage'
 import { ErrorBoundary } from '@/shared/layout/ErrorBoundary'
 import { NotFoundPage } from '@/shared/pages/NotFoundPage'
@@ -22,15 +25,15 @@ const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <ArchivePage />,
+        element: <OnboardingPage />,
       },
       {
-        path: 'archive',
-        element: <ArchivePage />,
+        path: 'auth',
+        element: <AuthPage />,
       },
       {
-        path: 'archive/:projectId',
-        element: <ArchiveProjectDetailPage />,
+        path: 'auth/callback',
+        element: <AuthCallbackPage />,
       },
       {
         path: '*',
@@ -60,6 +63,10 @@ const router = createBrowserRouter([
         index: true,
         element: <ProjectsPage />,
       },
+      {
+        path: ':projectId',
+        element: <ProjectsDetailPage />,
+      },
     ],
   },
   {
@@ -70,7 +77,15 @@ const router = createBrowserRouter([
         index: true,
         element: <TagsPage />,
       },
+      {
+        path: ':tagId',
+        element: <TagDetailPage />,
+      },
     ],
+  },
+  {
+    path: '*',
+    element: <NotFoundPage />,
   },
 ])
 

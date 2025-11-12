@@ -3,10 +3,10 @@
  * 2025-11-06: Project detail page hero section for archive
  */
 
-import React from 'react'
 import { Eye, Bookmark, Users, Clock, Github } from 'lucide-react'
-import { SiGitlab } from 'react-icons/si'
+import React from 'react'
 import { FaPlayCircle, FaFileAlt } from 'react-icons/fa'
+import { SiGitlab } from 'react-icons/si'
 
 import type { Language } from '../constants/i18n'
 import { getTranslation } from '../constants/i18n'
@@ -41,13 +41,13 @@ const getCompletionStatusColor = (
 const getProjectTypeLabel = (type: ProjectDetail['projectType']): string => {
   const labels: Record<ProjectDetail['projectType'], string> = {
     'web-app': '웹 애플리케이션',
-    'mobile': '모바일 앱',
+    mobile: '모바일 앱',
     'ai-agent': 'AI 에이전트',
     'data-viz': '데이터 시각화',
-    'iot': 'IoT',
-    'game': '게임',
-    'blockchain': '블록체인',
-    'other': '기타',
+    iot: 'IoT',
+    game: '게임',
+    blockchain: '블록체인',
+    other: '기타',
   }
   return labels[type]
 }
@@ -76,7 +76,6 @@ export const ArchiveDetailHero: React.FC<ArchiveDetailHeroProps> = ({
       aria-labelledby="project-hero-heading"
       className="relative overflow-hidden rounded-2xl border border-gray-200 bg-white p-10 shadow-md"
     >
-
       <div className="relative z-10 flex flex-col gap-8">
         {/* Header Section */}
         <header className="space-y-6">
@@ -126,7 +125,11 @@ export const ArchiveDetailHero: React.FC<ArchiveDetailHeroProps> = ({
               views
             </span>
             <span className="flex items-center gap-1.5 text-gray-600">
-              <Bookmark size={16} className="text-orange-500" aria-hidden="true" />
+              <Bookmark
+                size={16}
+                className="text-orange-500"
+                aria-hidden="true"
+              />
               <span className="font-semibold text-orange-500">
                 {project.bookmarkCount.toLocaleString()}
               </span>
@@ -168,7 +171,11 @@ export const ArchiveDetailHero: React.FC<ArchiveDetailHeroProps> = ({
           </div>
 
           {/* External Links */}
-          {(gitLabLink || githubLink || demoLink || youtubeLink || docsLink) && (
+          {(gitLabLink ||
+            githubLink ||
+            demoLink ||
+            youtubeLink ||
+            docsLink) && (
             <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
               {gitLabLink && (
                 <a

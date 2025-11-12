@@ -1,5 +1,5 @@
 import React from 'react'
-import { Link } from 'react-router-dom'
+import type { IconType } from 'react-icons'
 import {
   FiArrowRight,
   FiCompass,
@@ -7,7 +7,7 @@ import {
   FiLayers,
   FiMessageCircle,
 } from 'react-icons/fi'
-import type { IconType } from 'react-icons'
+import { Link } from 'react-router-dom'
 
 import { AppLayout } from '@/shared/layout/AppLayout'
 

@@ -9,7 +9,6 @@ def run_safe_ingest():
     """
     예외 발생 시에도 스케줄러가 죽지 않도록 보호 래퍼
     """
-
     print(f"[{datetime.now()}] 프로젝트 데이터 자동 수집 시작")
     try:
         run_daily_ingest("ssafy project", pages_per_day=1)
@@ -23,7 +22,6 @@ def start_scheduler():
     """
     매일 새벽 2시에 자동 실행되는 APScheduler 설정
     """
-
     scheduler = BackgroundScheduler(timezone="Asia/Seoul")
 
     scheduler.add_job(

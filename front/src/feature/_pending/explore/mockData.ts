@@ -13,8 +13,7 @@ export const mockIdeas: readonly IdeaItem[] = [
     cohort: '1기',
     track: '공통',
     title: 'Memozy',
-    summary:
-      '지식 정착을 위한 AI 기반 퀴즈 학습 플랫폼',
+    summary: '지식 정착을 위한 AI 기반 퀴즈 학습 플랫폼',
     tags: ['React', 'Python', 'TensorFlow', 'FastAPI'],
     topics: ['AI', '교육', '개인화'],
     views: 246,
@@ -26,8 +25,7 @@ export const mockIdeas: readonly IdeaItem[] = [
     cohort: '2기',
     track: '특화',
     title: '반숙이',
-    summary:
-      '모바일, 웨어러블 센서를 활용한 나의 생활 습관 개선 친구, 반숙이',
+    summary: '모바일, 웨어러블 센서를 활용한 나의 생활 습관 개선 친구, 반숙이',
     tags: ['React Native', 'Node.js', 'MongoDB', 'TensorFlow Lite'],
     topics: ['웨어러블', '건강', 'IoT'],
     views: 189,
@@ -39,8 +37,7 @@ export const mockIdeas: readonly IdeaItem[] = [
     cohort: '1기',
     track: '자율',
     title: 'CC(CellCheck)',
-    summary:
-      '자동 방전 스마트 폐건전지수거함',
+    summary: '자동 방전 스마트 폐건전지수거함',
     tags: ['Next.js', 'Solidity', 'Ethereum', 'IPFS'],
     topics: ['블록체인', '중고거래', 'P2P'],
     views: 168,
@@ -52,8 +49,7 @@ export const mockIdeas: readonly IdeaItem[] = [
     cohort: '3기',
     track: '공통',
     title: '갤럭시 키보드 플러스',
-    summary:
-      'RAG와 MCP를 활용하여 다른 서비스와 연결하는 AI 스마트 키보드',
+    summary: 'RAG와 MCP를 활용하여 다른 서비스와 연결하는 AI 스마트 키보드',
     tags: ['Vue.js', 'Django', 'Redis', 'PostgreSQL'],
     topics: ['독서', '커뮤니티', 'AI추천'],
     views: 156,
@@ -65,8 +61,7 @@ export const mockIdeas: readonly IdeaItem[] = [
     cohort: '2기',
     track: '특화',
     title: 'CHO:LOG',
-    summary:
-      '초보자를 위한 로그 매니저 서비스',
+    summary: '초보자를 위한 로그 매니저 서비스',
     tags: ['React', 'Node.js', 'GraphQL', 'PostgreSQL'],
     topics: ['협업', '프로젝트관리', '생산성'],
     views: 203,
@@ -78,8 +73,7 @@ export const mockIdeas: readonly IdeaItem[] = [
     cohort: '1기',
     track: '자율',
     title: 'CODENOVA',
-    summary:
-      '코딩 기반 실전 타자 게임 플랫폼 서비스',
+    summary: '코딩 기반 실전 타자 게임 플랫폼 서비스',
     tags: ['Unity', 'ARKit', 'ARCore', 'Three.js'],
     topics: ['AR', '인테리어', '3D'],
     views: 178,
@@ -91,8 +85,7 @@ export const mockIdeas: readonly IdeaItem[] = [
     cohort: '4기',
     track: '공통',
     title: 'SCV',
-    summary:
-      '블록 코딩 인터페이스를 활용한 딥러닝 모델 개발 플랫폼',
+    summary: '블록 코딩 인터페이스를 활용한 딥러닝 모델 개발 플랫폼',
     tags: ['React Native', 'Spring Boot', 'MySQL', 'TensorFlow'],
     topics: ['핀테크', '자산관리', 'AI분석'],
     views: 312,
@@ -104,8 +97,7 @@ export const mockIdeas: readonly IdeaItem[] = [
     cohort: '5기',
     track: '특화',
     title: 'SAI',
-    summary:
-      '블록코딩 기반 AI 실습 서비스',
+    summary: '블록코딩 기반 AI 실습 서비스',
     tags: ['Unity', 'Node.js', 'WebSocket', 'Solidity'],
     topics: ['메타버스', '게임', 'NFT'],
     views: 267,
@@ -117,8 +109,7 @@ export const mockIdeas: readonly IdeaItem[] = [
     cohort: '6기',
     track: '자율',
     title: 'Hello Job',
-    summary:
-      '개발자 취업 준비, A부터 Z까지',
+    summary: '개발자 취업 준비, A부터 Z까지',
     tags: ['React', 'Node.js', 'WebRTC', 'Monaco Editor'],
     topics: ['교육', '코드리뷰', '멘토링'],
     views: 421,
@@ -130,8 +121,7 @@ export const mockIdeas: readonly IdeaItem[] = [
     cohort: '3기',
     track: '공통',
     title: 'BeeCareful',
-    summary:
-      '컴퓨터 비전 기반 꿀벌 질병 탐지 및 말벌 요격 시스템',
+    summary: '컴퓨터 비전 기반 꿀벌 질병 탐지 및 말벌 요격 시스템',
     tags: ['Vue.js', 'Python', 'FastAPI', 'Chart.js'],
     topics: ['환경', '탄소중립', '게이미피케이션'],
     views: 134,
@@ -143,8 +133,7 @@ export const mockIdeas: readonly IdeaItem[] = [
     cohort: '7기',
     track: '특화',
     title: 'PushOfLife',
-    summary:
-      '갤럭시 워치를 통한 응급상황 대처 및 심폐소생술 실시간 가이드',
+    summary: '갤럭시 워치를 통한 응급상황 대처 및 심폐소생술 실시간 가이드',
     tags: ['Next.js', 'Python', 'OpenAI API', 'PostgreSQL'],
     topics: ['여행', 'AI', '매칭'],
     views: 298,
@@ -156,8 +145,7 @@ export const mockIdeas: readonly IdeaItem[] = [
     cohort: '4기',
     track: '자율',
     title: 'E.D.I.T.H. (이디스)',
-    summary:
-      'AI를 활용한 자동 코드리뷰 및 포트폴리오 생성 개발보조 툴',
+    summary: 'AI를 활용한 자동 코드리뷰 및 포트폴리오 생성 개발보조 툴',
     tags: ['React Native', 'Django', 'TensorFlow', 'Redis'],
     topics: ['푸드테크', 'AI', '레시피'],
     views: 223,
@@ -169,8 +157,7 @@ export const mockIdeas: readonly IdeaItem[] = [
     cohort: '8기',
     track: '공통',
     title: 'GAE MI',
-    summary:
-      '재난 지역 탐사 로봇 서비스',
+    summary: '재난 지역 탐사 로봇 서비스',
     tags: ['React', 'Spring Boot', 'MySQL', 'Google Maps API'],
     topics: ['모빌리티', '전기차', '내비게이션'],
     views: 187,
@@ -182,8 +169,7 @@ export const mockIdeas: readonly IdeaItem[] = [
     cohort: '5기',
     track: '특화',
     title: 'to Be Continued',
-    summary:
-      'AI 기반 얼굴형 분석 및 맞춤 헤어스타일 추천 플랫폼',
+    summary: 'AI 기반 얼굴형 분석 및 맞춤 헤어스타일 추천 플랫폼',
     tags: ['React Native', 'TensorFlow', 'ARCore', 'Node.js'],
     topics: ['AR', '뷰티', 'AI추천'],
     views: 341,
@@ -195,8 +181,7 @@ export const mockIdeas: readonly IdeaItem[] = [
     cohort: '9기',
     track: '자율',
     title: '토닥',
-    summary:
-      '경계선 지능인과 보호자를 위한 AI 통합 플랫폼',
+    summary: '경계선 지능인과 보호자를 위한 AI 통합 플랫폼',
     tags: ['Vue.js', 'Node.js', 'MongoDB', 'Socket.io'],
     topics: ['반려동물', '헬스케어', '커뮤니티'],
     views: 276,
@@ -221,8 +206,7 @@ export const mockIdeas: readonly IdeaItem[] = [
     cohort: '10기',
     track: '특화',
     title: 'S-care',
-    summary:
-      '스트레스 모니터링 솔루션 서비스',
+    summary: '스트레스 모니터링 솔루션 서비스',
     tags: ['React', 'Python', 'TensorFlow', 'Web Audio API'],
     topics: ['AI', '음악', '협업'],
     views: 354,
@@ -234,8 +218,7 @@ export const mockIdeas: readonly IdeaItem[] = [
     cohort: '7기',
     track: '자율',
     title: 'Leafree',
-    summary:
-      '어떤 식물이든 쉽게 키울 수 있는 AI 가정용 스마트팜',
+    summary: '어떤 식물이든 쉽게 키울 수 있는 AI 가정용 스마트팜',
     tags: ['Vue.js', 'Node.js', 'MQTT', 'InfluxDB'],
     topics: ['IoT', '농업', 'AI'],
     views: 198,
@@ -254,8 +237,7 @@ export const mockProjectDetails: readonly ProjectDetail[] = [
     cohort: '1기',
     track: '공통',
     title: 'Memozy',
-    summary:
-      '지식 정착을 위한 AI 기반 퀴즈 학습 플랫폼',
+    summary: '지식 정착을 위한 AI 기반 퀴즈 학습 플랫폼',
     tags: ['React', 'Python', 'TensorFlow', 'FastAPI'],
     topics: ['AI', '교육', '개인화'],
     views: 246,
@@ -358,8 +340,7 @@ export const mockProjectDetails: readonly ProjectDetail[] = [
     cohort: '2기',
     track: '특화',
     title: '반숙이',
-    summary:
-      '모바일, 웨어러블 센서를 활용한 나의 생활 습관 개선 친구, 반숙이',
+    summary: '모바일, 웨어러블 센서를 활용한 나의 생활 습관 개선 친구, 반숙이',
     tags: ['React Native', 'Node.js', 'MongoDB', 'TensorFlow Lite'],
     topics: ['웨어러블', '건강', 'IoT'],
     views: 189,
@@ -462,8 +443,7 @@ export const mockProjectDetails: readonly ProjectDetail[] = [
     cohort: '1기',
     track: '자율',
     title: 'CC(CellCheck)',
-    summary:
-      '자동 방전 스마트 폐건전지수거함',
+    summary: '자동 방전 스마트 폐건전지수거함',
     tags: ['Next.js', 'Solidity', 'Ethereum', 'IPFS'],
     topics: ['블록체인', '중고거래', 'P2P'],
     views: 168,

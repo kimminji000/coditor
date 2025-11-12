@@ -19,7 +19,9 @@ export const ProjectDescriptionSection: React.FC<
           <h2 className="text-xl font-bold tracking-tight text-gray-900 dark:text-text-dark-primary">
             프로젝트 상세 설명
           </h2>
-          <p className="text-sm leading-relaxed text-gray-700 dark:text-text-dark-secondary font-medium">{description}</p>
+          <p className="text-sm leading-relaxed text-gray-700 dark:text-text-dark-secondary font-medium">
+            {description}
+          </p>
         </div>
       </article>
 
@@ -32,7 +34,9 @@ export const ProjectDescriptionSection: React.FC<
           <h2 className="text-xl font-bold tracking-tight text-gray-900 dark:text-text-dark-primary">
             기획 배경
           </h2>
-          <p className="text-sm leading-relaxed text-gray-700 dark:text-text-dark-secondary font-medium">{background}</p>
+          <p className="text-sm leading-relaxed text-gray-700 dark:text-text-dark-secondary font-medium">
+            {background}
+          </p>
         </div>
       </article>
     </section>

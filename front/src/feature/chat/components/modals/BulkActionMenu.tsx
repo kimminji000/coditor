@@ -19,7 +19,6 @@ interface BulkActionMenuProps {
 export const BulkActionMenu: React.FC<BulkActionMenuProps> = ({
   isOpen,
   onClose,
-  selectedCount,
   onMoveToFolder,
   onArchive,
   onExport,

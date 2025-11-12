@@ -35,7 +35,10 @@ export const FilterModal: React.FC<FilterModalProps> = ({
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (modalRef.current && !modalRef.current.contains(event.target as Node)) {
+      if (
+        modalRef.current &&
+        !modalRef.current.contains(event.target as Node)
+      ) {
         onClose()
       }
     }
@@ -121,7 +124,9 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                   onChange={() => handleToggleTag(tag)}
                   className="w-4 h-4 rounded border-gray-400 text-blue-500 focus:ring-blue-500"
                 />
-                <span className="text-sm text-gray-200 dark:text-gray-300">{tag}</span>
+                <span className="text-sm text-gray-200 dark:text-gray-300">
+                  {tag}
+                </span>
               </label>
             ))}
           </div>

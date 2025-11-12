@@ -1,5 +1,6 @@
 import React from 'react'
 import { FaRocket, FaLightbulb, FaClock } from 'react-icons/fa'
+
 import type { ExpansionOpportunity } from '../types'
 
 interface ExpansionSectionProps {
@@ -135,4 +136,3 @@ export const ExpansionSection: React.FC<ExpansionSectionProps> = ({
     </section>
   )
 }
-

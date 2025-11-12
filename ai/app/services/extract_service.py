@@ -10,7 +10,6 @@ def extract_metadata(repo: dict):
     """
     GitHub Repository 메타데이터 + topics + README 추출
     """
-
     owner = repo["owner"]["login"]
     name = repo["name"]
 
@@ -39,7 +38,6 @@ def extract_key_files(
     """
     전체 트리 중 중요 파일만 필터링 후 내용 일부 추출
     """
-
     tree = get_repo_tree(owner, repo)
     if not tree:
         return {}
@@ -66,7 +64,6 @@ def extract_key_files(
         "pages/",
         "components/",
         "views/",
-        "store/",
         "router/",
         "Dockerfile",
         "Jenkinsfile",
