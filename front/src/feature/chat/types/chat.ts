@@ -5,13 +5,15 @@
 export interface TreeNode {
   id: string
   name: string
-  type: 'folder' | 'chat' | 'project'
+  type: 'folder' | 'chat' | 'project' | 'tag'
   children?: TreeNode[]
   metadata?: {
     createdAt?: string
     icon?: string
     badge?: string | number
     tags?: string[]
+    resourceType?: 'project' | 'tag'
+    resourceId?: string
   }
 }
 

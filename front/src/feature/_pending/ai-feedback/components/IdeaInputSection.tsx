@@ -126,9 +126,12 @@ export const IdeaInputSection: React.FC<IdeaInputSectionProps> = ({
           {/* 힌트 */}
           <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4">
             <p className="text-sm text-blue-800 dark:text-blue-300 font-medium flex items-start gap-2">
-              <span className="text-blue-600 dark:text-blue-400 mt-0.5">💡</span>
+              <span className="text-blue-600 dark:text-blue-400 mt-0.5">
+                💡
+              </span>
               <span>
-                더 상세한 아이디어일수록 더 정확한 피드백을 받을 수 있습니다. 기술스택, 주요 기능, 타겟 사용자 등을 포함해주세요.
+                더 상세한 아이디어일수록 더 정확한 피드백을 받을 수 있습니다.
+                기술스택, 주요 기능, 타겟 사용자 등을 포함해주세요.
               </span>
             </p>
           </div>
@@ -137,4 +140,3 @@ export const IdeaInputSection: React.FC<IdeaInputSectionProps> = ({
     </section>
   )
 }
-

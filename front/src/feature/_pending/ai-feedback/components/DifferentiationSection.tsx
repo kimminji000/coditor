@@ -1,5 +1,6 @@
 import React from 'react'
 import { FaBalanceScale, FaThumbsUp, FaExclamationCircle } from 'react-icons/fa'
+
 import type { Differentiation } from '../types'
 
 interface DifferentiationSectionProps {
@@ -13,7 +14,7 @@ export const DifferentiationSection: React.FC<DifferentiationSectionProps> = ({
     <section className="space-y-4">
       <div className="flex items-center gap-3">
         <div className="w-10 h-10 bg-gradient-to-br from-accent-500 to-accent-600 rounded-xl flex items-center justify-center">
-              <FaBalanceScale className="w-5 h-5 text-white" />
+          <FaBalanceScale className="w-5 h-5 text-white" />
         </div>
         <h3 className="text-xl font-bold text-gray-900 dark:text-text-dark-primary">
           기술적 차별점 분석
@@ -111,4 +112,3 @@ export const DifferentiationSection: React.FC<DifferentiationSectionProps> = ({
     </section>
   )
 }
-

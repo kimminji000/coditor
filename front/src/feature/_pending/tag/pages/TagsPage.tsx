@@ -49,7 +49,8 @@ export const TagsPage: React.FC = () => {
     switch (sortOption) {
       case 'projects_desc':
         return arr.sort((a, b) => {
-          if (a.projectCount !== b.projectCount) return b.projectCount - a.projectCount
+          if (a.projectCount !== b.projectCount)
+            return b.projectCount - a.projectCount
           return a.name.localeCompare(b.name, 'ko')
         })
       case 'name_asc':
@@ -107,7 +108,7 @@ export const TagsPage: React.FC = () => {
               ))}
             </div>
           </div>
-                               <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2">
             <div className="bg-white dark:bg-background-dark-card rounded-full border border-gray-200 dark:border-border-dark p-1 shadow-sm">
               <div className="flex gap-1">
                 <button
@@ -151,13 +152,15 @@ export const TagsPage: React.FC = () => {
                 <div className="relative bg-white dark:bg-background-dark-card rounded-xl border border-gray-200 dark:border-border-dark shadow-md p-6 hover:shadow-xl transition-all duration-300 hover:scale-[1.02] overflow-hidden">
                   {/* 카테고리별 은은한 배경 액센트 */}
                   <div className="absolute top-0 right-0 w-40 h-40 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                    <div className={`w-full h-full rounded-full blur-3xl ${
-                      tag.category === 'domain'
-                        ? 'bg-accent-200/40 dark:bg-accent-800/20'
-                        : tag.category === 'tech'
-                          ? 'bg-primary-200/40 dark:bg-primary-800/20'
-                          : 'bg-yellow-200/40 dark:bg-yellow-800/20'
-                    }`}></div>
+                    <div
+                      className={`w-full h-full rounded-full blur-3xl ${
+                        tag.category === 'domain'
+                          ? 'bg-accent-200/40 dark:bg-accent-800/20'
+                          : tag.category === 'tech'
+                            ? 'bg-primary-200/40 dark:bg-primary-800/20'
+                            : 'bg-yellow-200/40 dark:bg-yellow-800/20'
+                      }`}
+                    ></div>
                   </div>
 
                   <div className="relative z-10">
@@ -196,7 +199,9 @@ export const TagsPage: React.FC = () => {
                       <span className="text-sm font-bold text-gray-800 dark:text-text-dark-tertiary">
                         프로젝트 {tag.projectCount}개
                       </span>
-                      <span className="text-sm font-bold text-gray-600 dark:text-text-dark-secondary">자세히 보기 →</span>
+                      <span className="text-sm font-bold text-gray-600 dark:text-text-dark-secondary">
+                        자세히 보기 →
+                      </span>
                     </div>
                   </div>
                 </div>

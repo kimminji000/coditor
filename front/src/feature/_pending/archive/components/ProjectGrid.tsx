@@ -4,8 +4,8 @@
  * 2025-11-06 Phase 2+: Added Framer Motion stagger animations
  */
 
-import { AlertCircle, RefreshCw } from 'lucide-react'
 import { AnimatePresence, motion } from 'framer-motion'
+import { AlertCircle, RefreshCw } from 'lucide-react'
 
 import type { Language } from '../constants/i18n'
 import { getTranslation } from '../constants/i18n'
@@ -60,7 +60,7 @@ export const ProjectGrid = ({
               className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-medium text-blue-600 transition-all duration-200 hover:bg-blue-100 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
             >
               <RefreshCw size={16} />
-              {t.common.retry}
+              {t.common.retrying}
             </button>
           )}
         </div>

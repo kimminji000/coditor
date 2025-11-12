@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react'
 
 import type { ChatMessage as ChatMessageType } from '../types/message'
+
 import { ChatMessage } from './ChatMessage'
 
 interface ChatMessageListProps {
@@ -12,7 +13,9 @@ interface ChatMessageListProps {
  * Displays all messages in a conversation with auto-scroll
  */
 
-export const ChatMessageList: React.FC<ChatMessageListProps> = ({ messages }) => {
+export const ChatMessageList: React.FC<ChatMessageListProps> = ({
+  messages,
+}) => {
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   // Auto-scroll to bottom when new messages arrive

@@ -1,10 +1,10 @@
 import React from 'react'
 
+import { FeatureSection } from '../components/FeatureSection'
+import { FinalCTASection } from '../components/FinalCTASection'
 import { HeroSection } from '../components/HeroSection'
 import { IntroSection } from '../components/IntroSection'
 import { ValueSection } from '../components/ValueSection'
-import { FeatureSection } from '../components/FeatureSection'
-import { FinalCTASection } from '../components/FinalCTASection'
 
 export const OnboardingPage: React.FC = () => {
   return (

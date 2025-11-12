@@ -39,7 +39,9 @@ export const ProjectFeatureHighlights: React.FC<
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 text-white text-base font-bold shadow-md">
                 {index + 1}
               </span>
-              <p className="text-sm leading-relaxed text-gray-700 dark:text-text-dark-secondary font-medium">{feature}</p>
+              <p className="text-sm leading-relaxed text-gray-700 dark:text-text-dark-secondary font-medium">
+                {feature}
+              </p>
             </div>
           </li>
         ))}

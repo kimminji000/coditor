@@ -1,5 +1,11 @@
 import React, { useState } from 'react'
-import { FaInfoCircle, FaCheckCircle, FaChevronDown, FaChevronUp } from 'react-icons/fa'
+import {
+  FaInfoCircle,
+  FaCheckCircle,
+  FaChevronDown,
+  FaChevronUp,
+} from 'react-icons/fa'
+
 import type { Limitation } from '../types'
 
 interface LimitationsSectionProps {
@@ -85,7 +91,9 @@ export const LimitationsSection: React.FC<LimitationsSectionProps> = ({
                 {/* 개선 방안 (접기/펼치기 가능) */}
                 <div
                   className={`overflow-hidden transition-all duration-300 ${
-                    isExpanded ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'
+                    isExpanded
+                      ? 'max-h-[500px] opacity-100'
+                      : 'max-h-0 opacity-0'
                   }`}
                 >
                   <div className="space-y-3 pt-4 border-t border-yellow-200 dark:border-yellow-800">
@@ -127,4 +135,3 @@ export const LimitationsSection: React.FC<LimitationsSectionProps> = ({
     </section>
   )
 }
-

@@ -26,5 +26,3 @@ export const ScrollRestorationHandler: React.FC = () => {
 
   return null
 }
-
-

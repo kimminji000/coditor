@@ -24,7 +24,11 @@ export const mockChatStarters: ChatStarter[] = [
       '더 이상 사용하지 않는 기술들과 그 이유를 찾아줘',
       '내 주요 프로젝트 2~3개를 선정하여 회고 리포트를 작성해줘',
     ],
-    capabilities: ['Tech Stack Classification', 'Growth Timeline', 'Project Retrospective'],
+    capabilities: [
+      'Tech Stack Classification',
+      'Growth Timeline',
+      'Project Retrospective',
+    ],
   },
   {
     id: 'dev-habit-analyzer',
@@ -44,7 +48,11 @@ export const mockChatStarters: ChatStarter[] = [
       '반복적으로 나타나는 안티패턴을 찾아줘 (예: Optional.get() 남발, 예외 처리 부족)',
       'EOL(End of Life)을 맞이한 기술이나 라이브러리를 경고해줘',
     ],
-    capabilities: ['Commit Pattern Analysis', 'Code Quality Audit', 'Anti-pattern Detection'],
+    capabilities: [
+      'Commit Pattern Analysis',
+      'Code Quality Audit',
+      'Anti-pattern Detection',
+    ],
   },
   {
     id: 'growth-roadmap-advisor',
@@ -64,7 +72,11 @@ export const mockChatStarters: ChatStarter[] = [
       '내 페르소나와 가장 잘 맞는 추천 프로젝트를 찾아줘',
       '현재 트렌드와 시장 수요를 고려한 Top 3 학습 우선순위를 제시해줘',
     ],
-    capabilities: ['Personalized Roadmap', 'Market-Fit Analysis', 'Project Recommendation'],
+    capabilities: [
+      'Personalized Roadmap',
+      'Market-Fit Analysis',
+      'Project Recommendation',
+    ],
   },
   {
     id: 'deep-dive-challenge',

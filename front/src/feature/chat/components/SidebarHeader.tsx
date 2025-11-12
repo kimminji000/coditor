@@ -9,10 +9,10 @@ import {
   MdChecklist,
 } from 'react-icons/md'
 
-import type { SortOption } from './modals/SortModal'
 import { BulkActionMenu } from './modals/BulkActionMenu'
 import { FilterModal } from './modals/FilterModal'
 import { FolderCreateModal } from './modals/FolderCreateModal'
+import type { SortOption } from './modals/SortModal'
 import { SortModal } from './modals/SortModal'
 
 interface SidebarHeaderProps {

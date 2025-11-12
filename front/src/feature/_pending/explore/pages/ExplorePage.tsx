@@ -257,7 +257,7 @@ export const ExplorePage: React.FC = () => {
                 <div className="relative h-8" ref={sliderRef}>
                   {/* 슬라이더 트랙 */}
                   <div className="absolute top-1/2 left-0 right-0 h-2 bg-gray-200 dark:bg-background-dark-elevated rounded-full -translate-y-1/2" />
-                  
+
                   {/* 선택된 범위 표시 */}
                   <div
                     className="absolute top-1/2 h-2 bg-gradient-to-r from-primary-500/30 to-secondary-300/30 dark:from-primary-500/40 dark:to-secondary-300/40 rounded-full -translate-y-1/2 transition-all duration-200"

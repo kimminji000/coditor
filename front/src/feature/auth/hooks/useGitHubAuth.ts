@@ -30,11 +30,15 @@ export const useGitHubAuth = () => {
 
       // Temporary: Direct GitHub OAuth for development
       const clientId = import.meta.env.VITE_GITHUB_CLIENT_ID
-      const redirectUri = import.meta.env.VITE_GITHUB_REDIRECT_URI || `${window.location.origin}/auth/callback`
+      const redirectUri =
+        import.meta.env.VITE_GITHUB_REDIRECT_URI ||
+        `${window.location.origin}/auth/callback`
       const scope = 'read:user user:email'
 
       if (!clientId) {
-        throw new Error('GitHub Client ID가 설정되지 않았습니다. 환경 변수를 확인해주세요.')
+        throw new Error(
+          'GitHub Client ID가 설정되지 않았습니다. 환경 변수를 확인해주세요.',
+        )
       }
 
       const authUrl = new URL('https://github.com/login/oauth/authorize')
@@ -47,7 +51,10 @@ export const useGitHubAuth = () => {
     } catch (error) {
       setAuthState({
         isLoading: false,
-        error: error instanceof Error ? error.message : '로그인 중 오류가 발생했습니다.',
+        error:
+          error instanceof Error
+            ? error.message
+            : '로그인 중 오류가 발생했습니다.',
       })
     }
   }

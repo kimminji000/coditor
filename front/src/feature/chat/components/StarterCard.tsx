@@ -12,7 +12,10 @@ interface StarterCardProps {
  * Displays a conversation template card
  */
 
-export const StarterCard: React.FC<StarterCardProps> = ({ starter, onClick }) => {
+export const StarterCard: React.FC<StarterCardProps> = ({
+  starter,
+  onClick,
+}) => {
   return (
     <button
       onClick={() => onClick?.(starter)}

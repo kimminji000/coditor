@@ -1,5 +1,5 @@
-import React from 'react'
 import { motion } from 'framer-motion'
+import React from 'react'
 import { FiGithub } from 'react-icons/fi'
 
 export const IntroSection: React.FC = () => {
@@ -54,25 +54,23 @@ export const IntroSection: React.FC = () => {
                 style={{ color: '#253140' }}
               >
                 매일의 코드가{' '}
-                <span style={{ color: '#296CF2' }}>
-                  자동으로 기록
-                </span>
+                <span style={{ color: '#296CF2' }}>자동으로 기록</span>
                 됩니다
               </h2>
               <p
                 className="text-lg leading-relaxed mb-6"
                 style={{ color: '#253140', opacity: 0.7 }}
               >
-                GitHub에 코드를 푸시하면, AI가 당신의 학습을 자동으로 분석합니다.
-                오늘 해결한 문제, 배운 기술, 성장 포인트를
-                자동으로 정리해 개발 일지를 만들어드립니다.
+                GitHub에 코드를 푸시하면, AI가 당신의 학습을 자동으로
+                분석합니다. 오늘 해결한 문제, 배운 기술, 성장 포인트를 자동으로
+                정리해 개발 일지를 만들어드립니다.
               </p>
               <p
                 className="text-lg leading-relaxed"
                 style={{ color: '#253140', opacity: 0.7 }}
               >
-                더 이상 매일 일지를 작성하느라 시간을 쓸 필요가 없습니다.
-                코딩에 집중하세요. 기록은 AI가 대신합니다.
+                더 이상 매일 일지를 작성하느라 시간을 쓸 필요가 없습니다. 코딩에
+                집중하세요. 기록은 AI가 대신합니다.
               </p>
             </div>
           </div>

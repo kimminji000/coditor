@@ -14,7 +14,11 @@ import {
 export const RightToolbar: React.FC = () => {
   const tools = [
     { id: 'copy', icon: <MdContentCopy className="w-5 h-5" />, label: 'Copy' },
-    { id: 'format', icon: <MdFormatPaint className="w-5 h-5" />, label: 'Format' },
+    {
+      id: 'format',
+      icon: <MdFormatPaint className="w-5 h-5" />,
+      label: 'Format',
+    },
     { id: 'ai', icon: <MdSmartToy className="w-5 h-5" />, label: 'AI' },
     { id: 'send', icon: <MdSend className="w-5 h-5" />, label: 'Send' },
   ]

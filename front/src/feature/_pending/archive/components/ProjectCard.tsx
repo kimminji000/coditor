@@ -35,13 +35,13 @@ const getSourceIcon = (source: ProjectSource): string => {
 const getProjectTypeGradient = (type: ProjectType): string => {
   const gradients: Record<ProjectType, string> = {
     'web-app': 'from-blue-50 to-blue-100',
-    'mobile': 'from-purple-50 to-purple-100',
+    mobile: 'from-purple-50 to-purple-100',
     'ai-agent': 'from-emerald-50 to-emerald-100',
     'data-viz': 'from-cyan-50 to-cyan-100',
-    'iot': 'from-orange-50 to-orange-100',
-    'game': 'from-violet-50 to-violet-100',
-    'blockchain': 'from-fuchsia-50 to-fuchsia-100',
-    'other': 'from-gray-50 to-gray-100',
+    iot: 'from-orange-50 to-orange-100',
+    game: 'from-violet-50 to-violet-100',
+    blockchain: 'from-fuchsia-50 to-fuchsia-100',
+    other: 'from-gray-50 to-gray-100',
   }
   return gradients[type] || gradients['other']
 }
@@ -49,13 +49,13 @@ const getProjectTypeGradient = (type: ProjectType): string => {
 const getProjectTypeIcon = (type: ProjectType): string => {
   const icons: Record<ProjectType, string> = {
     'web-app': '🌐',
-    'mobile': '📱',
+    mobile: '📱',
     'ai-agent': '🤖',
     'data-viz': '📊',
-    'iot': '🔌',
-    'game': '🎮',
-    'blockchain': '⛓️',
-    'other': '📁',
+    iot: '🔌',
+    game: '🎮',
+    blockchain: '⛓️',
+    other: '📁',
   }
   return icons[type] || icons['other']
 }
@@ -63,13 +63,13 @@ const getProjectTypeIcon = (type: ProjectType): string => {
 const getProjectTypeIconColor = (type: ProjectType): string => {
   const colors: Record<ProjectType, string> = {
     'web-app': 'text-blue-600',
-    'mobile': 'text-purple-600',
+    mobile: 'text-purple-600',
     'ai-agent': 'text-emerald-600',
     'data-viz': 'text-cyan-600',
-    'iot': 'text-orange-600',
-    'game': 'text-violet-600',
-    'blockchain': 'text-fuchsia-600',
-    'other': 'text-gray-600',
+    iot: 'text-orange-600',
+    game: 'text-violet-600',
+    blockchain: 'text-fuchsia-600',
+    other: 'text-gray-600',
   }
   return colors[type] || colors['other']
 }
@@ -134,7 +134,9 @@ export const ProjectCard = ({
       }
     >
       {/* Thumbnail */}
-      <div className={`relative h-[160px] w-full overflow-hidden bg-gradient-to-br ${getProjectTypeGradient(project.projectType)}`}>
+      <div
+        className={`relative h-[160px] w-full overflow-hidden bg-gradient-to-br ${getProjectTypeGradient(project.projectType)}`}
+      >
         {project.thumbnailUrl || project.imageUrl ? (
           <img
             src={project.thumbnailUrl || project.imageUrl}
@@ -151,7 +153,9 @@ export const ProjectCard = ({
         {/* Fallback: Always show project type icon and author initials */}
         {!(project.thumbnailUrl || project.imageUrl) && (
           <div className="flex h-full w-full flex-col items-center justify-center gap-2">
-            <div className={`text-7xl ${getProjectTypeIconColor(project.projectType)}`}>
+            <div
+              className={`text-7xl ${getProjectTypeIconColor(project.projectType)}`}
+            >
               {getProjectTypeIcon(project.projectType)}
             </div>
             <div className="text-2xl font-bold text-gray-300">

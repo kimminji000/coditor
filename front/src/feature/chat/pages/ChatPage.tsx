@@ -1,14 +1,23 @@
 import React, { useState, useRef, useEffect } from 'react'
-import { MdLightbulb, MdAttachFile, MdMic, MdImage, MdSend } from 'react-icons/md'
+import {
+  MdLightbulb,
+  MdAttachFile,
+  MdMic,
+  MdImage,
+  MdSend,
+} from 'react-icons/md'
 
-import { StarterGrid } from '../components/StarterGrid'
-import { ChatSidebar } from '../components/ChatSidebar'
 import { ChatMessageList } from '../components/ChatMessageList'
+import { ChatSidebar } from '../components/ChatSidebar'
+import { StarterGrid } from '../components/StarterGrid'
 import { mockChatStarters } from '../constants/mockAgents'
 import { mockTreeData } from '../constants/mockTreeData'
 import type { ChatStarter } from '../types/agent'
 import type { TreeNode } from '../types/chat'
 import type { ChatMessage, ChatSession } from '../types/message'
+
+import { getProjects } from '@/feature/archive/api/projectApi'
+import { getTags } from '@/feature/archive/api/tagApi'
 
 /**
  * Main chat page with TypingMind-like layout
@@ -23,8 +32,13 @@ export const ChatPage: React.FC = () => {
   const [sessions, setSessions] = useState<ChatSession[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [treeData, setTreeData] = useState<TreeNode[]>(mockTreeData)
-  const [selectedStarter, setSelectedStarter] = useState<ChatStarter | null>(null)
-  const [projectContext, setProjectContext] = useState<{ id: string; name: string } | null>(null)
+  const [selectedStarter, setSelectedStarter] = useState<ChatStarter | null>(
+    null,
+  )
+  const [projectContext, setProjectContext] = useState<{
+    id: string
+    name: string
+  } | null>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   // Update Logs folder with sessions dynamically
@@ -53,11 +67,102 @@ export const ChatPage: React.FC = () => {
     })
   }, [sessions])
 
+  // Fetch Archive projects from API
+  useEffect(() => {
+    const fetchArchiveProjects = async () => {
+      try {
+        const response = await getProjects({
+          page: 0,
+          size: 50,
+          sort: 'ordinalDesc',
+        })
+
+        if (response.ok && response.data) {
+          setTreeData((prevData) => {
+            const newData = [...prevData]
+            const archiveFolder = newData.find((node) => node.id === 'archive')
+            const data = response.data!
+
+            if (archiveFolder) {
+              archiveFolder.children = data.items.map((project) => ({
+                id: `archive-${project.id}`,
+                name: project.title,
+                type: 'project' as const,
+                metadata: {
+                  icon: '📦',
+                  createdAt: '최근',
+                  resourceType: 'project' as const,
+                  resourceId: project.id,
+                },
+              }))
+              archiveFolder.metadata = {
+                ...archiveFolder.metadata,
+                badge: data.total,
+              }
+            }
+
+            return newData
+          })
+        }
+      } catch (error) {
+        console.error('[API] 아카이브 프로젝트 조회 에러:', error)
+      }
+    }
+
+    fetchArchiveProjects()
+  }, [])
+
+  // Fetch Tags from API
+  useEffect(() => {
+    const fetchTags = async () => {
+      try {
+        const response = await getTags({
+          page: 0,
+          size: 50,
+        })
+
+        if (response.ok && response.data) {
+          setTreeData((prevData) => {
+            const newData = [...prevData]
+            const tagsFolder = newData.find((node) => node.id === 'tags')
+            const data = response.data!
+
+            if (tagsFolder) {
+              tagsFolder.children = data.content.map((tag) => ({
+                id: `tag-${tag.tagUuid}`,
+                name: tag.tagName,
+                type: 'tag' as const,
+                metadata: {
+                  icon: '🏷️',
+                  createdAt: '최근',
+                  resourceType: 'tag' as const,
+                  resourceId: tag.tagUuid,
+                },
+              }))
+              tagsFolder.metadata = {
+                ...tagsFolder.metadata,
+                badge: data.counts.total,
+              }
+            }
+
+            return newData
+          })
+        }
+      } catch (error) {
+        console.error('[API] 태그 목록 조회 에러:', error)
+      }
+    }
+
+    fetchTags()
+  }, [])
+
   // Helper function to get relative time
   const getRelativeTime = (dateString: string): string => {
     const date = new Date(dateString)
     const now = new Date()
-    const diffInMinutes = Math.floor((now.getTime() - date.getTime()) / (1000 * 60))
+    const diffInMinutes = Math.floor(
+      (now.getTime() - date.getTime()) / (1000 * 60),
+    )
 
     if (diffInMinutes < 60) return `${diffInMinutes}m`
     if (diffInMinutes < 1440) return `${Math.floor(diffInMinutes / 60)}h`
@@ -70,7 +175,7 @@ export const ChatPage: React.FC = () => {
   const createNewSession = (
     firstMessage?: string,
     starter?: ChatStarter,
-    project?: { id: string; name: string }
+    project?: { id: string; name: string },
   ): ChatSession => {
     const sessionId = `session-${Date.now()}`
     const messages: ChatMessage[] = []
@@ -106,18 +211,24 @@ export const ChatPage: React.FC = () => {
         role: 'user',
         content: firstMessage,
         timestamp: new Date().toISOString(),
-        starterContext: starter ? { id: starter.id, name: starter.name } : undefined,
+        starterContext: starter
+          ? { id: starter.id, name: starter.name }
+          : undefined,
         projectContext: project,
       })
     }
 
     const newSession: ChatSession = {
       id: sessionId,
-      title: firstMessage ? firstMessage.slice(0, 50) + (firstMessage.length > 50 ? '...' : '') : '새 대화',
+      title: firstMessage
+        ? firstMessage.slice(0, 50) + (firstMessage.length > 50 ? '...' : '')
+        : '새 대화',
       messages,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
-      starterContext: starter ? { id: starter.id, name: starter.name } : undefined,
+      starterContext: starter
+        ? { id: starter.id, name: starter.name }
+        : undefined,
       projectContext: project,
     }
 
@@ -132,7 +243,11 @@ export const ChatPage: React.FC = () => {
 
     // Create new session if none exists
     if (!currentSession) {
-      const newSession = createNewSession(content, selectedStarter || undefined, projectContext || undefined)
+      const newSession = createNewSession(
+        content,
+        selectedStarter || undefined,
+        projectContext || undefined,
+      )
       setCurrentSession(newSession)
       setSessions((prev) => [newSession, ...prev])
 
@@ -143,7 +258,9 @@ export const ChatPage: React.FC = () => {
           role: 'assistant',
           content: getAIResponse(content, selectedStarter),
           timestamp: new Date().toISOString(),
-          starterContext: selectedStarter ? { id: selectedStarter.id, name: selectedStarter.name } : undefined,
+          starterContext: selectedStarter
+            ? { id: selectedStarter.id, name: selectedStarter.name }
+            : undefined,
           projectContext: projectContext || undefined,
         }
 
@@ -155,7 +272,7 @@ export const ChatPage: React.FC = () => {
             updatedAt: new Date().toISOString(),
           }
           setSessions((prevSessions) =>
-            prevSessions.map((s) => (s.id === prev.id ? updatedSession : s))
+            prevSessions.map((s) => (s.id === prev.id ? updatedSession : s)),
           )
           return updatedSession
         })
@@ -182,7 +299,7 @@ export const ChatPage: React.FC = () => {
           updatedAt: new Date().toISOString(),
         }
         setSessions((prevSessions) =>
-          prevSessions.map((s) => (s.id === prev.id ? updatedSession : s))
+          prevSessions.map((s) => (s.id === prev.id ? updatedSession : s)),
         )
         return updatedSession
       })
@@ -206,7 +323,7 @@ export const ChatPage: React.FC = () => {
             updatedAt: new Date().toISOString(),
           }
           setSessions((prevSessions) =>
-            prevSessions.map((s) => (s.id === prev.id ? updatedSession : s))
+            prevSessions.map((s) => (s.id === prev.id ? updatedSession : s)),
           )
           return updatedSession
         })
@@ -218,7 +335,10 @@ export const ChatPage: React.FC = () => {
   }
 
   // Simulate AI response based on starter context
-  const getAIResponse = (userMessage: string, starter: ChatStarter | null): string => {
+  const getAIResponse = (
+    userMessage: string,
+    starter: ChatStarter | null,
+  ): string => {
     if (starter) {
       switch (starter.id) {
         case 'tech-stack-analyzer':
@@ -266,7 +386,10 @@ export const ChatPage: React.FC = () => {
       setCurrentSession(session)
       setSelectedStarter(null)
       setProjectContext(session.projectContext || null)
-    } else if (node.type === 'chat' && (node.id.startsWith('my-') || node.id.startsWith('archive-'))) {
+    } else if (
+      node.type === 'chat' &&
+      (node.id.startsWith('my-') || node.id.startsWith('archive-'))
+    ) {
       // If it's a project node, set project context
       setProjectContext({
         id: node.id,
@@ -353,9 +476,24 @@ export const ChatPage: React.FC = () => {
               <div className="mb-3 flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
                 <span>AI가 응답 중입니다</span>
                 <div className="flex gap-1">
-                  <span className="animate-bounce" style={{ animationDelay: '0ms' }}>.</span>
-                  <span className="animate-bounce" style={{ animationDelay: '150ms' }}>.</span>
-                  <span className="animate-bounce" style={{ animationDelay: '300ms' }}>.</span>
+                  <span
+                    className="animate-bounce"
+                    style={{ animationDelay: '0ms' }}
+                  >
+                    .
+                  </span>
+                  <span
+                    className="animate-bounce"
+                    style={{ animationDelay: '150ms' }}
+                  >
+                    .
+                  </span>
+                  <span
+                    className="animate-bounce"
+                    style={{ animationDelay: '300ms' }}
+                  >
+                    .
+                  </span>
                 </div>
               </div>
             )}

@@ -30,7 +30,11 @@ interface ProfileModalProps {
 /**
  * Profile modal component
  */
-const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, anchorRef }) => {
+const ProfileModal: React.FC<ProfileModalProps> = ({
+  isOpen,
+  onClose,
+  anchorRef,
+}) => {
   const modalRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -74,7 +78,9 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, anchorRef 
             </p>
           </div>
         </div>
-        <p className="text-xs text-gray-400 mt-2">Login to sync your data across devices</p>
+        <p className="text-xs text-gray-400 mt-2">
+          Login to sync your data across devices
+        </p>
       </div>
 
       {/* Menu Items */}
@@ -118,8 +124,16 @@ export const LeftNavigation: React.FC<LeftNavigationProps> = ({
 
   const navItems: NavItem[] = [
     { id: 'chat', icon: <MdChat className="w-5 h-5" />, label: 'Chat' },
-    { id: 'dashboard', icon: <MdDashboard className="w-5 h-5" />, label: 'Dashboard' },
-    { id: 'projects', icon: <MdFolder className="w-5 h-5" />, label: 'Projects' },
+    {
+      id: 'dashboard',
+      icon: <MdDashboard className="w-5 h-5" />,
+      label: 'Dashboard',
+    },
+    {
+      id: 'projects',
+      icon: <MdFolder className="w-5 h-5" />,
+      label: 'Projects',
+    },
     { id: 'tags', icon: <MdLocalOffer className="w-5 h-5" />, label: 'Tags' },
   ]
 

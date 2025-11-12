@@ -1,8 +1,8 @@
 import React from 'react'
+
 import { AppLayout } from '@/shared/layout/AppLayout'
 
 export const ProfilePage: React.FC = () => {
-
   // 목업 사용자 데이터
   const userData = {
     name: '홍길동',
@@ -63,8 +63,12 @@ export const ProfilePage: React.FC = () => {
               <h1 className="text-4xl font-bold text-gray-900 dark:text-text-dark-primary mb-2">
                 {userData.name}
               </h1>
-              <p className="text-gray-600 dark:text-text-dark-secondary mb-4">{userData.email}</p>
-              <p className="text-gray-700 dark:text-text-dark-secondary mb-6 max-w-2xl">{userData.bio}</p>
+              <p className="text-gray-600 dark:text-text-dark-secondary mb-4">
+                {userData.email}
+              </p>
+              <p className="text-gray-700 dark:text-text-dark-secondary mb-6 max-w-2xl">
+                {userData.bio}
+              </p>
 
               {/* 통계 */}
               <div className="flex flex-wrap justify-center md:justify-start gap-6">
@@ -72,25 +76,33 @@ export const ProfilePage: React.FC = () => {
                   <div className="text-2xl font-bold text-primary-500 mb-1">
                     {userData.projectCount}
                   </div>
-                  <div className="text-sm text-gray-600 dark:text-text-dark-secondary font-medium">프로젝트</div>
+                  <div className="text-sm text-gray-600 dark:text-text-dark-secondary font-medium">
+                    프로젝트
+                  </div>
                 </div>
                 <div className="text-center">
                   <div className="text-2xl font-bold text-secondary-600 mb-1">
                     {userData.bookmarkCount}
                   </div>
-                  <div className="text-sm text-gray-600 dark:text-text-dark-secondary font-medium">북마크</div>
+                  <div className="text-sm text-gray-600 dark:text-text-dark-secondary font-medium">
+                    북마크
+                  </div>
                 </div>
                 <div className="text-center">
                   <div className="text-2xl font-bold text-accent-600 mb-1">
                     {userData.following}
                   </div>
-                  <div className="text-sm text-gray-600 dark:text-text-dark-secondary font-medium">팔로잉</div>
+                  <div className="text-sm text-gray-600 dark:text-text-dark-secondary font-medium">
+                    팔로잉
+                  </div>
                 </div>
                 <div className="text-center">
                   <div className="text-2xl font-bold text-yellow-600 mb-1">
                     {userData.followers}
                   </div>
-                  <div className="text-sm text-gray-600 dark:text-text-dark-secondary font-medium">팔로워</div>
+                  <div className="text-sm text-gray-600 dark:text-text-dark-secondary font-medium">
+                    팔로워
+                  </div>
                 </div>
               </div>
 
@@ -110,7 +122,9 @@ export const ProfilePage: React.FC = () => {
         {/* 내 프로젝트 섹션 */}
         <div>
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-text-dark-primary">내 프로젝트</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-text-dark-primary">
+              내 프로젝트
+            </h2>
             <div className="text-sm font-medium text-gray-500 dark:text-text-dark-tertiary">
               총 {userProjects.length}개
             </div>
@@ -129,13 +143,15 @@ export const ProfilePage: React.FC = () => {
                 <div className="relative z-10">
                   <div className="mb-4">
                     {/* 썸네일 - 자연스러운 그라데이션 */}
-                    <div className={`w-full h-32 rounded-lg mb-3 shadow-sm border ${
-                      index % 3 === 0
-                        ? 'bg-gradient-to-br from-primary-200 to-primary-300 dark:from-primary-800 dark:to-primary-700 border-primary-300 dark:border-primary-600'
-                        : index % 3 === 1
-                          ? 'bg-gradient-to-br from-accent-200 to-accent-300 dark:from-accent-800 dark:to-accent-700 border-accent-300 dark:border-accent-600'
-                          : 'bg-gradient-to-br from-yellow-200 to-yellow-300 dark:from-yellow-800 dark:to-yellow-700 border-yellow-300 dark:border-yellow-600'
-                    }`}></div>
+                    <div
+                      className={`w-full h-32 rounded-lg mb-3 shadow-sm border ${
+                        index % 3 === 0
+                          ? 'bg-gradient-to-br from-primary-200 to-primary-300 dark:from-primary-800 dark:to-primary-700 border-primary-300 dark:border-primary-600'
+                          : index % 3 === 1
+                            ? 'bg-gradient-to-br from-accent-200 to-accent-300 dark:from-accent-800 dark:to-accent-700 border-accent-300 dark:border-accent-600'
+                            : 'bg-gradient-to-br from-yellow-200 to-yellow-300 dark:from-yellow-800 dark:to-yellow-700 border-yellow-300 dark:border-yellow-600'
+                      }`}
+                    ></div>
                     <h3 className="text-lg font-bold text-gray-900 dark:text-text-dark-primary mb-2 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
                       {project.title}
                     </h3>
@@ -157,7 +173,9 @@ export const ProfilePage: React.FC = () => {
                   </div>
 
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-xs font-semibold text-gray-600 dark:text-text-dark-tertiary bg-gray-100 dark:bg-background-dark-elevated px-2 py-1 rounded-md border border-gray-200 dark:border-border-dark">{project.date}</span>
+                    <span className="text-xs font-semibold text-gray-600 dark:text-text-dark-tertiary bg-gray-100 dark:bg-background-dark-elevated px-2 py-1 rounded-md border border-gray-200 dark:border-border-dark">
+                      {project.date}
+                    </span>
                     <span className="text-gray-800 dark:text-text-dark-secondary font-bold">
                       북마크 {project.bookmarkCount}개
                     </span>
@@ -182,4 +200,3 @@ export const ProfilePage: React.FC = () => {
     </AppLayout>
   )
 }
-
