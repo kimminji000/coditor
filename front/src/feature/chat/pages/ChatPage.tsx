@@ -9,9 +9,11 @@ import {
 
 import { ChatMessageList } from '../components/ChatMessageList'
 import { ChatSidebar } from '../components/ChatSidebar'
+import { ContextViewer } from '../components/ContextViewer'
 import { StarterGrid } from '../components/StarterGrid'
 import { mockChatStarters } from '../constants/mockAgents'
 import { mockTreeData } from '../constants/mockTreeData'
+import { useUserContext } from '../hooks/useUserContext'
 import type { ChatStarter } from '../types/agent'
 import type { TreeNode } from '../types/chat'
 import type { ChatMessage, ChatSession } from '../types/message'
@@ -40,6 +42,9 @@ export const ChatPage: React.FC = () => {
     name: string
   } | null>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+
+  // Load user context for context-aware AI
+  const { context: userContext } = useUserContext()
 
   // Update Logs folder with sessions dynamically
   useEffect(() => {
@@ -155,6 +160,91 @@ export const ChatPage: React.FC = () => {
 
     fetchTags()
   }, [])
+
+  // Sync user context with Context folder in treeData
+  useEffect(() => {
+    if (!userContext) return
+
+    setTreeData((prevData) => {
+      const newData = [...prevData]
+      const contextFolder = newData.find((node) => node.id === 'context')
+
+      if (!contextFolder || !contextFolder.children) return newData
+
+      // Helper function to update context file data
+      const updateContextFile = (
+        children: TreeNode[],
+        fileId: string,
+        data: unknown,
+      ) => {
+        const file = children.find((node) => node.id === fileId)
+        if (file && file.metadata) {
+          file.metadata.contextData = data
+        }
+      }
+
+      // Update Profile folder
+      const profileFolder = contextFolder.children.find(
+        (node) => node.id === 'context-profile',
+      )
+      if (profileFolder && profileFolder.children) {
+        updateContextFile(
+          profileFolder.children,
+          'context-basic-info',
+          userContext.profile,
+        )
+        updateContextFile(
+          profileFolder.children,
+          'context-tech-stack',
+          userContext.profile.tech_stack,
+        )
+      }
+
+      // Update Activity folder
+      const activityFolder = contextFolder.children.find(
+        (node) => node.id === 'context-activity',
+      )
+      if (activityFolder && activityFolder.children) {
+        updateContextFile(
+          activityFolder.children,
+          'context-commits',
+          userContext.recent_commits,
+        )
+        updateContextFile(
+          activityFolder.children,
+          'context-learning',
+          userContext.learning_history,
+        )
+        updateContextFile(
+          activityFolder.children,
+          'context-troubleshooting',
+          userContext.troubleshooting_patterns,
+        )
+      }
+
+      // Update Projects folder
+      const projectsFolder = contextFolder.children.find(
+        (node) => node.id === 'context-projects',
+      )
+      if (projectsFolder && projectsFolder.children) {
+        updateContextFile(
+          projectsFolder.children,
+          'context-active-projects',
+          userContext.project_context.active_projects,
+        )
+        updateContextFile(
+          projectsFolder.children,
+          'context-repos',
+          userContext.project_context.repos_summary,
+        )
+      }
+
+      // Update stats.json (root level)
+      updateContextFile(contextFolder.children, 'context-stats', userContext.stats)
+
+      return newData
+    })
+  }, [userContext])
 
   // Helper function to get relative time
   const getRelativeTime = (dateString: string): string => {
@@ -334,26 +424,29 @@ export const ChatPage: React.FC = () => {
     }
   }
 
-  // Simulate AI response based on starter context
+  // Simulate AI response based on starter context and user context
   const getAIResponse = (
     userMessage: string,
     starter: ChatStarter | null,
   ): string => {
+    // Context-aware response using user context
+    const contextInfo = userContext
+      ? `[맥락 기반 분석] 당신의 주요 기술: ${userContext.profile.tech_stack.slice(0, 2).map((t) => t.name).join(', ')} | 최근 ${userContext.recent_commits.length}개 커밋 분석됨`
+      : ''
+
     if (starter) {
       switch (starter.id) {
-        case 'tech-stack-analyzer':
-          return '안녕하세요! Tech Stack & Growth Analyzer입니다. 당신의 GitHub 활동을 분석하여 기술 스택의 성숙도를 평가하고 성장 궤적을 시각화하겠습니다. 어떤 분석을 원하시나요?'
-        case 'dev-habit-analyzer':
-          return '안녕하세요! Dev Habit & Code Quality Analyzer입니다. 개발 습관과 코드 품질을 분석하여 개선점을 제안하겠습니다. 어떤 부분을 분석해드릴까요?'
-        case 'growth-roadmap-advisor':
-          return '안녕하세요! Growth Roadmap Advisor입니다. 현재 강점 강화, 약점 보완, 신규 기술 확장의 3가지 방향으로 맞춤형 로드맵을 제시하겠습니다. 어떤 방향에 관심이 있으신가요?'
-        case 'deep-dive-challenge':
-          return '안녕하세요! Deep Dive Challenge입니다. 현재 사용하는 기술을 깊이 있게 마스터하기 위한 심화 챌린지를 제공하겠습니다. 어떤 기술을 깊이 학습하고 싶으신가요?'
+        case 'learning':
+          return `${starter.welcomeMessage}\n\n${contextInfo}\n\n질문: "${userMessage}"\n\n[TODO: Backend AI 연동] 당신의 최근 코드 스타일과 프로젝트를 기반으로 설명을 준비하겠습니다.`
+        case 'debug':
+          return `${starter.welcomeMessage}\n\n${contextInfo}\n\n에러 내용: "${userMessage}"\n\n[TODO: Backend AI 연동] 당신의 과거 에러 패턴과 해결 방법을 참고하여 분석하겠습니다.`
+        case 'project':
+          return `${starter.welcomeMessage}\n\n${contextInfo}\n\n프로젝트 아이디어: "${userMessage}"\n\n[TODO: Backend AI 연동] 당신의 기존 프로젝트와 강점 기술을 바탕으로 기획을 도와드리겠습니다.`
         default:
-          return '안녕하세요! 무엇을 도와드릴까요?'
+          return `안녕하세요! ${contextInfo ? '\n\n' + contextInfo : ''}\n\n무엇을 도와드릴까요?`
       }
     }
-    return `"${userMessage}"에 대한 응답입니다. AI 응답 시뮬레이션 중입니다.`
+    return `"${userMessage}"에 대한 응답입니다.\n\n${contextInfo}\n\n[AI 응답 시뮬레이션 중 - Backend 연동 필요]`
   }
 
   const handleStarterClick = (starter: ChatStarter) => {
@@ -453,7 +546,13 @@ export const ChatPage: React.FC = () => {
         </header>
 
         {/* Content Area */}
-        {currentSession && currentSession.messages.length > 0 ? (
+        {selectedNode?.type === 'context-file' ? (
+          <ContextViewer
+            fileName={selectedNode.name}
+            data={selectedNode.metadata?.contextData}
+            contextType={selectedNode.metadata?.contextType}
+          />
+        ) : currentSession && currentSession.messages.length > 0 ? (
           <ChatMessageList messages={currentSession.messages} />
         ) : (
           <div className="flex-1 overflow-y-auto px-8 py-8">
