@@ -7,6 +7,7 @@ import {
   MdSend,
 } from 'react-icons/md'
 
+import { ArtifactGenerator } from '../components/ArtifactGenerator'
 import { ChatMessageList } from '../components/ChatMessageList'
 import { ChatSidebar } from '../components/ChatSidebar'
 import { ContextViewer } from '../components/ContextViewer'
@@ -15,8 +16,14 @@ import { mockChatStarters } from '../constants/mockAgents'
 import { mockTreeData } from '../constants/mockTreeData'
 import { useUserContext } from '../hooks/useUserContext'
 import type { ChatStarter } from '../types/agent'
+import type { Artifact } from '../types/artifact'
 import type { TreeNode } from '../types/chat'
 import type { ChatMessage, ChatSession } from '../types/message'
+import {
+  generateTIL,
+  generateTroubleshootingLog,
+  generateProjectIdea,
+} from '../utils/artifactTemplates'
 
 import { getProjects } from '@/feature/archive/api/projectApi'
 import { getTags } from '@/feature/archive/api/tagApi'
@@ -41,6 +48,8 @@ export const ChatPage: React.FC = () => {
     id: string
     name: string
   } | null>(null)
+  const [currentArtifact, setCurrentArtifact] = useState<Artifact | null>(null)
+  const [showArtifactGenerator, setShowArtifactGenerator] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   // Load user context for context-aware AI
@@ -429,24 +438,162 @@ export const ChatPage: React.FC = () => {
     userMessage: string,
     starter: ChatStarter | null,
   ): string => {
-    // Context-aware response using user context
-    const contextInfo = userContext
-      ? `[맥락 기반 분석] 당신의 주요 기술: ${userContext.profile.tech_stack.slice(0, 2).map((t) => t.name).join(', ')} | 최근 ${userContext.recent_commits.length}개 커밋 분석됨`
-      : ''
+    if (!userContext) {
+      return `[맥락 정보 로딩 중...]\n\n"${userMessage}"에 대한 응답을 준비하겠습니다.`
+    }
 
     if (starter) {
       switch (starter.id) {
         case 'learning':
-          return `${starter.welcomeMessage}\n\n${contextInfo}\n\n질문: "${userMessage}"\n\n[TODO: Backend AI 연동] 당신의 최근 코드 스타일과 프로젝트를 기반으로 설명을 준비하겠습니다.`
+          return getLearningResponse(userMessage, starter)
         case 'debug':
-          return `${starter.welcomeMessage}\n\n${contextInfo}\n\n에러 내용: "${userMessage}"\n\n[TODO: Backend AI 연동] 당신의 과거 에러 패턴과 해결 방법을 참고하여 분석하겠습니다.`
+          return getDebugResponse(userMessage, starter)
         case 'project':
-          return `${starter.welcomeMessage}\n\n${contextInfo}\n\n프로젝트 아이디어: "${userMessage}"\n\n[TODO: Backend AI 연동] 당신의 기존 프로젝트와 강점 기술을 바탕으로 기획을 도와드리겠습니다.`
+          return getProjectResponse(userMessage, starter)
         default:
-          return `안녕하세요! ${contextInfo ? '\n\n' + contextInfo : ''}\n\n무엇을 도와드릴까요?`
+          return getDefaultResponse(userMessage)
       }
     }
-    return `"${userMessage}"에 대한 응답입니다.\n\n${contextInfo}\n\n[AI 응답 시뮬레이션 중 - Backend 연동 필요]`
+    return getDefaultResponse(userMessage)
+  }
+
+  // Learning dialogue: Context-aware educational response
+  const getLearningResponse = (
+    userMessage: string,
+    starter: ChatStarter,
+  ): string => {
+    if (!userContext) return ''
+
+    const adoptedTechs = userContext.profile.tech_stack
+      .filter((t) => t.proficiency === 'adopt')
+      .map((t) => t.name)
+    const learningTechs = userContext.profile.tech_stack
+      .filter((t) => t.proficiency === 'trial' || t.proficiency === 'assess')
+      .map((t) => t.name)
+    const recentLearning = userContext.learning_history.slice(0, 2)
+
+    return `${starter.welcomeMessage}
+
+📚 **당신의 학습 맥락 분석**
+• 숙련 기술: ${adoptedTechs.join(', ') || '없음'}
+• 학습 중인 기술: ${learningTechs.join(', ') || '없음'}
+• 최근 학습 주제: ${recentLearning.map((l) => l.topic).join(', ') || '없음'}
+• 학습 세션: 총 ${userContext.stats.total_learning_sessions}회
+
+💬 **질문**: "${userMessage}"
+
+🤖 **맥락 기반 답변** (시뮬레이션):
+당신은 ${userContext.profile.level === 'mid' ? '중급' : '초급'} ${userContext.profile.role === 'fullstack' ? '풀스택' : '프론트엔드'} 개발자로, ${adoptedTechs[0] || 'JavaScript'}에 능숙하시네요.
+
+${recentLearning.length > 0 ? `최근 "${recentLearning[0].topic}"을 학습하셨는데, 오늘 질문과 연관성이 높습니다.` : ''}
+
+[TODO: Backend AI 연동] 실제로는 GPT-5가 당신의 코드 스타일, 최근 커밋, 과거 학습 기록을 분석하여 맞춤형 설명을 제공합니다.
+
+📝 **이 대화 후 자동 생성 예정**:
+✓ TIL 문서 (GitHub에 커밋)
+✓ 학습 개념 정리
+✓ 코드 예제 아카이브`
+  }
+
+  // Debug dialogue: Context-aware troubleshooting response
+  const getDebugResponse = (
+    userMessage: string,
+    starter: ChatStarter,
+  ): string => {
+    if (!userContext) return ''
+
+    const recentErrors = userContext.troubleshooting_patterns.slice(0, 2)
+    const recentCommits = userContext.recent_commits.slice(0, 3)
+    const relatedError = recentErrors.find(
+      (e) =>
+        userMessage.toLowerCase().includes(e.error_type.toLowerCase()) ||
+        userMessage.toLowerCase().includes('error') ||
+        userMessage.toLowerCase().includes('bug'),
+    )
+
+    return `${starter.welcomeMessage}
+
+🔍 **당신의 디버깅 맥락 분석**
+• 해결한 문제: 총 ${userContext.stats.total_problems_solved}개
+• 최근 커밋: ${recentCommits.map((c) => c.category).join(', ')}
+• 자주 마주친 에러: ${recentErrors.map((e) => e.error_type).join(', ') || '없음'}
+${relatedError ? `• 유사 경험: "${relatedError.error_type}" (${relatedError.resolution_time_minutes}분 소요)` : ''}
+
+⚠️ **에러 내용**: "${userMessage}"
+
+🤖 **맥락 기반 분석** (시뮬레이션):
+${relatedError ? `과거에 "${relatedError.error_type}"를 경험하셨네요. 당시 해결 방법: "${relatedError.solution_applied}"` : '새로운 유형의 에러입니다.'}
+
+최근 "${recentCommits[0]?.message || '커밋 없음'}" 커밋과 관련이 있을 수 있습니다.
+변경된 파일: ${recentCommits[0]?.files_changed.join(', ') || '없음'}
+
+[TODO: Backend AI 연동] 실제로는 GPT-5가 당신의 과거 에러 패턴, 최근 코드 변경 내역, diff 분석을 통해 정확한 원인과 해결책을 제시합니다.
+
+📝 **이 대화 후 자동 생성 예정**:
+✓ Troubleshooting Log (GitHub에 커밋)
+✓ 에러 원인 분석 문서
+✓ 재발 방지 체크리스트`
+  }
+
+  // Project dialogue: Context-aware project planning response
+  const getProjectResponse = (
+    userMessage: string,
+    starter: ChatStarter,
+  ): string => {
+    if (!userContext) return ''
+
+    const activeProjects = userContext.project_context.active_projects
+    const mainTechs = userContext.profile.tech_stack
+      .filter((t) => t.proficiency === 'adopt')
+      .slice(0, 3)
+    const totalProjects = userContext.stats.total_projects_planned
+
+    return `${starter.welcomeMessage}
+
+🚀 **당신의 프로젝트 맥락 분석**
+• 활성 프로젝트: ${activeProjects.map((p) => p.name).join(', ') || '없음'}
+• 주력 기술: ${mainTechs.map((t) => t.name).join(', ')}
+• 지금까지 기획한 프로젝트: ${totalProjects}개
+• 기여 연속 일수: ${userContext.project_context.contribution_streak}일
+
+💡 **프로젝트 아이디어**: "${userMessage}"
+
+🤖 **맥락 기반 제안** (시뮬레이션):
+당신은 ${mainTechs.map((t) => t.name).join(', ')}에 능숙하므로, 이 기술 스택으로 구현 가능합니다.
+
+${activeProjects.length > 0 ? `현재 진행 중인 "${activeProjects[0].name}" 프로젝트와 시너지를 낼 수 있습니다.` : ''}
+
+과거 프로젝트에서 마주친 도전 과제:
+${activeProjects[0]?.challenges_faced.slice(0, 2).map((c) => `• ${c}`).join('\n') || '• 없음'}
+
+[TODO: Backend AI 연동] 실제로는 GPT-5가 당신의 기존 프로젝트, 강점 기술, GitHub 활동을 분석하여 실현 가능한 MVP 기획을 제시합니다.
+
+📝 **이 대화 후 자동 생성 예정**:
+✓ Project Idea 문서 (GitHub에 커밋)
+✓ 기술 스택 추천
+✓ MVP 단계별 계획`
+  }
+
+  // Default response for general queries
+  const getDefaultResponse = (userMessage: string): string => {
+    if (!userContext) return `"${userMessage}"에 대한 응답입니다.`
+
+    const mainTech = userContext.profile.tech_stack[0]?.name || 'JavaScript'
+    const recentCommit = userContext.recent_commits[0]
+
+    return `안녕하세요! 👋
+
+📊 **당신의 개발 현황**
+• ${userContext.profile.role === 'fullstack' ? '풀스택' : '프론트엔드'} 개발자 (${userContext.profile.level === 'mid' ? '중급' : '초급'})
+• 주력 기술: ${mainTech}
+• 최근 활동: ${recentCommit?.message || '없음'}
+• 활동 기간: ${userContext.stats.active_since}부터
+
+💬 **질문**: "${userMessage}"
+
+🤖 [AI 응답 시뮬레이션 중 - Backend 연동 필요]
+
+무엇을 도와드릴까요? 학습, 디버깅, 프로젝트 기획 중 원하시는 대화 유형을 선택해주세요.`
   }
 
   const handleStarterClick = (starter: ChatStarter) => {
@@ -467,6 +614,72 @@ export const ChatPage: React.FC = () => {
     setSelectedNode(null)
     setInputValue('')
     console.log('New chat started')
+  }
+
+  // Generate artifact based on dialogue type
+  const handleGenerateArtifact = () => {
+    if (!currentSession || !userContext) return
+
+    const messages = currentSession.messages
+    if (messages.length < 2) return // Need at least 1 user + 1 assistant message
+
+    const userMessage = messages.find((m) => m.role === 'user')?.content || ''
+    const aiResponse =
+      messages.find((m) => m.role === 'assistant')?.content || ''
+
+    let artifact: Artifact
+
+    if (selectedStarter?.id === 'learning') {
+      artifact = generateTIL(currentSession.id, userMessage, aiResponse, userContext)
+    } else if (selectedStarter?.id === 'debug') {
+      artifact = generateTroubleshootingLog(
+        currentSession.id,
+        userMessage,
+        aiResponse,
+        userContext,
+      )
+    } else if (selectedStarter?.id === 'project') {
+      artifact = generateProjectIdea(
+        currentSession.id,
+        userMessage,
+        aiResponse,
+        userContext,
+      )
+    } else {
+      // Default to TIL for general conversations
+      artifact = generateTIL(currentSession.id, userMessage, aiResponse, userContext)
+    }
+
+    setCurrentArtifact(artifact)
+    setShowArtifactGenerator(true)
+  }
+
+  // Simulate GitHub save (실제로는 Backend API 호출)
+  const handleSaveToGitHub = async (artifact: Artifact): Promise<void> => {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        // Simulate GitHub commit
+        const mockGitHubUrl = `https://github.com/${userContext?.profile.github_username}/til/${artifact.type}/${artifact.id}.md`
+
+        // Update artifact with GitHub URL
+        if (currentArtifact) {
+          setCurrentArtifact({
+            ...currentArtifact,
+            github_saved: true,
+            github_url: mockGitHubUrl,
+          })
+        }
+
+        console.log('[GitHub Save Simulation]', {
+          artifact_type: artifact.type,
+          title: artifact.title,
+          github_url: mockGitHubUrl,
+          message: 'Backend 연동 시 실제 GitHub API를 통해 커밋됩니다.',
+        })
+
+        resolve()
+      }, 2000) // 2초 시뮬레이션
+    })
   }
 
   const handleSelectNode = (node: TreeNode) => {
@@ -553,7 +766,47 @@ export const ChatPage: React.FC = () => {
             contextType={selectedNode.metadata?.contextType}
           />
         ) : currentSession && currentSession.messages.length > 0 ? (
-          <ChatMessageList messages={currentSession.messages} />
+          <div className="flex-1 flex flex-col overflow-hidden">
+            <ChatMessageList messages={currentSession.messages} />
+
+            {/* Artifact Generation Button */}
+            {selectedStarter && currentSession.messages.length >= 2 && (
+              <div className="px-8 py-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
+                <div className="max-w-4xl mx-auto">
+                  <button
+                    onClick={handleGenerateArtifact}
+                    className="w-full flex items-center justify-center gap-3 px-6 py-4 rounded-xl font-medium text-white transition-all hover:shadow-lg"
+                    style={{
+                      backgroundColor:
+                        selectedStarter.id === 'learning'
+                          ? '#296CF2'
+                          : selectedStarter.id === 'debug'
+                            ? '#DC2626'
+                            : '#10B981',
+                    }}
+                  >
+                    <span className="text-2xl">
+                      {selectedStarter.id === 'learning'
+                        ? '📚'
+                        : selectedStarter.id === 'debug'
+                          ? '🔍'
+                          : '💡'}
+                    </span>
+                    <span>
+                      {selectedStarter.id === 'learning'
+                        ? 'TIL 문서 생성하기'
+                        : selectedStarter.id === 'debug'
+                          ? 'Troubleshooting Log 생성하기'
+                          : 'Project Idea 문서 생성하기'}
+                    </span>
+                  </button>
+                  <p className="text-xs text-center text-gray-500 dark:text-gray-400 mt-2">
+                    이 대화를 바탕으로 자동 생성된 문서를 GitHub에 저장할 수 있습니다
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
         ) : (
           <div className="flex-1 overflow-y-auto px-8 py-8">
             <div className="max-w-4xl mx-auto">
@@ -667,6 +920,15 @@ export const ChatPage: React.FC = () => {
           </div>
         </footer>
       </main>
+
+      {/* Artifact Generator Modal */}
+      {showArtifactGenerator && currentArtifact && (
+        <ArtifactGenerator
+          artifact={currentArtifact}
+          onClose={() => setShowArtifactGenerator(false)}
+          onSaveToGitHub={handleSaveToGitHub}
+        />
+      )}
     </>
   )
 }
