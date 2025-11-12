@@ -155,6 +155,7 @@ services:
   # Spring Boot (Blue Environment)
   # ========================================
   spring-boot-blue:
+    image: prod-spring-boot-blue:latest
     build:
       context: ../back
       dockerfile: Dockerfile.prod
@@ -195,6 +196,7 @@ services:
   # Spring Boot (Green Environment)
   # ========================================
   # spring-boot-green:
+  #   image: prod-spring-boot-green:latest
   #   build:
   #     context: ../back
   #     dockerfile: Dockerfile.prod
@@ -232,6 +234,7 @@ services:
   # FastAPI (Blue Environment)
   # ========================================
   fastapi-blue:
+    image: prod-fastapi-blue:latest
     build:
       context: ../ai
       dockerfile: Dockerfile.prod
@@ -272,6 +275,7 @@ services:
   # FastAPI (Green Environment)
   # ========================================
   # fastapi-green:
+  #   image: prod-fastapi-green:latest
   #   build:
   #     context: ../ai
   #     dockerfile: Dockerfile.prod
@@ -307,6 +311,7 @@ services:
   # React (Blue Environment)
   # ========================================
   react-blue:
+    image: prod-react-blue:latest
     build:
       context: ../front
       dockerfile: Dockerfile.prod
@@ -330,6 +335,7 @@ services:
   # React (Green Environment)
   # ========================================
   # react-green:
+  #   image: prod-react-green:latest
   #   build:
   #     context: ../front
   #     dockerfile: Dockerfile.prod

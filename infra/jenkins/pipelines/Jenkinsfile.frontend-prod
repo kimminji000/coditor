@@ -311,7 +311,7 @@ pipeline {
                             ssh -o StrictHostKeyChecking=no ${DEPLOY_SERVER_USER}@${DEPLOY_SERVER_HOST} '
                                 MAX_RETRIES=20
                                 RETRY_INTERVAL=2
-                                CONTAINER_NAME="react-${TARGET_ENVIRONMENT}-prod"
+                                CONTAINER_NAME="react-${TARGET_ENVIRONMENT}"
                                 REACT_PORT="80"
 
                                 for i in \$(seq 1 \$MAX_RETRIES); do

@@ -15,8 +15,10 @@ TARGET_ENV=${1:-blue}
 DEPLOY_ENV=${2:-dev}
 
 # Container name suffix
+# Prod: no suffix (e.g. spring-boot-blue)
+# Dev: -dev suffix (e.g. spring-boot-blue-dev)
 if [ "$DEPLOY_ENV" = "prod" ]; then
-    CONTAINER_SUFFIX="-prod"
+    CONTAINER_SUFFIX=""
 else
     CONTAINER_SUFFIX="-dev"
 fi
