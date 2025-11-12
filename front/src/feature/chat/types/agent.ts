@@ -10,9 +10,12 @@ export interface ChatStarter {
   icon: string
   iconBgColor: string
   category: string
+  color: string // Hex color for visual differentiation (#296CF2, #DC2626, #10B981)
   welcomeMessage: string
   suggestedQuestions: string[]
   capabilities?: string[]
+  systemPrompt: string // AI context-aware prompt with {user.role}, {recent_commits}, {tech_stack}
+  benefits?: string[] // Auto-generated outputs: TIL, Troubleshooting Log, Project Idea
   model?: string
 }
 

@@ -66,6 +66,10 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ========== Code Highlighting (highlight.js) ========== */
+/* Import both themes - we'll override with custom styles */
+@import 'highlight.js/styles/github.css';
+
 /* ========== 테마 CSS 변수 ========== */
 :root {
   /* Primary Colors - Blue */
@@ -366,4 +370,79 @@ body,
   .marquee__track {
     animation: none !important;
   }
+}
+
+/* ========== Markdown Content Styling ========== */
+.markdown-content {
+  @apply text-base;
+}
+
+/* Code block styling improvements */
+.markdown-content pre {
+  @apply shadow-lg;
+  background-color: #f6f8fa !important; /* Light mode background */
+}
+
+.dark .markdown-content pre {
+  background-color: #0d1117 !important; /* Dark mode background */
+}
+
+.markdown-content pre code {
+  @apply text-sm font-mono;
+  line-height: 1.7;
+  color: #24292e !important; /* Light mode text */
+  background: transparent !important;
+}
+
+.dark .markdown-content pre code {
+  color: #e6edf3 !important; /* Dark mode text */
+}
+
+/* Inline code improvements */
+.markdown-content code:not(pre code) {
+  @apply font-medium;
+  font-size: 0.9em;
+}
+
+/* Link hover effects */
+.markdown-content a {
+  @apply font-medium;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+/* Table responsive improvements */
+.markdown-content table {
+  @apply shadow-sm;
+}
+
+/* List improvements */
+.markdown-content ul,
+.markdown-content ol {
+  @apply pl-6;
+}
+
+.markdown-content ul ul,
+.markdown-content ol ol,
+.markdown-content ul ol,
+.markdown-content ol ul {
+  @apply mt-2 mb-2;
+}
+
+/* Heading anchor hover */
+.markdown-content h1:hover,
+.markdown-content h2:hover,
+.markdown-content h3:hover {
+  @apply text-blue-600 dark:text-blue-400;
+}
+
+/* Better spacing for consecutive elements */
+.markdown-content > * + * {
+  @apply mt-4;
+}
+
+.markdown-content > h1 + *,
+.markdown-content > h2 + *,
+.markdown-content > h3 + * {
+  @apply mt-3;
 }
