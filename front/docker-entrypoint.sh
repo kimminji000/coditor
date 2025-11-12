@@ -5,13 +5,25 @@ set -e
 
 echo "=== React Dev Container Starting ==="
 
-# node_modules가 비어있거나 react-icons가 없으면 설치
-if [ ! -d "/app/node_modules/react-icons" ]; then
-    echo "⚙ Installing node_modules..."
+# node_modules가 없으면 설치
+if [ ! -d "/app/node_modules" ]; then
+    echo "⚙ Installing node_modules (first time)..."
     npm ci --prefer-offline --no-audit
+    cp /app/package-lock.json /app/node_modules/.package-lock.json.backup
     echo "✓ Dependencies installed"
+# package-lock.json이 변경되었으면 재설치
+elif [ -f "/app/node_modules/.package-lock.json.backup" ] && ! cmp -s "/app/package-lock.json" "/app/node_modules/.package-lock.json.backup"; then
+    echo "⚙ package-lock.json changed, reinstalling dependencies..."
+    npm ci --prefer-offline --no-audit
+    cp /app/package-lock.json /app/node_modules/.package-lock.json.backup
+    echo "✓ Dependencies updated"
+# package-lock.json 백업이 없으면 생성
+elif [ ! -f "/app/node_modules/.package-lock.json.backup" ]; then
+    echo "⚙ Creating package-lock.json backup..."
+    cp /app/package-lock.json /app/node_modules/.package-lock.json.backup
+    echo "✓ Backup created"
 else
-    echo "✓ node_modules found"
+    echo "✓ Dependencies up to date"
 fi
 
 echo "=== Starting Vite Dev Server ==="
