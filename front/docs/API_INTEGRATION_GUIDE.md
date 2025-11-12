@@ -46,23 +46,33 @@ cp .env.example .env
 **필수 환경 변수**:
 
 ```.env
-# API 서버 주소
+# API 서버 주소 (필수)
 VITE_API_BASE_URL=https://dev.ssarchive.site/api
 
-# GitHub OAuth 리다이렉트 URI (선택사항, 개발 환경 구성용)
+# GitHub OAuth 리다이렉트 URI (권장, 환경마다 다를 수 있음)
 VITE_GITHUB_REDIRECT_URI=http://localhost:5173/auth/callback
-
-# GitHub 토큰 (선택사항, GitHub API 직접 호출 시)
-VITE_GITHUB_TOKEN=ghp_your_personal_access_token_here
 ```
 
 **환경 변수 설명**:
 
-| 변수명 | 설명 | 필수 | 예시 |
-|--------|------|-----|------|
-| `VITE_API_BASE_URL` | SSArchive 백엔드 API 주소 | ✅ | `https://dev.ssarchive.site/api` |
-| `VITE_GITHUB_REDIRECT_URI` | GitHub OAuth 콜백 주소 | ⚠️ | `http://localhost:5173/auth/callback` |
-| `VITE_GITHUB_TOKEN` | GitHub Personal Access Token | ❌ | `ghp_...` |
+| 변수명 | 설명 | 필수 | 예시 | 관리 위치 |
+|--------|------|-----|------|----------|
+| `VITE_API_BASE_URL` | SSArchive 백엔드 API 주소 | ✅ | `https://dev.ssarchive.site/api` | 프론트엔드 `.env` |
+| `VITE_GITHUB_REDIRECT_URI` | GitHub OAuth 콜백 주소 (환경별로 다름) | ⚠️ | `http://localhost:5173/auth/callback` | 프론트엔드 `.env` |
+| `GITHUB_TOKEN` | GitHub API 토큰 (**백엔드에서만**) | ✅ | `ghp_...` | 백엔드 환경변수 |
+| `GITHUB_CLIENT_ID` | GitHub OAuth 클라이언트 ID | ✅ | `Xxxxxxxxxxxxxxx` | 백엔드 환경변수 |
+| `GITHUB_CLIENT_SECRET` | GitHub OAuth 클라이언트 시크릿 | ✅ | `xxxxxxxxxxxxxxx` | 백엔드 환경변수 |
+
+⚠️ **중요**: `GITHUB_TOKEN` 같은 민감 정보는 **절대 프론트엔드 환경변수로 관리하면 안 됩니다!**
+
+```
+❌ 위험함 - 브라우저에 노출됨:
+VITE_GITHUB_TOKEN=ghp_xxx  // 개발자 도구에서 볼 수 있음
+
+✅ 안전함 - 백엔드에서만 관리:
+// 백엔드 서버의 환경변수
+GITHUB_TOKEN=ghp_xxx       // 브라우저에 노출 안 됨
+```
 
 ⚠️ **중요**: Vite 환경 변수는 **따옴표를 포함하지 않아야** 합니다.
 
@@ -315,9 +325,38 @@ export default function App() {
 
 ##### 6️⃣ GitHub OAuth 설정 (백엔드)
 
-백엔드의 GitHub OAuth 설정:
-- GitHub 앱 리다이렉트 URI: `https://dev.ssarchive.site/auth/callback`
-- 스코프: `user:email`, `read:user`
+**백엔드 환경 변수** (`.env` 또는 서버 환경설정):
+
+```env
+# GitHub OAuth 앱 정보
+GITHUB_CLIENT_ID=your_github_app_client_id
+GITHUB_CLIENT_SECRET=your_github_app_client_secret
+
+# GitHub API 토큰 (선택사항, GitHub API 직접 호출 시)
+GITHUB_TOKEN=ghp_your_personal_access_token
+
+# OAuth 리다이렉트 설정
+GITHUB_REDIRECT_URI=https://dev.ssarchive.site/auth/callback
+```
+
+**GitHub App 설정 (GitHub Settings)**:
+
+1. GitHub 계정 → Settings → Developer settings → OAuth Apps
+2. "New OAuth App" 클릭
+3. 다음 정보 입력:
+   - **Application name**: SSArchive
+   - **Homepage URL**: `https://dev.ssarchive.site`
+   - **Authorization callback URL**: `https://dev.ssarchive.site/auth/callback`
+   - **Scopes** (권한): `user:email`, `read:user`
+
+4. 생성된 앱에서:
+   - `Client ID` → `GITHUB_CLIENT_ID` 환경변수에 저장
+   - `Client Secret` → `GITHUB_CLIENT_SECRET` 환경변수에 저장
+
+**참고**:
+- `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`: 백엔드의 OAuth 서버에서만 사용
+- `GITHUB_REDIRECT_URI`: 프론트엔드의 `VITE_GITHUB_REDIRECT_URI`와 동일해야 함
+- `GITHUB_TOKEN`: 옵션. GitHub API를 직접 호출할 때만 필요 (예: 추가 사용자 정보 조회)
 
 #### 로그아웃
 
