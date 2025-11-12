@@ -4,7 +4,7 @@ FROM gradle:8-jdk17 AS build
 WORKDIR /app
 
 # Gradle 설정 파일 복사 (캐싱 최적화)
-COPY build.gradle settings.gradle ./
+COPY build.gradle settings.gradle gradle.properties ./
 COPY gradle ./gradle
 
 # 의존성 다운로드
@@ -16,6 +16,9 @@ RUN gradle bootJar -x test --no-daemon
 
 FROM eclipse-temurin:17-jre-alpine
 
+# Install wget for health checks
+RUN apk add --no-cache wget
+
 WORKDIR /app
 
 # 보안: 비root 사용자 생성
@@ -26,7 +29,7 @@ USER spring:spring
 COPY --from=build /app/build/libs/*.jar app.jar
 
 # 헬스체크
-HEALTHCHECK --interval=30s --timeout=3s \
+HEALTHCHECK --interval=30s --timeout=3s --start-period=60s --retries=5 \
     CMD wget --quiet --tries=1 --spider http://localhost:8080/api/actuator/health || exit 1
 
 EXPOSE 8080

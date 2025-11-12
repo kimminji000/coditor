@@ -50,11 +50,11 @@ services:
         ipv4_address: 172.24.10.10
     depends_on:
       - spring-boot-blue
-      - spring-boot-green
+      # - spring-boot-green
       - fastapi-blue
-      - fastapi-green
+      # - fastapi-green
       - react-blue
-      - react-green
+      # - react-green
       - jenkins
 
   # Certbot for Let's Encrypt (개발)
@@ -139,42 +139,42 @@ services:
   # ========================================
   # Spring Boot (개발 - Green)
   # ========================================
-  spring-boot-green:
-    build:
-      context: ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/back
-      dockerfile: Dockerfile
-    image: dev-spring-boot-green:latest
-    container_name: spring-boot-green-dev
-    restart: always
-    ports:
-      - "${GREEN_BACKEND_PORT:-18081}:8080"
-    environment:
-      SERVER_PORT: 8080
-      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILE:-dev}
-      SPRING_DATASOURCE_URL: ${SPRING_DB_URL}
-      SPRING_DATASOURCE_USERNAME: ${SPRING_DB_USERNAME}
-      SPRING_DATASOURCE_PASSWORD: ${SPRING_DB_PASSWORD}
-      REDIS_HOST: ${REDIS_HOST}
-      REDIS_PORT: ${REDIS_PORT}
-      REDIS_PASSWORD: ${REDIS_PASSWORD}
-      SPRING_ELASTICSEARCH_URIS: ${SPRING_ELASTICSEARCH_URIS}
-      WEBCLIENT_AI_SERVER_BASE_URL: ${WEBCLIENT_AI_SERVER_BASE_URL_GREEN}
-    networks:
-      unified-dev-network:
-        ipv4_address: 172.24.20.11
-    depends_on:
-      mysql-dev:
-        condition: service_healthy
-      redis-dev:
-        condition: service_healthy
-      fastapi-green:
-        condition: service_started
-    healthcheck:
-      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/api/actuator/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 12
-      start_period: 60s
+  # spring-boot-green:
+  #   build:
+  #     context: ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/back
+  #     dockerfile: Dockerfile
+  #   image: dev-spring-boot-green:latest
+  #   container_name: spring-boot-green-dev
+  #   restart: always
+  #   ports:
+  #     - "${GREEN_BACKEND_PORT:-18081}:8080"
+  #   environment:
+  #     SERVER_PORT: 8080
+  #     SPRING_PROFILES_ACTIVE: ${SPRING_PROFILE:-dev}
+  #     SPRING_DATASOURCE_URL: ${SPRING_DB_URL}
+  #     SPRING_DATASOURCE_USERNAME: ${SPRING_DB_USERNAME}
+  #     SPRING_DATASOURCE_PASSWORD: ${SPRING_DB_PASSWORD}
+  #     REDIS_HOST: ${REDIS_HOST}
+  #     REDIS_PORT: ${REDIS_PORT}
+  #     REDIS_PASSWORD: ${REDIS_PASSWORD}
+  #     SPRING_ELASTICSEARCH_URIS: ${SPRING_ELASTICSEARCH_URIS}
+  #     WEBCLIENT_AI_SERVER_BASE_URL: ${WEBCLIENT_AI_SERVER_BASE_URL_GREEN}
+  #   networks:
+  #     unified-dev-network:
+  #       ipv4_address: 172.24.20.11
+  #   depends_on:
+  #     mysql-dev:
+  #       condition: service_healthy
+  #     redis-dev:
+  #       condition: service_healthy
+  #     fastapi-green:
+  #       condition: service_started
+  #   healthcheck:
+  #     test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/api/actuator/health"]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 12
+  #     start_period: 60s
 
   # ========================================
   # FastAPI (개발 - Blue)
@@ -217,40 +217,40 @@ services:
   # ========================================
   # FastAPI (개발 - Green)
   # ========================================
-  fastapi-green:
-    build:
-      context: ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/ai
-      dockerfile: Dockerfile.dev
-    image: dev-fastapi-green:latest
-    container_name: fastapi-green-dev
-    restart: always
-    ports:
-      - "${FASTAPI_GREEN_PORT}:8000"
-    environment:
-      FASTAPI_ENV: ${FASTAPI_ENV:-development}
-      DATABASE_URL: ${FASTAPI_DB_URL}
-      SPRING_BASE_URL: ${SPRING_BASE_URL}
-      QDRANT_URL: ${QDRANT_URL}
-      GPT_URL: ${GPT_URL}
-      CLAUDE_URL: ${CLAUDE_URL}
-      GMS_API_KEY: ${GMS_API_KEY}
-      FEEDBACK_MODEL: ${FEEDBACK_MODEL}
-      EMBEDDING_MODEL: ${EMBEDDING_MODEL}
-      TAG_MODEL: ${TAG_MODEL}
-    volumes:
-      - ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/ai/app:/app/app
-    networks:
-      unified-dev-network:
-        ipv4_address: 172.24.20.21
-    depends_on:
-      mysql-dev:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
-      interval: 5s
-      timeout: 3s
-      retries: 5
-      start_period: 30s
+  # fastapi-green:
+  #   build:
+  #     context: ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/ai
+  #     dockerfile: Dockerfile.dev
+  #   image: dev-fastapi-green:latest
+  #   container_name: fastapi-green-dev
+  #   restart: always
+  #   ports:
+  #     - "${FASTAPI_GREEN_PORT}:8000"
+  #   environment:
+  #     FASTAPI_ENV: ${FASTAPI_ENV:-development}
+  #     DATABASE_URL: ${FASTAPI_DB_URL}
+  #     SPRING_BASE_URL: ${SPRING_BASE_URL}
+  #     QDRANT_URL: ${QDRANT_URL}
+  #     GPT_URL: ${GPT_URL}
+  #     CLAUDE_URL: ${CLAUDE_URL}
+  #     GMS_API_KEY: ${GMS_API_KEY}
+  #     FEEDBACK_MODEL: ${FEEDBACK_MODEL}
+  #     EMBEDDING_MODEL: ${EMBEDDING_MODEL}
+  #     TAG_MODEL: ${TAG_MODEL}
+  #   volumes:
+  #     - ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/ai/app:/app/app
+  #   networks:
+  #     unified-dev-network:
+  #       ipv4_address: 172.24.20.21
+  #   depends_on:
+  #     mysql-dev:
+  #       condition: service_healthy
+  #   healthcheck:
+  #     test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+  #     interval: 5s
+  #     timeout: 3s
+  #     retries: 5
+  #     start_period: 30s
 
   # ========================================
   # React (개발 - Blue)
@@ -277,24 +277,24 @@ services:
   # ========================================
   # React (개발 - Green)
   # ========================================
-  react-green:
-    build:
-      context: ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/front
-      dockerfile: Dockerfile
-    image: dev-react-green:latest
-    container_name: react-green-dev
-    restart: always
-    ports:
-      - "${REACT_GREEN_PORT}:5173"
-    volumes:
-      - ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/front:/app
-      - /app/node_modules
-    networks:
-      unified-dev-network:
-        ipv4_address: 172.24.20.31
-    environment:
-      - CHOKIDAR_USEPOLLING=true
-      - REACT_APP_API_URL=${REACT_APP_API_URL_GREEN}
+  # react-green:
+  #   build:
+  #     context: ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/front
+  #     dockerfile: Dockerfile
+  #   image: dev-react-green:latest
+  #   container_name: react-green-dev
+  #   restart: always
+  #   ports:
+  #     - "${REACT_GREEN_PORT}:5173"
+  #   volumes:
+  #     - ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/front:/app
+  #     - /app/node_modules
+  #   networks:
+  #     unified-dev-network:
+  #       ipv4_address: 172.24.20.31
+  #   environment:
+  #     - CHOKIDAR_USEPOLLING=true
+  #     - REACT_APP_API_URL=${REACT_APP_API_URL_GREEN}
 
   # ========================================
   # Jenkins (개발)
@@ -522,11 +522,6 @@ services:
     networks:
       unified-dev-network:
         ipv4_address: 172.24.10.60
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:6333/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
 
   # ========================================
   # n8n - 워크플로우 자동화 (개발)
