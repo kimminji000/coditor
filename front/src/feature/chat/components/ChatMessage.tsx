@@ -1,7 +1,6 @@
 import React from 'react'
 import { MdPerson, MdSmartToy } from 'react-icons/md'
 
-import { useUserContext } from '../hooks/useUserContext'
 import type { ChatMessage as ChatMessageType } from '../types/message'
 
 import { VisualizationParser } from './VisualizationParser'
@@ -18,7 +17,6 @@ interface ChatMessageProps {
 export const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
   const isUser = message.role === 'user'
   const isSystem = message.role === 'system'
-  const { context: userContext } = useUserContext()
 
   if (isSystem) {
     return (
@@ -67,10 +65,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
               {message.content}
             </p>
           ) : (
-            <VisualizationParser
-              content={message.content}
-              userContext={userContext}
-            />
+            <VisualizationParser content={message.content} />
           )}
         </div>
         <span className="text-xs text-gray-500 dark:text-gray-400 mt-1 block px-2">
