@@ -40,27 +40,27 @@ def project_to_text(project: ProjectAnalysisResult) -> str:
 
     # ========== 문장 구성 ==========
     text = f"""
-    프로젝트명: {title}
-    한줄소개: {summary}
-    설명: {description}
+프로젝트명: {title}
+한줄소개: {summary}
+설명: {description}
 
-    기획 배경: {planning_background}
-    주요 대상: {target}
-    프로젝트의 핵심 특징은 {characteristics} 입니다.
+기획 배경: {planning_background}
+주요 대상: {target}
+프로젝트의 핵심 특징은 {characteristics} 입니다.
 
-    주요 기능:
-    {'; '.join(feature_texts)}
+주요 기능:
+{'; '.join(feature_texts)}
 
-    한계점:
-    {limitation}
+한계점:
+{limitation}
 
-    확장 가능성:
-    {extensibility}
+확장 가능성:
+{extensibility}
 
-    기술 및 태그 정보:
-    도메인 태그: {domain_tags}
-    기능 태그: {feature_tags}
-    세부 기술 스택: {tech_text}
+기술 및 태그 정보:
+도메인 태그: {domain_tags}
+기능 태그: {feature_tags}
+세부 기술 스택: {tech_text}
 """
 
     return " ".join(text.split())

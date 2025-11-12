@@ -4,6 +4,7 @@ from app.db.vector_client import get_qdrant_client
 from app.routers import (
     tag_description_router,
     similar_projects_router,
+    chat_router,
     mcp_test_router,
 )
 from app.batch.scheduler import start_scheduler
@@ -32,7 +33,9 @@ async def lifespan(app: FastAPI):
             logger.error(f"❌ MCP 클라이언트 초기화 실패: {e}")
             logger.warning("⚠️ MCP 없이 서버를 시작합니다")
     else:
-        logger.warning("⚠️ GITHUB_TOKEN이 설정되지 않아 MCP 클라이언트를 초기화하지 않습니다")
+        logger.warning(
+            "⚠️ GITHUB_TOKEN이 설정되지 않아 MCP 클라이언트를 초기화하지 않습니다"
+        )
 
     # APScheduler 실행
     # scheduler = start_scheduler()
@@ -60,6 +63,7 @@ app = FastAPI(
 
 app.include_router(tag_description_router.router)
 app.include_router(similar_projects_router.router)
+app.include_router(chat_router.router)
 app.include_router(mcp_test_router.router)
 
 
