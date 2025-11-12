@@ -26,13 +26,11 @@ public class GithubController {
         description = "요청 헤더의 X-GitHub-Token을 사용하여 GitHub API에서 레포 '이름' 목록을 조회합니다. DB에 없는 레포는 `my_projects`에 자동으로 저장됩니다.")
     @GetMapping("/repos")
     public ResponseEntity<List<GithubRepoNameResponse>> getMyRepositories(
-        @Parameter(hidden = true) Authentication authentication, // ⭐️ 우리 앱 인증
-        @Parameter(description = "GitHub OAuth Token (PAT 또는 OAuth 토큰)", required = true)
-        @RequestHeader("X-GitHub-Token") String githubToken
+        @Parameter(hidden = true) Authentication authentication // ⭐️ 우리 앱 인증
     ) {
         // ⭐️ 인증 객체에서 userUuid 추출
         String userUuid = authentication.getPrincipal().toString();
-        List<GithubRepoNameResponse> repos = githubService.getMyRepos(userUuid, githubToken);
+        List<GithubRepoNameResponse> repos = githubService.getMyRepos(userUuid);
         return ResponseEntity.ok(repos);
     }
 
@@ -41,8 +39,6 @@ public class GithubController {
     @GetMapping("/repos/{owner}/{repoName}")
     public ResponseEntity<GithubRepoDetailResponse> getRepositoryDetail(
         @Parameter(hidden = true) Authentication authentication, // ⭐️ 우리 앱 인증
-        @Parameter(description = "GitHub OAuth Token (Private 레포 접근 시 필요)", required = true)
-        @RequestHeader("X-GitHub-Token") String githubToken,
         @Parameter(description = "레포지토리 소유자 (e.g., 'E102-SSArchive')", required = true)
         @PathVariable String owner,
         @Parameter(description = "레포지토리 이름 (e.g., 'SSArchive-BE')", required = true)
@@ -50,7 +46,7 @@ public class GithubController {
     ) {
         // ⭐️ 인증 객체에서 userUuid 추출
         String userUuid = authentication.getPrincipal().toString();
-        GithubRepoDetailResponse repoDetail = githubService.getRepoDetail(userUuid, githubToken, owner, repoName);
+        GithubRepoDetailResponse repoDetail = githubService.getRepoDetail(userUuid, owner, repoName);
         return ResponseEntity.ok(repoDetail);
     }
 }
