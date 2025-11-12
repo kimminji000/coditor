@@ -9,7 +9,6 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -19,14 +18,15 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/conversations")
 @RequiredArgsConstructor
 public class ConversationController {
+
   private final ConversationService conversationService;
 
-  @PostMapping("/projects/{MyProjectUuid}")
+  @PostMapping()
   @Operation(summary = "새로운 채팅 세션 생성 API", description = "새로운 채팅 세션을 생성하는 API 입니다")
-  public ResponseEntity<?> createNewConversationSession(@PathVariable String myProjectUuid,
+  public ResponseEntity<?> createNewConversationSession(
       @Parameter(hidden = true) Authentication authentication) {
     UUID userId = UUID.fromString(authentication.getPrincipal().toString());
-    ConversationSessionIdResponse response = conversationService.createNewConversationId(myProjectUuid, userId);
+    ConversationSessionIdResponse response = conversationService.createNewConversationId(userId);
     return ResponseEntity.ok(response);
   }
 

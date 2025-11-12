@@ -1,7 +1,7 @@
 package com.e102.ssarchive.conversation.entity;
 
 import com.e102.ssarchive.common.entity.BaseTimeEntity;
-import com.e102.ssarchive.project.entity.MyProject;
+import com.e102.ssarchive.user.entity.User;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -23,11 +23,15 @@ import lombok.Setter;
 @Builder
 public class Conversation extends BaseTimeEntity {
 
-  @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "my_project_uuid", nullable = false)
-  private MyProject myProject;
+//  @ManyToOne(fetch = FetchType.LAZY)
+//  @JoinColumn(name = "my_project_uuid", nullable = false)
+//  private MyProject myProject;
 
   @Column(length = 100)
   private String title;
+
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "user_uuid", nullable = false)
+  private User user;
 
 }
