@@ -1,4 +1,4 @@
-package com.e102.ssarchive.conversation.dto;
+package com.e102.ssarchive.conversation.dto.response;
 
 import com.e102.ssarchive.conversation.entity.Conversation;
 import java.util.UUID;
@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ConversationSessionIdResponse {
+
   private UUID conversationId;
 
   public static ConversationSessionIdResponse fromEntity(Conversation conversation) {
