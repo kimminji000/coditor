@@ -1,10 +1,11 @@
 {
   "permissions": {
     "allow": [
-      "Bash(tree:*)",
-      "Bash(npm run lint)",
-      "Bash(npm run lint:fix:*)",
-      "Bash(npm run build:*)"
+      "Bash(tasklist:*)",
+      "Bash(cmd //c \"taskkill //F //IM node.exe\")",
+      "Bash(cmd /c \"taskkill /F /IM node.exe\")",
+      "Bash(npm run dev:*)",
+      "Bash(curl:*)"
     ],
     "deny": [],
     "ask": []

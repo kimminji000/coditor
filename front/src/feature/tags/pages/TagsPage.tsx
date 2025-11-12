@@ -119,9 +119,9 @@ export const TagsPage: React.FC = () => {
   ]
 
   return (
-    <>
+    <div className="flex-1 flex overflow-hidden">
       {/* Left Sidebar - Category Filters */}
-      <aside className="w-64 h-screen bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col">
+      <aside className="w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col">
         <div className="p-4 border-b border-gray-200 dark:border-gray-700">
           <div className="flex items-center gap-2 text-gray-900 dark:text-gray-100">
             <MdFilterList className="w-5 h-5" />
@@ -251,6 +251,6 @@ export const TagsPage: React.FC = () => {
           )}
         </div>
       </main>
-    </>
+    </div>
   )
 }

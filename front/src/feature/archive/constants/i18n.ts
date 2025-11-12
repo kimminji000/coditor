@@ -12,13 +12,10 @@ export const TRANSLATIONS = {
     technologies: '기술 스택',
     projectType: '프로젝트 유형',
     teamSize: {
-      '1-2': '1-2명',
-      '3-4': '3-4명',
+      '1': '1명',
+      '2-3': '2-3명',
       '4-5': '4-5명',
-      '5-6': '5-6명',
-      '6-7': '6-7명',
-      '7-8': '7-8명',
-      '8+': '8명+',
+      '6-plus': '6명+',
     },
     duration: {
       '1-week': '1주',
@@ -57,13 +54,10 @@ export const TRANSLATIONS = {
     technologies: 'Technologies',
     projectType: 'Project Type',
     teamSize: {
-      '1-2': '1-2',
-      '3-4': '3-4',
+      '1': '1',
+      '2-3': '2-3',
       '4-5': '4-5',
-      '5-6': '5-6',
-      '6-7': '6-7',
-      '7-8': '7-8',
-      '8+': '8+',
+      '6-plus': '6+',
     },
     duration: {
       '1-week': '1 week',

@@ -2,12 +2,7 @@
  * 프로젝트 관련 API 타입 정의
  */
 
-import type {
-  Pageable,
-  ProjectTrack,
-  SimpleTagDTO,
-  Tag,
-} from '@/shared/api/types/common'
+import type { ProjectTrack, SimpleTagDTO, Tag } from '@/shared/api/types/common'
 
 /**
  * 프로젝트 목록 아이템

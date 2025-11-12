@@ -4,17 +4,18 @@
  * 2025-11-11: Simplified to basic structure with API integration
  */
 
-import { Loader, Search } from 'lucide-react'
+import { Loader, Search, Folder } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+
+import { ProjectCard } from '../components/ProjectCard'
+import type { Project } from '../types'
 
 import { getProjects } from '@/feature/archive/api/projectApi'
 import {
   createProjectBookmark,
   deleteProjectBookmark,
 } from '@/feature/archive/api/projectApi'
-import { ProjectCard } from '../components/ProjectCard'
-import type { Project } from '../types'
 
 export const ProjectsPage = () => {
   const navigate = useNavigate()
@@ -129,7 +130,7 @@ export const ProjectsPage = () => {
   }
 
   return (
-    <div className="flex h-full bg-gray-50">
+    <div className="flex-1 flex overflow-hidden bg-gray-50">
       {/* 좌측 사이드바: 북마크 목록 */}
       <div className="hidden w-72 flex-shrink-0 border-r border-gray-200 bg-white lg:flex lg:flex-col">
         {/* 헤더 */}
@@ -161,7 +162,9 @@ export const ProjectsPage = () => {
           ) : (
             <div className="flex items-center justify-center p-8 text-center">
               <div>
-                <p className="text-sm text-gray-600">북마크된 프로젝트가 없습니다</p>
+                <p className="text-sm text-gray-600">
+                  북마크된 프로젝트가 없습니다
+                </p>
               </div>
             </div>
           )}
@@ -169,23 +172,36 @@ export const ProjectsPage = () => {
       </div>
 
       {/* 메인 콘텐츠 */}
-      <div className="flex flex-1 flex-col overflow-hidden">
-        {/* 검색 바 */}
-        <div className="border-b border-gray-200 bg-white px-6 py-4">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {/* 헤더 */}
+        <header className="flex items-center justify-between px-6 py-4 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+          <div className="flex items-center gap-3">
+            <Folder className="w-6 h-6 text-gray-600 dark:text-gray-400" />
+            <div>
+              <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">
+                Projects
+              </h1>
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                Explore SSArchive project collection
+              </p>
+            </div>
+          </div>
+
+          {/* 검색 Input */}
+          <div className="relative w-96">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="프로젝트명, 기술스택, 키워드로 검색..."
-              className="w-full rounded-lg border border-gray-300 bg-gray-50 py-2.5 pl-10 pr-4 text-sm placeholder-gray-500 transition-all focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
+              placeholder="Search projects..."
+              className="w-full pl-10 pr-4 py-2 bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-sm text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
-        </div>
+        </header>
 
         {/* 프로젝트 목록 또는 로딩/에러 */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto p-8">
           {isLoading ? (
             <div className="flex items-center justify-center">
               <div className="flex flex-col items-center gap-4">
@@ -206,7 +222,7 @@ export const ProjectsPage = () => {
               </div>
             </div>
           ) : filteredProjects.length > 0 ? (
-            <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-6">
               {filteredProjects.map((project) => (
                 <div
                   key={project.id}

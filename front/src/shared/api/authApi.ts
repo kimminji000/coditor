@@ -4,7 +4,7 @@
  * 로그인, 회원가입, 로그아웃, 토큰 재발급 등의 API를 제공합니다.
  */
 
-import { get, post } from './client'
+import { post } from './client'
 import { API_ENDPOINTS } from './config'
 
 import type {

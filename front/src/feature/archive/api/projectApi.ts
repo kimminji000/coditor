@@ -39,12 +39,58 @@ export async function getProjects(
 }
 
 /**
+ * 프로젝트 상세 조회 응답 타입
+ */
+export interface ProjectDetailResponse {
+  projectUuid: string
+  title: string
+  summary?: string
+  description?: string
+  ordinalNum: number
+  track: string
+  projectTags?: Array<{
+    tagUuid: string
+    tagName: string
+    tagType: string
+  }>
+  projectCharacteristics?: string[]
+  projectFeatures?: Array<{
+    name: string
+    description?: string
+    techDescription?: string
+    techTags?: Array<
+      | {
+          tagUuid: string
+          tagName: string
+          tagType: string
+        }
+      | string
+    >
+    technologies?:
+      | Array<{
+          tagUuid: string
+          tagName: string
+          tagType: string
+        }>
+      | string[]
+  }>
+  link?: string
+  presentationLink?: string
+  uccLink?: string
+  viewCount?: number
+  planningBackground?: string
+  limitation?: string
+  extensibility?: string
+  target?: string
+}
+
+/**
  * 프로젝트 상세 조회
  */
 export async function getProjectDetail(
   projectUuid: string,
-): Promise<ApiResponse<unknown>> {
-  return get<unknown>(API_ENDPOINTS.PROJECT.DETAIL(projectUuid))
+): Promise<ApiResponse<ProjectDetailResponse>> {
+  return get<ProjectDetailResponse>(API_ENDPOINTS.PROJECT.DETAIL(projectUuid))
 }
 
 /**
