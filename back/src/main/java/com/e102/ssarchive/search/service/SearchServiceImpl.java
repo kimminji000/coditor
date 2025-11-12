@@ -46,13 +46,11 @@ public class SearchServiceImpl implements SearchService {
         List<SearchHit<Object>> allHits = new java.util.ArrayList<>();
         long totalHits = 0;
 
-        // popularity 정렬의 경우 충분한 결과를 가져와서 메모리에서 정렬
         boolean isPopularitySort = "popularity".equals(request.sort());
-        int fetchSize = isPopularitySort ? (page + 1) * size * 2 : size;
 
         // 프로젝트 검색
         if (docTypes.contains("project")) {
-            var projectHits = searchProjects(request, fetchSize);
+            var projectHits = searchProjects(request, page, size, isPopularitySort);
             allHits.addAll(projectHits.getSearchHits().stream()
                 .map(hit -> (SearchHit<Object>) (SearchHit<?>) hit)
                 .collect(Collectors.toList()));
@@ -61,29 +59,28 @@ public class SearchServiceImpl implements SearchService {
 
         // 태그 검색
         if (docTypes.contains("tag")) {
-            var tagHits = searchTags(request, fetchSize);
+            var tagHits = searchTags(request, page, size, isPopularitySort);
             allHits.addAll(tagHits.getSearchHits().stream()
                 .map(hit -> (SearchHit<Object>) (SearchHit<?>) hit)
                 .collect(Collectors.toList()));
             totalHits += tagHits.getTotalHits();
         }
 
-        // 정렬 (relevance는 Elasticsearch 스코어 기준으로 이미 정렬됨)
-        if (isPopularitySort) {
+        // relevance 정렬은 ES 스코어 기준, popularity는 각 인덱스에서 이미 정렬됨
+        if (isPopularitySort && docTypes.size() > 1) {
             allHits.sort((a, b) -> {
                 double popA = getPopularity(a);
                 double popB = getPopularity(b);
                 return Double.compare(popB, popA);
             });
+
+            // 페이지네이션 적용
+            int start = page * size;
+            int end = Math.min(start + size, allHits.size());
+            allHits = allHits.subList(Math.min(start, allHits.size()), end);
         }
 
-        // 페이지네이션 적용
-        int start = page * size;
-        int end = Math.min(start + size, allHits.size());
-
         List<com.e102.ssarchive.search.dto.response.SearchHit> items = allHits.stream()
-            .skip(start)
-            .limit(size)
             .map(this::toSearchHit)
             .collect(Collectors.toList());
 
@@ -166,7 +163,7 @@ public class SearchServiceImpl implements SearchService {
             .collect(Collectors.toList());
     }
 
-    private SearchHits<ProjectDocument> searchProjects(SearchRequest request, int size) {
+    private SearchHits<ProjectDocument> searchProjects(SearchRequest request, int page, int size, boolean isPopularitySort) {
         var bool = bool();
 
         // 키워드 검색
@@ -197,17 +194,21 @@ public class SearchServiceImpl implements SearchService {
             bool.must(innerBool.build()._toQuery());
         }
 
-        var pageable = PageRequest.of(0, Math.max(size, 1));
+        var pageable = PageRequest.of(page, size);
 
-        NativeQuery query = NativeQuery.builder()
+        var queryBuilder = NativeQuery.builder()
             .withQuery(bool.build()._toQuery())
-            .withPageable(pageable)
-            .build();
+            .withPageable(pageable);
 
-        return operations.search(query, ProjectDocument.class);
+        // popularity 정렬은 ES에서 직접 처리
+        if (isPopularitySort) {
+            queryBuilder.withSort(Sort.by(Sort.Order.desc("bookmarks")));
+        }
+
+        return operations.search(queryBuilder.build(), ProjectDocument.class);
     }
 
-    private SearchHits<TagDocument> searchTags(SearchRequest request, int size) {
+    private SearchHits<TagDocument> searchTags(SearchRequest request, int page, int size, boolean isPopularitySort) {
         var bool = bool();
 
         // 키워드 검색
@@ -226,14 +227,18 @@ public class SearchServiceImpl implements SearchService {
             ));
         }
 
-        var pageable = PageRequest.of(0, Math.max(size, 1));
+        var pageable = PageRequest.of(page, size);
 
-        NativeQuery query = NativeQuery.builder()
+        var queryBuilder = NativeQuery.builder()
             .withQuery(bool.build()._toQuery())
-            .withPageable(pageable)
-            .build();
+            .withPageable(pageable);
 
-        return operations.search(query, TagDocument.class);
+        // popularity 정렬은 ES에서 직접 처리
+        if (isPopularitySort) {
+            queryBuilder.withSort(Sort.by(Sort.Order.desc("projectCount")));
+        }
+
+        return operations.search(queryBuilder.build(), TagDocument.class);
     }
 
     private double getPopularity(SearchHit<Object> hit) {
