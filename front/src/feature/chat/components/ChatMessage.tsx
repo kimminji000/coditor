@@ -65,7 +65,10 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
               {message.content}
             </p>
           ) : (
-            <VisualizationParser content={message.content} />
+            <VisualizationParser
+              content={message.content}
+              metadata={message.metadata}
+            />
           )}
         </div>
         <span className="text-xs text-gray-500 dark:text-gray-400 mt-1 block px-2">
