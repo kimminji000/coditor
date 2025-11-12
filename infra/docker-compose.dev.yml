@@ -118,6 +118,8 @@ services:
       REDIS_PORT: ${REDIS_PORT}
       REDIS_PASSWORD: ${REDIS_PASSWORD}
       SPRING_ELASTICSEARCH_URIS: ${SPRING_ELASTICSEARCH_URIS}
+      SPRING_ELASTICSEARCH_USERNAME: ${ELASTICSEARCH_USERNAME}
+      SPRING_ELASTICSEARCH_PASSWORD: ${ELASTICSEARCH_PASSWORD}
       WEBCLIENT_AI_SERVER_BASE_URL: ${WEBCLIENT_AI_SERVER_BASE_URL_BLUE}
     networks:
       unified-dev-network:
@@ -158,6 +160,8 @@ services:
   #     REDIS_PORT: ${REDIS_PORT}
   #     REDIS_PASSWORD: ${REDIS_PASSWORD}
   #     SPRING_ELASTICSEARCH_URIS: ${SPRING_ELASTICSEARCH_URIS}
+  #     SPRING_ELASTICSEARCH_USERNAME: ${ELASTICSEARCH_USERNAME}
+  #     SPRING_ELASTICSEARCH_PASSWORD: ${ELASTICSEARCH_PASSWORD}
   #     WEBCLIENT_AI_SERVER_BASE_URL: ${WEBCLIENT_AI_SERVER_BASE_URL_GREEN}
   #   networks:
   #     unified-dev-network:
@@ -483,9 +487,10 @@ services:
     depends_on:
       - elasticsearch-dev
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:5601/api/status"]
+      test: ["CMD", "curl", "-f", "http://localhost:5601/kibana/api/status"]
       interval: 30s
       timeout: 10s
+      start_period: 120s
       retries: 5
 
   # ========================================

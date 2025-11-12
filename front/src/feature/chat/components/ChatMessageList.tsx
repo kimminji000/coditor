@@ -6,6 +6,7 @@ import { ChatMessage } from './ChatMessage'
 
 interface ChatMessageListProps {
   messages: ChatMessageType[]
+  isLoading?: boolean
 }
 
 /**
@@ -15,23 +16,49 @@ interface ChatMessageListProps {
 
 export const ChatMessageList: React.FC<ChatMessageListProps> = ({
   messages,
+  isLoading = false,
 }) => {
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
-  // Auto-scroll to bottom when new messages arrive
+  // Auto-scroll to bottom when new messages arrive or loading state changes
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages])
+  }, [messages, isLoading])
 
   if (messages.length === 0) {
     return null
   }
 
   return (
-    <div className="flex-1 overflow-y-auto px-8 py-6 space-y-6">
+    <div className="flex-1 overflow-y-auto px-12 py-8 space-y-8">
       {messages.map((message) => (
         <ChatMessage key={message.id} message={message} />
       ))}
+
+      {/* Loading Indicator */}
+      {isLoading && (
+        <div className="flex items-start gap-4 max-w-4xl mx-auto">
+          {/* AI Avatar */}
+          <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-semibold">
+            AI
+          </div>
+
+          {/* Loading Message */}
+          <div className="flex-1">
+            <div className="bg-gray-100 dark:bg-gray-800 rounded-2xl rounded-tl-none px-6 py-4 inline-block">
+              <div className="flex items-center gap-2">
+                <div className="flex gap-1">
+                  <div className="w-2 h-2 bg-gray-400 dark:bg-gray-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                  <div className="w-2 h-2 bg-gray-400 dark:bg-gray-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                  <div className="w-2 h-2 bg-gray-400 dark:bg-gray-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                </div>
+                <span className="text-sm text-gray-600 dark:text-gray-400">답변 생성 중...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div ref={messagesEndRef} />
     </div>
   )

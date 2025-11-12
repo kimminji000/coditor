@@ -2,13 +2,98 @@ import type { TreeNode } from '../types/chat'
 
 /**
  * Mock tree data for sidebar
- * Reorganized into 3 main folders:
- * - My_Repo: Personal project repositories
- * - Archive: Platform-curated SSAFY projects
+ * Reorganized into main folders:
  * - Logs: Chat conversation history
+ * - My_Repo: Personal project repositories
+ * - Context: User context information (맥락 정보)
+ * - Artifacts: Generated documents (TIL, Troubleshooting Logs, Project Ideas)
+ * - Archive: Platform-curated SSAFY projects
+ * - Tags: Technology tags
  */
 
 export const mockTreeData: TreeNode[] = [
+  {
+    id: 'logs',
+    name: 'Logs',
+    type: 'folder',
+    metadata: {
+      badge: 8,
+    },
+    children: [
+      {
+        id: 'log-react-hooks',
+        name: 'React Hooks Discussion',
+        type: 'chat',
+        metadata: {
+          icon: '💬',
+          createdAt: '1h',
+        },
+      },
+      {
+        id: 'log-db-optimization',
+        name: 'Database Optimization Tips',
+        type: 'chat',
+        metadata: {
+          icon: '💬',
+          createdAt: '3h',
+        },
+      },
+      {
+        id: 'log-api-design',
+        name: 'REST API Design Patterns',
+        type: 'chat',
+        metadata: {
+          icon: '💬',
+          createdAt: '5h',
+        },
+      },
+      {
+        id: 'log-typescript',
+        name: 'TypeScript Best Practices',
+        type: 'chat',
+        metadata: {
+          icon: '💬',
+          createdAt: '12h',
+        },
+      },
+      {
+        id: 'log-docker',
+        name: 'Docker Containerization Guide',
+        type: 'chat',
+        metadata: {
+          icon: '💬',
+          createdAt: '1d',
+        },
+      },
+      {
+        id: 'log-algorithms',
+        name: 'Algorithm Problem Solving',
+        type: 'chat',
+        metadata: {
+          icon: '💬',
+          createdAt: '2d',
+        },
+      },
+      {
+        id: 'log-security',
+        name: 'Web Security Checklist',
+        type: 'chat',
+        metadata: {
+          icon: '💬',
+          createdAt: '3d',
+        },
+      },
+      {
+        id: 'log-testing',
+        name: 'Unit Testing Strategies',
+        type: 'chat',
+        metadata: {
+          icon: '💬',
+          createdAt: '5d',
+        },
+      },
+    ],
+  },
   {
     id: 'my-repo',
     name: 'My_Repo',
@@ -61,6 +146,181 @@ export const mockTreeData: TreeNode[] = [
           icon: '🤖',
           createdAt: '3w',
         },
+      },
+    ],
+  },
+  {
+    id: 'context',
+    name: 'Context',
+    type: 'folder',
+    metadata: {
+      icon: '🧠',
+      badge: 7,
+      resourceType: 'context',
+    },
+    children: [
+      {
+        id: 'context-profile',
+        name: 'Profile',
+        type: 'folder',
+        metadata: {
+          icon: '👤',
+          resourceType: 'context',
+        },
+        children: [
+          {
+            id: 'context-basic-info',
+            name: 'basic_info.json',
+            type: 'context-file',
+            metadata: {
+              icon: '📄',
+              resourceType: 'context',
+              contextType: 'profile',
+              contextData: null, // Will be populated by ChatPage useEffect
+            },
+          },
+          {
+            id: 'context-tech-stack',
+            name: 'tech_stack.json',
+            type: 'context-file',
+            metadata: {
+              icon: '📄',
+              resourceType: 'context',
+              contextType: 'tech_stack',
+              contextData: null,
+            },
+          },
+        ],
+      },
+      {
+        id: 'context-activity',
+        name: 'Activity',
+        type: 'folder',
+        metadata: {
+          icon: '📊',
+          resourceType: 'context',
+        },
+        children: [
+          {
+            id: 'context-commits',
+            name: 'recent_commits.json',
+            type: 'context-file',
+            metadata: {
+              icon: '📄',
+              resourceType: 'context',
+              contextType: 'commits',
+              contextData: null,
+            },
+          },
+          {
+            id: 'context-learning',
+            name: 'learning_history.json',
+            type: 'context-file',
+            metadata: {
+              icon: '📄',
+              resourceType: 'context',
+              contextType: 'learning',
+              contextData: null,
+            },
+          },
+          {
+            id: 'context-troubleshooting',
+            name: 'troubleshooting.json',
+            type: 'context-file',
+            metadata: {
+              icon: '📄',
+              resourceType: 'context',
+              contextType: 'troubleshooting',
+              contextData: null,
+            },
+          },
+        ],
+      },
+      {
+        id: 'context-projects',
+        name: 'Projects',
+        type: 'folder',
+        metadata: {
+          icon: '📁',
+          resourceType: 'context',
+        },
+        children: [
+          {
+            id: 'context-active-projects',
+            name: 'active_projects.json',
+            type: 'context-file',
+            metadata: {
+              icon: '📄',
+              resourceType: 'context',
+              contextType: 'projects',
+              contextData: null,
+            },
+          },
+          {
+            id: 'context-repos',
+            name: 'repos_summary.json',
+            type: 'context-file',
+            metadata: {
+              icon: '📄',
+              resourceType: 'context',
+              contextType: 'repos',
+              contextData: null,
+            },
+          },
+        ],
+      },
+      {
+        id: 'context-stats',
+        name: 'stats.json',
+        type: 'context-file',
+        metadata: {
+          icon: '📄',
+          resourceType: 'context',
+          contextType: 'stats',
+          contextData: null,
+        },
+      },
+    ],
+  },
+  {
+    id: 'artifacts',
+    name: 'Artifacts',
+    type: 'folder',
+    metadata: {
+      icon: '📄',
+      badge: 0,
+      resourceType: 'context',
+    },
+    children: [
+      {
+        id: 'artifacts-til',
+        name: 'TIL',
+        type: 'folder',
+        metadata: {
+          icon: '📚',
+          badge: 0,
+        },
+        children: [],
+      },
+      {
+        id: 'artifacts-troubleshooting',
+        name: 'Troubleshooting_Logs',
+        type: 'folder',
+        metadata: {
+          icon: '🔍',
+          badge: 0,
+        },
+        children: [],
+      },
+      {
+        id: 'artifacts-ideas',
+        name: 'Project_Ideas',
+        type: 'folder',
+        metadata: {
+          icon: '💡',
+          badge: 0,
+        },
+        children: [],
       },
     ],
   },
@@ -280,88 +540,6 @@ export const mockTreeData: TreeNode[] = [
           createdAt: '2mo',
           resourceType: 'tag',
           resourceId: 'tag-008',
-        },
-      },
-    ],
-  },
-  {
-    id: 'logs',
-    name: 'Logs',
-    type: 'folder',
-    metadata: {
-      badge: 8,
-    },
-    children: [
-      {
-        id: 'log-react-hooks',
-        name: 'React Hooks Discussion',
-        type: 'chat',
-        metadata: {
-          icon: '💬',
-          createdAt: '1h',
-        },
-      },
-      {
-        id: 'log-db-optimization',
-        name: 'Database Optimization Tips',
-        type: 'chat',
-        metadata: {
-          icon: '💬',
-          createdAt: '3h',
-        },
-      },
-      {
-        id: 'log-api-design',
-        name: 'REST API Design Patterns',
-        type: 'chat',
-        metadata: {
-          icon: '💬',
-          createdAt: '5h',
-        },
-      },
-      {
-        id: 'log-typescript',
-        name: 'TypeScript Best Practices',
-        type: 'chat',
-        metadata: {
-          icon: '💬',
-          createdAt: '12h',
-        },
-      },
-      {
-        id: 'log-docker',
-        name: 'Docker Containerization Guide',
-        type: 'chat',
-        metadata: {
-          icon: '💬',
-          createdAt: '1d',
-        },
-      },
-      {
-        id: 'log-algorithms',
-        name: 'Algorithm Problem Solving',
-        type: 'chat',
-        metadata: {
-          icon: '💬',
-          createdAt: '2d',
-        },
-      },
-      {
-        id: 'log-security',
-        name: 'Web Security Checklist',
-        type: 'chat',
-        metadata: {
-          icon: '💬',
-          createdAt: '3d',
-        },
-      },
-      {
-        id: 'log-testing',
-        name: 'Unit Testing Strategies',
-        type: 'chat',
-        metadata: {
-          icon: '💬',
-          createdAt: '5d',
         },
       },
     ],
