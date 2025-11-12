@@ -38,13 +38,13 @@ async def lifespan(app: FastAPI):
         )
 
     # APScheduler 실행
-    # scheduler = start_scheduler()
-    # app.state.scheduler = scheduler
+    scheduler = start_scheduler()
+    app.state.scheduler = scheduler
     yield
 
     # 서버 종료 시 스케줄러 중지
-    # scheduler.shutdown()
-    # print("APScheduler 중지")
+    scheduler.shutdown()
+    print("APScheduler 중지")
 
     shutdown_mcp_client()
     print("MCP 클라이언트 종료")
