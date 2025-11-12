@@ -767,6 +767,51 @@ ${activeProjects[0]?.challenges_faced.slice(0, 2).map((c) => `• ${c}`).join('\
           />
         ) : currentSession && currentSession.messages.length > 0 ? (
           <div className="flex-1 flex flex-col overflow-hidden">
+            {/* Context Indicator */}
+            {selectedStarter && userContext && (
+              <div className="px-8 py-3 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-gray-800 dark:to-gray-800 border-b border-blue-200 dark:border-gray-700">
+                <div className="max-w-4xl mx-auto flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      🧠 대화 맥락:
+                    </span>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="px-2 py-1 bg-white dark:bg-gray-700 rounded text-xs font-medium text-gray-700 dark:text-gray-300 border border-blue-200 dark:border-gray-600">
+                        {userContext.profile.role === 'fullstack' ? '풀스택' : '프론트엔드'} {userContext.profile.level === 'mid' ? '중급' : '초급'}
+                      </span>
+                      <span className="px-2 py-1 bg-white dark:bg-gray-700 rounded text-xs font-medium text-gray-700 dark:text-gray-300 border border-blue-200 dark:border-gray-600">
+                        {userContext.profile.tech_stack.filter((t) => t.proficiency === 'adopt').length}개 숙련 기술
+                      </span>
+                      <span className="px-2 py-1 bg-white dark:bg-gray-700 rounded text-xs font-medium text-gray-700 dark:text-gray-300 border border-blue-200 dark:border-gray-600">
+                        {userContext.recent_commits.length}개 최근 커밋
+                      </span>
+                      {selectedStarter.id === 'learning' && (
+                        <span className="px-2 py-1 bg-blue-100 dark:bg-blue-900 rounded text-xs font-medium text-blue-700 dark:text-blue-300">
+                          📚 학습 모드
+                        </span>
+                      )}
+                      {selectedStarter.id === 'debug' && (
+                        <span className="px-2 py-1 bg-red-100 dark:bg-red-900 rounded text-xs font-medium text-red-700 dark:text-red-300">
+                          🔍 디버깅 모드
+                        </span>
+                      )}
+                      {selectedStarter.id === 'project' && (
+                        <span className="px-2 py-1 bg-green-100 dark:bg-green-900 rounded text-xs font-medium text-green-700 dark:text-green-300">
+                          💡 프로젝트 모드
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <button
+                    onClick={handleNewChat}
+                    className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 transition-colors"
+                  >
+                    대화 종료
+                  </button>
+                </div>
+              </div>
+            )}
+
             <ChatMessageList messages={currentSession.messages} />
 
             {/* Artifact Generation Button */}
