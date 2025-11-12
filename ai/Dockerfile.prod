@@ -39,4 +39,4 @@ HEALTHCHECK --interval=30s --timeout=3s \
 EXPOSE 8000
 
 # 프로덕션 모드로 실행 (--reload 제거, workers 추가)
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
