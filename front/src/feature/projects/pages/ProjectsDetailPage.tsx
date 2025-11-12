@@ -34,17 +34,6 @@ interface ApiProjectTag {
 }
 
 /**
- * API 응답 기능 타입
- */
-interface ApiProjectFeature {
-  name: string
-  description?: string
-  techDescription?: string
-  techTags?: Array<ApiProjectTag | string>
-  technologies?: Array<ApiProjectTag | string>
-}
-
-/**
  * API 프로젝트 상세 응답 타입 (로컬 타입 - ProjectDetailResponse와 호환)
  */
 type ApiProjectDetailResponse = ProjectDetailResponse

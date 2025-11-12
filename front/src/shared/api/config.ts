@@ -48,6 +48,7 @@ export const API_ENDPOINTS = {
     LIST: '/tags',
     DETAIL: (uuid: string) => `/tags/${uuid}`,
     PROJECTS: (uuid: string) => `/tags/${uuid}/projects`,
+    BOOKMARK: (uuid: string) => `/tags/${uuid}/bookmarks`,
   },
   // Search
   SEARCH: {

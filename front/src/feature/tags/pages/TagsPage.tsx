@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { MdSearch, MdLocalOffer, MdFilterList } from 'react-icons/md'
+import { useNavigate } from 'react-router-dom'
 
 import { TagCard } from '../components/TagCard'
 import type { Tag, TagCategory } from '../types'
@@ -14,11 +15,11 @@ import type { TagType } from '@/shared/api/types'
  * 2025-11-11: Migrated to real API integration
  */
 export const TagsPage: React.FC = () => {
+  const navigate = useNavigate()
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<TagCategory | 'all'>(
     'all',
   )
-  const [selectedTags, setSelectedTags] = useState<Set<string>>(new Set())
   const [allTags, setAllTags] = useState<Tag[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -83,15 +84,8 @@ export const TagsPage: React.FC = () => {
   })
 
   const handleToggleTag = (tagId: string) => {
-    setSelectedTags((prev) => {
-      const newSet = new Set(prev)
-      if (newSet.has(tagId)) {
-        newSet.delete(tagId)
-      } else {
-        newSet.add(tagId)
-      }
-      return newSet
-    })
+    // 태그 상세 페이지로 네비게이션
+    navigate(`/tags/${tagId}`)
   }
 
   // 카테고리별 카운트 계산
@@ -152,19 +146,6 @@ export const TagsPage: React.FC = () => {
               </button>
             ))}
           </div>
-
-          {/* Selected Tags Summary */}
-          {selectedTags.size > 0 && (
-            <div className="mt-6 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-              <p className="text-xs font-semibold text-blue-700 dark:text-blue-300 mb-2">
-                Selected Tags
-              </p>
-              <p className="text-sm text-blue-600 dark:text-blue-400">
-                {selectedTags.size} tag{selectedTags.size !== 1 ? 's' : ''}{' '}
-                selected
-              </p>
-            </div>
-          )}
         </div>
       </aside>
 
@@ -228,12 +209,9 @@ export const TagsPage: React.FC = () => {
             <>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 {filteredTags.map((tag) => (
-                  <TagCard
-                    key={tag.id}
-                    tag={tag}
-                    isSelected={selectedTags.has(tag.id)}
-                    onToggle={handleToggleTag}
-                  />
+                  <div key={tag.id} onClick={() => handleToggleTag(tag.id)}>
+                    <TagCard tag={tag} onToggle={handleToggleTag} />
+                  </div>
                 ))}
               </div>
 

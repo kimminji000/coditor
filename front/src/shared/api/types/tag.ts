@@ -20,9 +20,29 @@ export interface TagSummaryResponse {
 }
 
 /**
+ * 태그 타입별 집계 정보
+ */
+export interface TagCountsByType {
+  TECH: number
+  DOMAIN: number
+  FEATURE: number
+}
+
+/**
+ * 태그 목록 집계 정보
+ */
+export interface TagListCounts {
+  total: number
+  byType: TagCountsByType
+}
+
+/**
  * 태그 목록 응답 (커서 기반 페이지네이션)
  */
-export type TagListResponse = CursorPageableResponse<TagSummaryResponse>
+export interface TagListResponse
+  extends CursorPageableResponse<TagSummaryResponse> {
+  counts: TagListCounts
+}
 
 /**
  * 사용 추이
@@ -81,4 +101,12 @@ export interface TagDocument {
   name: string
   nameSuggest: string
   projectCount: number
+}
+
+/**
+ * 태그 북마크 응답
+ */
+export interface TagBookmarkResponse {
+  tagUuid: string
+  isBookmarked: boolean
 }

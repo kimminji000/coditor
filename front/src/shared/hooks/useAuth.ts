@@ -91,7 +91,7 @@ export const useAuth = (): UseAuthReturn => {
           success: false,
           error: response.error?.message || '로그인에 실패했습니다',
         }
-      } catch (error) {
+      } catch {
         return {
           success: false,
           error: '로그인 중 오류가 발생했습니다',
@@ -127,7 +127,7 @@ export const useAuth = (): UseAuthReturn => {
           success: false,
           error: response.error?.message || '회원가입에 실패했습니다',
         }
-      } catch (error) {
+      } catch {
         return {
           success: false,
           error: '회원가입 중 오류가 발생했습니다',

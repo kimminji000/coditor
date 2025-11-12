@@ -224,17 +224,62 @@ const handleSearch = async () => {
 
 ```tsx
 import { getTags } from '@/feature/archive/api/tagApi'
+import type { TagListResponse } from '@/shared/api/types/tag'
 
 const { data, execute } = useApi(getTags)
 
 useEffect(() => {
   execute({
-    tagType: 'TECH', // 또는 'DOMAIN', 'FEATURE'
     page: 0,
-    size: 20
+    size: 50
   })
 }, [execute])
+
+// 응답 구조
+if (data) {
+  const tags = data.content // 현재 페이지의 태그 목록
+  const totalCount = data.counts.total // 전체 태그 개수 (1272개 등)
+  const countsByType = data.counts.byType // 태그 타입별 집계
+
+  console.log(`전체 태그: ${totalCount}개`)
+  console.log(`기술 태그: ${countsByType.TECH}개`)
+  console.log(`도메인 태그: ${countsByType.DOMAIN}개`)
+  console.log(`기능 태그: ${countsByType.FEATURE}개`)
+  console.log(`다음 페이지 존재: ${data.hasNext}`)
+}
 ```
+
+**응답 예시**:
+```json
+{
+  "content": [
+    {
+      "tagUuid": "019a7177-5ec0-7dbd-92f4-6ec9c6f8921e",
+      "tagName": "gitlab",
+      "tagType": "TECH",
+      "description": null,
+      "projectCount": 121
+    }
+  ],
+  "hasNext": true,
+  "lastId": 0,
+  "counts": {
+    "total": 1272,
+    "byType": {
+      "DOMAIN": 83,
+      "FEATURE": 510,
+      "TECH": 679
+    }
+  }
+}
+```
+
+**주요 필드 설명**:
+- `content`: 현재 페이지의 태그 목록 배열
+- `hasNext`: 다음 페이지 존재 여부 (커서 기반 페이지네이션)
+- `lastId`: 다음 조회 시 사용할 커서 값
+- `counts.total`: 전체 태그 개수
+- `counts.byType`: 태그 타입별 개수 분류
 
 #### 태그 상세
 

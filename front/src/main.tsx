@@ -7,6 +7,7 @@ import { ChatPage } from '@/feature/chat/pages/ChatPage'
 import { DashboardPage } from '@/feature/chat/pages/DashboardPage'
 import { ProjectsDetailPage } from '@/feature/projects/pages/ProjectsDetailPage'
 import { ProjectsPage } from '@/feature/projects/pages/ProjectsPage'
+import { TagDetailPage } from '@/feature/tags/pages/TagDetailPage'
 import { TagsPage } from '@/feature/tags/pages/TagsPage'
 import { ErrorBoundary } from '@/shared/layout/ErrorBoundary'
 import { NotFoundPage } from '@/shared/pages/NotFoundPage'
@@ -53,6 +54,10 @@ const router = createBrowserRouter([
       {
         index: true,
         element: <TagsPage />,
+      },
+      {
+        path: ':tagId',
+        element: <TagDetailPage />,
       },
     ],
   },

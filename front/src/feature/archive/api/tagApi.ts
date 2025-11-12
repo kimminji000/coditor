@@ -4,11 +4,12 @@
  * 태그 목록 조회, 상세 조회, 태그별 프로젝트 조회, 자동완성 기능을 제공합니다.
  */
 
-import { get } from '@/shared/api/client'
+import { del, get, post } from '@/shared/api/client'
 import { API_ENDPOINTS } from '@/shared/api/config'
 import type { ApiResponse, Pageable, TagType } from '@/shared/api/types/common'
 import type {
   ProjectListByTagResponse,
+  TagBookmarkResponse,
   TagDetailResponse,
   TagDocument,
   TagListResponse,
@@ -72,4 +73,22 @@ export async function getTagSuggest(
   prefix: string,
 ): Promise<ApiResponse<TagDocument[]>> {
   return get<TagDocument[]>(API_ENDPOINTS.SEARCH.SUGGEST, { prefix })
+}
+
+/**
+ * 태그 북마크 생성
+ */
+export async function createTagBookmark(
+  tagUuid: string,
+): Promise<ApiResponse<TagBookmarkResponse>> {
+  return post<TagBookmarkResponse>(API_ENDPOINTS.TAG.BOOKMARK(tagUuid))
+}
+
+/**
+ * 태그 북마크 삭제
+ */
+export async function deleteTagBookmark(
+  tagUuid: string,
+): Promise<ApiResponse<TagBookmarkResponse>> {
+  return del<TagBookmarkResponse>(API_ENDPOINTS.TAG.BOOKMARK(tagUuid))
 }

@@ -16,6 +16,9 @@ import type { ChatStarter } from '../types/agent'
 import type { TreeNode } from '../types/chat'
 import type { ChatMessage, ChatSession } from '../types/message'
 
+import { getProjects } from '@/feature/archive/api/projectApi'
+import { getTags } from '@/feature/archive/api/tagApi'
+
 /**
  * Main chat page with TypingMind-like layout
  * Now uses Chat Starters (채팅 스타터) instead of AI Agents
@@ -63,6 +66,95 @@ export const ChatPage: React.FC = () => {
       return newData
     })
   }, [sessions])
+
+  // Fetch Archive projects from API
+  useEffect(() => {
+    const fetchArchiveProjects = async () => {
+      try {
+        const response = await getProjects({
+          page: 0,
+          size: 50,
+          sort: 'ordinalDesc',
+        })
+
+        if (response.ok && response.data) {
+          setTreeData((prevData) => {
+            const newData = [...prevData]
+            const archiveFolder = newData.find((node) => node.id === 'archive')
+            const data = response.data!
+
+            if (archiveFolder) {
+              archiveFolder.children = data.items.map((project) => ({
+                id: `archive-${project.id}`,
+                name: project.title,
+                type: 'project' as const,
+                metadata: {
+                  icon: '📦',
+                  createdAt: '최근',
+                  resourceType: 'project' as const,
+                  resourceId: project.id,
+                },
+              }))
+              archiveFolder.metadata = {
+                ...archiveFolder.metadata,
+                badge: data.total,
+              }
+            }
+
+            return newData
+          })
+        }
+      } catch (error) {
+        console.error('[API] 아카이브 프로젝트 조회 에러:', error)
+      }
+    }
+
+    fetchArchiveProjects()
+  }, [])
+
+  // Fetch Tags from API
+  useEffect(() => {
+    const fetchTags = async () => {
+      try {
+        const response = await getTags({
+          page: 0,
+          size: 50,
+        })
+
+        if (response.ok && response.data) {
+          setTreeData((prevData) => {
+            const newData = [...prevData]
+            const tagsFolder = newData.find((node) => node.id === 'tags')
+            const data = response.data!
+
+            if (tagsFolder) {
+              tagsFolder.children = data.content.map((tag) => ({
+                id: `tag-${tag.tagUuid}`,
+                name: tag.tagName,
+                type: 'tag' as const,
+                metadata: {
+                  icon: '🏷️',
+                  createdAt: '최근',
+                  resourceType: 'tag' as const,
+                  resourceId: tag.tagUuid,
+                },
+              }))
+              tagsFolder.metadata = {
+                ...tagsFolder.metadata,
+                badge: data.counts.total,
+              }
+            }
+
+            return newData
+          })
+        }
+      } catch (error) {
+        console.error('[API] 태그 목록 조회 에러:', error)
+      }
+    }
+
+    fetchTags()
+  }, [])
 
   // Helper function to get relative time
   const getRelativeTime = (dateString: string): string => {
