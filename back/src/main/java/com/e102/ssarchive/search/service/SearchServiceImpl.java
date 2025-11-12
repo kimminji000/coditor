@@ -40,12 +40,19 @@ public class SearchServiceImpl implements SearchService {
             .filter(list -> !list.isEmpty())
             .orElse(List.of("project", "tag"));
 
+        int page = Math.max(request.page() != null ? request.page() : 0, 0);
+        int size = Math.max(request.size() != null ? request.size() : 10, 1);
+
         List<SearchHit<Object>> allHits = new java.util.ArrayList<>();
         long totalHits = 0;
 
+        // popularity 정렬의 경우 충분한 결과를 가져와서 메모리에서 정렬
+        boolean isPopularitySort = "popularity".equals(request.sort());
+        int fetchSize = isPopularitySort ? (page + 1) * size * 2 : size;
+
         // 프로젝트 검색
         if (docTypes.contains("project")) {
-            var projectHits = searchProjects(request);
+            var projectHits = searchProjects(request, fetchSize);
             allHits.addAll(projectHits.getSearchHits().stream()
                 .map(hit -> (SearchHit<Object>) (SearchHit<?>) hit)
                 .collect(Collectors.toList()));
@@ -54,7 +61,7 @@ public class SearchServiceImpl implements SearchService {
 
         // 태그 검색
         if (docTypes.contains("tag")) {
-            var tagHits = searchTags(request);
+            var tagHits = searchTags(request, fetchSize);
             allHits.addAll(tagHits.getSearchHits().stream()
                 .map(hit -> (SearchHit<Object>) (SearchHit<?>) hit)
                 .collect(Collectors.toList()));
@@ -62,7 +69,7 @@ public class SearchServiceImpl implements SearchService {
         }
 
         // 정렬 (relevance는 Elasticsearch 스코어 기준으로 이미 정렬됨)
-        if ("popularity".equals(request.sort())) {
+        if (isPopularitySort) {
             allHits.sort((a, b) -> {
                 double popA = getPopularity(a);
                 double popB = getPopularity(b);
@@ -71,8 +78,6 @@ public class SearchServiceImpl implements SearchService {
         }
 
         // 페이지네이션 적용
-        int page = Math.max(request.page() != null ? request.page() : 0, 0);
-        int size = Math.max(request.size() != null ? request.size() : 10, 1);
         int start = page * size;
         int end = Math.min(start + size, allHits.size());
 
@@ -161,7 +166,7 @@ public class SearchServiceImpl implements SearchService {
             .collect(Collectors.toList());
     }
 
-    private SearchHits<ProjectDocument> searchProjects(SearchRequest request) {
+    private SearchHits<ProjectDocument> searchProjects(SearchRequest request, int size) {
         var bool = bool();
 
         // 키워드 검색
@@ -192,7 +197,7 @@ public class SearchServiceImpl implements SearchService {
             bool.must(innerBool.build()._toQuery());
         }
 
-        var pageable = PageRequest.of(0, 100); // 임시로 많이 가져오기
+        var pageable = PageRequest.of(0, Math.max(size, 1));
 
         NativeQuery query = NativeQuery.builder()
             .withQuery(bool.build()._toQuery())
@@ -202,7 +207,7 @@ public class SearchServiceImpl implements SearchService {
         return operations.search(query, ProjectDocument.class);
     }
 
-    private SearchHits<TagDocument> searchTags(SearchRequest request) {
+    private SearchHits<TagDocument> searchTags(SearchRequest request, int size) {
         var bool = bool();
 
         // 키워드 검색
@@ -221,7 +226,7 @@ public class SearchServiceImpl implements SearchService {
             ));
         }
 
-        var pageable = PageRequest.of(0, 100); // 임시로 많이 가져오기
+        var pageable = PageRequest.of(0, Math.max(size, 1));
 
         NativeQuery query = NativeQuery.builder()
             .withQuery(bool.build()._toQuery())
