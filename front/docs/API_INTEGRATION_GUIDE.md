@@ -37,13 +37,40 @@ src/
 
 ### 1. 환경 변수 설정
 
-`.env` 파일을 생성하고 API 서버 URL을 설정합니다:
+`.env` 파일을 생성하고 필요한 환경 변수를 설정합니다:
 
 ```bash
 cp .env.example .env
 ```
 
+**필수 환경 변수**:
+
 ```.env
+# API 서버 주소
+VITE_API_BASE_URL=https://dev.ssarchive.site/api
+
+# GitHub OAuth 리다이렉트 URI (선택사항, 개발 환경 구성용)
+VITE_GITHUB_REDIRECT_URI=http://localhost:5173/auth/callback
+
+# GitHub 토큰 (선택사항, GitHub API 직접 호출 시)
+VITE_GITHUB_TOKEN=ghp_your_personal_access_token_here
+```
+
+**환경 변수 설명**:
+
+| 변수명 | 설명 | 필수 | 예시 |
+|--------|------|-----|------|
+| `VITE_API_BASE_URL` | SSArchive 백엔드 API 주소 | ✅ | `https://dev.ssarchive.site/api` |
+| `VITE_GITHUB_REDIRECT_URI` | GitHub OAuth 콜백 주소 | ⚠️ | `http://localhost:5173/auth/callback` |
+| `VITE_GITHUB_TOKEN` | GitHub Personal Access Token | ❌ | `ghp_...` |
+
+⚠️ **중요**: Vite 환경 변수는 **따옴표를 포함하지 않아야** 합니다.
+
+```env
+# ❌ 잘못된 설정 (따옴표 포함)
+VITE_API_BASE_URL="https://dev.ssarchive.site/api"
+
+# ✅ 올바른 설정 (따옴표 없음)
 VITE_API_BASE_URL=https://dev.ssarchive.site/api
 ```
 
@@ -102,7 +129,11 @@ const handleSignup = async () => {
 }
 ```
 
-#### GitHub 로그인
+#### GitHub 소셜 로그인
+
+GitHub OAuth2를 통한 소셜 로그인 완전 가이드입니다.
+
+##### 1️⃣ GitHub 로그인 초기화
 
 ```tsx
 const { loginWithGitHub } = useAuth()
@@ -111,6 +142,182 @@ const { loginWithGitHub } = useAuth()
   GitHub로 로그인
 </button>
 ```
+
+이 함수는 다음 과정을 자동으로 처리합니다:
+- SSArchive 백엔드의 `/auth/login/github` 엔드포인트로 리다이렉트
+- GitHub OAuth 인증 페이지로 사용자 이동
+- 사용자가 SSArchive 앱 접근 승인
+
+##### 2️⃣ GitHub 콜백 페이지 구현
+
+GitHub 로그인 후 리다이렉트되는 콜백 페이지가 필요합니다. (예: `/auth/callback`)
+
+```tsx
+// src/feature/auth/pages/AuthCallbackPage.tsx
+import { useEffect } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useAuth } from '@/shared/hooks/useAuth'
+
+export const AuthCallbackPage: React.FC = () => {
+  const [searchParams] = useSearchParams()
+  const navigate = useNavigate()
+  const { exchangeCode, isLoading, error } = useAuth()
+
+  useEffect(() => {
+    const code = searchParams.get('code')
+    const state = searchParams.get('state')
+
+    if (!code) {
+      // 코드 없음 = 사용자가 승인 거부
+      navigate('/auth/login')
+      return
+    }
+
+    // Step 2: 인증 코드를 토큰으로 교환
+    const handleExchange = async () => {
+      const result = await exchangeCode(code)
+
+      if (result.success) {
+        // 로그인 성공 → 메인 페이지로 이동
+        navigate('/')
+      } else {
+        // 로그인 실패
+        console.error('로그인 실패:', result.error)
+        navigate('/auth/login?error=exchange_failed')
+      }
+    }
+
+    handleExchange()
+  }, [searchParams, navigate, exchangeCode])
+
+  if (isLoading) {
+    return <div className="flex items-center justify-center min-h-screen">로그인 중...</div>
+  }
+
+  if (error) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-screen gap-4">
+        <p className="text-red-500">로그인 실패</p>
+        <p className="text-gray-600">{error}</p>
+      </div>
+    )
+  }
+
+  return <div />
+}
+```
+
+##### 3️⃣ 인증 코드 교환 API: `/auth/exchange`
+
+GitHub에서 받은 인증 코드를 액세스 토큰으로 교환합니다.
+
+**엔드포인트**: `POST /auth/exchange`
+
+**요청**:
+```json
+{
+  "code": "gho_16C7e42F292c6912E7710c838347Ae178B4a"
+}
+```
+
+**응답 (200 OK)**:
+```json
+{
+  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "userUuid": "550e8400-e29b-41d4-a716-446655440000",
+  "nickname": "john_doe",
+  "name": "John Doe"
+}
+```
+
+**응답 필드**:
+- `accessToken` (JWT): 향후 API 요청에 사용할 Bearer 토큰
+- `userUuid`: 사용자 고유 ID (UUID)
+- `nickname`: GitHub 사용자명
+- `name`: GitHub 실명
+
+##### 4️⃣ useAuth 훅 구현
+
+```tsx
+import { useAuthStore } from '@/shared/store/authStore'
+import { exchangeCode as exchangeCodeApi } from '@/shared/api/authApi'
+
+export const useAuth = () => {
+  const { token, user, setUser, setToken } = useAuthStore()
+
+  // GitHub 로그인 초기화
+  const loginWithGitHub = () => {
+    // 백엔드의 /auth/login/github로 리다이렉트
+    window.location.href = `${import.meta.env.VITE_API_BASE_URL}/auth/login/github`
+  }
+
+  // GitHub 인증 코드 교환
+  const exchangeCode = async (code: string) => {
+    try {
+      const response = await exchangeCodeApi({ code })
+
+      if (response.ok && response.data) {
+        // 토큰 저장 (자동으로 localStorage에 저장됨)
+        setToken(response.data.accessToken)
+
+        // 사용자 정보 저장
+        setUser({
+          uuid: response.data.userUuid,
+          nickname: response.data.nickname,
+          name: response.data.name,
+        })
+
+        return { success: true }
+      } else {
+        return { success: false, error: response.error?.message }
+      }
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : '알 수 없는 오류',
+      }
+    }
+  }
+
+  return {
+    loginWithGitHub,
+    exchangeCode,
+    token,
+    user,
+  }
+}
+```
+
+##### 5️⃣ 라우트 설정
+
+```tsx
+// src/main.tsx
+import { createBrowserRouter, RouterProvider } from 'react-router-dom'
+import { AuthCallbackPage } from '@/feature/auth/pages/AuthCallbackPage'
+import { ArchivePage } from '@/feature/archive/pages/ArchivePage'
+
+const router = createBrowserRouter([
+  {
+    path: '/auth/callback',
+    element: <AuthCallbackPage />,
+  },
+  {
+    path: '/',
+    element: <ArchivePage />,
+  },
+  // ... 다른 라우트
+])
+
+export default function App() {
+  return <RouterProvider router={router} />
+}
+```
+
+##### 6️⃣ GitHub OAuth 설정 (백엔드)
+
+백엔드의 GitHub OAuth 설정:
+- GitHub 앱 리다이렉트 URI: `https://dev.ssarchive.site/auth/callback`
+- 스코프: `user:email`, `read:user`
 
 #### 로그아웃
 
@@ -340,7 +547,320 @@ const handleUnbookmark = async (projectUuid: string) => {
 }
 ```
 
-### 7. AI 아이디어 분석
+### 7. GitHub 저장소 API 통합
+
+GitHub 사용자의 레포지토리 정보를 조회합니다. **인증이 필요하며**, GitHub 토큰을 `X-GitHub-Token` 헤더로 전달해야 합니다.
+
+#### 사용자 레포지토리 목록 조회
+
+GitHub에서 인증한 사용자의 모든 레포지토리를 조회합니다.
+
+**엔드포인트**: `GET /github/repos`
+
+**권한**: Bearer 토큰 필수 (로그인한 사용자)
+
+**응답 (200 OK)**:
+```json
+[
+  {
+    "id": 123456789,
+    "name": "my-project",
+    "fork": false,
+    "archived": false,
+    "private": false,
+    "full_name": "john_doe/my-project",
+    "description": "My awesome project",
+    "html_url": "https://github.com/john_doe/my-project",
+    "homepage": "https://my-project.com",
+    "visibility": "public",
+    "stargazers_count": 42,
+    "forks_count": 5,
+    "watchers_count": 10,
+    "open_issues_count": 3,
+    "language": "TypeScript",
+    "default_branch": "main",
+    "topics": ["react", "typescript", "vite"],
+    "license": {
+      "name": "MIT",
+      "spdx_id": "MIT"
+    },
+    "created_at": "2023-01-15T10:30:00Z",
+    "updated_at": "2024-11-10T15:45:00Z",
+    "pushed_at": "2024-11-10T14:20:00Z",
+    "owner": {
+      "login": "john_doe",
+      "avatar_url": "https://avatars.githubusercontent.com/u/12345?v=4"
+    }
+  }
+]
+```
+
+**응답 필드 설명**:
+- `id`: GitHub 레포지토리 ID
+- `name`: 레포 이름
+- `fork`: 포크 여부
+- `archived`: 아카이브 여부
+- `private`: 비공개 여부
+- `full_name`: 소유자/레포명 형식
+- `description`: 레포 설명
+- `html_url`: GitHub 웹 페이지 URL
+- `visibility`: 공개 범위 (public/private)
+- `stargazers_count`: 스타 개수
+- `forks_count`: 포크 수
+- `language`: 주 프로그래밍 언어
+- `topics`: 주제 태그 배열
+- `owner`: 레포 소유자 정보
+
+**구현 예시**:
+```tsx
+import { useState, useEffect } from 'react'
+import { getGitHubRepos } from '@/feature/archive/api/githubApi'
+
+export const GitHubReposPage: React.FC = () => {
+  const [repos, setRepos] = useState<GitHubRepo[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    const loadRepos = async () => {
+      const response = await getGitHubRepos()
+
+      if (response.ok && response.data) {
+        setRepos(response.data)
+      } else {
+        setError(response.error?.message || '레포 조회 실패')
+      }
+
+      setIsLoading(false)
+    }
+
+    loadRepos()
+  }, [])
+
+  if (isLoading) return <div>로딩 중...</div>
+  if (error) return <div className="text-red-500">에러: {error}</div>
+  if (!repos.length) return <div>레포가 없습니다</div>
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {repos.map((repo) => (
+        <div key={repo.id} className="border rounded-lg p-4">
+          <h3 className="text-lg font-semibold">{repo.name}</h3>
+          <p className="text-gray-600">{repo.description}</p>
+          <div className="mt-3 flex gap-4 text-sm text-gray-500">
+            <span>⭐ {repo.stargazers_count}</span>
+            <span>🔀 {repo.forks_count}</span>
+            <span>🐛 {repo.open_issues_count}</span>
+          </div>
+          {repo.language && (
+            <p className="mt-2 text-xs text-gray-500">
+              언어: <span className="font-semibold">{repo.language}</span>
+            </p>
+          )}
+          <a
+            href={repo.html_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 inline-block text-blue-500 hover:underline"
+          >
+            GitHub에서 보기 →
+          </a>
+        </div>
+      ))}
+    </div>
+  )
+}
+```
+
+#### 특정 레포지토리 상세 정보
+
+소유자와 레포 이름으로 특정 레포의 상세 정보를 조회합니다.
+
+**엔드포인트**: `GET /github/repos/{owner}/{repoName}`
+
+**경로 매개변수**:
+- `owner` (required): 레포 소유자 (예: `torvalds`)
+- `repoName` (required): 레포 이름 (예: `linux`)
+
+**응답 (200 OK)**: 위의 레포지토리 목록 응답과 동일한 구조
+
+**구현 예시**:
+```tsx
+import { useState, useEffect } from 'react'
+import { getGitHubRepoDetail } from '@/feature/archive/api/githubApi'
+
+interface RepoDetailPageProps {
+  owner: string
+  repoName: string
+}
+
+export const GitHubRepoDetailPage: React.FC<RepoDetailPageProps> = ({
+  owner,
+  repoName,
+}) => {
+  const [repo, setRepo] = useState<GitHubRepoDetail | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    const loadRepoDetail = async () => {
+      const response = await getGitHubRepoDetail(owner, repoName)
+
+      if (response.ok && response.data) {
+        setRepo(response.data)
+      } else {
+        setError(response.error?.message || '레포 조회 실패')
+      }
+
+      setIsLoading(false)
+    }
+
+    loadRepoDetail()
+  }, [owner, repoName])
+
+  if (isLoading) return <div>로딩 중...</div>
+  if (error) return <div className="text-red-500">에러: {error}</div>
+  if (!repo) return <div>레포를 찾을 수 없습니다</div>
+
+  return (
+    <div className="max-w-2xl mx-auto p-6">
+      <div className="flex items-center gap-4 mb-6">
+        <img
+          src={repo.owner.avatar_url}
+          alt={repo.owner.login}
+          className="w-16 h-16 rounded-full"
+        />
+        <div>
+          <h1 className="text-3xl font-bold">{repo.name}</h1>
+          <p className="text-gray-600">{repo.owner.login}</p>
+        </div>
+      </div>
+
+      <p className="text-lg mb-6">{repo.description}</p>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <div className="bg-gray-50 p-4 rounded">
+          <div className="text-2xl font-bold">{repo.stargazers_count}</div>
+          <div className="text-sm text-gray-600">Stars</div>
+        </div>
+        <div className="bg-gray-50 p-4 rounded">
+          <div className="text-2xl font-bold">{repo.forks_count}</div>
+          <div className="text-sm text-gray-600">Forks</div>
+        </div>
+        <div className="bg-gray-50 p-4 rounded">
+          <div className="text-2xl font-bold">{repo.open_issues_count}</div>
+          <div className="text-sm text-gray-600">Issues</div>
+        </div>
+        <div className="bg-gray-50 p-4 rounded">
+          <div className="text-lg font-bold">{repo.language || 'N/A'}</div>
+          <div className="text-sm text-gray-600">Language</div>
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        <div>
+          <h3 className="font-semibold mb-2">주제 (Topics)</h3>
+          <div className="flex flex-wrap gap-2">
+            {repo.topics.map((topic) => (
+              <span
+                key={topic}
+                className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm"
+              >
+                {topic}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {repo.license && (
+          <div>
+            <h3 className="font-semibold mb-2">라이선스</h3>
+            <p className="text-gray-700">{repo.license.name}</p>
+          </div>
+        )}
+
+        <div>
+          <h3 className="font-semibold mb-2">생성 날짜</h3>
+          <p className="text-gray-700">{new Date(repo.created_at).toLocaleDateString('ko-KR')}</p>
+        </div>
+
+        <div>
+          <h3 className="font-semibold mb-2">마지막 업데이트</h3>
+          <p className="text-gray-700">{new Date(repo.updated_at).toLocaleDateString('ko-KR')}</p>
+        </div>
+
+        <div>
+          <h3 className="font-semibold mb-2">마지막 푸시</h3>
+          <p className="text-gray-700">{new Date(repo.pushed_at).toLocaleDateString('ko-KR')}</p>
+        </div>
+      </div>
+
+      <a
+        href={repo.html_url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-8 inline-block px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600"
+      >
+        GitHub에서 열기
+      </a>
+    </div>
+  )
+}
+```
+
+**API 클라이언트 구현**:
+```typescript
+// src/feature/archive/api/githubApi.ts
+import { apiClient } from '@/shared/api/client'
+import type { GitHubRepo, GitHubRepoDetail } from '@/shared/api/types'
+
+export const getGitHubRepos = async () => {
+  return apiClient.get<GitHubRepo[]>('/github/repos')
+}
+
+export const getGitHubRepoDetail = async (owner: string, repoName: string) => {
+  return apiClient.get<GitHubRepoDetail>(`/github/repos/${owner}/${repoName}`)
+}
+```
+
+**타입 정의**:
+```typescript
+// src/shared/api/types/github.ts
+export interface GitHubRepo {
+  id: number
+  name: string
+  fork: boolean
+  archived: boolean
+  private: boolean
+  full_name: string
+  description: string
+  html_url: string
+  homepage: string
+  visibility: string
+  stargazers_count: number
+  forks_count: number
+  watchers_count: number
+  open_issues_count: number
+  language: string | null
+  default_branch: string
+  topics: string[]
+  license: {
+    name: string
+    spdx_id: string
+  } | null
+  created_at: string
+  updated_at: string
+  pushed_at: string
+  owner: {
+    login: string
+    avatar_url: string
+  }
+}
+
+export type GitHubRepoDetail = GitHubRepo
+```
+
+### 8. AI 아이디어 분석
 
 #### 아이디어 생성
 
@@ -475,12 +995,47 @@ if (response.ok && response.data) {
 
 ## 🎯 다음 단계
 
-1. **Mock 데이터 교체**: 기존 `mockData.ts`를 실제 API 호출로 교체
-2. **에러 바운더리**: 전역 에러 처리 컴포넌트 추가
-3. **로딩 인디케이터**: Suspense 또는 로딩 UI 통합
-4. **토스트 알림**: 성공/실패 메시지 UI
-5. **API 캐싱**: React Query 또는 SWR 도입 고려
-6. **재시도 로직**: 네트워크 에러 시 자동 재시도
+### 필수 구현 항목
+
+1. **GitHub OAuth 콜백 페이지**: `/auth/callback` 페이지 생성
+   - 인증 코드 수신 및 토큰 교환
+   - 사용자 정보 저장
+
+2. **라우트 설정**: GitHub 콜백 라우트 추가
+   - `/auth/callback` → `AuthCallbackPage`
+
+3. **Mock 데이터 교체**: 기존 `mockData.ts`를 실제 API 호출로 교체
+   - 프로젝트 목록
+   - 태그 조회
+   - 검색 기능
+
+### 권장 개선 사항
+
+4. **GitHub API 클라이언트**: GitHub 저장소 API 통합
+   - `src/feature/archive/api/githubApi.ts` 생성
+   - 사용자 레포 목록 조회
+   - 특정 레포 상세정보
+
+5. **에러 바운더리**: 전역 에러 처리 컴포넌트 추가
+   - 401 (Unauthorized) 처리 → 로그인 페이지 이동
+   - 429 (Too Many Requests) 처리 → 재시도 로직
+   - 기타 에러 처리
+
+6. **로딩 인디케이터**: Suspense 또는 로딩 UI 통합
+   - 데이터 페칭 중 로딩 상태 표시
+
+7. **토스트 알림**: 성공/실패 메시지 UI
+   - 로그인 성공/실패
+   - 북마크 추가/제거
+   - API 에러 메시지
+
+8. **API 캐싱**: React Query 또는 SWR 도입 고려
+   - 동일한 데이터 중복 요청 방지
+   - 오프라인 캐시 지원
+
+9. **재시도 로직**: 네트워크 에러 시 자동 재시도
+   - 지수 백오프 재시도
+   - 최대 재시도 횟수 제한
 
 ## 📚 참고 자료
 
