@@ -2,9 +2,13 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 
+import { App } from '@/App'
+import { AuthPage } from '@/feature/auth/pages/AuthPage'
+import { AuthCallbackPage } from '@/feature/auth/pages/AuthCallbackPage'
 import { ChatLayout } from '@/feature/chat/layout/ChatLayout'
 import { ChatPage } from '@/feature/chat/pages/ChatPage'
 import { DashboardPage } from '@/feature/chat/pages/DashboardPage'
+import { OnboardingPage } from '@/feature/onboarding/pages/OnboardingPage'
 import { ProjectsDetailPage } from '@/feature/projects/pages/ProjectsDetailPage'
 import { ProjectsPage } from '@/feature/projects/pages/ProjectsPage'
 import { TagDetailPage } from '@/feature/tags/pages/TagDetailPage'
@@ -17,7 +21,25 @@ import './index.css'
 const router = createBrowserRouter([
   {
     path: '/',
-    element: <Navigate to="/chat" replace />,
+    element: <App />,
+    children: [
+      {
+        index: true,
+        element: <OnboardingPage />,
+      },
+      {
+        path: 'auth',
+        element: <AuthPage />,
+      },
+      {
+        path: 'auth/callback',
+        element: <AuthCallbackPage />,
+      },
+      {
+        path: '*',
+        element: <NotFoundPage />,
+      },
+    ],
   },
   {
     path: '/chat',

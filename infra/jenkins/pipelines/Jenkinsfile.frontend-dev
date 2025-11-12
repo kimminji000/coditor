@@ -1,0 +1,378 @@
+// Frontend Jenkins Pipeline - DEV Environment
+// React 앱 빌드 및 배포 (dev 브랜치 전용)
+
+pipeline {
+    agent any
+
+    // Generic Webhook Trigger 설정 (GitLab Webhook 연동)
+    triggers {
+        GenericTrigger(
+            // GitLab Webhook에서 추출할 변수
+            genericVariables: [
+                [key: 'GIT_BRANCH', value: '$.ref', regexpFilter: 'refs/heads/'],
+                [key: 'GIT_COMMIT', value: '$.checkout_sha'],
+                [key: 'PROJECT_NAME', value: '$.project.name'],
+                [key: 'USER_NAME', value: '$.user_name'],
+                [key: 'COMMIT_MESSAGE', value: '$.commits[0].message'],
+                [key: 'EVENT_TYPE', value: '$.object_kind']
+            ],
+
+            // Webhook 인증 토큰 (DEV 전용)
+            token: 'gitlab-webhook-secret-fe-dev',
+
+            // 빌드 트리거 조건 (dev 브랜치만)
+            regexpFilterText: '$GIT_BRANCH',
+            regexpFilterExpression: '^dev$',
+
+            // 빌드 원인 표시
+            causeString: 'Triggered by GitLab: $USER_NAME pushed to $GIT_BRANCH',
+
+            // 디버깅용
+            printContributedVariables: true,
+            printPostContent: false
+        )
+    }
+
+    environment {
+        // 환경 고정 (DEV)
+        DEPLOY_ENV = 'dev'
+        TARGET_ENVIRONMENT = "${params.TARGET_ENV ?: 'blue'}"
+
+        // 이미지 태그
+        IMAGE_TAG = "${env.GIT_COMMIT?.take(7) ?: 'latest'}"
+
+        // 프로젝트 경로 (Jenkins의 실제 작업 디렉토리 사용)
+        WORKSPACE_PATH = "${WORKSPACE}"
+
+        // Docker Hub 사용자명 (Jenkins Global Environment에서 읽어옴)
+        // Jenkins 관리 > System > Global properties > Environment variables에서 DOCKER_HUB_USERNAME 설정 필요
+        DOCKER_HUB_USERNAME = "${DOCKER_HUB_USERNAME}"
+
+        // 배포 서버 정보 (Jenkins Global Environment 또는 파라미터로 설정)
+        DEPLOY_SERVER_HOST = "${params.DEPLOY_SERVER ?: env.DEPLOY_SERVER_HOST ?: 'k13e102.p.ssafy.io'}"
+        DEPLOY_SERVER_USER = "${params.DEPLOY_USER ?: env.DEPLOY_SERVER_USER ?: 'ubuntu'}"
+        DEPLOY_SERVER_PATH = "${params.DEPLOY_PATH ?: env.DEPLOY_SERVER_PATH ?: '/home/ubuntu/S13P31E102'}"
+    }
+
+    parameters {
+        string(
+            name: 'DOCKER_HUB_USER',
+            defaultValue: 'your-dockerhub-username',
+            description: 'Docker Hub 사용자명 (또는 Jenkins 환경변수 DOCKER_HUB_USERNAME 설정)'
+        )
+        string(
+            name: 'DEPLOY_SERVER',
+            defaultValue: '',
+            description: '배포 서버 호스트 (비어있으면 환경변수 또는 기본값 사용)'
+        )
+        string(
+            name: 'DEPLOY_USER',
+            defaultValue: '',
+            description: '배포 서버 사용자 (비어있으면 환경변수 또는 기본값 사용)'
+        )
+        string(
+            name: 'DEPLOY_PATH',
+            defaultValue: '',
+            description: '배포 경로 (비어있으면 환경변수 또는 기본값 사용)'
+        )
+        choice(
+            name: 'TARGET_ENV',
+            choices: ['blue'], // 'green' - green 환경 비활성화
+            description: '배포 대상 환경 (Blue/Green)'
+        )
+        booleanParam(
+            name: 'AUTO_SWITCH',
+            defaultValue: false,
+            description: '배포 후 자동으로 트래픽 전환'
+        )
+        booleanParam(
+            name: 'RUN_LINT',
+            defaultValue: false,
+            description: 'ESLint 실행 여부'
+        )
+        booleanParam(
+            name: 'RUN_TESTS',
+            defaultValue: false,
+            description: '테스트 실행 여부'
+        )
+    }
+
+    options {
+        buildDiscarder(logRotator(numToKeepStr: '10'))
+        timeout(time: 30, unit: 'MINUTES')
+        timestamps()
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                script {
+                    echo "=== Checkout: ${env.GIT_BRANCH} @ ${env.GIT_COMMIT?.take(7)} [DEV/${TARGET_ENVIRONMENT}] ==="
+                }
+
+                // 소스 체크아웃
+                checkout scm
+
+                // Git 정보 저장
+                script {
+                    env.GIT_COMMIT_MESSAGE = sh(
+                        script: 'git log -1 --pretty=%B',
+                        returnStdout: true
+                    ).trim()
+                }
+            }
+        }
+
+        stage('Environment Setup') {
+            steps {
+                script {
+                    echo "=== Environment Setup ==="
+
+                    // Jenkins Credentials에서 .env 파일 가져오기
+                    withCredentials([file(credentialsId: 'env-dev-file', variable: 'ENV_FILE')]) {
+                        sh """
+                            cp \${ENV_FILE} ${WORKSPACE_PATH}/.env.dev
+                            chmod 600 ${WORKSPACE_PATH}/.env.dev
+                            echo "✓ Env loaded: .env.dev"
+                        """
+                    }
+                }
+            }
+        }
+
+        stage('Verify Package Files') {
+            steps {
+                script {
+                    dir('front') {
+                        sh """
+                            [ -f package.json ] && echo "✓ package.json" || exit 1
+                            [ -f package-lock.json ] && echo "✓ package-lock.json" || echo "⚠ package-lock.json missing"
+                        """
+                    }
+                }
+            }
+        }
+
+        stage('Lint') {
+            when {
+                expression {
+                    params.RUN_LINT == true
+                }
+            }
+            steps {
+                script {
+                    echo "=== Running ESLint ==="
+
+                    dir('front') {
+                        sh """
+                            docker run --rm \
+                                -v ${DOCKER_MOUNT_PATH}/front:/app \
+                                -w /app \
+                                node:20-alpine \
+                                /bin/sh -c "npm run lint || echo 'Lint errors found but continuing...'"
+                        """
+                    }
+                }
+            }
+        }
+
+        stage('Test') {
+            when {
+                expression {
+                    params.RUN_TESTS == true
+                }
+            }
+            steps {
+                script {
+                    echo "=== Running Tests ==="
+
+                    dir('front') {
+                        sh """
+                            docker run --rm \
+                                -v ${DOCKER_MOUNT_PATH}/front:/app \
+                                -w /app \
+                                -e CI=true \
+                                node:20-alpine \
+                                /bin/sh -c "npm test -- --passWithNoTests || echo 'Tests completed with warnings'"
+                        """
+                    }
+                }
+            }
+        }
+
+        stage('Build - React App') {
+            steps {
+                script {
+                    echo "=== Building React App ==="
+
+                    dir('front') {
+                        def imageName = "${DOCKER_HUB_USERNAME}/react:${IMAGE_TAG}-dev"
+
+                        sh """
+                            [ ! -f Dockerfile ] && echo "Error: Dockerfile not found" && exit 1
+                            DOCKER_BUILDKIT=1 docker build -t ${imageName} -f Dockerfile .
+                            docker tag ${imageName} ${DOCKER_HUB_USERNAME}/react:latest-dev
+                            echo "✓ Built: ${imageName}"
+                        """
+                    }
+                }
+            }
+        }
+
+        stage('Push - Docker Registry') {
+            steps {
+                script {
+                    echo "=== Pushing Image to Docker Hub ==="
+
+                    // credentials가 설정되어 있으면 사용, 없으면 로컬 로그인 상태 사용
+                    try {
+                        withCredentials([usernamePassword(
+                            credentialsId: 'docker-registry-credentials',
+                            usernameVariable: 'REGISTRY_USER',
+                            passwordVariable: 'REGISTRY_PASS'
+                        )]) {
+                            sh """
+                                echo \${REGISTRY_PASS} | docker login -u \${REGISTRY_USER} --password-stdin 2>&1 | grep -v "WARNING"
+                                docker push ${DOCKER_HUB_USERNAME}/react:${IMAGE_TAG}-dev
+                                docker push ${DOCKER_HUB_USERNAME}/react:latest-dev
+                                echo "✓ Pushed React images"
+                                docker logout
+                            """
+                        }
+                    } catch (Exception e) {
+                        echo "⚠ Credentials not found, using existing login"
+                        sh """
+                            docker push ${DOCKER_HUB_USERNAME}/react:${IMAGE_TAG}-dev
+                            docker push ${DOCKER_HUB_USERNAME}/react:latest-dev
+                        """
+                    }
+                }
+            }
+        }
+
+        stage('Deploy - to Target Environment') {
+            steps {
+                script {
+                    echo "=== Deploying Frontend to ${TARGET_ENVIRONMENT} environment (DEV) ==="
+                    echo "Deployment Server: ${DEPLOY_SERVER_USER}@${DEPLOY_SERVER_HOST}"
+                    echo "Deployment Path: ${DEPLOY_SERVER_PATH}"
+
+                    // SSH Agent를 사용한 원격 배포
+                    sshagent(['deploy-server-ssh']) {
+                        sh """
+                            # 환경 변수 파일 원격 서버로 복사
+                            scp -o StrictHostKeyChecking=no ${WORKSPACE_PATH}/.env.dev ${DEPLOY_SERVER_USER}@${DEPLOY_SERVER_HOST}:${DEPLOY_SERVER_PATH}/.env.dev || {
+                                echo "Warning: Could not copy .env file, checking if already exists..."
+                            }
+
+                            # SSH를 통한 원격 명령 실행
+                            ssh -o StrictHostKeyChecking=no ${DEPLOY_SERVER_USER}@${DEPLOY_SERVER_HOST} "
+                                cd ${DEPLOY_SERVER_PATH}
+
+                                export DOCKER_MOUNT_PATH=${DEPLOY_SERVER_PATH} DOCKER_BUILDKIT=1 COMPOSE_DOCKER_CLI_BUILD=1
+                                docker pull ${DOCKER_HUB_USERNAME}/react:latest-dev
+                                docker tag ${DOCKER_HUB_USERNAME}/react:latest-dev dev-react-${TARGET_ENVIRONMENT}:latest
+                                docker-compose --env-file .env.dev -f infra/docker-compose.dev.yml up -d --no-build react-${TARGET_ENVIRONMENT}
+                                echo '✓ Deployed React to ${TARGET_ENVIRONMENT}'
+                            "
+                        """
+                    }
+                }
+            }
+        }
+
+        stage('Health Check') {
+            steps {
+                script {
+                    echo "=== Health Check ==="
+
+                    // SSH를 통한 원격 헬스 체크
+                    sshagent(['deploy-server-ssh']) {
+                        sh """
+                            ssh -o StrictHostKeyChecking=no ${DEPLOY_SERVER_USER}@${DEPLOY_SERVER_HOST} '
+                                MAX_RETRIES=20
+                                RETRY_INTERVAL=2
+                                CONTAINER_NAME="react-${TARGET_ENVIRONMENT}-dev"
+                                REACT_PORT="5173"
+
+                                for i in \$(seq 1 \$MAX_RETRIES); do
+                                    if ! docker ps --format "{{.Names}}" | grep -q "^\${CONTAINER_NAME}\$"; then
+                                        echo "❌ Container \${CONTAINER_NAME} not running"
+                                        exit 1
+                                    fi
+
+                                    if docker exec \${CONTAINER_NAME} sh -c "curl -f http://localhost:\${REACT_PORT} > /dev/null 2>&1 || wget --quiet --tries=1 --spider http://localhost:\${REACT_PORT}"; then
+                                        echo "✓ React healthy"
+                                        exit 0
+                                    fi
+
+                                    [ \$((i % 5)) -eq 0 ] && echo "Waiting... (\$i/\$MAX_RETRIES)"
+                                    sleep \$RETRY_INTERVAL
+                                done
+
+                                echo "❌ Health check failed"
+                                docker logs \${CONTAINER_NAME} --tail 20 2>&1
+                                exit 1
+                            '
+                        """
+                    }
+                }
+            }
+        }
+
+        stage('Switch Traffic') {
+            when {
+                expression {
+                    params.AUTO_SWITCH == true
+                }
+            }
+            steps {
+                script {
+                    echo "=== Switching Traffic to ${TARGET_ENVIRONMENT} ==="
+
+                    // SSH를 통한 트래픽 전환
+                    sshagent(['deploy-server-ssh']) {
+                        sh """
+                            ssh -o StrictHostKeyChecking=no ${DEPLOY_SERVER_USER}@${DEPLOY_SERVER_HOST} '
+                                cd ${DEPLOY_SERVER_PATH}
+                                chmod +x infra/nginx/scripts/switch-deployment.sh
+                                ./infra/nginx/scripts/switch-deployment.sh ${TARGET_ENVIRONMENT} dev
+                            '
+                        """
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            script {
+                echo "✅ Build Success: DEV/${TARGET_ENVIRONMENT} @ ${IMAGE_TAG}"
+            }
+        }
+
+        failure {
+            script {
+                echo "❌ Build Failed"
+            }
+        }
+
+        always {
+            // 작업 공간 정리
+            cleanWs(
+                deleteDirs: true,
+                patterns: [
+                    [pattern: 'node_modules/**', type: 'INCLUDE'],
+                    [pattern: 'build/**', type: 'INCLUDE'],
+                    [pattern: 'dist/**', type: 'INCLUDE']
+                ]
+            )
+
+            // Docker 이미지 정리 (오래된 이미지 삭제)
+            sh '''
+                docker image prune -f --filter "until=168h" || true
+            '''
+        }
+    }
+}

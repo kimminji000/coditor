@@ -2,24 +2,29 @@ package com.e102.ssarchive.common.config;
 
 import com.e102.ssarchive.auth.oauth.CustomOAuth2User;
 import com.e102.ssarchive.auth.oauth.CustomOAuth2UserService;
+import com.e102.ssarchive.auth.service.AuthCodeService;
 import com.e102.ssarchive.common.config.cors.CorsProperties;
+import com.e102.ssarchive.common.util.AesUtil;
 import com.e102.ssarchive.common.util.CookieUtil;
 import com.e102.ssarchive.common.util.JwtUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
+import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.web.cors.CorsConfiguration;
@@ -35,6 +40,11 @@ public class SecurityConfig {
     private final CorsProperties corsProperties;
     private final CustomOAuth2UserService customOAuth2UserService;
     private final JwtUtil jwtUtil;
+    private final AesUtil aesUtil;
+    private final StringRedisTemplate redisTemplate;
+    private final AuthCodeService authCodeService;
+
+    private final OAuth2AuthorizedClientService authorizedClientService;
 
     @Value("${client.origin}")
     private String clientOrigin;
@@ -95,29 +105,53 @@ public class SecurityConfig {
                     customOAuth2User.getUserId(),
                     customOAuth2User.getNickname());
 
-                String encodedName = URLEncoder.encode(customOAuth2User.getName(), StandardCharsets.UTF_8);
-
                 String accessToken = jwtUtil.generateToken(
                     String.valueOf(customOAuth2User.getUserId()));
                 String refreshToken = jwtUtil.generateRefreshToken(
                     String.valueOf(customOAuth2User.getUserId()));
 
+                // Refresh Token을 HttpOnly 쿠키에 저장
                 CookieUtil.addHttpOnlyCookie(response, "refresh_token", refreshToken, refreshTokenExpiration);
 
-                // 클라이언트에 JSON으로 응답
-                response.setContentType("application/json");
-                response.setCharacterEncoding("utf-8");
-                String json = String.format("""
-                    {
-                      "accessToken": "%s",
-                      "userUuid": "%s",
-                      "nickname": "%s",
-                      "name": "%s"
-                    }
-                    """, accessToken, refreshToken, customOAuth2User.getUserId(), customOAuth2User.getNickname(), customOAuth2User.getName());
-                response.getWriter().write(json);
+                // 일회용 인증 코드 생성 (accessToken을 URL로 노출하지 않기 위함)
+                String authCode = authCodeService.generateAuthCode(
+                    String.valueOf(customOAuth2User.getUserId()),
+                    customOAuth2User.getNickname(),
+                    customOAuth2User.getName(),
+                    accessToken
+                );
+
+                OAuth2AuthenticationToken oauthToken = (OAuth2AuthenticationToken) authentication;
+                OAuth2AuthorizedClient client = authorizedClientService
+                    .loadAuthorizedClient(
+                        oauthToken.getAuthorizedClientRegistrationId(),
+                        oauthToken.getName()
+                    );
+                String githubAccessToken = client.getAccessToken().getTokenValue();
+
+                String encryptedToken = null;
+                try {
+                    encryptedToken = aesUtil.encrypt(githubAccessToken);
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
+                }
+                redisTemplate.opsForValue().set(
+                    "github:token:" + customOAuth2User.getUserId(),
+                    encryptedToken,
+                    // GitHub token은 보통 만료 없음, 하지만 안전하게 7일 설정
+                    7, TimeUnit.DAYS
+                );
+
+                // 프론트엔드로 리다이렉트 (일회용 코드만 전달)
+                String redirectUrl = String.format(
+                    "%s/auth/callback?code=%s",
+                    clientOrigin,
+                    authCode
+                );
+
+                response.sendRedirect(redirectUrl);
             } else {
-                response.sendRedirect("/");
+                response.sendRedirect(clientOrigin);
             }
         };
     }
