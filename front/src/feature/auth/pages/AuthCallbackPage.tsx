@@ -34,22 +34,22 @@ export const AuthCallbackPage: React.FC = () => {
     }
 
     // Process OAuth callback
-    try {
-      handleCallback(code, state)
+    const processCallback = async () => {
+      try {
+        await handleCallback(code, state)
 
-      // TODO: Backend integration - After successful token exchange
-      // navigate('/dashboard')
-
-      // Temporary: Show success message and redirect
-      setTimeout(() => {
-        // Redirect to chat page after successful authentication
-        navigate('/chat')
-      }, 2000)
-    } catch {
-      setStatus('error')
-      setErrorMessage('인증 처리 중 오류가 발생했습니다.')
-      setTimeout(() => navigate('/auth'), 3000)
+        // 토큰 교환 성공 후 챗 페이지로 이동
+        setTimeout(() => {
+          navigate('/chat')
+        }, 2000)
+      } catch {
+        setStatus('error')
+        setErrorMessage('인증 처리 중 오류가 발생했습니다.')
+        setTimeout(() => navigate('/auth'), 3000)
+      }
     }
+
+    processCallback()
   }, [searchParams, navigate, handleCallback])
 
   return (

@@ -30,6 +30,7 @@ export const API_ENDPOINTS = {
   AUTH: {
     LOGIN: '/auth/login',
     LOGIN_GITHUB: '/auth/login/github',
+    EXCHANGE: '/auth/exchange',
     LOGOUT: '/auth/logout',
     REISSUE_TOKEN: '/auth/tokens',
   },

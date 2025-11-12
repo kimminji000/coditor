@@ -1,5 +1,8 @@
 import { useState } from 'react'
 
+import { exchangeCode } from '@/shared/api/authApi'
+import { TOKEN_STORAGE_KEY, USER_INFO_STORAGE_KEY } from '@/shared/api/config'
+
 interface AuthState {
   isLoading: boolean
   error: string | null
@@ -59,27 +62,52 @@ export const useGitHubAuth = () => {
     }
   }
 
-  const handleCallback = (_code: string, state: string) => {
-    const savedState = sessionStorage.getItem('oauth_state')
+  const handleCallback = async (code: string, state: string) => {
+    try {
+      setAuthState({ isLoading: true, error: null })
 
-    if (state !== savedState) {
+      // CSRF 상태값 검증
+      const savedState = sessionStorage.getItem('oauth_state')
+
+      if (state !== savedState) {
+        throw new Error('보안 검증에 실패했습니다. 다시 시도해주세요.')
+      }
+
+      // GitHub 인증 코드를 백엔드에서 access token으로 교환
+      const response = await exchangeCode({ code })
+
+      if (!response.ok || !response.data) {
+        throw new Error(response.error?.message || '토큰 교환에 실패했습니다.')
+      }
+
+      // 토큰 저장
+      localStorage.setItem(TOKEN_STORAGE_KEY, response.data.accessToken)
+
+      // 사용자 정보 저장
+      localStorage.setItem(
+        USER_INFO_STORAGE_KEY,
+        JSON.stringify({
+          uuid: response.data.userUuid,
+          nickname: response.data.nickname,
+          name: response.data.name,
+        }),
+      )
+
+      // 세션 스토리지 정리
+      sessionStorage.removeItem('oauth_state')
+
+      setAuthState({ isLoading: false, error: null })
+    } catch (error) {
       setAuthState({
         isLoading: false,
-        error: '보안 검증에 실패했습니다. 다시 시도해주세요.',
+        error:
+          error instanceof Error
+            ? error.message
+            : '인증 처리 중 오류가 발생했습니다.',
       })
-      return
+      // 세션 스토리지 정리
+      sessionStorage.removeItem('oauth_state')
     }
-
-    // TODO: Backend integration - Exchange code for token
-    // const response = await fetch('/api/auth/github/callback', {
-    //   method: 'POST',
-    //   headers: { 'Content-Type': 'application/json' },
-    //   body: JSON.stringify({ code, state }),
-    // })
-    // const { accessToken, user } = await response.json()
-    // Store token and redirect to dashboard
-
-    sessionStorage.removeItem('oauth_state')
   }
 
   return {

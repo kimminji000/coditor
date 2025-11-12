@@ -8,6 +8,8 @@ import { post } from './client'
 import { API_ENDPOINTS } from './config'
 
 import type {
+  ExchangeCodeRequest,
+  ExchangeCodeResponse,
   LoginRequest,
   LoginResponse,
   ReissueTokenResponse,
@@ -59,4 +61,16 @@ export async function reissueToken(): Promise<
  */
 export function getGitHubLoginUrl(): string {
   return `${API_ENDPOINTS.AUTH.LOGIN_GITHUB}`
+}
+
+/**
+ * GitHub OAuth2 인증 코드 교환
+ * 백엔드에서 code를 access token으로 교환합니다.
+ */
+export async function exchangeCode(
+  request: ExchangeCodeRequest,
+): Promise<ApiResponse<ExchangeCodeResponse>> {
+  return post<ExchangeCodeResponse>(API_ENDPOINTS.AUTH.EXCHANGE, request, {
+    requiresAuth: false,
+  })
 }
