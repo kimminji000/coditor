@@ -174,7 +174,7 @@ public class SearchServiceImpl implements SearchService {
                 .fields("title^3", "summary^2", "detail")
                 .operator(And)
                 .fuzziness("AUTO") // 오타 허용
-                .prefixLength(2)   // 처음 2글자는 정확히 일치해야 함
+                .prefixLength(1)   // 처음 1글자는 정확히 일치해야 함
                 .maxExpansions(50) // 최대 확장 수
             ));
 
@@ -211,13 +211,13 @@ public class SearchServiceImpl implements SearchService {
                 .field("name")
                 .query(request.query())
                 .fuzziness("AUTO") // 오타 허용
-                .prefixLength(2)   // 처음 2글자는 정확히 일치해야 함
+                .prefixLength(1)   // 처음 2글자는 정확히 일치해야 함
             ));
             bool.should(q -> q.fuzzy(f -> f
                 .field("type")
                 .value(request.query())
                 .fuzziness("AUTO")
-                .prefixLength(2)
+                .prefixLength(1)
             ));
         }
 
