@@ -10,7 +10,11 @@ import { useState } from 'react'
 
 import type { Language } from '../constants/i18n'
 import { getTranslation } from '../constants/i18n'
-import type { Project, ProjectType, ProjectSource } from '../types/project'
+import type {
+  Project,
+  ProjectType,
+  ProjectSource,
+} from '../types/archive-project'
 
 // Helper function for project source display
 const getSourceLabel = (source: ProjectSource, language: Language): string => {
@@ -84,7 +88,7 @@ interface ProjectCardProps {
   onSelect?: (projectId: string) => void
 }
 
-export const ProjectCard = ({
+export const ArchiveProjectCard = ({
   project,
   language = 'ko',
   onCardClick,

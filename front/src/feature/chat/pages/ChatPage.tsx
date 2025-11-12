@@ -16,8 +16,8 @@ import type { ChatStarter } from '../types/agent'
 import type { TreeNode } from '../types/chat'
 import type { ChatMessage, ChatSession } from '../types/message'
 
-import { getProjects } from '@/feature/archive/api/projectApi'
-import { getTags } from '@/feature/archive/api/tagApi'
+import { getProjects } from '@/feature/projects/api'
+import { getTags } from '@/feature/tags/api'
 
 /**
  * Main chat page with TypingMind-like layout

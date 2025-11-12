@@ -11,11 +11,11 @@ import { useNavigate } from 'react-router-dom'
 import { ProjectCard } from '../components/ProjectCard'
 import type { Project } from '../types'
 
-import { getProjects } from '@/feature/archive/api/projectApi'
 import {
+  getProjects,
   createProjectBookmark,
   deleteProjectBookmark,
-} from '@/feature/archive/api/projectApi'
+} from '@/feature/projects/api'
 
 export const ProjectsPage = () => {
   const navigate = useNavigate()

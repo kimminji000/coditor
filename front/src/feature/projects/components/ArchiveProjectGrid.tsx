@@ -9,9 +9,9 @@ import { AlertCircle, RefreshCw } from 'lucide-react'
 
 import type { Language } from '../constants/i18n'
 import { getTranslation } from '../constants/i18n'
-import type { Project } from '../types/project'
+import type { Project } from '../types/archive-project'
 
-import { ProjectCard } from './ProjectCard'
+import { ArchiveProjectCard } from './ArchiveProjectCard'
 
 interface ProjectGridProps {
   projects: Project[]
@@ -27,7 +27,7 @@ interface ProjectGridProps {
   onProjectSelect?: (projectId: string) => void
 }
 
-export const ProjectGrid = ({
+export const ArchiveProjectGrid = ({
   projects,
   language = 'ko',
   isLoading = false,
@@ -133,7 +133,7 @@ export const ProjectGrid = ({
               },
             }}
           >
-            <ProjectCard
+            <ArchiveProjectCard
               project={project}
               language={language}
               onCardClick={onCardClick}

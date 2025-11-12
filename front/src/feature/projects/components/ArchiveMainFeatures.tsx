@@ -6,7 +6,7 @@
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import React from 'react'
 
-import type { ProjectFeature } from '../types/project'
+import type { ProjectFeature } from '../types/archive-project'
 
 interface ArchiveMainFeaturesProps {
   features: readonly ProjectFeature[]
