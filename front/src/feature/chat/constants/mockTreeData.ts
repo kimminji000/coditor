@@ -6,6 +6,7 @@ import type { TreeNode } from '../types/chat'
  * - Logs: Chat conversation history
  * - My_Repo: Personal project repositories
  * - Context: User context information (맥락 정보)
+ * - Artifacts: Generated documents (TIL, Troubleshooting Logs, Project Ideas)
  * - Archive: Platform-curated SSAFY projects
  * - Tags: Technology tags
  */
@@ -278,6 +279,48 @@ export const mockTreeData: TreeNode[] = [
           contextType: 'stats',
           contextData: null,
         },
+      },
+    ],
+  },
+  {
+    id: 'artifacts',
+    name: 'Artifacts',
+    type: 'folder',
+    metadata: {
+      icon: '📄',
+      badge: 0,
+      resourceType: 'context',
+    },
+    children: [
+      {
+        id: 'artifacts-til',
+        name: 'TIL',
+        type: 'folder',
+        metadata: {
+          icon: '📚',
+          badge: 0,
+        },
+        children: [],
+      },
+      {
+        id: 'artifacts-troubleshooting',
+        name: 'Troubleshooting_Logs',
+        type: 'folder',
+        metadata: {
+          icon: '🔍',
+          badge: 0,
+        },
+        children: [],
+      },
+      {
+        id: 'artifacts-ideas',
+        name: 'Project_Ideas',
+        type: 'folder',
+        metadata: {
+          icon: '💡',
+          badge: 0,
+        },
+        children: [],
       },
     ],
   },
