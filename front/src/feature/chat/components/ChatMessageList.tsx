@@ -30,7 +30,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
   }
 
   return (
-    <div className="flex-1 overflow-y-auto px-8 py-6 space-y-6">
+    <div className="flex-1 overflow-y-auto px-12 py-8 space-y-8">
       {messages.map((message) => (
         <ChatMessage key={message.id} message={message} />
       ))}

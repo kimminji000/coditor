@@ -2,6 +2,7 @@ import React from 'react'
 import { MdPerson, MdSmartToy } from 'react-icons/md'
 
 import type { ChatMessage as ChatMessageType } from '../types/message'
+import { MarkdownRenderer } from './MarkdownRenderer'
 
 interface ChatMessageProps {
   message: ChatMessageType
@@ -45,22 +46,26 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
 
       {/* Message Content */}
       <div
-        className={`flex-1 max-w-3xl ${isUser ? 'items-end' : 'items-start'}`}
+        className={`flex-1 max-w-4xl ${isUser ? 'items-end' : 'items-start'}`}
       >
         <div
           className={`
-            px-4 py-3 rounded-2xl
+            px-6 py-4 rounded-2xl
             ${
               isUser
                 ? 'bg-blue-600 text-white rounded-tr-none'
-                : 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-tl-none'
+                : 'bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-tl-none shadow-md border border-gray-200 dark:border-gray-700'
             }
-            shadow-sm
+            ${isUser ? 'shadow-sm' : ''}
           `}
         >
-          <p className="text-sm leading-relaxed whitespace-pre-wrap">
-            {message.content}
-          </p>
+          {isUser ? (
+            <p className="text-base leading-relaxed whitespace-pre-wrap">
+              {message.content}
+            </p>
+          ) : (
+            <MarkdownRenderer content={message.content} />
+          )}
         </div>
         <span className="text-xs text-gray-500 dark:text-gray-400 mt-1 block px-2">
           {new Date(message.timestamp).toLocaleTimeString('ko-KR', {
