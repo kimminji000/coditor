@@ -8,14 +8,14 @@ from app.schemas.github_search_schema import (
     GitHubRepository,
 )
 from app.services import github_service
-from app.config.settings import GPT_URL, GMS_API_KEY, CHAT_MODEL
+from app.config.settings import GPT_URL, GMS_API_KEY, QUERY_EXTRACT_MODEL
 
 
 # LLM 초기화 (structured output으로 쿼리 추출)
 llm = ChatOpenAI(
     base_url=f"{GPT_URL}/",
     api_key=GMS_API_KEY,
-    model=CHAT_MODEL,
+    model=QUERY_EXTRACT_MODEL,
 ).with_structured_output(QueryExtractionResult)
 
 
