@@ -11,7 +11,7 @@ interface ContributionHeatmapProps {
  */
 export const ContributionHeatmap: React.FC<ContributionHeatmapProps> = ({
   streak,
-  totalContributions = 0,
+  totalContributions: _totalContributions = 0,
 }) => {
   // Generate mock contribution data for the last 12 weeks (84 days)
   const generateMockContributions = () => {
