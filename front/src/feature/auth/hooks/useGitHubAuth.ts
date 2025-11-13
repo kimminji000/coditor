@@ -108,6 +108,7 @@ export const useGitHubAuth = (): UseGitHubAuthReturn => {
         }
 
         // 성공 시 인증 정보 저장
+        console.log('[OAuth] Persisting authentication data...')
         persistAuth(response.data)
 
         if (import.meta.env.DEV) {
@@ -117,7 +118,7 @@ export const useGitHubAuth = (): UseGitHubAuthReturn => {
           })
         }
 
-        console.log('[OAuth] handleCallback returning true')
+        console.log('[OAuth] ✅ Token exchange completed successfully')
         setAuthState({ isLoading: false, error: null })
         return true
       } catch (error) {
@@ -143,7 +144,7 @@ export const useGitHubAuth = (): UseGitHubAuthReturn => {
           })
         }
 
-        console.log('[OAuth] handleCallback returning false, error:', message)
+        console.log('[OAuth] ❌ Token exchange failed:', message)
         setAuthState({
           isLoading: false,
           error: message,
