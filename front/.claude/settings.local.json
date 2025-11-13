@@ -23,7 +23,8 @@
       "Bash([ -d \"src/feature/archive\" ])",
       "Bash(npm audit:*)",
       "Bash(npm run format:*)",
-      "Bash(npm run format:check:*)"
+      "Bash(npm run format:check:*)",
+      "Bash(pnpm install:*)"
     ],
     "deny": [],
     "ask": []
