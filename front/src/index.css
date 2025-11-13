@@ -1,65 +1,74 @@
 /* ========== Paperozi Font ========== */
 @font-face {
-    font-family: 'Paperozi';
-    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-1Thin.woff2') format('woff2');
-    font-weight: 100;
-    font-display: swap;
+  font-family: 'Paperozi';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-1Thin.woff2')
+    format('woff2');
+  font-weight: 100;
+  font-display: swap;
 }
 
 @font-face {
-    font-family: 'Paperozi';
-    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-2ExtraLight.woff2') format('woff2');
-    font-weight: 200;
-    font-display: swap;
+  font-family: 'Paperozi';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-2ExtraLight.woff2')
+    format('woff2');
+  font-weight: 200;
+  font-display: swap;
 }
 
 @font-face {
-    font-family: 'Paperozi';
-    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-3Light.woff2') format('woff2');
-    font-weight: 300;
-    font-display: swap;
+  font-family: 'Paperozi';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-3Light.woff2')
+    format('woff2');
+  font-weight: 300;
+  font-display: swap;
 }
 
 @font-face {
-    font-family: 'Paperozi';
-    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2') format('woff2');
-    font-weight: 400;
-    font-display: swap;
+  font-family: 'Paperozi';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2')
+    format('woff2');
+  font-weight: 400;
+  font-display: swap;
 }
 
 @font-face {
-    font-family: 'Paperozi';
-    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-5Medium.woff2') format('woff2');
-    font-weight: 500;
-    font-display: swap;
+  font-family: 'Paperozi';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-5Medium.woff2')
+    format('woff2');
+  font-weight: 500;
+  font-display: swap;
 }
 
 @font-face {
-    font-family: 'Paperozi';
-    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2');
-    font-weight: 600;
-    font-display: swap;
+  font-family: 'Paperozi';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2')
+    format('woff2');
+  font-weight: 600;
+  font-display: swap;
 }
 
 @font-face {
-    font-family: 'Paperozi';
-    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2') format('woff2');
-    font-weight: 700;
-    font-display: swap;
+  font-family: 'Paperozi';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2')
+    format('woff2');
+  font-weight: 700;
+  font-display: swap;
 }
 
 @font-face {
-    font-family: 'Paperozi';
-    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2') format('woff2');
-    font-weight: 800;
-    font-display: swap;
+  font-family: 'Paperozi';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2')
+    format('woff2');
+  font-weight: 800;
+  font-display: swap;
 }
 
 @font-face {
-    font-family: 'Paperozi';
-    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-9Black.woff2') format('woff2');
-    font-weight: 900;
-    font-display: swap;
+  font-family: 'Paperozi';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-9Black.woff2')
+    format('woff2');
+  font-weight: 900;
+  font-display: swap;
 }
 
 @tailwind base;
@@ -73,60 +82,60 @@
 /* ========== 테마 CSS 변수 ========== */
 :root {
   /* Primary Colors - Blue */
-  --theme-primary: #5096F2;
-  --theme-primary-light: #57AAF2;
-  --theme-primary-dark: #4E94BF;
-  
+  --theme-primary: #5096f2;
+  --theme-primary-light: #57aaf2;
+  --theme-primary-dark: #4e94bf;
+
   /* Secondary Colors - Sky Blue */
-  --theme-secondary: #88D4F2;
-  --theme-secondary-light: #C1EBFF;
-  --theme-secondary-dark: #2A9DD9;
-  
+  --theme-secondary: #88d4f2;
+  --theme-secondary-light: #c1ebff;
+  --theme-secondary-dark: #2a9dd9;
+
   /* Accent Colors - Green */
-  --theme-accent: #70BF4B;
-  --theme-accent-light: #A3E888;
-  --theme-accent-dark: #4A9530;
-  
+  --theme-accent: #70bf4b;
+  --theme-accent-light: #a3e888;
+  --theme-accent-dark: #4a9530;
+
   /* Yellow Accent */
-  --theme-yellow: #F2DC6B;
-  --theme-yellow-light: #FFF5D6;
-  --theme-yellow-dark: #D4B43F;
-  
+  --theme-yellow: #f2dc6b;
+  --theme-yellow-light: #fff5d6;
+  --theme-yellow-dark: #d4b43f;
+
   /* Purple Element */
-  --theme-purple: #886BF2;
-  --theme-purple-light: #C3B4FF;
-  --theme-purple-dark: #6041CC;
-  
+  --theme-purple: #886bf2;
+  --theme-purple-light: #c3b4ff;
+  --theme-purple-dark: #6041cc;
+
   /* Background - Light Mode */
-  --theme-bg: #FAFBFC;
-  --theme-bg-card: #FFFFFF;
-  --theme-bg-elevated: #FFFFFF;
-  
+  --theme-bg: #fafbfc;
+  --theme-bg-card: #ffffff;
+  --theme-bg-elevated: #ffffff;
+
   /* Text - Light Mode */
-  --theme-text: #1A1C1E;
-  --theme-text-secondary: #3A3C3E;
-  --theme-text-tertiary: #5A5C5E;
-  
+  --theme-text: #1a1c1e;
+  --theme-text-secondary: #3a3c3e;
+  --theme-text-tertiary: #5a5c5e;
+
   /* Border - Light Mode */
-  --theme-border: #D4D6D8;
-  --theme-border-strong: #B8BABC;
+  --theme-border: #d4d6d8;
+  --theme-border-strong: #b8babc;
 }
 
 /* Dark Mode Theme Variables */
 .dark {
   /* Background - Dark Mode */
   --theme-bg: #222426;
-  --theme-bg-card: #2A2C2E;
-  --theme-bg-elevated: #34363A;
-  
+  --theme-bg-card: #2a2c2e;
+  --theme-bg-elevated: #34363a;
+
   /* Text - Dark Mode */
-  --theme-text: #F2F2F2;
-  --theme-text-secondary: #C8CACC;
-  --theme-text-tertiary: #9A9C9E;
-  
+  --theme-text: #f2f2f2;
+  --theme-text-secondary: #c8cacc;
+  --theme-text-tertiary: #9a9c9e;
+
   /* Border - Dark Mode */
-  --theme-border: #3A3C3E;
-  --theme-border-strong: #4A4C4E;
+  --theme-border: #3a3c3e;
+  --theme-border-strong: #4a4c4e;
 }
 
 /* Custom Animations */
@@ -232,13 +241,21 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, var(--theme-accent) 0%, var(--theme-accent-dark) 100%);
+  background: linear-gradient(
+    180deg,
+    var(--theme-accent) 0%,
+    var(--theme-accent-dark) 100%
+  );
   border-radius: 5px;
   border: 2px solid var(--theme-bg);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, var(--theme-accent-light) 0%, var(--theme-accent) 100%);
+  background: linear-gradient(
+    180deg,
+    var(--theme-accent-light) 0%,
+    var(--theme-accent) 100%
+  );
 }
 
 /* ========== Global Styles ========== */
@@ -248,7 +265,9 @@ body,
   height: 100%;
   background: var(--theme-bg);
   color: var(--theme-text);
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
 }
 
 /* Smooth transitions for theme switch */
@@ -296,7 +315,7 @@ body,
   font-size: 0.875rem; /* text-sm */
   line-height: 1.25rem;
   font-weight: 600;
-  color: #3A3C3E;
+  color: #3a3c3e;
   background: rgba(243, 244, 246, 0.8);
   border: 1px solid rgba(209, 213, 219, 0.6);
   border-radius: 9999px;
@@ -313,7 +332,7 @@ body,
 .marquee__pill:hover {
   background: rgba(136, 107, 242, 0.15);
   border-color: rgba(136, 107, 242, 0.4);
-  color: #6041CC;
+  color: #6041cc;
   transform: scale(1.05);
 }
 

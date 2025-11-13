@@ -10,7 +10,7 @@ import { SiGitlab } from 'react-icons/si'
 
 import type { Language } from '../constants/i18n'
 import { getTranslation } from '../constants/i18n'
-import type { ProjectDetail } from '../types/project'
+import type { ProjectDetail } from '../types/archive-project'
 
 interface ArchiveDetailHeroProps {
   project: ProjectDetail

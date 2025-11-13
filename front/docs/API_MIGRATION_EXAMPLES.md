@@ -43,10 +43,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { getProjects } from '@/feature/archive/api/projectApi'
 import { searchProjects } from '@/feature/archive/api/searchApi'
-import type {
-  ProjectItem,
-  ProjectSearchRequest,
-} from '@/shared/api/types'
+import type { ProjectItem, ProjectSearchRequest } from '@/shared/api/types'
 
 interface UseProjectsOptions {
   filters: FilterState
@@ -153,24 +150,27 @@ const { projects, isLoading, totalCount, filteredCount } = useProjects({
 })
 
 // After: API 사용 (동일한 인터페이스)
-const { projects, isLoading, error, retry, totalCount, filteredCount } = useProjects({
-  filters,
-  page: 0, // 페이지네이션 추가
-  size: 30,
-})
+const { projects, isLoading, error, retry, totalCount, filteredCount } =
+  useProjects({
+    filters,
+    page: 0, // 페이지네이션 추가
+    size: 30,
+  })
 
 // 에러 처리 추가
-{error && (
-  <div className="text-center py-12">
-    <p className="text-red-500 mb-4">{error}</p>
-    <button
-      onClick={retry}
-      className="px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600"
-    >
-      다시 시도
-    </button>
-  </div>
-)}
+{
+  error && (
+    <div className="text-center py-12">
+      <p className="text-red-500 mb-4">{error}</p>
+      <button
+        onClick={retry}
+        className="px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600"
+      >
+        다시 시도
+      </button>
+    </div>
+  )
+}
 ```
 
 ## 3️⃣ 프로젝트 상세 페이지
@@ -345,7 +345,10 @@ export const DashboardPage: React.FC = () => {
 
 import { useState } from 'react'
 import { Bookmark, BookmarkCheck } from 'lucide-react'
-import { createProjectBookmark, deleteProjectBookmark } from '@/feature/archive/api/projectApi'
+import {
+  createProjectBookmark,
+  deleteProjectBookmark,
+} from '@/feature/archive/api/projectApi'
 
 export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
   const [isBookmarked, setIsBookmarked] = useState(false)

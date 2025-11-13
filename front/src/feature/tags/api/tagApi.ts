@@ -4,9 +4,11 @@
  * 태그 목록 조회, 상세 조회, 태그별 프로젝트 조회, 자동완성 기능을 제공합니다.
  */
 
+import type { GetTagsParams } from './types'
+
 import { del, get, post } from '@/shared/api/client'
 import { API_ENDPOINTS } from '@/shared/api/config'
-import type { ApiResponse, Pageable, TagType } from '@/shared/api/types/common'
+import type { ApiResponse, Pageable } from '@/shared/api/types/common'
 import type {
   ProjectListByTagResponse,
   TagBookmarkResponse,
@@ -15,15 +17,8 @@ import type {
   TagListResponse,
 } from '@/shared/api/types/tag'
 
-/**
- * 태그 목록 조회 파라미터
- */
-export interface GetTagsParams {
-  tagType?: TagType
-  page: number
-  size: number
-  sort?: string[]
-}
+// Re-export types for convenience
+export type { GetTagsParams }
 
 /**
  * 태그 목록 조회 (프로젝트 수 순)

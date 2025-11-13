@@ -53,7 +53,6 @@ export const StarterGrid: React.FC<StarterGridProps> = ({
 
   const handleQuestionClick = (question: string) => {
     onQuestionClick?.(question)
-    console.log('Question clicked:', question)
   }
 
   // Show detail view if a starter is selected

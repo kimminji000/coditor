@@ -52,3 +52,20 @@ export interface UserInfo {
   name: string
   nickname?: string
 }
+
+/**
+ * GitHub OAuth 인증 코드 교환 요청
+ */
+export interface ExchangeCodeRequest {
+  code: string
+}
+
+/**
+ * GitHub OAuth 인증 코드 교환 응답
+ */
+export interface ExchangeCodeResponse {
+  accessToken: string
+  userUuid: string
+  nickname: string
+  name: string
+}

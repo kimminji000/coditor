@@ -8,11 +8,8 @@ import type { TreeNode } from '../types/chat'
 import {
   createProjectBookmark,
   deleteProjectBookmark,
-} from '@/feature/archive/api/projectApi'
-import {
-  createTagBookmark,
-  deleteTagBookmark,
-} from '@/feature/archive/api/tagApi'
+} from '@/feature/projects/api'
+import { createTagBookmark, deleteTagBookmark } from '@/feature/tags/api'
 
 /**
  * Custom tree node component for React-Arborist
