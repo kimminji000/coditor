@@ -25,8 +25,8 @@ import {
   generateProjectIdea,
 } from '../utils/artifactTemplates'
 
-import { getProjects } from '@/feature/archive/api/projectApi'
-import { getTags } from '@/feature/archive/api/tagApi'
+import { getProjects } from '@/feature/projects/api'
+import { getTags } from '@/feature/tags/api'
 
 /**
  * Main chat page with TypingMind-like layout
@@ -1073,11 +1073,9 @@ ${activeProjects[0]?.challenges_faced.slice(0, 2).map((c) => `• ${c}`).join('\
 
   const handleStarterClick = (starter: ChatStarter) => {
     setSelectedStarter(starter)
-    console.log('Chat starter clicked:', starter)
   }
 
   const handleQuestionClick = (question: string) => {
-    console.log('Suggested question clicked:', question)
     // Send the question as a message with starter context
     sendMessage(question)
   }
@@ -1088,7 +1086,6 @@ ${activeProjects[0]?.challenges_faced.slice(0, 2).map((c) => `• ${c}`).join('\
     setProjectContext(null)
     setSelectedNode(null)
     setInputValue('')
-    console.log('New chat started')
   }
 
   // Generate artifact based on dialogue type
@@ -1229,7 +1226,6 @@ ${activeProjects[0]?.challenges_faced.slice(0, 2).map((c) => `• ${c}`).join('\
 
   const handleSelectNode = (node: TreeNode) => {
     setSelectedNode(node)
-    console.log('Node selected:', node)
 
     // If it's a session in Logs folder, load it
     const session = sessions.find((s) => s.id === node.id)

@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import { TagCard } from '../components/TagCard'
 import type { Tag, TagCategory } from '../types'
 
-import { getTags } from '@/feature/archive/api/tagApi'
+import { getTags } from '@/feature/tags/api'
 import type { TagType } from '@/shared/api/types'
 
 /**
@@ -28,7 +28,6 @@ export const TagsPage: React.FC = () => {
   useEffect(() => {
     const fetchTags = async () => {
       try {
-        console.log('[API] 태그 목록 조회 요청')
         setIsLoading(true)
         setError(null)
 

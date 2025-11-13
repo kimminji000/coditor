@@ -14,7 +14,17 @@
       "Bash(timeout 15 npm run dev:*)",
       "Bash(git checkout:*)",
       "Bash(temp_original_index.css)",
-      "Bash(pkill:*)"
+      "Bash(pkill:*)",
+      "Bash(tree:*)",
+      "Bash(git add:*)",
+      "Bash(git commit -m \"$(cat <<''EOF''\n[FE] chore: 미사용 레거시 코드 정리\n\n- _pending 폴더 전체 삭제 (368KB, 6,564줄)\n  - ai-feedback 컴포넌트 제거\n  - explore 페이지 제거\n  - archive 이전 버전 제거\n  - tag 이전 버전 제거\n  - home, profile 미사용 페이지 제거\n  \n삭제 안전도: 100% (tsconfig에서 제외, 코드 참조 없음, 라우팅 미포함)\n빌드 결과: 성공 ✓\n타입 체크: 성공 ✓\nESLint: 성공 ✓\n\n🤖 Generated with Claude Code\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nEOF\n)\")",
+      "Bash(git commit:*)",
+      "Bash(git reset:*)",
+      "Bash([ -d \"src/feature/archive\" ])",
+      "Bash(npm audit:*)",
+      "Bash(npm run format:*)",
+      "Bash(npm run format:check:*)",
+      "Bash(pnpm install:*)"
     ],
     "deny": [],
     "ask": []
