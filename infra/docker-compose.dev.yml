@@ -273,8 +273,6 @@ services:
     restart: always
     ports:
       - "${REACT_BLUE_PORT}:5173"
-    environment:
-      VITE_API_BASE_URL: ${VITE_API_BASE_URL}
     volumes:
       - ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/front:/app
       - /app/node_modules
@@ -282,6 +280,7 @@ services:
       unified-dev-network:
         ipv4_address: 172.24.20.30
     environment:
+      - VITE_API_BASE_URL=${VITE_API_BASE_URL}
       - CHOKIDAR_USEPOLLING=true
       - REACT_APP_API_URL=${REACT_APP_API_URL_BLUE}
 
