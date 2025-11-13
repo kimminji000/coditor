@@ -273,6 +273,8 @@ services:
     restart: always
     ports:
       - "${REACT_BLUE_PORT}:5173"
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL}
     volumes:
       - ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/front:/app
       - /app/node_modules
