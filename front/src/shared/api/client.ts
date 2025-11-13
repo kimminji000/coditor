@@ -33,9 +33,7 @@ function buildUrl(path: string, params?: Record<string, unknown>): string {
   const cleanPath = path.startsWith('/') ? path.slice(1) : path
 
   // API_BASE_URL이 /로 끝나지 않으면 추가 (new URL 동작 보장)
-  const baseUrl = API_BASE_URL.endsWith('/')
-    ? API_BASE_URL
-    : `${API_BASE_URL}/`
+  const baseUrl = API_BASE_URL.endsWith('/') ? API_BASE_URL : `${API_BASE_URL}/`
 
   const url = new URL(cleanPath, baseUrl)
 

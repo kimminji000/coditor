@@ -64,10 +64,7 @@ export const ContributionHeatmap: React.FC<ContributionHeatmapProps> = ({
   }
 
   // Calculate total from mock data
-  const calculatedTotal = contributions.reduce(
-    (sum, day) => sum + day.count,
-    0,
-  )
+  const calculatedTotal = contributions.reduce((sum, day) => sum + day.count, 0)
 
   return (
     <div className="w-full bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 shadow-sm">
@@ -80,9 +77,7 @@ export const ContributionHeatmap: React.FC<ContributionHeatmapProps> = ({
           <span className="text-sm font-medium text-orange-600 dark:text-orange-400">
             {streak}일 연속
           </span>
-          <span className="text-sm text-gray-500 dark:text-gray-400">
-            •
-          </span>
+          <span className="text-sm text-gray-500 dark:text-gray-400">•</span>
           <span className="text-sm text-gray-600 dark:text-gray-300">
             {calculatedTotal} 기여
           </span>

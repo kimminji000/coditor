@@ -1,5 +1,5 @@
-import React, { useState } from 'react'
 import { motion } from 'framer-motion'
+import React, { useState } from 'react'
 
 import type { TabItem } from '../../types/message'
 
@@ -15,8 +15,7 @@ interface MessageTabsProps {
 export const MessageTabs: React.FC<MessageTabsProps> = ({ data }) => {
   const [activeTab, setActiveTab] = useState(data[0]?.id || '')
 
-  const activeContent =
-    data.find((tab) => tab.id === activeTab)?.content || ''
+  const activeContent = data.find((tab) => tab.id === activeTab)?.content || ''
 
   return (
     <motion.div

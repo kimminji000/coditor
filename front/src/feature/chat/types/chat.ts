@@ -15,7 +15,15 @@ export interface TreeNode {
     resourceType?: 'project' | 'tag' | 'context'
     resourceId?: string
     contextData?: unknown // JSON data for context files (UserProfile, TechStackItem[], etc.)
-    contextType?: 'profile' | 'tech_stack' | 'commits' | 'learning' | 'troubleshooting' | 'projects' | 'repos' | 'stats'
+    contextType?:
+      | 'profile'
+      | 'tech_stack'
+      | 'commits'
+      | 'learning'
+      | 'troubleshooting'
+      | 'projects'
+      | 'repos'
+      | 'stats'
   }
 }
 

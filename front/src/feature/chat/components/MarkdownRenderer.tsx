@@ -1,9 +1,9 @@
 import React from 'react'
 import ReactMarkdown from 'react-markdown'
 import type { Components } from 'react-markdown'
-import remarkGfm from 'remark-gfm'
 import rehypeHighlight from 'rehype-highlight'
 import rehypeRaw from 'rehype-raw'
+import remarkGfm from 'remark-gfm'
 
 interface MarkdownRendererProps {
   content: string
@@ -222,7 +222,10 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
     // Strong (bold) styling
     strong: ({ node, children, ...props }: any) => {
       return (
-        <strong className="font-bold text-gray-900 dark:text-gray-100" {...props}>
+        <strong
+          className="font-bold text-gray-900 dark:text-gray-100"
+          {...props}
+        >
           {children}
         </strong>
       )
