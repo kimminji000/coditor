@@ -24,18 +24,18 @@ async def lifespan(app: FastAPI):
     app.state.qdrant_client = client
 
     # MCP 클라이언트 초기화
-    if GITHUB_TOKEN:
-        try:
-            mcp_client = init_mcp_client(GITHUB_TOKEN)
-            app.state.mcp_client = mcp_client
-            print("✅ GitHub MCP 클라이언트 초기화 완료")
-        except Exception as e:
-            logger.error(f"❌ MCP 클라이언트 초기화 실패: {e}")
-            logger.warning("⚠️ MCP 없이 서버를 시작합니다")
-    else:
-        logger.warning(
-            "⚠️ GITHUB_TOKEN이 설정되지 않아 MCP 클라이언트를 초기화하지 않습니다"
-        )
+    # if GITHUB_TOKEN:
+    #     try:
+    #         mcp_client = init_mcp_client(GITHUB_TOKEN)
+    #         app.state.mcp_client = mcp_client
+    #         print("✅ GitHub MCP 클라이언트 초기화 완료")
+    #     except Exception as e:
+    #         logger.error(f"❌ MCP 클라이언트 초기화 실패: {e}")
+    #         logger.warning("⚠️ MCP 없이 서버를 시작합니다")
+    # else:
+    #     logger.warning(
+    #         "⚠️ GITHUB_TOKEN이 설정되지 않아 MCP 클라이언트를 초기화하지 않습니다"
+    #     )
 
     # APScheduler 실행
     # scheduler = start_scheduler()
