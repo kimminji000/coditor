@@ -1,5 +1,5 @@
-import React, { useState } from 'react'
 import { motion } from 'framer-motion'
+import React, { useState } from 'react'
 import { MdExpandMore, MdContentCopy, MdOpenInNew } from 'react-icons/md'
 
 import type { CodeCitation } from '../../types/message'
@@ -87,7 +87,9 @@ export const CodeCitationDetail: React.FC<CodeCitationDetailProps> = ({
                 📍 {citation.startLine}-{citation.endLine}
               </span>
               {citation.language && (
-                <span className={`font-semibold ${getLanguageColor(citation.language)}`}>
+                <span
+                  className={`font-semibold ${getLanguageColor(citation.language)}`}
+                >
                   {citation.language.toUpperCase()}
                 </span>
               )}
@@ -123,7 +125,9 @@ export const CodeCitationDetail: React.FC<CodeCitationDetailProps> = ({
       {/* Code Preview */}
       <div className="relative">
         {/* Collapsed Code Preview */}
-        <div className={`${isExpanded ? 'max-h-none' : 'max-h-32'} overflow-hidden relative`}>
+        <div
+          className={`${isExpanded ? 'max-h-none' : 'max-h-32'} overflow-hidden relative`}
+        >
           <pre className="p-4 text-xs font-mono bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 overflow-x-auto">
             <code>{citation.codeSnippet}</code>
           </pre>

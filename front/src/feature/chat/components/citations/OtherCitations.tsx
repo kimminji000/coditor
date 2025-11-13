@@ -1,5 +1,5 @@
-import React from 'react'
 import { motion } from 'framer-motion'
+import React from 'react'
 import { MdOpenInNew, MdFolder, MdSchool, MdBugReport } from 'react-icons/md'
 
 import type {
@@ -181,7 +181,8 @@ export const LearningCitationDetail: React.FC<{
 
         {/* Completed Date */}
         <div className="mt-3 text-xs text-gray-500 dark:text-gray-400">
-          학습 완료: {new Date(citation.completedAt).toLocaleDateString('ko-KR')}
+          학습 완료:{' '}
+          {new Date(citation.completedAt).toLocaleDateString('ko-KR')}
         </div>
       </div>
     </motion.div>

@@ -1,5 +1,5 @@
-import React from 'react'
 import { motion } from 'framer-motion'
+import React from 'react'
 import {
   MdInfo,
   MdWarning,
@@ -110,17 +110,17 @@ export const InfoCallout: React.FC<Omit<CalloutProps, 'type'>> = (props) => (
   <Callout type="info" {...props} />
 )
 
-export const WarningCallout: React.FC<Omit<CalloutProps, 'type'>> = (
-  props
-) => <Callout type="warning" {...props} />
+export const WarningCallout: React.FC<Omit<CalloutProps, 'type'>> = (props) => (
+  <Callout type="warning" {...props} />
+)
 
 export const ErrorCallout: React.FC<Omit<CalloutProps, 'type'>> = (props) => (
   <Callout type="error" {...props} />
 )
 
-export const SuccessCallout: React.FC<Omit<CalloutProps, 'type'>> = (
-  props
-) => <Callout type="success" {...props} />
+export const SuccessCallout: React.FC<Omit<CalloutProps, 'type'>> = (props) => (
+  <Callout type="success" {...props} />
+)
 
 export const TipCallout: React.FC<Omit<CalloutProps, 'type'>> = (props) => (
   <Callout type="tip" {...props} />
