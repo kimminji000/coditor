@@ -71,6 +71,7 @@ export interface MessageMetadata {
   accordionData?: AccordionSection[]
   tabsData?: TabItem[]
   comparisonData?: ComparisonData
+  citations?: Citation[] // Citation support
 }
 
 export interface ChatMessage {
@@ -106,3 +107,71 @@ export interface ChatSession {
     name: string
   }
 }
+
+/**
+ * Citation System Types
+ * Provides references to user's own code, projects, and learning history
+ * Similar to Perplexity's citation system
+ */
+
+export type CitationType = 'code' | 'project' | 'learning' | 'error_pattern'
+
+// Base Citation interface
+export interface BaseCitation {
+  id: string
+  type: CitationType
+  title: string
+  description?: string
+}
+
+// Code Citation: Reference to specific code in user's GitHub repos
+export interface CodeCitation extends BaseCitation {
+  type: 'code'
+  repo: string // Repository name
+  branch: string // Branch name (usually 'main' or 'master')
+  filePath: string // Path to file (e.g., 'src/components/Button.tsx')
+  startLine: number // Starting line number
+  endLine: number // Ending line number
+  codeSnippet: string // Actual code content
+  githubUrl: string // Direct GitHub URL to the code
+  language?: string // Programming language (for syntax highlighting)
+  relevanceScore?: number // 0-1, how relevant this code is to the answer
+}
+
+// Project Citation: Reference to user's project
+export interface ProjectCitation extends BaseCitation {
+  type: 'project'
+  projectId: string
+  projectName: string
+  projectUrl?: string // GitHub repo URL
+  techStack: string[] // Technologies used
+  relatedFiles?: string[] // Key files in the project
+  createdAt: string
+}
+
+// Learning Citation: Reference to user's past learning
+export interface LearningCitation extends BaseCitation {
+  type: 'learning'
+  topic: string
+  completedAt: string
+  relatedConcepts: string[]
+  tilUrl?: string // URL to TIL document if saved
+  summary: string // Brief summary of what was learned
+}
+
+// Error Pattern Citation: Reference to past troubleshooting
+export interface ErrorPatternCitation extends BaseCitation {
+  type: 'error_pattern'
+  errorType: string
+  solution: string
+  resolvedAt: string
+  troubleshootingLogUrl?: string
+  preventionTips?: string[]
+}
+
+// Union type for all citation types
+export type Citation =
+  | CodeCitation
+  | ProjectCitation
+  | LearningCitation
+  | ErrorPatternCitation
