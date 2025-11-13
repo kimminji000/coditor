@@ -73,11 +73,8 @@ app.include_router(tag_description_router.router)
 app.include_router(similar_projects_router.router)
 app.include_router(chat_router.router)
 app.include_router(mcp_test_router.router)
-<<<<<<< HEAD
 app.include_router(user_analysis_router.router)
-=======
 app.include_router(github_search_router.router)
->>>>>>> 9d2e724628a4719a077f2f230eb7bd2c70871601
 
 
 @app.get("/")
