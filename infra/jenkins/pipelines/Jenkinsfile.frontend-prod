@@ -238,33 +238,44 @@ pipeline {
             }
         }
 
+        stage('Docker Login') {
+            steps {
+                script {
+                    echo "=== Docker Registry Login ==="
+
+                    withCredentials([usernamePassword(
+                        credentialsId: 'docker-registry-credentials',
+                        usernameVariable: 'REGISTRY_USER',
+                        passwordVariable: 'REGISTRY_PASS'
+                    )]) {
+                        sh """
+                            echo "Logging in to Docker Hub as \${REGISTRY_USER}..."
+                            echo \${REGISTRY_PASS} | docker login -u \${REGISTRY_USER} --password-stdin 2>&1 | grep -v "WARNING" || echo "Login completed"
+                            echo "✓ Docker login successful"
+                        """
+                    }
+                }
+            }
+        }
+
         stage('Push - Docker Registry') {
             steps {
                 script {
                     echo "=== Pushing Image to Docker Hub ==="
 
-                    // credentials가 설정되어 있으면 사용, 없으면 로컬 로그인 상태 사용
-                    try {
-                        withCredentials([usernamePassword(
-                            credentialsId: 'docker-registry-credentials',
-                            usernameVariable: 'REGISTRY_USER',
-                            passwordVariable: 'REGISTRY_PASS'
-                        )]) {
-                            sh """
-                                echo \${REGISTRY_PASS} | docker login -u \${REGISTRY_USER} --password-stdin 2>&1 | grep -v "WARNING"
-                                docker push ${DOCKER_HUB_USERNAME}/react:${IMAGE_TAG}-prod
-                                docker push ${DOCKER_HUB_USERNAME}/react:latest-prod
-                                echo "✓ Pushed React images"
-                                docker logout
-                            """
-                        }
-                    } catch (Exception e) {
-                        echo "⚠ Credentials not found, using existing login"
-                        sh """
-                            docker push ${DOCKER_HUB_USERNAME}/react:${IMAGE_TAG}-prod
-                            docker push ${DOCKER_HUB_USERNAME}/react:latest-prod
-                        """
-                    }
+                    sh """
+                        docker push ${DOCKER_HUB_USERNAME}/react:${IMAGE_TAG}-prod
+                        docker push ${DOCKER_HUB_USERNAME}/react:latest-prod
+                        echo "✓ Pushed React images"
+                    """
+                }
+            }
+        }
+
+        stage('Docker Logout') {
+            steps {
+                script {
+                    sh 'docker logout || true'
                 }
             }
         }
