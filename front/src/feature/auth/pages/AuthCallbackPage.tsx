@@ -12,24 +12,63 @@ export const AuthCallbackPage: React.FC = () => {
   const hasProcessedRef = useRef<boolean>(false)
   const isNavigatingRef = useRef<boolean>(false)
   const timerRef = useRef<NodeJS.Timeout | null>(null)
+  const startTimeRef = useRef<number>(0)
+  const isMountedRef = useRef<boolean>(true)
 
   const code = searchParams.get('code')
   const error = searchParams.get('error')
   const errorDescription = searchParams.get('error_description')
 
   useEffect(() => {
+    // 컴포넌트 마운트 상태 추적
+    isMountedRef.current = true
+
     // 이미 처리되었으면 스킵
     if (hasProcessedRef.current) {
+      if (import.meta.env.DEV) {
+        console.log(
+          '[AuthCallback] ⚠️ Already processed, skipping duplicate execution',
+        )
+      }
       return
+    }
+
+    // 성능 측정 시작
+    startTimeRef.current = performance.now()
+
+    if (import.meta.env.DEV) {
+      console.log('[AuthCallback] 🚀 Starting callback processing', {
+        hasCode: !!code,
+        hasError: !!error,
+        errorDescription,
+        timestamp: new Date().toISOString(),
+      })
     }
 
     // Handle GitHub OAuth error
     if (error) {
       hasProcessedRef.current = true
+      const elapsedTime = performance.now() - startTimeRef.current
+
+      if (import.meta.env.DEV) {
+        console.error('[AuthCallback] ❌ GitHub OAuth error detected', {
+          error,
+          errorDescription,
+          elapsedTime: `${elapsedTime.toFixed(2)}ms`,
+        })
+      }
+
       setStatus('error')
       setErrorMessage(errorDescription || 'GitHub 인증 중 오류가 발생했습니다.')
       timerRef.current = setTimeout(() => {
-        navigate('/auth', { replace: true })
+        if (import.meta.env.DEV) {
+          console.log('[AuthCallback] 🔄 Redirecting to /auth after error')
+        }
+        if (isMountedRef.current) {
+          navigate('/auth', { replace: true })
+        } else {
+          window.location.href = '/auth'
+        }
       }, 3000)
       return () => {
         if (timerRef.current) {
@@ -40,10 +79,25 @@ export const AuthCallbackPage: React.FC = () => {
 
     if (!code) {
       hasProcessedRef.current = true
+      const elapsedTime = performance.now() - startTimeRef.current
+
+      if (import.meta.env.DEV) {
+        console.error('[AuthCallback] ❌ No authorization code provided', {
+          elapsedTime: `${elapsedTime.toFixed(2)}ms`,
+        })
+      }
+
       setStatus('error')
       setErrorMessage('인증 코드가 없습니다.')
       timerRef.current = setTimeout(() => {
-        navigate('/auth', { replace: true })
+        if (import.meta.env.DEV) {
+          console.log('[AuthCallback] 🔄 Redirecting to /auth (no code)')
+        }
+        if (isMountedRef.current) {
+          navigate('/auth', { replace: true })
+        } else {
+          window.location.href = '/auth'
+        }
       }, 3000)
       return () => {
         if (timerRef.current) {
@@ -56,34 +110,134 @@ export const AuthCallbackPage: React.FC = () => {
     hasProcessedRef.current = true
 
     const processCallback = async () => {
+      const apiStartTime = performance.now()
+
       try {
+        if (import.meta.env.DEV) {
+          console.log('[AuthCallback] 📡 Calling handleCallback API...', {
+            codeLength: code.length,
+            codePrefix: code.substring(0, 8),
+          })
+        }
+
         const success = await handleCallback(code)
+
+        const apiElapsedTime = performance.now() - apiStartTime
+        const totalElapsedTime = performance.now() - startTimeRef.current
+
+        // 성공 여부를 명확히 로깅
+        console.log('[AuthCallback] handleCallback result:', success)
+        console.log('[AuthCallback] isMounted:', isMountedRef.current)
+        console.log('[AuthCallback] isNavigating:', isNavigatingRef.current)
 
         if (!success) {
           const errorMsg = authError || '인증 처리 중 오류가 발생했습니다.'
-          setStatus('error')
-          setErrorMessage(errorMsg)
-          timerRef.current = setTimeout(() => {
-            navigate('/auth', { replace: true })
-          }, 3000)
+
+          if (import.meta.env.DEV) {
+            console.error('[AuthCallback] ❌ Authentication failed', {
+              error: errorMsg,
+              apiResponseTime: `${apiElapsedTime.toFixed(2)}ms`,
+              totalTime: `${totalElapsedTime.toFixed(2)}ms`,
+            })
+          }
+
+          if (isMountedRef.current) {
+            setStatus('error')
+            setErrorMessage(errorMsg)
+            timerRef.current = setTimeout(() => {
+              if (import.meta.env.DEV) {
+                console.log(
+                  '[AuthCallback] 🔄 Redirecting to /auth after failure',
+                )
+              }
+              if (isMountedRef.current) {
+                navigate('/auth', { replace: true })
+              } else {
+                window.location.href = '/auth'
+              }
+            }, 3000)
+          }
           return
         }
 
-        // 성공 시 즉시 /chat으로 리다이렉트
+        // 성공 시 즉시 /chat으로 리다이렉트 (무조건 실행)
         if (!isNavigatingRef.current) {
           isNavigatingRef.current = true
-          navigate('/chat', { replace: true })
+
+          console.log(
+            '[AuthCallback] ✅ Authentication successful, navigating to /chat',
+            {
+              apiResponseTime: `${apiElapsedTime.toFixed(2)}ms`,
+              totalTime: `${totalElapsedTime.toFixed(2)}ms`,
+              isMounted: isMountedRef.current,
+            },
+          )
+
+          // 컴포넌트가 언마운트되었어도 무조건 리다이렉트
+          // window.location.href를 우선 사용하여 확실하게 리다이렉트
+          if (isMountedRef.current) {
+            try {
+              navigate('/chat', { replace: true })
+              console.log('[AuthCallback] navigate() called')
+            } catch (navError) {
+              console.error(
+                '[AuthCallback] navigate() failed, using window.location:',
+                navError,
+              )
+              window.location.href = '/chat'
+            }
+          } else {
+            console.log(
+              '[AuthCallback] Component unmounted, using window.location.href',
+            )
+            window.location.href = '/chat'
+          }
+        } else {
+          console.warn(
+            '[AuthCallback] ⚠️ Navigation already in progress, but forcing redirect anyway',
+          )
+          // 이미 네비게이션이 진행 중이어도 강제로 리다이렉트
+          window.location.href = '/chat'
         }
       } catch (callbackError) {
+        const apiElapsedTime = performance.now() - apiStartTime
+        const totalElapsedTime = performance.now() - startTimeRef.current
         const errorMsg =
           callbackError instanceof Error
             ? callbackError.message
             : '인증 처리 중 오류가 발생했습니다.'
-        setStatus('error')
-        setErrorMessage(errorMsg)
-        timerRef.current = setTimeout(() => {
-          navigate('/auth', { replace: true })
-        }, 3000)
+
+        if (import.meta.env.DEV) {
+          console.error(
+            '[AuthCallback] ❌ Exception during callback processing',
+            {
+              error: errorMsg,
+              stack:
+                callbackError instanceof Error
+                  ? callbackError.stack
+                  : undefined,
+              apiResponseTime: `${apiElapsedTime.toFixed(2)}ms`,
+              totalTime: `${totalElapsedTime.toFixed(2)}ms`,
+            },
+          )
+        }
+
+        if (isMountedRef.current) {
+          setStatus('error')
+          setErrorMessage(errorMsg)
+          timerRef.current = setTimeout(() => {
+            if (import.meta.env.DEV) {
+              console.log(
+                '[AuthCallback] 🔄 Redirecting to /auth after exception',
+              )
+            }
+            if (isMountedRef.current) {
+              navigate('/auth', { replace: true })
+            } else {
+              window.location.href = '/auth'
+            }
+          }, 3000)
+        }
       }
     }
 
@@ -91,7 +245,13 @@ export const AuthCallbackPage: React.FC = () => {
 
     // Cleanup function
     return () => {
+      isMountedRef.current = false
       if (timerRef.current) {
+        if (import.meta.env.DEV) {
+          console.log(
+            '[AuthCallback] 🧹 Cleanup: clearing timer and marking as unmounted',
+          )
+        }
         clearTimeout(timerRef.current)
       }
     }
