@@ -315,7 +315,8 @@ pipeline {
                     echo "=== Health Check ==="
 
                     // 환경에 따른 컨테이너 이름 suffix 결정
-                    def containerSuffix = DEPLOY_ENV == 'prod' ? '-prod' : '-dev'
+                    // Prod: react-blue, Dev: react-blue-dev
+                    def containerSuffix = DEPLOY_ENV == 'prod' ? '' : '-dev'
                     def containerName = "react-${TARGET_ENVIRONMENT}${containerSuffix}"
 
                     // 환경에 따른 React 포트 결정 (dev: 5173, prod: 80)

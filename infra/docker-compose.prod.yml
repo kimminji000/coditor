@@ -155,6 +155,7 @@ services:
   # Spring Boot (Blue Environment)
   # ========================================
   spring-boot-blue:
+    image: prod-spring-boot-blue:latest
     build:
       context: ../back
       dockerfile: Dockerfile.prod
@@ -195,6 +196,7 @@ services:
   # Spring Boot (Green Environment)
   # ========================================
   # spring-boot-green:
+  #   image: prod-spring-boot-green:latest
   #   build:
   #     context: ../back
   #     dockerfile: Dockerfile.prod
@@ -232,6 +234,7 @@ services:
   # FastAPI (Blue Environment)
   # ========================================
   fastapi-blue:
+    image: prod-fastapi-blue:latest
     build:
       context: ../ai
       dockerfile: Dockerfile.prod
@@ -244,10 +247,13 @@ services:
       QDRANT_URL: ${QDRANT_URL}
       GPT_URL: ${GPT_URL}
       CLAUDE_URL: ${CLAUDE_URL}
+      GEMINI_URL: ${GEMINI_URL}
       GMS_API_KEY: ${GMS_API_KEY}
       FEEDBACK_MODEL: ${FEEDBACK_MODEL}
       EMBEDDING_MODEL: ${EMBEDDING_MODEL}
       TAG_MODEL: ${TAG_MODEL}
+      PROJECT_ANALYSIS_MODEL: ${PROJECT_ANALYSIS_MODEL}
+      CHAT_MODEL: ${CHAT_MODEL}
       GITHUB_TOKEN: ${GITHUB_TOKEN}
       GITHUB_API: ${GITHUB_API}
     networks:
@@ -269,6 +275,7 @@ services:
   # FastAPI (Green Environment)
   # ========================================
   # fastapi-green:
+  #   image: prod-fastapi-green:latest
   #   build:
   #     context: ../ai
   #     dockerfile: Dockerfile.prod
@@ -304,6 +311,7 @@ services:
   # React (Blue Environment)
   # ========================================
   react-blue:
+    image: prod-react-blue:latest
     build:
       context: ../front
       dockerfile: Dockerfile.prod
@@ -327,6 +335,7 @@ services:
   # React (Green Environment)
   # ========================================
   # react-green:
+  #   image: prod-react-green:latest
   #   build:
   #     context: ../front
   #     dockerfile: Dockerfile.prod

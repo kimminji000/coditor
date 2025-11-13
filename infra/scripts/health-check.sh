@@ -64,8 +64,10 @@ echo ""
 HEALTH_CHECK_FAILED=0
 
 # 컨테이너 이름 suffix 결정
+# Prod 환경: suffix 없음 (예: spring-boot-blue)
+# Dev 환경: -dev suffix (예: spring-boot-blue-dev)
 if [ "$DEPLOY_ENV" = "prod" ]; then
-    CONTAINER_SUFFIX="-prod"
+    CONTAINER_SUFFIX=""
     REACT_PORT="80"
 else
     CONTAINER_SUFFIX="-dev"
@@ -165,7 +167,7 @@ fi
 if [ "$CHECK_TYPE" = "FE" ] || [ "$CHECK_TYPE" = "ALL" ]; then
     REACT_CONTAINER="react-${TARGET_ENV}${CONTAINER_SUFFIX}"
     check_service "React Frontend" "$REACT_CONTAINER" \
-        "docker exec $REACT_CONTAINER wget --quiet --tries=1 --spider http://localhost:${REACT_PORT}" \
+        "docker exec $REACT_CONTAINER sh -c 'curl -f http://localhost:${REACT_PORT} > /dev/null 2>&1 || wget --quiet --tries=1 --spider http://localhost:${REACT_PORT}'" \
         2
 
     # React는 정적 파일이므로 상세 정보 없음
