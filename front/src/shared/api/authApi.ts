@@ -5,7 +5,7 @@
  */
 
 import { post } from './client'
-import { API_ENDPOINTS } from './config'
+import { API_BASE_URL, API_ENDPOINTS } from './config'
 
 import type {
   ExchangeCodeRequest,
@@ -60,7 +60,15 @@ export async function reissueToken(): Promise<
  * GitHub OAuth2 로그인 URL 가져오기
  */
 export function getGitHubLoginUrl(): string {
-  return `${API_ENDPOINTS.AUTH.LOGIN_GITHUB}`
+  if (!API_BASE_URL) {
+    return API_ENDPOINTS.AUTH.LOGIN_GITHUB
+  }
+
+  const baseUrl = API_BASE_URL.endsWith('/')
+    ? API_BASE_URL.slice(0, -1)
+    : API_BASE_URL
+
+  return `${baseUrl}${API_ENDPOINTS.AUTH.LOGIN_GITHUB}`
 }
 
 /**

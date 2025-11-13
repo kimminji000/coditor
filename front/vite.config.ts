@@ -13,12 +13,20 @@ export default defineConfig({
   },
   server: {
     host: '0.0.0.0',
+    port: 5173,
+    strictPort: false,
+    // 개발 환경에서 허용할 호스트 목록
     allowedHosts: [
       'dev.ssarchive.site',
       'localhost',
+      '127.0.0.1',
       '.ssarchive.site', // 와일드카드로 모든 서브도메인 허용
       'k13e102.p.ssafy.io',
     ],
+    hmr: {
+      clientPort: 5173,
+    },
+    cors: true,
   },
   build: {
     rollupOptions: {

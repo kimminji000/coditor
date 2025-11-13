@@ -2,6 +2,10 @@
 
 SSArchive API와 프론트엔드를 연결하는 방법을 안내합니다.
 
+> ⚠️ **중요**: 2025-01-13 기준 GitHub OAuth 인증에 문제가 있습니다.
+> 백엔드에서 `/auth/exchange` 엔드포인트 구현이 필요합니다.
+> 자세한 내용은 [백엔드 OAuth 통합 가이드](./BACKEND_OAUTH_INTEGRATION.md)를 확인해주세요.
+
 ## 📁 프로젝트 구조
 
 ```
@@ -48,9 +52,6 @@ cp .env.example .env
 ```.env
 # API 서버 주소 (필수)
 VITE_API_BASE_URL=https://dev.ssarchive.site/api
-
-# GitHub OAuth 리다이렉트 URI (권장, 환경마다 다를 수 있음)
-VITE_GITHUB_REDIRECT_URI=http://localhost:5173/auth/callback
 ```
 
 **환경 변수 설명**:
@@ -58,10 +59,9 @@ VITE_GITHUB_REDIRECT_URI=http://localhost:5173/auth/callback
 | 변수명 | 설명 | 필수 | 예시 | 관리 위치 |
 |--------|------|-----|------|----------|
 | `VITE_API_BASE_URL` | SSArchive 백엔드 API 주소 | ✅ | `https://dev.ssarchive.site/api` | 프론트엔드 `.env` |
-| `VITE_GITHUB_REDIRECT_URI` | GitHub OAuth 콜백 주소 (환경별로 다름) | ⚠️ | `http://localhost:5173/auth/callback` | 프론트엔드 `.env` |
+| `GITHUB_CLIENT_ID` | GitHub OAuth 클라이언트 ID (**백엔드에서만**) | ✅ | `Xxxxxxxxxxxxxxx` | 백엔드 환경변수 |
+| `GITHUB_CLIENT_SECRET` | GitHub OAuth 클라이언트 시크릿 (**백엔드에서만**) | ✅ | `xxxxxxxxxxxxxxx` | 백엔드 환경변수 |
 | `GITHUB_TOKEN` | GitHub API 토큰 (**백엔드에서만**) | ✅ | `ghp_...` | 백엔드 환경변수 |
-| `GITHUB_CLIENT_ID` | GitHub OAuth 클라이언트 ID | ✅ | `Xxxxxxxxxxxxxxx` | 백엔드 환경변수 |
-| `GITHUB_CLIENT_SECRET` | GitHub OAuth 클라이언트 시크릿 | ✅ | `xxxxxxxxxxxxxxx` | 백엔드 환경변수 |
 
 ⚠️ **중요**: `GITHUB_TOKEN` 같은 민감 정보는 **절대 프론트엔드 환경변수로 관리하면 안 됩니다!**
 
@@ -139,89 +139,82 @@ const handleSignup = async () => {
 }
 ```
 
-#### GitHub 소셜 로그인
+#### GitHub OAuth 설정 (백엔드)
 
-GitHub OAuth2를 통한 소셜 로그인 완전 가이드입니다.
+⚠️ **GitHub OAuth App 설정은 백엔드 팀에서 관리합니다.**
 
-##### 1️⃣ GitHub 로그인 초기화
+백엔드 팀이 다음 작업을 수행해야 합니다:
+1. GitHub OAuth App 생성 및 Client ID/Secret 발급
+2. 백엔드 환경 변수에 `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GITHUB_TOKEN` 설정
+3. OAuth callback URL을 백엔드 엔드포인트로 설정
 
-```tsx
-const { loginWithGitHub } = useAuth()
+프론트엔드는 **`VITE_API_BASE_URL`만 설정**하면 됩니다.
 
-<button onClick={loginWithGitHub}>
-  GitHub로 로그인
-</button>
+---
+
+#### GitHub 소셜 로그인 사용하기
+
+GitHub OAuth2를 통한 소셜 로그인 플로우입니다.
+
+##### 📋 OAuth 플로우
+
+```
+1. 사용자가 "GitHub로 계속하기" 버튼 클릭
+   ↓
+2. 프론트엔드가 백엔드의 /auth/login/github로 리다이렉트
+   ↓
+3. 백엔드가 GitHub OAuth 처리 후 프론트엔드 /auth/callback으로 code 전달
+   ↓
+4. 프론트엔드가 code를 /auth/exchange로 POST
+   ↓
+5. 백엔드가 accessToken과 사용자 정보 반환
+   ↓
+6. 프론트엔드가 토큰 저장 및 로그인 완료
 ```
 
-이 함수는 다음 과정을 자동으로 처리합니다:
-- SSArchive 백엔드의 `/auth/login/github` 엔드포인트로 리다이렉트
-- GitHub OAuth 인증 페이지로 사용자 이동
-- 사용자가 SSArchive 앱 접근 승인
+##### 1️⃣ GitHub 로그인 버튼 구현
 
-##### 2️⃣ GitHub 콜백 페이지 구현
-
-GitHub 로그인 후 리다이렉트되는 콜백 페이지가 필요합니다. (예: `/auth/callback`)
+**`useGitHubAuth` 훅 사용**:
 
 ```tsx
-// src/feature/auth/pages/AuthCallbackPage.tsx
-import { useEffect } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
-import { useAuth } from '@/shared/hooks/useAuth'
+import { useGitHubAuth } from '@/feature/auth/hooks/useGitHubAuth'
 
-export const AuthCallbackPage: React.FC = () => {
-  const [searchParams] = useSearchParams()
-  const navigate = useNavigate()
-  const { exchangeCode, isLoading, error } = useAuth()
+export const AuthPage: React.FC = () => {
+  const { handleGitHubLogin, isLoading, error } = useGitHubAuth()
 
-  useEffect(() => {
-    const code = searchParams.get('code')
-    const state = searchParams.get('state')
-
-    if (!code) {
-      // 코드 없음 = 사용자가 승인 거부
-      navigate('/auth/login')
-      return
-    }
-
-    // Step 2: 인증 코드를 토큰으로 교환
-    const handleExchange = async () => {
-      const result = await exchangeCode(code)
-
-      if (result.success) {
-        // 로그인 성공 → 메인 페이지로 이동
-        navigate('/')
-      } else {
-        // 로그인 실패
-        console.error('로그인 실패:', result.error)
-        navigate('/auth/login?error=exchange_failed')
-      }
-    }
-
-    handleExchange()
-  }, [searchParams, navigate, exchangeCode])
-
-  if (isLoading) {
-    return <div className="flex items-center justify-center min-h-screen">로그인 중...</div>
-  }
-
-  if (error) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-screen gap-4">
-        <p className="text-red-500">로그인 실패</p>
-        <p className="text-gray-600">{error}</p>
-      </div>
-    )
-  }
-
-  return <div />
+  return (
+    <div>
+      <button onClick={handleGitHubLogin} disabled={isLoading}>
+        {isLoading ? '로그인 중...' : 'GitHub로 계속하기'}
+      </button>
+      {error && <p className="text-red-500">{error}</p>}
+    </div>
+  )
 }
 ```
 
-##### 3️⃣ 인증 코드 교환 API: `/auth/exchange`
+**동작 방식**:
+- `handleGitHubLogin()`은 `VITE_API_BASE_URL/auth/login/github`로 브라우저를 리다이렉트
+- 백엔드가 GitHub OAuth 처리 후 `/auth/callback?code=xxx`로 리다이렉트
 
-GitHub에서 받은 인증 코드를 액세스 토큰으로 교환합니다.
+##### 2️⃣ GitHub 콜백 페이지 (이미 구현됨)
 
-**엔드포인트**: `POST /auth/exchange`
+프로젝트에 이미 구현되어 있습니다: [src/feature/auth/pages/AuthCallbackPage.tsx](src/feature/auth/pages/AuthCallbackPage.tsx)
+
+**주요 동작**:
+1. URL에서 `code` 파라미터 추출
+2. `handleCallback(code)`로 토큰 교환
+3. 로그인 성공 시 `/chat` 페이지로 이동
+
+##### 3️⃣ API 엔드포인트
+
+**GET `/auth/login/github`**
+- GitHub OAuth 로그인 시작
+- 백엔드가 GitHub으로 리다이렉트 처리
+- 사용자 승인 후 프론트엔드 `/auth/callback?code=xxx`로 리다이렉트
+
+**POST `/auth/exchange`**
+- GitHub 인증 코드를 액세스 토큰으로 교환
 
 **요청**:
 ```json
@@ -246,89 +239,44 @@ GitHub에서 받은 인증 코드를 액세스 토큰으로 교환합니다.
 - `nickname`: GitHub 사용자명
 - `name`: GitHub 실명
 
-##### 4️⃣ useAuth 훅 구현
+##### 4️⃣ 코드 예제
+
+**API 클라이언트 호출** ([src/shared/api/authApi.ts](src/shared/api/authApi.ts)):
 
 ```tsx
-import { useAuthStore } from '@/shared/store/authStore'
-import { exchangeCode as exchangeCodeApi } from '@/shared/api/authApi'
+import { exchangeCode } from '@/shared/api/authApi'
 
-export const useAuth = () => {
-  const { token, user, setUser, setToken } = useAuthStore()
+// 인증 코드를 토큰으로 교환
+const response = await exchangeCode({ code: 'gho_xxx' })
 
-  // GitHub 로그인 초기화
-  const loginWithGitHub = () => {
-    // 백엔드의 /auth/login/github로 리다이렉트
-    window.location.href = `${import.meta.env.VITE_API_BASE_URL}/auth/login/github`
-  }
-
-  // GitHub 인증 코드 교환
-  const exchangeCode = async (code: string) => {
-    try {
-      const response = await exchangeCodeApi({ code })
-
-      if (response.ok && response.data) {
-        // 토큰 저장 (자동으로 localStorage에 저장됨)
-        setToken(response.data.accessToken)
-
-        // 사용자 정보 저장
-        setUser({
-          uuid: response.data.userUuid,
-          nickname: response.data.nickname,
-          name: response.data.name,
-        })
-
-        return { success: true }
-      } else {
-        return { success: false, error: response.error?.message }
-      }
-    } catch (error) {
-      return {
-        success: false,
-        error: error instanceof Error ? error.message : '알 수 없는 오류',
-      }
-    }
-  }
-
-  return {
-    loginWithGitHub,
-    exchangeCode,
-    token,
-    user,
-  }
+if (response.ok && response.data) {
+  console.log('Access Token:', response.data.accessToken)
+  console.log('User:', response.data.nickname)
+} else {
+  console.error('Error:', response.error?.message)
 }
 ```
 
-##### 5️⃣ 라우트 설정
+**전체 구현 파일 참조**:
+- 로그인 훅: [src/feature/auth/hooks/useGitHubAuth.ts](src/feature/auth/hooks/useGitHubAuth.ts)
+- 콜백 페이지: [src/feature/auth/pages/AuthCallbackPage.tsx](src/feature/auth/pages/AuthCallbackPage.tsx)
+- 로그인 페이지: [src/feature/auth/pages/AuthPage.tsx](src/feature/auth/pages/AuthPage.tsx)
+- API 클라이언트: [src/shared/api/authApi.ts](src/shared/api/authApi.ts)
 
-```tsx
-// src/main.tsx
-import { createBrowserRouter, RouterProvider } from 'react-router-dom'
-import { AuthCallbackPage } from '@/feature/auth/pages/AuthCallbackPage'
-import { ArchivePage } from '@/feature/archive/pages/ArchivePage'
+##### 5️⃣ 보안 고려사항
 
-const router = createBrowserRouter([
-  {
-    path: '/auth/callback',
-    element: <AuthCallbackPage />,
-  },
-  {
-    path: '/',
-    element: <ArchivePage />,
-  },
-  // ... 다른 라우트
-])
+- ✅ **CSRF 보호**: 백엔드에서 관리 (프론트엔드 불필요)
+- ✅ **토큰 저장**: localStorage 사용 (XSS 주의)
+- ✅ **Client Secret**: 백엔드에서만 관리 (프론트엔드 노출 금지)
+- ✅ **HTTPS**: 프로덕션 환경에서 필수
 
-export default function App() {
-  return <RouterProvider router={router} />
-}
-```
+---
 
 ##### 6️⃣ GitHub OAuth 설정 (백엔드)
 
-**백엔드 환경 변수** (`.env` 또는 서버 환경설정):
+**백엔드 환경 변수**:
 
 ```env
-# GitHub OAuth 앱 정보
 GITHUB_CLIENT_ID=your_github_app_client_id
 GITHUB_CLIENT_SECRET=your_github_app_client_secret
 
