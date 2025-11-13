@@ -6,16 +6,22 @@ import { useGitHubAuth } from '../hooks/useGitHubAuth'
 export const AuthCallbackPage: React.FC = () => {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
-  const { handleCallback, error: authError } = useGitHubAuth()
+  const { handleCallback } = useGitHubAuth()
   const [status, setStatus] = useState<'processing' | 'error'>('processing')
   const [errorMessage, setErrorMessage] = useState<string>('')
   const hasProcessedRef = useRef<boolean>(false)
   const isNavigatingRef = useRef<boolean>(false)
   const timerRef = useRef<NodeJS.Timeout | null>(null)
+  const navigateRef = useRef(navigate)
 
   const code = searchParams.get('code')
   const error = searchParams.get('error')
   const errorDescription = searchParams.get('error_description')
+
+  // navigate ref 업데이트 (매 렌더링마다)
+  useEffect(() => {
+    navigateRef.current = navigate
+  }, [navigate])
 
   useEffect(() => {
     // 이미 처리되었으면 스킵
@@ -29,7 +35,7 @@ export const AuthCallbackPage: React.FC = () => {
       setStatus('error')
       setErrorMessage(errorDescription || 'GitHub 인증 중 오류가 발생했습니다.')
       timerRef.current = setTimeout(() => {
-        navigate('/auth', { replace: true })
+        navigateRef.current('/auth', { replace: true })
       }, 3000)
       return
     }
@@ -40,7 +46,7 @@ export const AuthCallbackPage: React.FC = () => {
       setStatus('error')
       setErrorMessage('인증 코드가 없습니다.')
       timerRef.current = setTimeout(() => {
-        navigate('/auth', { replace: true })
+        navigateRef.current('/auth', { replace: true })
       }, 3000)
       return
     }
@@ -52,19 +58,22 @@ export const AuthCallbackPage: React.FC = () => {
         const success = await handleCallback(code)
 
         if (!success) {
-          const errorMsg = authError || '인증 처리 중 오류가 발생했습니다.'
+          const errorMsg = '인증 처리 중 오류가 발생했습니다.'
           setStatus('error')
           setErrorMessage(errorMsg)
           timerRef.current = setTimeout(() => {
-            navigate('/auth', { replace: true })
+            navigateRef.current('/auth', { replace: true })
           }, 3000)
           return
         }
 
         // 성공 시 /chat으로 리다이렉트 (한 번만 실행)
+        // setTimeout으로 감싸서 React 렌더링 큐 완료 후 실행
         if (!isNavigatingRef.current) {
           isNavigatingRef.current = true
-          navigate('/chat', { replace: true })
+          timerRef.current = setTimeout(() => {
+            navigateRef.current('/chat', { replace: true })
+          }, 0)
         }
       } catch (err) {
         const errorMsg =
@@ -74,7 +83,7 @@ export const AuthCallbackPage: React.FC = () => {
         setStatus('error')
         setErrorMessage(errorMsg)
         timerRef.current = setTimeout(() => {
-          navigate('/auth', { replace: true })
+          navigateRef.current('/auth', { replace: true })
         }, 3000)
       }
     }
@@ -87,7 +96,7 @@ export const AuthCallbackPage: React.FC = () => {
         clearTimeout(timerRef.current)
       }
     }
-  }, [code, error, errorDescription, navigate, handleCallback, authError])
+  }, [code, error, errorDescription, handleCallback])
 
   return (
     <section className="relative min-h-screen flex items-center justify-center px-6 md:px-12 lg:px-16 py-24 bg-[#F2F2F2]">
