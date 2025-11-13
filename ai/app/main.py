@@ -6,6 +6,7 @@ from app.routers import (
     similar_projects_router,
     chat_router,
     mcp_test_router,
+    portfolio_router,
 )
 from app.batch.scheduler import start_scheduler
 from app.services.mcp_client import init_mcp_client, shutdown_mcp_client
@@ -65,6 +66,7 @@ app.include_router(tag_description_router.router)
 app.include_router(similar_projects_router.router)
 app.include_router(chat_router.router)
 app.include_router(mcp_test_router.router)
+app.include_router(portfolio_router.router)
 
 
 @app.get("/")
