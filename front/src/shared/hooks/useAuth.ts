@@ -145,8 +145,8 @@ export const useAuth = (): UseAuthReturn => {
 
     try {
       await authApi.logout()
-    } catch (error) {
-      console.error('로그아웃 API 호출 실패:', error)
+    } catch {
+      // 로그아웃 API 호출 실패 시에도 로컬 인증 정보는 삭제
     } finally {
       clearAuth()
       setLoading(false)
