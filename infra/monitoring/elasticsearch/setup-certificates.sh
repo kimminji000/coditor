@@ -16,12 +16,13 @@ if [ ! -f "$CERT_DIR/ca/ca.crt" ]; then
     rm $CERT_DIR/ca.zip
 fi
 
-# Elasticsearch 노드 인증서 생성
-if [ ! -f "$CERT_DIR/elasticsearch/elasticsearch.crt" ]; then
+# Elasticsearch 노드 인증서 생성 (instance 디렉토리 사용)
+if [ ! -f "$CERT_DIR/instance/instance.crt" ]; then
     echo "Elasticsearch 노드 인증서 생성 중..."
     elasticsearch-certutil cert \
         --silent \
         --pem \
+        --name instance \
         --ca-cert $CERT_DIR/ca/ca.crt \
         --ca-key $CERT_DIR/ca/ca.key \
         --dns elasticsearch \
@@ -29,9 +30,9 @@ if [ ! -f "$CERT_DIR/elasticsearch/elasticsearch.crt" ]; then
         --dns elasticsearch-dev \
         --dns localhost \
         --ip 127.0.0.1 \
-        --out $CERT_DIR/elasticsearch.zip
-    unzip -o $CERT_DIR/elasticsearch.zip -d $CERT_DIR
-    rm $CERT_DIR/elasticsearch.zip
+        --out $CERT_DIR/instance.zip
+    unzip -o $CERT_DIR/instance.zip -d $CERT_DIR
+    rm $CERT_DIR/instance.zip
 fi
 
 # Kibana 클라이언트 인증서 생성
@@ -40,6 +41,7 @@ if [ ! -f "$CERT_DIR/kibana/kibana.crt" ]; then
     elasticsearch-certutil cert \
         --silent \
         --pem \
+        --name kibana \
         --ca-cert $CERT_DIR/ca/ca.crt \
         --ca-key $CERT_DIR/ca/ca.key \
         --dns kibana \
@@ -58,6 +60,7 @@ if [ ! -f "$CERT_DIR/logstash/logstash.crt" ]; then
     elasticsearch-certutil cert \
         --silent \
         --pem \
+        --name logstash \
         --ca-cert $CERT_DIR/ca/ca.crt \
         --ca-key $CERT_DIR/ca/ca.key \
         --dns logstash \
