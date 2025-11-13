@@ -13,8 +13,13 @@ COPY package*.json ./
 RUN --mount=type=cache,target=/root/.npm \
     npm ci --prefer-offline
 
-# 소스 복사 및 빌드
+# 소스 복사
 COPY . .
+
+# Vite 캐시 정리 (빌드 전 깨끗한 상태 보장)
+RUN rm -rf node_modules/.vite .vite 2>/dev/null || true
+
+# 프로덕션 빌드
 RUN npm run build
 
 # Nginx를 사용한 프로덕션 서빙
