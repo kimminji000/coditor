@@ -18,7 +18,10 @@ public class ProjectDocumentMapper {
         doc.setSummary(project.getSummary());
         doc.setDetail(project.getDescription());
         doc.setOrdinalNum(project.getOrdinalNum());
-        doc.setTrack(project.getTrack().name());
+
+        if (project.getTrack() != null) {
+            doc.setTrack(project.getTrack().name());
+        }
 
         if (project.getLink() != null && !project.getLink().isBlank()) {
             doc.setLinks(List.of(project.getLink()));
