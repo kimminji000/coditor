@@ -27,9 +27,7 @@ export const AuthCallbackPage: React.FC = () => {
     if (error) {
       hasProcessedRef.current = true
       setStatus('error')
-      setErrorMessage(
-        errorDescription || 'GitHub 인증 중 오류가 발생했습니다.',
-      )
+      setErrorMessage(errorDescription || 'GitHub 인증 중 오류가 발생했습니다.')
       timerRef.current = setTimeout(() => {
         navigate('/auth', { replace: true })
       }, 3000)
@@ -62,8 +60,7 @@ export const AuthCallbackPage: React.FC = () => {
         const success = await handleCallback(code)
 
         if (!success) {
-          const errorMsg =
-            authError || '인증 처리 중 오류가 발생했습니다.'
+          const errorMsg = authError || '인증 처리 중 오류가 발생했습니다.'
           setStatus('error')
           setErrorMessage(errorMsg)
           timerRef.current = setTimeout(() => {
