@@ -1,6 +1,12 @@
-import React from 'react'
 import { motion } from 'framer-motion'
-import { MdCode, MdFolder, MdSchool, MdBugReport, MdOpenInNew } from 'react-icons/md'
+import React from 'react'
+import {
+  MdCode,
+  MdFolder,
+  MdSchool,
+  MdBugReport,
+  MdOpenInNew,
+} from 'react-icons/md'
 
 import type { Citation } from '../../types/message'
 
@@ -104,7 +110,9 @@ export const CitationCard: React.FC<CitationCardProps> = ({
         </div>
 
         {/* External Link Icon */}
-        <div className={`flex-shrink-0 ${styles.text} opacity-0 group-hover:opacity-100 transition-opacity`}>
+        <div
+          className={`flex-shrink-0 ${styles.text} opacity-0 group-hover:opacity-100 transition-opacity`}
+        >
           <MdOpenInNew className="w-4 h-4" />
         </div>
       </div>

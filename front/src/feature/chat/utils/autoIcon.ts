@@ -25,10 +25,18 @@ const iconMappings: IconMapping[] = [
   { keywords: ['Git', '깃'], icon: '🔀', position: 'before' },
   { keywords: ['GitHub'], icon: '🐙', position: 'before' },
   { keywords: ['API'], icon: '🔌', position: 'before' },
-  { keywords: ['Database', '데이터베이스', 'DB'], icon: '🗄️', position: 'before' },
+  {
+    keywords: ['Database', '데이터베이스', 'DB'],
+    icon: '🗄️',
+    position: 'before',
+  },
 
   // Development Concepts
-  { keywords: ['bug', '버그', 'error', '오류'], icon: '🐛', position: 'before' },
+  {
+    keywords: ['bug', '버그', 'error', '오류'],
+    icon: '🐛',
+    position: 'before',
+  },
   {
     keywords: ['fix', '수정', 'patch', '패치'],
     icon: '🔧',
@@ -57,7 +65,11 @@ const iconMappings: IconMapping[] = [
   },
 
   // Actions & States
-  { keywords: ['success', '성공', 'completed'], icon: '✅', position: 'before' },
+  {
+    keywords: ['success', '성공', 'completed'],
+    icon: '✅',
+    position: 'before',
+  },
   { keywords: ['warning', '경고', 'caution'], icon: '⚠️', position: 'before' },
   { keywords: ['important', '중요'], icon: '❗', position: 'before' },
   {
@@ -160,7 +172,7 @@ export const addAutoIcons = (text: string): string => {
  */
 export const getIconForKeyword = (keyword: string): string => {
   const mapping = iconMappings.find((m) =>
-    m.keywords.some((k) => k.toLowerCase() === keyword.toLowerCase())
+    m.keywords.some((k) => k.toLowerCase() === keyword.toLowerCase()),
   )
   return mapping?.icon || ''
 }
@@ -175,6 +187,6 @@ export const hasAutoIconKeywords = (text: string): boolean => {
     mapping.keywords.some((keyword) => {
       const regex = new RegExp(`\\b${keyword}\\b`, 'i')
       return regex.test(text)
-    })
+    }),
   )
 }

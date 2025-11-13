@@ -50,7 +50,8 @@ export const ChatPage: React.FC = () => {
         {
           id: 'example-learning-1-user',
           role: 'user',
-          content: 'React useEffect cleanup 함수는 정확히 언제 실행되나요? 실전 프로젝트에서 자주 놓치는 부분이 궁금합니다.',
+          content:
+            'React useEffect cleanup 함수는 정확히 언제 실행되나요? 실전 프로젝트에서 자주 놓치는 부분이 궁금합니다.',
           timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
           starterContext: { id: 'learning', name: 'Learning Tutor' },
         },
@@ -169,7 +170,9 @@ Mount → Effect 실행 → [의존성 변경] → Cleanup → 새 Effect
 ✓ 체크리스트: Cleanup 누락 방지 리뷰 가이드
 
 *이 답변은 당신의 기술 스택(React, TypeScript, Next.js), 프로젝트(E-Commerce), 학습 히스토리를 기반으로 맞춤 생성되었습니다.*`,
-          timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000 + 30000).toISOString(),
+          timestamp: new Date(
+            Date.now() - 2 * 60 * 60 * 1000 + 30000,
+          ).toISOString(),
         },
       ],
     },
@@ -183,7 +186,8 @@ Mount → Effect 실행 → [의존성 변경] → Cleanup → 새 Effect
         {
           id: 'example-debug-1-user',
           role: 'user',
-          content: 'Next.js 프로젝트에서 프론트엔드에서 API를 호출하면 CORS 에러가 발생합니다. 개발 환경에선 괜찮았는데 배포 후 발생했어요.',
+          content:
+            'Next.js 프로젝트에서 프론트엔드에서 API를 호출하면 CORS 에러가 발생합니다. 개발 환경에선 괜찮았는데 배포 후 발생했어요.',
           timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
           starterContext: { id: 'debug', name: 'Debug Assistant' },
         },
@@ -317,7 +321,9 @@ Browser → [Preflight OPTIONS] → Server (CORS headers)
 ✓ 재발 방지: 배포 전 CORS 테스트 자동화
 
 *이 답변은 당신의 과거 CORS 에러 해결 경험, 최근 커밋 내역, Next.js 프로젝트 구조를 기반으로 생성되었습니다.*`,
-          timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000 + 45000).toISOString(),
+          timestamp: new Date(
+            Date.now() - 5 * 60 * 60 * 1000 + 45000,
+          ).toISOString(),
         },
       ],
     },
@@ -331,7 +337,8 @@ Browser → [Preflight OPTIONS] → Server (CORS headers)
         {
           id: 'example-project-1-user',
           role: 'user',
-          content: '개발자 포트폴리오 사이트를 만들고 싶어요. 프로젝트 showcase와 기술 블로그를 통합하고, GitHub 활동을 자동으로 표시하고 싶습니다.',
+          content:
+            '개발자 포트폴리오 사이트를 만들고 싶어요. 프로젝트 showcase와 기술 블로그를 통합하고, GitHub 활동을 자동으로 표시하고 싶습니다.',
           timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
           starterContext: { id: 'project', name: 'Project Planner' },
         },
@@ -507,7 +514,9 @@ export async function getGitHubStats(username: string) {
 3. 디자인 시스템 구축 → Learning Tutor와 대화
 
 *이 답변은 당신의 기존 프로젝트(E-Commerce, Blog), 기술 스택(React, TypeScript, Next.js), 42일 연속 기여 기록을 기반으로 맞춤 생성되었습니다.*`,
-          timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000 + 60000).toISOString(),
+          timestamp: new Date(
+            Date.now() - 24 * 60 * 60 * 1000 + 60000,
+          ).toISOString(),
         },
       ],
     },
@@ -724,7 +733,11 @@ export async function getGitHubStats(username: string) {
       }
 
       // Update stats.json (root level)
-      updateContextFile(contextFolder.children, 'context-stats', userContext.stats)
+      updateContextFile(
+        contextFolder.children,
+        'context-stats',
+        userContext.stats,
+      )
 
       return newData
     })
@@ -1039,7 +1052,12 @@ ${relatedError ? `과거에 "${relatedError.error_type}"를 경험하셨네요. 
 ${activeProjects.length > 0 ? `현재 진행 중인 "${activeProjects[0].name}" 프로젝트와 시너지를 낼 수 있습니다.` : ''}
 
 과거 프로젝트에서 마주친 도전 과제:
-${activeProjects[0]?.challenges_faced.slice(0, 2).map((c) => `• ${c}`).join('\n') || '• 없음'}
+${
+  activeProjects[0]?.challenges_faced
+    .slice(0, 2)
+    .map((c) => `• ${c}`)
+    .join('\n') || '• 없음'
+}
 
 [TODO: Backend AI 연동] 실제로는 GPT-5가 당신의 기존 프로젝트, 강점 기술, GitHub 활동을 분석하여 실현 가능한 MVP 기획을 제시합니다.
 
@@ -1102,7 +1120,12 @@ ${activeProjects[0]?.challenges_faced.slice(0, 2).map((c) => `• ${c}`).join('\
     let artifact: Artifact
 
     if (selectedStarter?.id === 'learning') {
-      artifact = generateTIL(currentSession.id, userMessage, aiResponse, userContext)
+      artifact = generateTIL(
+        currentSession.id,
+        userMessage,
+        aiResponse,
+        userContext,
+      )
     } else if (selectedStarter?.id === 'debug') {
       artifact = generateTroubleshootingLog(
         currentSession.id,
@@ -1119,7 +1142,12 @@ ${activeProjects[0]?.challenges_faced.slice(0, 2).map((c) => `• ${c}`).join('\
       )
     } else {
       // Default to TIL for general conversations
-      artifact = generateTIL(currentSession.id, userMessage, aiResponse, userContext)
+      artifact = generateTIL(
+        currentSession.id,
+        userMessage,
+        aiResponse,
+        userContext,
+      )
     }
 
     setCurrentArtifact(artifact)
@@ -1145,7 +1173,9 @@ ${activeProjects[0]?.challenges_faced.slice(0, 2).map((c) => `• ${c}`).join('\
         // Add artifact to Artifacts folder in sidebar
         setTreeData((prevData) => {
           const newData = [...prevData]
-          const artifactsFolder = newData.find((node) => node.id === 'artifacts')
+          const artifactsFolder = newData.find(
+            (node) => node.id === 'artifacts',
+          )
 
           if (artifactsFolder && artifactsFolder.children) {
             // Determine which subfolder to add to
@@ -1318,10 +1348,18 @@ ${activeProjects[0]?.challenges_faced.slice(0, 2).map((c) => `• ${c}`).join('\
                     </span>
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="px-2 py-1 bg-white dark:bg-gray-700 rounded text-xs font-medium text-gray-700 dark:text-gray-300 border border-blue-200 dark:border-gray-600">
-                        {userContext.profile.role === 'fullstack' ? '풀스택' : '프론트엔드'} {userContext.profile.level === 'mid' ? '중급' : '초급'}
+                        {userContext.profile.role === 'fullstack'
+                          ? '풀스택'
+                          : '프론트엔드'}{' '}
+                        {userContext.profile.level === 'mid' ? '중급' : '초급'}
                       </span>
                       <span className="px-2 py-1 bg-white dark:bg-gray-700 rounded text-xs font-medium text-gray-700 dark:text-gray-300 border border-blue-200 dark:border-gray-600">
-                        {userContext.profile.tech_stack.filter((t) => t.proficiency === 'adopt').length}개 숙련 기술
+                        {
+                          userContext.profile.tech_stack.filter(
+                            (t) => t.proficiency === 'adopt',
+                          ).length
+                        }
+                        개 숙련 기술
                       </span>
                       <span className="px-2 py-1 bg-white dark:bg-gray-700 rounded text-xs font-medium text-gray-700 dark:text-gray-300 border border-blue-200 dark:border-gray-600">
                         {userContext.recent_commits.length}개 최근 커밋
@@ -1353,7 +1391,10 @@ ${activeProjects[0]?.challenges_faced.slice(0, 2).map((c) => `• ${c}`).join('\
               </div>
             )}
 
-            <ChatMessageList messages={currentSession.messages} isLoading={isLoading} />
+            <ChatMessageList
+              messages={currentSession.messages}
+              isLoading={isLoading}
+            />
 
             {/* Artifact Generation Button */}
             {selectedStarter && currentSession.messages.length >= 2 && (
@@ -1387,7 +1428,8 @@ ${activeProjects[0]?.challenges_faced.slice(0, 2).map((c) => `• ${c}`).join('\
                     </span>
                   </button>
                   <p className="text-xs text-center text-gray-500 dark:text-gray-400 mt-2">
-                    이 대화를 바탕으로 자동 생성된 문서를 GitHub에 저장할 수 있습니다
+                    이 대화를 바탕으로 자동 생성된 문서를 GitHub에 저장할 수
+                    있습니다
                   </p>
                 </div>
               </div>
