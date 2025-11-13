@@ -117,8 +117,8 @@ export const useGitHubAuth = (): UseGitHubAuthReturn => {
           })
         }
 
+        console.log('[OAuth] handleCallback returning true')
         setAuthState({ isLoading: false, error: null })
-        setLoading(false)
         return true
       } catch (error) {
         // 네트워크 오류나 기타 예외 처리
@@ -143,13 +143,16 @@ export const useGitHubAuth = (): UseGitHubAuthReturn => {
           })
         }
 
+        console.log('[OAuth] handleCallback returning false, error:', message)
         setAuthState({
           isLoading: false,
           error: message,
         })
-        setLoading(false)
 
         return false
+      } finally {
+        // 모든 경우에 로딩 상태 완료
+        setLoading(false)
       }
     },
     [persistAuth, setLoading],

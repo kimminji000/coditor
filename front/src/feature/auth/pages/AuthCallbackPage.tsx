@@ -70,74 +70,69 @@ export const AuthCallbackPage: React.FC = () => {
     }
 
     // Process OAuth callback with code
-    let isCancelled = false
+    hasProcessedRef.current = true // 처리 시작 플래그 설정
 
     const processCallback = async () => {
       console.log(
         '[AuthCallback] Starting to process callback with code:',
         code,
       )
-      hasProcessedRef.current = true // 처리 시작 플래그 설정
 
       try {
         console.log('[AuthCallback] Calling handleCallback...')
         const success = await handleCallback(code)
         console.log('[AuthCallback] handleCallback result:', success)
 
-        // 컴포넌트가 unmount되었는지 확인
-        if (isCancelled) {
-          console.log('[AuthCallback] Component unmounted, skipping navigation')
-          return
-        }
-
         if (!success) {
           const errorMsg = authError || '인증 처리 중 오류가 발생했습니다.'
+          console.error('[AuthCallback] Authentication failed:', errorMsg)
           setStatus('error')
           setErrorMessage(errorMsg)
-          setTimeout(() => {
-            if (!isCancelled) {
-              navigate('/auth', { replace: true })
-            }
+          const timer = setTimeout(() => {
+            console.log('[AuthCallback] Redirecting to /auth after error')
+            navigate('/auth', { replace: true })
           }, 3000)
-          return
+          return () => clearTimeout(timer)
         }
 
         // 성공 시 즉시 이동
-        if (!isCancelled) {
-          navigate('/chat', { replace: true })
-        }
+        console.log('[AuthCallback] ✅ Authentication successful, navigating to /chat...')
+        navigate('/chat', { replace: true })
       } catch (callbackError) {
-        if (isCancelled) {
-          console.log(
-            '[AuthCallback] Component unmounted during error handling',
-          )
-          return
-        }
-
         console.error('[AuthCallback] Error during callback:', callbackError)
-        setStatus('error')
-        setErrorMessage(
+        const errorMsg =
           callbackError instanceof Error
             ? callbackError.message
-            : '인증 처리 중 오류가 발생했습니다.',
-        )
-        setTimeout(() => {
-          if (!isCancelled) {
-            navigate('/auth', { replace: true })
-          }
+            : '인증 처리 중 오류가 발생했습니다.'
+        setStatus('error')
+        setErrorMessage(errorMsg)
+        const timer = setTimeout(() => {
+          console.log('[AuthCallback] Redirecting to /auth after exception')
+          navigate('/auth', { replace: true })
         }, 3000)
+        return () => clearTimeout(timer)
       }
     }
 
-    processCallback()
+    // 비동기 처리 실행
+    let isMounted = true
+    let cleanup: (() => void) | null = null
 
-    // Cleanup 함수: 컴포넌트가 unmount될 때만 호출
+    processCallback().then((cleanupFn) => {
+      if (!isMounted) return
+      if (cleanupFn) {
+        cleanup = cleanupFn
+      }
+    })
+
     return () => {
-      console.log('[AuthCallback] Cleanup: marking as cancelled')
-      isCancelled = true
+      isMounted = false
+      if (cleanup) {
+        cleanup()
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [code, error, errorDescription])
+  }, [])
 
   return (
     <section className="relative min-h-screen flex items-center justify-center px-6 md:px-12 lg:px-16 py-24 bg-[#F2F2F2]">
