@@ -11,7 +11,7 @@ def run_safe_ingest():
     """
     print(f"[{datetime.now()}] 프로젝트 데이터 자동 수집 시작")
     try:
-        run_daily_ingest("ssafy project", pages_per_day=1)
+        run_daily_ingest("프로젝트", pages_per_day=1)
         print(f"[{datetime.now()}] 데이터 수집 완료")
     except Exception as e:
         print(f"[{datetime.now()}] 데이터 수집 중 오류 발생: {e}")
