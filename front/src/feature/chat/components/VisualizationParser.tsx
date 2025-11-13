@@ -2,7 +2,10 @@ import React, { useEffect } from 'react'
 
 import type { MessageMetadata } from '../types/message'
 import { addAutoIcons } from '../utils/autoIcon'
-import { convertCitationsToLinks, scrollToCitation } from '../utils/citationParser'
+import {
+  convertCitationsToLinks,
+  scrollToCitation,
+} from '../utils/citationParser'
 
 import { Callout } from './Callout'
 import { CitationPanel } from './citations/CitationPanel'

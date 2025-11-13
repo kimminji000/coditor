@@ -112,7 +112,9 @@ export const DashboardPage: React.FC = () => {
                 기술 스택 숙련도 (Technology Radar)
               </h2>
               <div className="h-64 flex items-center justify-center">
-                <TechStackMasteryChart techStack={userContext.profile.tech_stack} />
+                <TechStackMasteryChart
+                  techStack={userContext.profile.tech_stack}
+                />
               </div>
               <div className="mt-4 space-y-2">
                 {userContext.profile.tech_stack
@@ -127,7 +129,9 @@ export const DashboardPage: React.FC = () => {
                     ]
                     const percentage = Math.min(
                       100,
-                      (tech.usage_count / userContext.profile.tech_stack[0].usage_count) * 100
+                      (tech.usage_count /
+                        userContext.profile.tech_stack[0].usage_count) *
+                        100,
                     )
                     return (
                       <TechItem
@@ -148,7 +152,9 @@ export const DashboardPage: React.FC = () => {
                 학습 타임라인
               </h2>
               <div className="h-64 overflow-y-auto">
-                <LearningTimeline learningHistory={userContext.learning_history} />
+                <LearningTimeline
+                  learningHistory={userContext.learning_history}
+                />
               </div>
               <div className="mt-4 flex items-center justify-between text-sm">
                 <span className="text-gray-600 dark:text-gray-400">
@@ -171,19 +177,25 @@ export const DashboardPage: React.FC = () => {
                 <p className="text-3xl font-bold text-blue-600 dark:text-blue-400 mb-2">
                   {userContext.stats.total_commits_analyzed}
                 </p>
-                <p className="text-sm text-gray-600 dark:text-gray-400">분석된 커밋</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">
+                  분석된 커밋
+                </p>
               </div>
               <div className="text-center p-4">
                 <p className="text-3xl font-bold text-green-600 dark:text-green-400 mb-2">
                   {userContext.stats.total_problems_solved}
                 </p>
-                <p className="text-sm text-gray-600 dark:text-gray-400">해결한 문제</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">
+                  해결한 문제
+                </p>
               </div>
               <div className="text-center p-4">
                 <p className="text-3xl font-bold text-purple-600 dark:text-purple-400 mb-2">
                   {userContext.project_context.total_repositories}
                 </p>
-                <p className="text-sm text-gray-600 dark:text-gray-400">전체 저장소</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">
+                  전체 저장소
+                </p>
               </div>
             </div>
           </div>
@@ -202,12 +214,22 @@ export const DashboardPage: React.FC = () => {
                   <FeedbackItem
                     type="strength"
                     title="강점"
-                    content={`${userContext.profile.tech_stack.filter((t) => t.proficiency === 'adopt').map((t) => t.name).join(', ')} 기술에 숙련되어 있으며, 최근 ${userContext.stats.total_learning_sessions}회의 학습 세션을 완료했습니다.`}
+                    content={`${userContext.profile.tech_stack
+                      .filter((t) => t.proficiency === 'adopt')
+                      .map((t) => t.name)
+                      .join(
+                        ', ',
+                      )} 기술에 숙련되어 있으며, 최근 ${userContext.stats.total_learning_sessions}회의 학습 세션을 완료했습니다.`}
                   />
                   <FeedbackItem
                     type="improvement"
                     title="개선 포인트"
-                    content={`${userContext.profile.tech_stack.filter((t) => t.proficiency === 'assess').map((t) => t.name).join(', ')} 기술을 더 깊이 학습하면 역량 강화에 도움이 됩니다.`}
+                    content={`${userContext.profile.tech_stack
+                      .filter((t) => t.proficiency === 'assess')
+                      .map((t) => t.name)
+                      .join(
+                        ', ',
+                      )} 기술을 더 깊이 학습하면 역량 강화에 도움이 됩니다.`}
                   />
                   <FeedbackItem
                     type="recommendation"
@@ -438,10 +460,12 @@ const LearningTimeline: React.FC<LearningTimelineProps> = ({
   learningHistory,
 }) => {
   const difficultyColors = {
-    beginner: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300',
+    beginner:
+      'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300',
     intermediate:
       'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300',
-    advanced: 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300',
+    advanced:
+      'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300',
   }
 
   const difficultyLabels = {

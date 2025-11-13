@@ -20,11 +20,22 @@ import type {
  * 쿼리 파라미터를 URL에 추가
  */
 function buildUrl(path: string, params?: Record<string, unknown>): string {
+  // API_BASE_URL이 없으면 에러 발생
+  if (!API_BASE_URL) {
+    throw new Error(
+      'API_BASE_URL이 설정되지 않았습니다. VITE_API_BASE_URL 환경 변수를 확인해주세요.',
+    )
+  }
+
   // path의 앞 슬래시를 제거하여 상대 경로로 변환
   // 이렇게 하면 new URL이 base URL의 경로를 유지하고 path를 append합니다
   // 예: new URL('tags', 'https://dev.ssarchive.site/api/') → https://dev.ssarchive.site/api/tags
   const cleanPath = path.startsWith('/') ? path.slice(1) : path
-  const url = new URL(cleanPath, API_BASE_URL)
+
+  // API_BASE_URL이 /로 끝나지 않으면 추가 (new URL 동작 보장)
+  const baseUrl = API_BASE_URL.endsWith('/') ? API_BASE_URL : `${API_BASE_URL}/`
+
+  const url = new URL(cleanPath, baseUrl)
 
   if (params) {
     Object.entries(params).forEach(([key, value]) => {

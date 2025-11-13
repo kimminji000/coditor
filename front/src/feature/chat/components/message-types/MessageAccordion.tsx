@@ -1,5 +1,5 @@
-import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import React, { useState } from 'react'
 import { MdExpandMore } from 'react-icons/md'
 
 import type { AccordionSection } from '../../types/message'
@@ -13,11 +13,9 @@ interface MessageAccordionProps {
  * Collapsible sections for organizing detailed information
  * Use case: FAQ, detailed explanations, multi-part answers
  */
-export const MessageAccordion: React.FC<MessageAccordionProps> = ({
-  data,
-}) => {
+export const MessageAccordion: React.FC<MessageAccordionProps> = ({ data }) => {
   const [openSections, setOpenSections] = useState<Set<string>>(
-    new Set(data.filter((s) => s.defaultOpen).map((s) => s.id))
+    new Set(data.filter((s) => s.defaultOpen).map((s) => s.id)),
   )
 
   const toggleSection = (id: string) => {

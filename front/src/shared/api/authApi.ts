@@ -5,9 +5,11 @@
  */
 
 import { post } from './client'
-import { API_ENDPOINTS } from './config'
+import { API_BASE_URL, API_ENDPOINTS } from './config'
 
 import type {
+  ExchangeCodeRequest,
+  ExchangeCodeResponse,
   LoginRequest,
   LoginResponse,
   ReissueTokenResponse,
@@ -58,5 +60,25 @@ export async function reissueToken(): Promise<
  * GitHub OAuth2 로그인 URL 가져오기
  */
 export function getGitHubLoginUrl(): string {
-  return `${API_ENDPOINTS.AUTH.LOGIN_GITHUB}`
+  if (!API_BASE_URL) {
+    return API_ENDPOINTS.AUTH.LOGIN_GITHUB
+  }
+
+  const baseUrl = API_BASE_URL.endsWith('/')
+    ? API_BASE_URL.slice(0, -1)
+    : API_BASE_URL
+
+  return `${baseUrl}${API_ENDPOINTS.AUTH.LOGIN_GITHUB}`
+}
+
+/**
+ * GitHub OAuth2 인증 코드 교환
+ * 백엔드에서 code를 access token으로 교환합니다.
+ */
+export async function exchangeCode(
+  request: ExchangeCodeRequest,
+): Promise<ApiResponse<ExchangeCodeResponse>> {
+  return post<ExchangeCodeResponse>(API_ENDPOINTS.AUTH.EXCHANGE, request, {
+    requiresAuth: false,
+  })
 }
