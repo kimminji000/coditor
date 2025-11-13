@@ -37,16 +37,12 @@ export const extractCitationReferences = (
 /**
  * Converts text with [1], [2] references into HTML with clickable links
  * @param text - Text with citation references
- * @param onCitationClick - Optional callback when citation is clicked
  * @returns HTML string with citation links
  */
-export const convertCitationsToLinks = (
-  text: string,
-  onCitationClick?: (index: number) => void,
-): string => {
+export const convertCitationsToLinks = (text: string): string => {
   const citationPattern = /\[(\d+)\]/g
 
-  return text.replace(citationPattern, (match, index) => {
+  return text.replace(citationPattern, (_match, index) => {
     const citationNumber = parseInt(index, 10)
     const citationId = `citation-${citationNumber}`
 
