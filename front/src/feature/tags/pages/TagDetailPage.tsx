@@ -13,7 +13,7 @@ import {
   deleteTagBookmark,
   getProjectsByTag,
   getTagDetail,
-} from '@/feature/archive/api/tagApi'
+} from '@/feature/tags/api'
 import type { TagDetailResponse } from '@/shared/api/types/tag'
 
 interface ProjectForTag {

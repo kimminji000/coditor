@@ -226,11 +226,7 @@ function createMockLearningHistory(): LearningRecord[] {
       id: 'learning-001',
       topic: 'React Query 사용법',
       date: '2025-01-07',
-      concepts_learned: [
-        'useQuery 기본 사용법',
-        'Mutation 처리',
-        'Cache 전략',
-      ],
+      concepts_learned: ['useQuery 기본 사용법', 'Mutation 처리', 'Cache 전략'],
       code_examples: [
         {
           language: 'typescript',

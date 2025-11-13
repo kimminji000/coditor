@@ -114,6 +114,8 @@ services:
       SPRING_DATASOURCE_URL: ${SPRING_DB_URL}
       SPRING_DATASOURCE_USERNAME: ${SPRING_DB_USERNAME}
       SPRING_DATASOURCE_PASSWORD: ${SPRING_DB_PASSWORD}
+      MYSQL_HOST: mysql-dev
+      MYSQL_PORT: 3306
       REDIS_HOST: ${REDIS_HOST}
       REDIS_PORT: ${REDIS_PORT}
       REDIS_PASSWORD: ${REDIS_PASSWORD}
@@ -195,6 +197,8 @@ services:
     environment:
       FASTAPI_ENV: ${FASTAPI_ENV:-development}
       DATABASE_URL: ${FASTAPI_DB_URL}
+      MYSQL_HOST: mysql-dev
+      MYSQL_PORT: 3306
       SPRING_BASE_URL: ${SPRING_BASE_URL}
       QDRANT_URL: ${QDRANT_URL}
       GPT_URL: ${GPT_URL}
@@ -208,6 +212,9 @@ services:
       CHAT_MODEL: ${CHAT_MODEL}
       GITHUB_TOKEN: ${GITHUB_TOKEN}
       GITHUB_API: ${GITHUB_API}
+      REDIS_HOST: ${REDIS_HOST}
+      REDIS_PORT: ${REDIS_PORT}
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
     volumes:
       - ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/ai/app:/app/app
     networks:
@@ -280,6 +287,7 @@ services:
       unified-dev-network:
         ipv4_address: 172.24.20.30
     environment:
+      - VITE_API_BASE_URL=${VITE_API_BASE_URL}
       - CHOKIDAR_USEPOLLING=true
       - REACT_APP_API_URL=${REACT_APP_API_URL_BLUE}
 

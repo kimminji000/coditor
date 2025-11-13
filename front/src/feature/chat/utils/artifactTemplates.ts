@@ -271,12 +271,7 @@ ${userMessage}
       project_name: projectName,
       description: userMessage,
       tech_stack: techStack,
-      mvp_features: [
-        '사용자 인증',
-        '핵심 기능 구현',
-        '데이터 관리',
-        '기본 UI',
-      ],
+      mvp_features: ['사용자 인증', '핵심 기능 구현', '데이터 관리', '기본 UI'],
       implementation_phases: [
         {
           phase: 'Phase 1: 기획 및 설계',
@@ -330,7 +325,11 @@ function extractErrorType(message: string): string {
   if (message.toLowerCase().includes('cors')) return 'CORS Error'
   if (message.toLowerCase().includes('type')) return 'TypeError'
   if (message.toLowerCase().includes('null')) return 'NullPointerException'
-  if (message.toLowerCase().includes('401') || message.toLowerCase().includes('auth')) return 'Authentication Error'
+  if (
+    message.toLowerCase().includes('401') ||
+    message.toLowerCase().includes('auth')
+  )
+    return 'Authentication Error'
   return 'Unknown Error'
 }
 
@@ -358,6 +357,8 @@ function extractTechStack(
 
 function extractConcepts(aiResponse: string): string[] {
   // AI 응답에서 핵심 개념 추출 (간단한 버전)
-  const lines = aiResponse.split('\n').filter((l) => l.startsWith('•') || l.startsWith('-'))
+  const lines = aiResponse
+    .split('\n')
+    .filter((l) => l.startsWith('•') || l.startsWith('-'))
   return lines.slice(0, 5).map((l) => l.replace(/^[•-]\s*/, '').trim())
 }

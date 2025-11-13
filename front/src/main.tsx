@@ -20,6 +20,10 @@ import './index.css'
 
 const router = createBrowserRouter([
   {
+    path: '/auth/callback',
+    element: <AuthCallbackPage />,
+  },
+  {
     path: '/',
     element: <App />,
     children: [

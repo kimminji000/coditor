@@ -19,7 +19,7 @@ interface StreamingOptions {
  */
 export const createTextStream = (
   fullText: string,
-  options: StreamingOptions = {}
+  options: StreamingOptions = {},
 ): (() => void) => {
   const {
     baseSpeed = 2,
@@ -81,7 +81,7 @@ export const createTextStream = (
  */
 export const useTextStreaming = (
   fullText: string,
-  options: StreamingOptions = {}
+  options: StreamingOptions = {},
 ): { streamedText: string; isStreaming: boolean } => {
   const [streamedText, setStreamedText] = React.useState('')
   const [isStreaming, setIsStreaming] = React.useState(true)

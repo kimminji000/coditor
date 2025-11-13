@@ -330,10 +330,12 @@ pipeline {
                                 docker tag ${DOCKER_HUB_USERNAME}/spring-boot:latest-dev dev-spring-boot-${TARGET_ENVIRONMENT}:latest
                                 docker tag ${DOCKER_HUB_USERNAME}/fastapi:latest-dev dev-fastapi-${TARGET_ENVIRONMENT}:latest
 
-                                docker-compose --env-file .env.dev -f infra/docker-compose.dev.yml stop spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT} || true
-                                docker-compose --env-file .env.dev -f infra/docker-compose.dev.yml rm -f spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT} || true
+                                # Docker Compose 프로젝트 이름을 'dev'로 명시하여 prod와 분리
+                                docker-compose -p dev --env-file .env.dev -f infra/docker-compose.dev.yml stop spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT} || true
+                                docker-compose -p dev --env-file .env.dev -f infra/docker-compose.dev.yml rm -f spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT} || true
 
-                                docker-compose --env-file .env.dev -f infra/docker-compose.dev.yml up -d --no-build spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT}
+                                # --no-build 제거하여 이미지가 없을 때 빌드 가능하도록 함
+                                docker-compose -p dev --env-file .env.dev -f infra/docker-compose.dev.yml up -d spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT}
 
                                 echo '✓ Deployed Backend to ${TARGET_ENVIRONMENT}'
                             "

@@ -10,8 +10,8 @@ def get_qdrant_client():
         ensure_collection_exists()
 
         qdrant_client.get_collections()
-        print("Qdrant connection successful!")
+        print("🗄️  Qdrant 연결 성공!")
         return qdrant_client
     except Exception as e:
-        print("Qdrant connection failed:", e)
+        print("❌  Qdrant 연결 실패...:", e)
         return None
