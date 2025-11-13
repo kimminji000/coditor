@@ -108,6 +108,7 @@ export const useGitHubAuth = (): UseGitHubAuthReturn => {
         }
 
         // 성공 시 인증 정보 저장
+        console.log('[OAuth] Persisting authentication data...')
         persistAuth(response.data)
 
         if (import.meta.env.DEV) {
@@ -117,8 +118,8 @@ export const useGitHubAuth = (): UseGitHubAuthReturn => {
           })
         }
 
+        console.log('[OAuth] ✅ Token exchange completed successfully')
         setAuthState({ isLoading: false, error: null })
-        setLoading(false)
         return true
       } catch (error) {
         // 네트워크 오류나 기타 예외 처리
@@ -143,13 +144,16 @@ export const useGitHubAuth = (): UseGitHubAuthReturn => {
           })
         }
 
+        console.log('[OAuth] ❌ Token exchange failed:', message)
         setAuthState({
           isLoading: false,
           error: message,
         })
-        setLoading(false)
 
         return false
+      } finally {
+        // 모든 경우에 로딩 상태 완료
+        setLoading(false)
       }
     },
     [persistAuth, setLoading],
