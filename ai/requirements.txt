@@ -70,7 +70,6 @@ pydantic_core==2.41.5
 PyMySQL==1.1.2
 pyparsing==3.2.5
 python-dotenv==1.2.1
-pywin32==311
 PyYAML==6.0.3
 qdrant-client==1.15.1
 redis==7.0.1

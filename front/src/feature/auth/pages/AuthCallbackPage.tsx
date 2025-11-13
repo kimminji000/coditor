@@ -4,140 +4,99 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useGitHubAuth } from '../hooks/useGitHubAuth'
 
 export const AuthCallbackPage: React.FC = () => {
-  // 컴포넌트가 실행되는지 확인하기 위한 즉시 실행 로그
-  console.log('🚀 [AuthCallbackPage] Component mounted/rendered')
-  console.log('🚀 [AuthCallbackPage] window.location:', {
-    href: window.location.href,
-    pathname: window.location.pathname,
-    search: window.location.search,
-  })
-
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
-  const { handleCallback, error: authError } = useGitHubAuth()
+  const { handleCallback } = useGitHubAuth()
   const [status, setStatus] = useState<'processing' | 'error'>('processing')
   const [errorMessage, setErrorMessage] = useState<string>('')
   const hasProcessedRef = useRef<boolean>(false)
+  const isNavigatingRef = useRef<boolean>(false)
+  const timerRef = useRef<NodeJS.Timeout | null>(null)
+  const navigateRef = useRef(navigate)
 
   const code = searchParams.get('code')
   const error = searchParams.get('error')
   const errorDescription = searchParams.get('error_description')
 
-  console.log('🔍 [AuthCallbackPage] Current URL:', window.location.href)
-  console.log('🔍 [AuthCallbackPage] searchParams:', {
-    code,
-    error,
-  })
-  console.log(
-    '🔍 [AuthCallbackPage] API_BASE_URL:',
-    import.meta.env.VITE_API_BASE_URL,
-  )
+  // navigate ref 업데이트 (매 렌더링마다)
+  useEffect(() => {
+    navigateRef.current = navigate
+  }, [navigate])
 
   useEffect(() => {
     // 이미 처리되었으면 스킵
     if (hasProcessedRef.current) {
-      console.log('[AuthCallback] Already processed, skipping')
       return
     }
 
-    console.log('[AuthCallback] useEffect triggered:', {
-      code,
-      error,
-      url: window.location.href,
-    })
-
-    // Handle GitHub OAuth error
+    // GitHub OAuth 에러 처리
     if (error) {
+      hasProcessedRef.current = true
       setStatus('error')
       setErrorMessage(errorDescription || 'GitHub 인증 중 오류가 발생했습니다.')
-      const timer = setTimeout(() => {
-        navigate('/auth', { replace: true })
+      timerRef.current = setTimeout(() => {
+        navigateRef.current('/auth', { replace: true })
       }, 3000)
-      return () => {
-        clearTimeout(timer)
-      }
+      return
     }
 
+    // 인증 코드 없음
     if (!code) {
+      hasProcessedRef.current = true
       setStatus('error')
       setErrorMessage('인증 코드가 없습니다.')
-      const timer = setTimeout(() => {
-        navigate('/auth', { replace: true })
+      timerRef.current = setTimeout(() => {
+        navigateRef.current('/auth', { replace: true })
       }, 3000)
-      return () => {
-        clearTimeout(timer)
-      }
+      return
     }
 
-    // Process OAuth callback with code
-    let isCancelled = false
-
+    // OAuth 콜백 처리
+    hasProcessedRef.current = true
     const processCallback = async () => {
-      console.log(
-        '[AuthCallback] Starting to process callback with code:',
-        code,
-      )
-      hasProcessedRef.current = true // 처리 시작 플래그 설정
-
       try {
-        console.log('[AuthCallback] Calling handleCallback...')
         const success = await handleCallback(code)
-        console.log('[AuthCallback] handleCallback result:', success)
-
-        // 컴포넌트가 unmount되었는지 확인
-        if (isCancelled) {
-          console.log('[AuthCallback] Component unmounted, skipping navigation')
-          return
-        }
 
         if (!success) {
-          const errorMsg = authError || '인증 처리 중 오류가 발생했습니다.'
+          const errorMsg = '인증 처리 중 오류가 발생했습니다.'
           setStatus('error')
           setErrorMessage(errorMsg)
-          setTimeout(() => {
-            if (!isCancelled) {
-              navigate('/auth', { replace: true })
-            }
+          timerRef.current = setTimeout(() => {
+            navigateRef.current('/auth', { replace: true })
           }, 3000)
           return
         }
 
-        // 성공 시 즉시 이동
-        if (!isCancelled) {
-          navigate('/chat', { replace: true })
+        // 성공 시 /chat으로 리다이렉트 (한 번만 실행)
+        // setTimeout으로 감싸서 React 렌더링 큐 완료 후 실행
+        if (!isNavigatingRef.current) {
+          isNavigatingRef.current = true
+          timerRef.current = setTimeout(() => {
+            navigateRef.current('/chat', { replace: true })
+          }, 0)
         }
-      } catch (callbackError) {
-        if (isCancelled) {
-          console.log(
-            '[AuthCallback] Component unmounted during error handling',
-          )
-          return
-        }
-
-        console.error('[AuthCallback] Error during callback:', callbackError)
+      } catch (err) {
+        const errorMsg =
+          err instanceof Error
+            ? err.message
+            : '인증 처리 중 오류가 발생했습니다.'
         setStatus('error')
-        setErrorMessage(
-          callbackError instanceof Error
-            ? callbackError.message
-            : '인증 처리 중 오류가 발생했습니다.',
-        )
-        setTimeout(() => {
-          if (!isCancelled) {
-            navigate('/auth', { replace: true })
-          }
+        setErrorMessage(errorMsg)
+        timerRef.current = setTimeout(() => {
+          navigateRef.current('/auth', { replace: true })
         }, 3000)
       }
     }
 
     processCallback()
 
-    // Cleanup 함수: 컴포넌트가 unmount될 때만 호출
+    // Cleanup: 타이머 해제
     return () => {
-      console.log('[AuthCallback] Cleanup: marking as cancelled')
-      isCancelled = true
+      if (timerRef.current) {
+        clearTimeout(timerRef.current)
+      }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [code, error, errorDescription])
+  }, [code, error, errorDescription, handleCallback])
 
   return (
     <section className="relative min-h-screen flex items-center justify-center px-6 md:px-12 lg:px-16 py-24 bg-[#F2F2F2]">
