@@ -20,3 +20,11 @@ CHAT_MODEL = os.getenv("CHAT_MODEL")
 
 GITHUB_API = os.getenv("GITHUB_API")
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
+HEADERS = {}
+if GITHUB_TOKEN:
+    HEADERS = {
+        "Authorization": f"Bearer {GITHUB_TOKEN}",
+        "Accept": "application/vnd.github.v3+json",
+    }
+else:
+    print("CRITICAL_ERROR: GITHUB_TOKEN이 .env 파일에 설정되지 않았습니다.")
