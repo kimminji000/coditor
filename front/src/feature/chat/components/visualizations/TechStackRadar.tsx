@@ -48,13 +48,6 @@ export const TechStackRadar: React.FC<TechStackRadarProps> = ({
     label: tech.proficiency.toUpperCase(),
   }))
 
-  const proficiencyLabels = {
-    adopt: '숙련',
-    trial: '학습 중',
-    assess: '평가 중',
-    hold: '보류',
-  }
-
   return (
     <div className="w-full bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 shadow-sm">
       {/* Header */}

@@ -24,7 +24,9 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
 }) => {
   const components: Components = {
     // Inline code styling
-    code: ({ node, inline, className: codeClassName, children, ...props }) => {
+    code: ({ node, className: codeClassName, children, ...props }: any) => {
+      const inline = !codeClassName
+
       if (inline) {
         return (
           <code
