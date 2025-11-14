@@ -6,7 +6,8 @@ import type { TagType } from '@/shared/api/types/common'
 
 export interface GetTagsParams {
   tagType?: TagType
-  page: number
+  page?: number
   size: number
   sort?: string[]
+  lastId?: number
 }
