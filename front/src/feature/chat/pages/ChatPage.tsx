@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { MdSend } from 'react-icons/md'
 
+import { sendChatMessage, getUserUuid } from '../api/chatApi'
 import { ArtifactGenerator } from '../components/ArtifactGenerator'
 import { ChatMessageList } from '../components/ChatMessageList'
 import { ChatSidebar } from '../components/ChatSidebar'
@@ -33,6 +34,7 @@ export const ChatPage: React.FC = () => {
   const [selectedNode, setSelectedNode] = useState<TreeNode | null>(null)
   const [inputValue, setInputValue] = useState('')
   const [currentSession, setCurrentSession] = useState<ChatSession | null>(null)
+  const [sessionId, setSessionId] = useState<string | null>(null)
   // Example sessions demonstrating the best use of COditor
   const exampleSessions: ChatSession[] = [
     {
@@ -166,19 +168,8 @@ Mount → Effect 실행 → [의존성 변경] → Cleanup → 새 Effect
             type: 'card',
             cardData: {
               title: '📚 당신의 학습 맥락 분석',
-              items: [
-                { label: '숙련 기술', value: 'React, TypeScript, Next.js' },
-                { label: '학습 레벨', value: '중급 (Intermediate)' },
-                {
-                  label: '최근 학습',
-                  value: 'React Hooks 고급 패턴, Context API 최적화',
-                },
-                {
-                  label: '프로젝트 경험',
-                  value: 'E-Commerce Platform 개발 중',
-                },
-              ],
-              variant: 'info',
+              description: '숙련 기술: React, TypeScript, Next.js\n학습 레벨: 중급 (Intermediate)\n최근 학습: React Hooks 고급 패턴, Context API 최적화\n프로젝트 경험: E-Commerce Platform 개발 중',
+              icon: '📚',
             },
           },
         },
@@ -406,7 +397,7 @@ Browser → [Preflight OPTIONS] → Server (CORS headers)
           metadata: {
             type: 'table',
             tableData: {
-              title: '⚡ 해결 방법 비교',
+              caption: '⚡ 해결 방법 비교',
               headers: [
                 '구분',
                 '이전 방법 (35분)',
@@ -1148,6 +1139,14 @@ export async function getGitHubStats(username: string) {
 
     setIsLoading(true)
 
+    // Get user UUID from localStorage
+    const userUuid = getUserUuid()
+    if (!userUuid) {
+      console.error('[ChatPage] 사용자 UUID를 찾을 수 없습니다.')
+      setIsLoading(false)
+      return
+    }
+
     // Create new session if none exists
     if (!currentSession) {
       const newSession = createNewSession(
@@ -1158,24 +1157,89 @@ export async function getGitHubStats(username: string) {
       setCurrentSession(newSession)
       setSessions((prev) => [newSession, ...prev])
 
-      // Simulate AI response
-      setTimeout(() => {
-        const assistantMessage: ChatMessage = {
-          id: `msg-${Date.now()}-assistant`,
-          role: 'assistant',
-          content: getAIResponse(content, selectedStarter),
-          timestamp: new Date().toISOString(),
-          starterContext: selectedStarter
-            ? { id: selectedStarter.id, name: selectedStarter.name }
+      // Generate session ID
+      const newSessionId = `session-${Date.now()}`
+      setSessionId(newSessionId)
+
+      try {
+        // Call AI Chat API
+        const response = await sendChatMessage({
+          session_id: newSessionId,
+          content,
+          user_info: userContext
+            ? JSON.stringify({
+                profile: userContext.profile,
+                recent_commits: userContext.recent_commits.slice(0, 3),
+                learning_history: userContext.learning_history.slice(0, 2),
+              })
             : undefined,
-          projectContext: projectContext || undefined,
+          user_uuid: userUuid,
+        })
+
+        if (response.ok && response.data) {
+          const assistantMessage: ChatMessage = {
+            id: `msg-${Date.now()}-assistant`,
+            role: 'assistant',
+            content: response.data.content,
+            timestamp: new Date().toISOString(),
+            starterContext: selectedStarter
+              ? { id: selectedStarter.id, name: selectedStarter.name }
+              : undefined,
+            projectContext: projectContext || undefined,
+          }
+
+          setCurrentSession((prev) => {
+            if (!prev) return null
+            const updatedSession = {
+              ...prev,
+              messages: [...prev.messages, assistantMessage],
+              updatedAt: new Date().toISOString(),
+            }
+            setSessions((prevSessions) =>
+              prevSessions.map((s) => (s.id === prev.id ? updatedSession : s)),
+            )
+            return updatedSession
+          })
+        } else {
+          console.error('[ChatPage] AI 응답 실패:', response.error)
+          // 에러 메시지를 UI에 표시
+          const errorMessage: ChatMessage = {
+            id: `msg-${Date.now()}-error`,
+            role: 'assistant',
+            content:
+              '죄송합니다. AI 응답을 가져오는 데 문제가 발생했습니다. 다시 시도해주세요.',
+            timestamp: new Date().toISOString(),
+          }
+
+          setCurrentSession((prev) => {
+            if (!prev) return null
+            const updatedSession = {
+              ...prev,
+              messages: [...prev.messages, errorMessage],
+              updatedAt: new Date().toISOString(),
+            }
+            setSessions((prevSessions) =>
+              prevSessions.map((s) => (s.id === prev.id ? updatedSession : s)),
+            )
+            return updatedSession
+          })
+        }
+      } catch (error) {
+        console.error('[ChatPage] AI 채팅 API 에러:', error)
+        // 네트워크 에러 메시지
+        const errorMessage: ChatMessage = {
+          id: `msg-${Date.now()}-error`,
+          role: 'assistant',
+          content:
+            '네트워크 오류가 발생했습니다. 인터넷 연결을 확인하고 다시 시도해주세요.',
+          timestamp: new Date().toISOString(),
         }
 
         setCurrentSession((prev) => {
           if (!prev) return null
           const updatedSession = {
             ...prev,
-            messages: [...prev.messages, assistantMessage],
+            messages: [...prev.messages, errorMessage],
             updatedAt: new Date().toISOString(),
           }
           setSessions((prevSessions) =>
@@ -1183,10 +1247,10 @@ export async function getGitHubStats(username: string) {
           )
           return updatedSession
         })
-
+      } finally {
         setIsLoading(false)
         setInputValue('')
-      }, 1500)
+      }
     } else {
       // Add message to existing session
       const userMessage: ChatMessage = {
@@ -1211,22 +1275,87 @@ export async function getGitHubStats(username: string) {
         return updatedSession
       })
 
-      // Simulate AI response
-      setTimeout(() => {
-        const assistantMessage: ChatMessage = {
-          id: `msg-${Date.now()}-assistant`,
+      try {
+        // Use existing session ID
+        const currentSessionId = sessionId || `session-${Date.now()}`
+        if (!sessionId) {
+          setSessionId(currentSessionId)
+        }
+
+        // Call AI Chat API
+        const response = await sendChatMessage({
+          session_id: currentSessionId,
+          content,
+          user_info: userContext
+            ? JSON.stringify({
+                profile: userContext.profile,
+                recent_commits: userContext.recent_commits.slice(0, 3),
+                learning_history: userContext.learning_history.slice(0, 2),
+              })
+            : undefined,
+          user_uuid: userUuid,
+        })
+
+        if (response.ok && response.data) {
+          const assistantMessage: ChatMessage = {
+            id: `msg-${Date.now()}-assistant`,
+            role: 'assistant',
+            content: response.data.content,
+            timestamp: new Date().toISOString(),
+            starterContext: currentSession.starterContext,
+            projectContext: currentSession.projectContext,
+          }
+
+          setCurrentSession((prev) => {
+            if (!prev) return null
+            const updatedSession = {
+              ...prev,
+              messages: [...prev.messages, assistantMessage],
+              updatedAt: new Date().toISOString(),
+            }
+            setSessions((prevSessions) =>
+              prevSessions.map((s) => (s.id === prev.id ? updatedSession : s)),
+            )
+            return updatedSession
+          })
+        } else {
+          console.error('[ChatPage] AI 응답 실패:', response.error)
+          const errorMessage: ChatMessage = {
+            id: `msg-${Date.now()}-error`,
+            role: 'assistant',
+            content:
+              '죄송합니다. AI 응답을 가져오는 데 문제가 발생했습니다. 다시 시도해주세요.',
+            timestamp: new Date().toISOString(),
+          }
+
+          setCurrentSession((prev) => {
+            if (!prev) return null
+            const updatedSession = {
+              ...prev,
+              messages: [...prev.messages, errorMessage],
+              updatedAt: new Date().toISOString(),
+            }
+            setSessions((prevSessions) =>
+              prevSessions.map((s) => (s.id === prev.id ? updatedSession : s)),
+            )
+            return updatedSession
+          })
+        }
+      } catch (error) {
+        console.error('[ChatPage] AI 채팅 API 에러:', error)
+        const errorMessage: ChatMessage = {
+          id: `msg-${Date.now()}-error`,
           role: 'assistant',
-          content: getAIResponse(content, selectedStarter),
+          content:
+            '네트워크 오류가 발생했습니다. 인터넷 연결을 확인하고 다시 시도해주세요.',
           timestamp: new Date().toISOString(),
-          starterContext: currentSession.starterContext,
-          projectContext: currentSession.projectContext,
         }
 
         setCurrentSession((prev) => {
           if (!prev) return null
           const updatedSession = {
             ...prev,
-            messages: [...prev.messages, assistantMessage],
+            messages: [...prev.messages, errorMessage],
             updatedAt: new Date().toISOString(),
           }
           setSessions((prevSessions) =>
@@ -1234,179 +1363,11 @@ export async function getGitHubStats(username: string) {
           )
           return updatedSession
         })
-
+      } finally {
         setIsLoading(false)
         setInputValue('')
-      }, 1500)
-    }
-  }
-
-  // Simulate AI response based on starter context and user context
-  const getAIResponse = (
-    userMessage: string,
-    starter: ChatStarter | null,
-  ): string => {
-    if (!userContext) {
-      return `[맥락 정보 로딩 중...]\n\n"${userMessage}"에 대한 응답을 준비하겠습니다.`
-    }
-
-    if (starter) {
-      switch (starter.id) {
-        case 'learning':
-          return getLearningResponse(userMessage, starter)
-        case 'debug':
-          return getDebugResponse(userMessage, starter)
-        case 'project':
-          return getProjectResponse(userMessage, starter)
-        default:
-          return getDefaultResponse(userMessage)
       }
     }
-    return getDefaultResponse(userMessage)
-  }
-
-  // Learning dialogue: Context-aware educational response
-  const getLearningResponse = (
-    userMessage: string,
-    starter: ChatStarter,
-  ): string => {
-    if (!userContext) return ''
-
-    const adoptedTechs = userContext.profile.tech_stack
-      .filter((t) => t.proficiency === 'adopt')
-      .map((t) => t.name)
-    const learningTechs = userContext.profile.tech_stack
-      .filter((t) => t.proficiency === 'trial' || t.proficiency === 'assess')
-      .map((t) => t.name)
-    const recentLearning = userContext.learning_history.slice(0, 2)
-
-    return `${starter.welcomeMessage}
-
-📚 **당신의 학습 맥락 분석**
-• 숙련 기술: ${adoptedTechs.join(', ') || '없음'}
-• 학습 중인 기술: ${learningTechs.join(', ') || '없음'}
-• 최근 학습 주제: ${recentLearning.map((l) => l.topic).join(', ') || '없음'}
-• 학습 세션: 총 ${userContext.stats.total_learning_sessions}회
-
-💬 **질문**: "${userMessage}"
-
-🤖 **맥락 기반 답변** (시뮬레이션):
-당신은 ${userContext.profile.level === 'mid' ? '중급' : '초급'} ${userContext.profile.role === 'fullstack' ? '풀스택' : '프론트엔드'} 개발자로, ${adoptedTechs[0] || 'JavaScript'}에 능숙하시네요.
-
-${recentLearning.length > 0 ? `최근 "${recentLearning[0].topic}"을 학습하셨는데, 오늘 질문과 연관성이 높습니다.` : ''}
-
-[TODO: Backend AI 연동] 실제로는 GPT-5가 당신의 코드 스타일, 최근 커밋, 과거 학습 기록을 분석하여 맞춤형 설명을 제공합니다.
-
-📝 **이 대화 후 자동 생성 예정**:
-✓ TIL 문서 (GitHub에 커밋)
-✓ 학습 개념 정리
-✓ 코드 예제 아카이브`
-  }
-
-  // Debug dialogue: Context-aware troubleshooting response
-  const getDebugResponse = (
-    userMessage: string,
-    starter: ChatStarter,
-  ): string => {
-    if (!userContext) return ''
-
-    const recentErrors = userContext.troubleshooting_patterns.slice(0, 2)
-    const recentCommits = userContext.recent_commits.slice(0, 3)
-    const relatedError = recentErrors.find(
-      (e) =>
-        userMessage.toLowerCase().includes(e.error_type.toLowerCase()) ||
-        userMessage.toLowerCase().includes('error') ||
-        userMessage.toLowerCase().includes('bug'),
-    )
-
-    return `${starter.welcomeMessage}
-
-🔍 **당신의 디버깅 맥락 분석**
-• 해결한 문제: 총 ${userContext.stats.total_problems_solved}개
-• 최근 커밋: ${recentCommits.map((c) => c.category).join(', ')}
-• 자주 마주친 에러: ${recentErrors.map((e) => e.error_type).join(', ') || '없음'}
-${relatedError ? `• 유사 경험: "${relatedError.error_type}" (${relatedError.resolution_time_minutes}분 소요)` : ''}
-
-⚠️ **에러 내용**: "${userMessage}"
-
-🤖 **맥락 기반 분석** (시뮬레이션):
-${relatedError ? `과거에 "${relatedError.error_type}"를 경험하셨네요. 당시 해결 방법: "${relatedError.solution_applied}"` : '새로운 유형의 에러입니다.'}
-
-최근 "${recentCommits[0]?.message || '커밋 없음'}" 커밋과 관련이 있을 수 있습니다.
-변경된 파일: ${recentCommits[0]?.files_changed.join(', ') || '없음'}
-
-[TODO: Backend AI 연동] 실제로는 GPT-5가 당신의 과거 에러 패턴, 최근 코드 변경 내역, diff 분석을 통해 정확한 원인과 해결책을 제시합니다.
-
-📝 **이 대화 후 자동 생성 예정**:
-✓ Troubleshooting Log (GitHub에 커밋)
-✓ 에러 원인 분석 문서
-✓ 재발 방지 체크리스트`
-  }
-
-  // Project dialogue: Context-aware project planning response
-  const getProjectResponse = (
-    userMessage: string,
-    starter: ChatStarter,
-  ): string => {
-    if (!userContext) return ''
-
-    const activeProjects = userContext.project_context.active_projects
-    const mainTechs = userContext.profile.tech_stack
-      .filter((t) => t.proficiency === 'adopt')
-      .slice(0, 3)
-    const totalProjects = userContext.stats.total_projects_planned
-
-    return `${starter.welcomeMessage}
-
-🚀 **당신의 프로젝트 맥락 분석**
-• 활성 프로젝트: ${activeProjects.map((p) => p.name).join(', ') || '없음'}
-• 주력 기술: ${mainTechs.map((t) => t.name).join(', ')}
-• 지금까지 기획한 프로젝트: ${totalProjects}개
-• 기여 연속 일수: ${userContext.project_context.contribution_streak}일
-
-💡 **프로젝트 아이디어**: "${userMessage}"
-
-🤖 **맥락 기반 제안** (시뮬레이션):
-당신은 ${mainTechs.map((t) => t.name).join(', ')}에 능숙하므로, 이 기술 스택으로 구현 가능합니다.
-
-${activeProjects.length > 0 ? `현재 진행 중인 "${activeProjects[0].name}" 프로젝트와 시너지를 낼 수 있습니다.` : ''}
-
-과거 프로젝트에서 마주친 도전 과제:
-${
-  activeProjects[0]?.challenges_faced
-    .slice(0, 2)
-    .map((c) => `• ${c}`)
-    .join('\n') || '• 없음'
-}
-
-[TODO: Backend AI 연동] 실제로는 GPT-5가 당신의 기존 프로젝트, 강점 기술, GitHub 활동을 분석하여 실현 가능한 MVP 기획을 제시합니다.
-
-📝 **이 대화 후 자동 생성 예정**:
-✓ Project Idea 문서 (GitHub에 커밋)
-✓ 기술 스택 추천
-✓ MVP 단계별 계획`
-  }
-
-  // Default response for general queries
-  const getDefaultResponse = (userMessage: string): string => {
-    if (!userContext) return `"${userMessage}"에 대한 응답입니다.`
-
-    const mainTech = userContext.profile.tech_stack[0]?.name || 'JavaScript'
-    const recentCommit = userContext.recent_commits[0]
-
-    return `안녕하세요! 👋
-
-📊 **당신의 개발 현황**
-• ${userContext.profile.role === 'fullstack' ? '풀스택' : '프론트엔드'} 개발자 (${userContext.profile.level === 'mid' ? '중급' : '초급'})
-• 주력 기술: ${mainTech}
-• 최근 활동: ${recentCommit?.message || '없음'}
-• 활동 기간: ${userContext.stats.active_since}부터
-
-💬 **질문**: "${userMessage}"
-
-🤖 [AI 응답 시뮬레이션 중 - Backend 연동 필요]
-
-무엇을 도와드릴까요? 학습, 디버깅, 프로젝트 기획 중 원하시는 대화 유형을 선택해주세요.`
   }
 
   const handleStarterClick = (starter: ChatStarter) => {
@@ -1420,6 +1381,7 @@ ${
 
   const handleNewChat = () => {
     setCurrentSession(null)
+    setSessionId(null)
     setSelectedStarter(null)
     setProjectContext(null)
     setSelectedNode(null)
