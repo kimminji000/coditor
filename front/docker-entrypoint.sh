@@ -26,6 +26,13 @@ else
     echo "✓ Dependencies up to date"
 fi
 
+# Vite 캐시 정리 (개발 환경에서 코드 변경사항 즉시 반영)
+if [ -d "/app/node_modules/.vite" ]; then
+    echo "🧹 Cleaning Vite cache..."
+    rm -rf /app/node_modules/.vite
+    echo "✓ Vite cache cleaned"
+fi
+
 echo "=== Starting Vite Dev Server ==="
 
 # 원래 CMD 실행

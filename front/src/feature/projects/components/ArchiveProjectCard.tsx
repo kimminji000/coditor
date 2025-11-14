@@ -170,7 +170,7 @@ export const ArchiveProjectCard = ({
 
         {/* Service Name Watermark */}
         <div className="pointer-events-none absolute bottom-2 left-2 text-xs font-bold text-gray-900/10">
-          SSArchive
+          COditor
         </div>
 
         {/* Bookmark Button (hidden in comparison mode, visible on hover) */}

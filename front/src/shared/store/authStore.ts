@@ -92,8 +92,7 @@ export const useAuthStore = create<AuthState>()(
               accessToken: token,
               userInfo,
             })
-          } catch (error) {
-            console.error('Failed to parse user info from storage:', error)
+          } catch {
             localStorage.removeItem(TOKEN_STORAGE_KEY)
             localStorage.removeItem(USER_INFO_STORAGE_KEY)
           }

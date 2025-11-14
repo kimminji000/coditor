@@ -7,6 +7,7 @@ import { ChatMessage } from './ChatMessage'
 interface ChatMessageListProps {
   messages: ChatMessageType[]
   isLoading?: boolean
+  isSidebarCollapsed?: boolean
 }
 
 /**
@@ -17,6 +18,7 @@ interface ChatMessageListProps {
 export const ChatMessageList: React.FC<ChatMessageListProps> = ({
   messages,
   isLoading = false,
+  isSidebarCollapsed = false,
 }) => {
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
@@ -30,14 +32,20 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
   }
 
   return (
-    <div className="flex-1 overflow-y-auto px-12 py-8 space-y-8">
+    <div className="px-8 py-8 space-y-8">
       {messages.map((message) => (
-        <ChatMessage key={message.id} message={message} />
+        <ChatMessage
+          key={message.id}
+          message={message}
+          isSidebarCollapsed={isSidebarCollapsed}
+        />
       ))}
 
       {/* Loading Indicator */}
       {isLoading && (
-        <div className="flex items-start gap-4 max-w-4xl mx-auto">
+        <div
+          className={`flex items-start gap-4 ${isSidebarCollapsed ? 'max-w-7xl' : 'max-w-6xl'} mx-auto`}
+        >
           {/* AI Avatar */}
           <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-semibold">
             AI

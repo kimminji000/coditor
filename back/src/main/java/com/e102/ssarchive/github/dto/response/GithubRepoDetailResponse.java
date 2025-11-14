@@ -106,7 +106,7 @@ public class GithubRepoDetailResponse {
     @Data
     @NoArgsConstructor
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public static class License { // ⭐️ 신규 추가
+    public static class License {
         @JsonProperty("name")
         private String name; // e.g., "MIT License"
 

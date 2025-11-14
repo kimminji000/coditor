@@ -63,40 +63,19 @@ export const useGitHubAuth = (): UseGitHubAuthReturn => {
       setLoading(true)
 
       try {
-        // 백엔드 API 호출 시 상세 로깅
-        console.log('[OAuth] Attempting token exchange with code:', {
-          codePrefix: code.substring(0, 8),
-          codeLength: code.length,
-          timestamp: new Date().toISOString(),
-          apiBaseUrl: import.meta.env.VITE_API_BASE_URL,
-        })
-
         const response = await exchangeCode({ code })
 
-        // 응답 상태 로깅 (개발 환경에서만)
-        if (import.meta.env.DEV) {
-          console.log('[OAuth] Exchange response:', {
-            ok: response.ok,
-            status: response.status,
-            hasData: !!response.data,
-            errorMessage: response.error?.message,
-          })
-        }
-
         if (!response.ok || !response.data) {
-          // 에러 상세 정보 구성
           const errorDetails = response.error?.details as
             | Record<string, unknown>
             | undefined
           let detailedMessage =
             response.error?.message || '토큰 교환에 실패했습니다.'
 
-          // 백엔드 응답에 따른 구체적인 에러 메시지
           if (response.status === 404) {
-            detailedMessage =
-              'OAuth 토큰 교환 엔드포인트를 찾을 수 없습니다. 백엔드 API를 확인해주세요.'
+            detailedMessage = 'OAuth 토큰 교환 엔드포인트를 찾을 수 없습니다.'
           } else if (response.status === 400) {
-            detailedMessage = `잘못된 요청입니다: ${errorDetails?.error || response.error?.message || '인증 코드가 올바르지 않습니다.'}`
+            detailedMessage = `잘못된 요청입니다: ${errorDetails?.error || '인증 코드가 올바르지 않습니다.'}`
           } else if (response.status === 401) {
             detailedMessage = '인증에 실패했습니다. 다시 로그인해주세요.'
           } else if (response.status === 500) {
@@ -107,27 +86,15 @@ export const useGitHubAuth = (): UseGitHubAuthReturn => {
           throw new Error(detailedMessage)
         }
 
-        // 성공 시 인증 정보 저장
         persistAuth(response.data)
-
-        if (import.meta.env.DEV) {
-          console.log('[OAuth] Authentication successful:', {
-            userUuid: response.data.userUuid,
-            nickname: response.data.nickname,
-          })
-        }
-
         setAuthState({ isLoading: false, error: null })
-        setLoading(false)
         return true
       } catch (error) {
-        // 네트워크 오류나 기타 예외 처리
         let message = '인증 처리 중 오류가 발생했습니다.'
 
         if (error instanceof Error) {
           message = error.message
 
-          // 네트워크 오류 감지
           if (
             error.message.includes('네트워크') ||
             error.message.includes('Failed to fetch')
@@ -136,20 +103,14 @@ export const useGitHubAuth = (): UseGitHubAuthReturn => {
           }
         }
 
-        if (import.meta.env.DEV) {
-          console.error('[OAuth] Authentication error:', {
-            message,
-            error: error instanceof Error ? error.stack : error,
-          })
-        }
-
         setAuthState({
           isLoading: false,
           error: message,
         })
-        setLoading(false)
 
         return false
+      } finally {
+        setLoading(false)
       }
     },
     [persistAuth, setLoading],
