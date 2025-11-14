@@ -105,24 +105,18 @@ pipeline {
                     echo "=== Checkout: ${env.GIT_BRANCH} @ ${env.GIT_COMMIT?.take(7)} [PROD/${TARGET_ENVIRONMENT}] ==="
                 }
 
-                // Workspace 완전 정리 및 최신 코드 강제 pull
+                // Workspace 완전 정리 (Jenkins가 이미 올바른 커밋을 체크아웃함)
                 sh """
                     echo "Current directory: \$(pwd)"
-                    echo "Git status before cleanup:"
+                    echo "Git status:"
                     git status || true
 
-                    # Workspace 완전 정리
+                    # Workspace 완전 정리 (untracked 파일 삭제)
                     git clean -fdx
-                    git reset --hard HEAD
-
-                    # 최신 코드 강제 pull
-                    git fetch --all
-                    git checkout ${env.GIT_BRANCH ?: 'main'}
-                    git pull origin ${env.GIT_BRANCH ?: 'main'}
 
                     echo "=== Checkout completed ==="
                     echo "Current commit: \$(git rev-parse HEAD)"
-                    echo "Current branch: \$(git branch --show-current)"
+                    echo "Current branch: \$(git branch --show-current || echo 'detached HEAD')"
                     echo "Last commit message: \$(git log -1 --pretty=%B)"
                 """
 
