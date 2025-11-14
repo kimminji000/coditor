@@ -1,11 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react'
-import {
-  MdLightbulb,
-  MdAttachFile,
-  MdMic,
-  MdImage,
-  MdSend,
-} from 'react-icons/md'
+import { MdSend } from 'react-icons/md'
 
 import { ArtifactGenerator } from '../components/ArtifactGenerator'
 import { ChatMessageList } from '../components/ChatMessageList'
@@ -38,7 +32,7 @@ export const ChatPage: React.FC = () => {
   const [selectedNode, setSelectedNode] = useState<TreeNode | null>(null)
   const [inputValue, setInputValue] = useState('')
   const [currentSession, setCurrentSession] = useState<ChatSession | null>(null)
-  // Example sessions demonstrating the best use of SSArchive
+  // Example sessions demonstrating the best use of COditor
   const exampleSessions: ChatSession[] = [
     {
       id: 'example-learning-1',
@@ -59,12 +53,6 @@ export const ChatPage: React.FC = () => {
           id: 'example-learning-1-assistant',
           role: 'assistant',
           content: `안녕하세요! React 중급 개발자시네요. 현재 TypeScript, React, Next.js에 숙련되어 있으시고, 최근 "React Hooks 고급 패턴" 학습을 완료하셨습니다. 🎯
-
-📚 **당신의 학습 맥락 분석**
-• 숙련 기술: React, TypeScript, Next.js
-• 학습 레벨: 중급 (Intermediate)
-• 최근 학습: React Hooks 고급 패턴, Context API 최적화
-• 프로젝트 경험: E-Commerce Platform 개발 중
 
 💡 **useEffect Cleanup 함수 - 맥락 기반 설명**
 
@@ -173,6 +161,80 @@ Mount → Effect 실행 → [의존성 변경] → Cleanup → 새 Effect
           timestamp: new Date(
             Date.now() - 2 * 60 * 60 * 1000 + 30000,
           ).toISOString(),
+          metadata: {
+            type: 'card',
+            cardData: {
+              title: '📚 당신의 학습 맥락 분석',
+              items: [
+                { label: '숙련 기술', value: 'React, TypeScript, Next.js' },
+                { label: '학습 레벨', value: '중급 (Intermediate)' },
+                { label: '최근 학습', value: 'React Hooks 고급 패턴, Context API 최적화' },
+                { label: '프로젝트 경험', value: 'E-Commerce Platform 개발 중' },
+              ],
+              variant: 'info',
+            },
+          },
+        },
+        {
+          id: 'example-learning-1-user-2',
+          role: 'user',
+          content: '실전 체크리스트를 만들어주세요!',
+          timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000 + 45000).toISOString(),
+          starterContext: { id: 'learning', name: 'Learning Tutor' },
+        },
+        {
+          id: 'example-learning-1-assistant-2',
+          role: 'assistant',
+          content: '네! 프로젝트에서 바로 사용할 수 있는 체크리스트를 준비했습니다.',
+          timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000 + 50000).toISOString(),
+          metadata: {
+            type: 'checklist',
+            checklistData: [
+              {
+                id: 'check-1',
+                text: '💪 setInterval/setTimeout 사용 시 clearInterval/clearTimeout 호출',
+                checked: false,
+              },
+              {
+                id: 'check-2',
+                text: 'addEventListener 사용 시 removeEventListener 호출',
+                checked: false,
+              },
+              {
+                id: 'check-3',
+                text: 'WebSocket/SSE 연결 시 close/unsubscribe 호출',
+                checked: false,
+              },
+              {
+                id: 'check-4',
+                text: 'async 작업 시 취소 플래그 설정',
+                checked: false,
+              },
+              {
+                id: 'check-5',
+                text: '외부 라이브러리 초기화 시 destroy 메서드 호출',
+                checked: false,
+              },
+              {
+                id: 'check-6',
+                text: 'Strict Mode에서 2번 실행 테스트 완료',
+                checked: false,
+              },
+            ],
+          },
+        },
+        {
+          id: 'example-learning-1-user-3',
+          role: 'user',
+          content: '공식 문서나 신뢰할 수 있는 자료를 참고하고 싶어요.',
+          timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000 + 65000).toISOString(),
+          starterContext: { id: 'learning', name: 'Learning Tutor' },
+        },
+        {
+          id: 'example-learning-1-assistant-3',
+          role: 'assistant',
+          content: 'React useEffect cleanup 함수에 대한 공식 문서와 신뢰할 수 있는 자료들을 정리했습니다.\n\n**핵심 개념**\n\nReact 공식 문서에 따르면, cleanup 함수는 컴포넌트가 언마운트되기 전이나 다음 effect가 실행되기 전에 호출됩니다. 이는 메모리 누수를 방지하고 부작용을 정리하는 핵심 메커니즘입니다.\n\n**useEffect의 동작 방식**\n\nMDN Web Docs에서는 이벤트 리스너와 같은 부작용 관리의 중요성을 강조합니다. React 18 문서에서는 Strict Mode에서 cleanup 함수가 개발 환경에서 두 번 호출되는 이유를 상세히 설명합니다.\n\n**실전 패턴**\n\nKent C. Dodds의 블로그에서는 비동기 작업 취소 패턴을, Dan Abramov의 블로그에서는 cleanup 함수의 일반적인 실수와 해결책을 다룹니다.\n\n**참고 자료**\n- [Synchronizing with Effects - React Official Docs](https://react.dev/learn/synchronizing-with-effects#step-3-add-cleanup-if-needed)\n- [EventTarget.addEventListener() - MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener)\n- [React 18 Strict Mode Behavior](https://react.dev/blog/2022/03/08/react-18-upgrade-guide#updates-to-strict-mode)\n- [useEffect cleanup function - Kent C. Dodds](https://kentcdodds.com/blog/useeffect-vs-uselayouteffect)\n- [A Complete Guide to useEffect - Dan Abramov](https://overreacted.io/a-complete-guide-to-useeffect/)\n\n이 자료들을 참고하시면 useEffect cleanup 함수를 완벽하게 이해하실 수 있습니다!',
+          timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000 + 70000).toISOString(),
         },
       ],
     },
@@ -324,6 +386,71 @@ Browser → [Preflight OPTIONS] → Server (CORS headers)
           timestamp: new Date(
             Date.now() - 5 * 60 * 60 * 1000 + 45000,
           ).toISOString(),
+          metadata: {
+            type: 'table',
+            tableData: {
+              title: '⚡ 해결 방법 비교',
+              headers: ['구분', '이전 방법 (35분)', '개선된 방법 (15분)', '장점'],
+              rows: [
+                ['방식', 'API Route 개별 설정', 'Middleware 통합 관리', '중앙 집중화'],
+                ['보안', 'Access-Control-Allow-Origin: *', '환경변수 기반 Origin 설정', '보안 강화'],
+                ['유지보수', '각 API마다 중복 코드', '한 곳에서 관리', '코드 간결화'],
+                ['OPTIONS 처리', '누락됨', '자동 처리', 'Preflight 정상 작동'],
+              ],
+            },
+          },
+        },
+        {
+          id: 'example-debug-1-user-2',
+          role: 'user',
+          content: '단계별 해결 과정을 자세히 알려주세요.',
+          timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000 + 60000).toISOString(),
+          starterContext: { id: 'debug', name: 'Debug Assistant' },
+        },
+        {
+          id: 'example-debug-1-assistant-2',
+          role: 'assistant',
+          content: '네! 단계별로 상세하게 설명드리겠습니다.',
+          timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000 + 65000).toISOString(),
+          metadata: {
+            type: 'accordion',
+            accordionData: [
+              {
+                id: 'step-1',
+                title: '🔧 Step 1: Middleware 파일 생성',
+                content: '프로젝트 루트에 `middleware.ts` 파일을 생성합니다.\n\n```typescript\n// middleware.ts\nimport { NextResponse } from \'next/server\'\nimport type { NextRequest } from \'next/server\'\n\nexport function middleware(request: NextRequest) {\n  const response = NextResponse.next()\n  \n  if (request.nextUrl.pathname.startsWith(\'/api/\')) {\n    response.headers.set(\'Access-Control-Allow-Origin\', process.env.NEXT_PUBLIC_FRONTEND_URL || \'*\')\n    response.headers.set(\'Access-Control-Allow-Methods\', \'GET, POST, PUT, DELETE, OPTIONS\')\n    response.headers.set(\'Access-Control-Allow-Headers\', \'Content-Type, Authorization\')\n  }\n  \n  return response\n}\n\nexport const config = {\n  matcher: \'/api/:path*\',\n}\n```',
+                defaultOpen: true,
+              },
+              {
+                id: 'step-2',
+                title: 'Step 2: 환경변수 설정',
+                content: '`.env.local` 파일에 환경변수를 추가합니다.\n\n```bash\n# .env.local\nNEXT_PUBLIC_FRONTEND_URL=https://your-domain.com\n```\n\n**Vercel 배포 시:**\n1. Vercel Dashboard → Settings → Environment Variables\n2. `NEXT_PUBLIC_FRONTEND_URL` 추가\n3. 프로덕션, 프리뷰, 개발 환경 모두 설정',
+              },
+              {
+                id: 'step-3',
+                title: 'Step 3: API Route OPTIONS 처리',
+                content: '각 API Route에 OPTIONS 메서드를 추가합니다.\n\n```typescript\n// app/api/data/route.ts\nimport { NextResponse } from \'next/server\'\n\nexport async function GET(request: Request) {\n  return NextResponse.json({ data: \'example\' })\n}\n\nexport async function OPTIONS(request: Request) {\n  return new NextResponse(null, { status: 204 })\n}\n```\n\n**중요:** Middleware가 자동으로 헤더를 설정하므로, OPTIONS에서는 204 응답만 반환하면 됩니다.',
+              },
+              {
+                id: 'step-4',
+                title: 'Step 4: 테스트 및 검증',
+                content: '**로컬 테스트:**\n```bash\ncurl -X OPTIONS http://localhost:3000/api/data \\\n  -H "Origin: http://localhost:3000" \\\n  -H "Access-Control-Request-Method: POST" \\\n  -v\n```\n\n**브라우저 콘솔에서:**\n```javascript\nfetch(\'http://localhost:3000/api/data\', {\n  method: \'POST\',\n  headers: { \'Content-Type\': \'application/json\' },\n  body: JSON.stringify({ test: true })\n})\n.then(res => console.log(\'✅ Success:\', res))\n.catch(err => console.error(\'❌ Error:\', err))\n```\n\n**체크 포인트:**\n✓ OPTIONS 요청 200/204 응답\n✓ Access-Control-Allow-Origin 헤더 존재\n✓ 실제 POST/GET 요청 성공',
+              },
+            ],
+          },
+        },
+        {
+          id: 'example-debug-1-user-3',
+          role: 'user',
+          content: '공식 문서 링크도 같이 알려주세요!',
+          timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000 + 80000).toISOString(),
+          starterContext: { id: 'debug', name: 'Debug Assistant' },
+        },
+        {
+          id: 'example-debug-1-assistant-3',
+          role: 'assistant',
+          content: 'CORS 에러 해결에 도움이 되는 공식 문서와 참고 자료들을 정리했습니다.\n\n**Next.js 공식 가이드**\n\nNext.js 공식 문서에서는 Middleware를 사용한 CORS 설정 방법을 상세히 설명합니다. API Routes 문서에서는 각 Route에서 CORS 헤더를 설정하는 방법을 다룹니다.\n\n**배포 환경 설정**\n\nVercel 문서에서는 환경변수 설정과 배포 시 주의사항을 설명합니다. MDN CORS 가이드에서는 CORS의 기본 개념과 동작 원리를 이해할 수 있습니다.\n\n**실전 문제 해결**\n\nStack Overflow에서는 Next.js 13+ App Router에서 발생하는 일반적인 CORS 문제와 해결책을 확인할 수 있습니다.\n\n**참고 자료**\n- [Middleware - Next.js Documentation](https://nextjs.org/docs/app/building-your-application/routing/middleware)\n- [Route Handlers - Next.js Documentation](https://nextjs.org/docs/app/building-your-application/routing/route-handlers)\n- [Environment Variables - Vercel Documentation](https://vercel.com/docs/projects/environment-variables)\n- [Cross-Origin Resource Sharing (CORS) - MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS)\n- [Next.js 13 CORS Error Solutions](https://stackoverflow.com/questions/tagged/next.js+cors)\n\n이 자료들을 참고하시면 CORS 에러를 완벽하게 해결하실 수 있습니다!',
+          timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000 + 85000).toISOString(),
         },
       ],
     },
@@ -517,6 +644,97 @@ export async function getGitHubStats(username: string) {
           timestamp: new Date(
             Date.now() - 24 * 60 * 60 * 1000 + 60000,
           ).toISOString(),
+          metadata: {
+            type: 'tabs',
+            tabsData: [
+              {
+                id: 'week-1',
+                label: '📅 Week 1: 설계',
+                content: '**기획 및 설계**\n\n- 와이어프레임 작성 (Figma)\n- 콘텐츠 구조 설계\n- GitHub API 엔드포인트 조사\n- 디자인 시스템 정의\n\n**주요 산출물**\n- Figma 디자인 파일\n- 기술 스택 문서\n- API 명세서',
+              },
+              {
+                id: 'week-2-3',
+                label: 'Week 2-3: 개발',
+                content: '**핵심 기능 구현**\n\n- Next.js 프로젝트 셋업\n- 프로젝트 Showcase 컴포넌트\n- MDX 블로그 시스템\n- GitHub API 통합\n- 반응형 레이아웃\n\n**기술 적용**\n- TypeScript 타입 정의\n- Tailwind CSS 스타일링\n- API 캐싱 전략',
+              },
+              {
+                id: 'week-4',
+                label: 'Week 4: 최적화',
+                content: '**고급 기능 & 최적화**\n\n- 기여도 그래프 시각화 (D3.js/Recharts)\n- 검색 기능 (FlexSearch)\n- 다크 모드 구현\n- SEO 최적화 (meta tags, sitemap)\n- 성능 튜닝 (Lighthouse 90+ 목표)\n\n**배포 준비**\n- Vercel 배포 설정\n- 환경변수 구성\n- 모니터링 설정',
+              },
+            ],
+          },
+        },
+        {
+          id: 'example-project-1-user-2',
+          role: 'user',
+          content: 'Week 1부터 시작할 체크리스트를 만들어주세요!',
+          timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000 + 75000).toISOString(),
+          starterContext: { id: 'project', name: 'Project Planner' },
+        },
+        {
+          id: 'example-project-1-assistant-2',
+          role: 'assistant',
+          content: '네! Week 1 설계 단계를 위한 실행 가능한 체크리스트를 준비했습니다.',
+          timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000 + 80000).toISOString(),
+          metadata: {
+            type: 'checklist',
+            checklistData: [
+              {
+                id: 'design-1',
+                text: '🎯 Figma에서 홈페이지 와이어프레임 작성 (Desktop, Tablet, Mobile)',
+                checked: false,
+              },
+              {
+                id: 'design-2',
+                text: '프로젝트 Showcase 섹션 디자인 (카드 레이아웃, 필터)',
+                checked: false,
+              },
+              {
+                id: 'design-3',
+                text: '블로그 목록 및 상세 페이지 디자인',
+                checked: false,
+              },
+              {
+                id: 'design-4',
+                text: 'GitHub 활동 대시보드 UI 디자인 (기여도 그래프, 통계)',
+                checked: false,
+              },
+              {
+                id: 'design-5',
+                text: '컬러 팔레트 및 타이포그래피 정의 (디자인 토큰)',
+                checked: false,
+              },
+              {
+                id: 'design-6',
+                text: 'GitHub API 명세 조사 (REST API vs GraphQL 선택)',
+                checked: false,
+              },
+              {
+                id: 'design-7',
+                text: 'MDX 콘텐츠 스키마 설계 (frontmatter, 태그 구조)',
+                checked: false,
+              },
+              {
+                id: 'design-8',
+                text: '기술 스택 최종 선정 및 문서화',
+                checked: false,
+              },
+            ],
+          },
+        },
+        {
+          id: 'example-project-1-user-3',
+          role: 'user',
+          content: '기술 스택 관련 공식 문서를 참고하고 싶어요.',
+          timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000 + 95000).toISOString(),
+          starterContext: { id: 'project', name: 'Project Planner' },
+        },
+        {
+          id: 'example-project-1-assistant-3',
+          role: 'assistant',
+          content: '포트폴리오 사이트 구축에 필요한 각 기술 스택의 공식 문서와 가이드를 정리했습니다.\n\n**프레임워크 & 배포**\n\nNext.js 14 공식 문서에서는 App Router와 최신 기능을 상세히 설명합니다. Vercel 배포 가이드에서는 최적화된 배포 방법과 환경 설정을 다룹니다.\n\n**콘텐츠 관리**\n\nMDX 공식 문서에서는 마크다운과 JSX를 결합한 콘텐츠 작성 방법을 제공합니다. Contentlayer에서는 타입 안전한 콘텐츠 관리 방법을 배울 수 있습니다.\n\n**GitHub 통합**\n\nGitHub REST API에서는 프로필, 레포지토리, 기여도 데이터를 가져오는 방법을 설명합니다. GitHub GraphQL API에서는 더 효율적인 데이터 쿼리 방법을 제공합니다.\n\n**참고 자료**\n- [Next.js 14 Documentation - App Router](https://nextjs.org/docs)\n- [Vercel Deployment Documentation](https://vercel.com/docs/deployments/overview)\n- [MDX - Markdown for the component era](https://mdxjs.com/docs/)\n- [Contentlayer - Content made easy for developers](https://contentlayer.dev/docs/getting-started)\n- [GitHub REST API Documentation](https://docs.github.com/en/rest)\n- [GitHub GraphQL API](https://docs.github.com/en/graphql)\n\n이 문서들을 참고하시면 탄탄한 기술 스택으로 포트폴리오를 구축하실 수 있습니다!',
+          timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000 + 100000).toISOString(),
         },
       ],
     },
@@ -1308,7 +1526,7 @@ ${
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-3">
               <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-                SSArchive
+                COditor
               </h1>
               <span className="text-gray-300 dark:text-gray-600">|</span>
               <p className="text-lg font-semibold text-gray-700 dark:text-gray-300">
@@ -1391,49 +1609,52 @@ ${
               </div>
             )}
 
-            <ChatMessageList
-              messages={currentSession.messages}
-              isLoading={isLoading}
-            />
+            <div className="flex-1 overflow-y-auto">
+              <ChatMessageList
+                messages={currentSession.messages}
+                isLoading={isLoading}
+                isSidebarCollapsed={isSidebarCollapsed}
+              />
 
-            {/* Artifact Generation Button */}
-            {selectedStarter && currentSession.messages.length >= 2 && (
-              <div className="px-8 py-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
-                <div className="max-w-4xl mx-auto">
-                  <button
-                    onClick={handleGenerateArtifact}
-                    className="w-full flex items-center justify-center gap-3 px-6 py-4 rounded-xl font-medium text-white transition-all hover:shadow-lg"
-                    style={{
-                      backgroundColor:
-                        selectedStarter.id === 'learning'
-                          ? '#296CF2'
+              {/* Artifact Generation Button - 메시지 끝에 표시 */}
+              {selectedStarter && currentSession.messages.length >= 2 && !isLoading && (
+                <div className="px-8 pb-8">
+                  <div className={`${isSidebarCollapsed ? 'max-w-7xl' : 'max-w-6xl'} mx-auto`}>
+                    <button
+                      onClick={handleGenerateArtifact}
+                      className="w-full flex items-center justify-center gap-3 px-6 py-4 rounded-xl font-medium text-white transition-all hover:shadow-lg hover:scale-[1.02]"
+                      style={{
+                        backgroundColor:
+                          selectedStarter.id === 'learning'
+                            ? '#296CF2'
+                            : selectedStarter.id === 'debug'
+                              ? '#DC2626'
+                              : '#10B981',
+                      }}
+                    >
+                      <span className="text-2xl">
+                        {selectedStarter.id === 'learning'
+                          ? '📚'
                           : selectedStarter.id === 'debug'
-                            ? '#DC2626'
-                            : '#10B981',
-                    }}
-                  >
-                    <span className="text-2xl">
-                      {selectedStarter.id === 'learning'
-                        ? '📚'
-                        : selectedStarter.id === 'debug'
-                          ? '🔍'
-                          : '💡'}
-                    </span>
-                    <span>
-                      {selectedStarter.id === 'learning'
-                        ? 'TIL 문서 생성하기'
-                        : selectedStarter.id === 'debug'
-                          ? 'Troubleshooting Log 생성하기'
-                          : 'Project Idea 문서 생성하기'}
-                    </span>
-                  </button>
-                  <p className="text-xs text-center text-gray-500 dark:text-gray-400 mt-2">
-                    이 대화를 바탕으로 자동 생성된 문서를 GitHub에 저장할 수
-                    있습니다
-                  </p>
+                            ? '🔍'
+                            : '💡'}
+                      </span>
+                      <span>
+                        {selectedStarter.id === 'learning'
+                          ? 'TIL 문서 생성하기'
+                          : selectedStarter.id === 'debug'
+                            ? 'Troubleshooting Log 생성하기'
+                            : 'Project Idea 문서 생성하기'}
+                      </span>
+                    </button>
+                    <p className="text-xs text-center text-gray-500 dark:text-gray-400 mt-2">
+                      이 대화를 바탕으로 자동 생성된 문서를 GitHub에 저장할 수
+                      있습니다
+                    </p>
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         ) : (
           <div className="flex-1 overflow-y-auto px-8 py-8">
@@ -1451,66 +1672,7 @@ ${
         {/* Bottom Input Area */}
         <footer className="px-8 py-6 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
           <div className="max-w-4xl mx-auto">
-            {/* Loading Indicator */}
-            {isLoading && (
-              <div className="mb-3 flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-                <span>AI가 응답 중입니다</span>
-                <div className="flex gap-1">
-                  <span
-                    className="animate-bounce"
-                    style={{ animationDelay: '0ms' }}
-                  >
-                    .
-                  </span>
-                  <span
-                    className="animate-bounce"
-                    style={{ animationDelay: '150ms' }}
-                  >
-                    .
-                  </span>
-                  <span
-                    className="animate-bounce"
-                    style={{ animationDelay: '300ms' }}
-                  >
-                    .
-                  </span>
-                </div>
-              </div>
-            )}
-
-            <div className="flex items-end gap-3">
-              {/* Attachment Buttons */}
-              <div className="flex items-center gap-2 mb-2">
-                <button
-                  className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                  aria-label="Add attachment"
-                  disabled={isLoading}
-                >
-                  <MdAttachFile className="w-5 h-5 text-gray-600 dark:text-gray-400" />
-                </button>
-                <button
-                  className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                  aria-label="Add image"
-                  disabled={isLoading}
-                >
-                  <MdImage className="w-5 h-5 text-gray-600 dark:text-gray-400" />
-                </button>
-                <button
-                  className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                  aria-label="Voice input"
-                  disabled={isLoading}
-                >
-                  <MdMic className="w-5 h-5 text-gray-600 dark:text-gray-400" />
-                </button>
-                <button
-                  className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                  aria-label="Suggestions"
-                  disabled={isLoading}
-                >
-                  <MdLightbulb className="w-5 h-5 text-gray-600 dark:text-gray-400" />
-                </button>
-              </div>
-
+            <div className="flex items-center gap-3">
               {/* Input Field */}
               <div className="flex-1 relative">
                 <textarea
@@ -1518,14 +1680,14 @@ ${
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  placeholder="메시지를 입력하세요 (Shift+Enter로 줄바꿈)"
-                  rows={3}
+                  placeholder="메시지를 입력하세요..."
+                  rows={1}
                   disabled={isLoading}
                   className="
-                    w-full px-4 py-3
+                    w-full px-5 py-3.5
                     bg-gray-100 dark:bg-gray-700
                     border border-gray-300 dark:border-gray-600
-                    rounded-xl
+                    rounded-full
                     text-gray-900 dark:text-gray-100
                     placeholder-gray-500 dark:placeholder-gray-400
                     focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-600
@@ -1539,7 +1701,7 @@ ${
               <button
                 onClick={handleSendMessage}
                 disabled={isLoading || !inputValue.trim()}
-                className="p-3 bg-blue-500 hover:bg-blue-600 text-white rounded-xl transition-colors mb-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="p-3.5 bg-blue-500 hover:bg-blue-600 text-white rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 aria-label="Send message"
               >
                 <MdSend className="w-5 h-5" />

@@ -76,7 +76,7 @@ export const FeatureSection: React.FC = () => {
             className="text-lg max-w-2xl mx-auto"
             style={{ color: '#253140', opacity: 0.7 }}
           >
-            SSArchive의 핵심 기능으로 당신의 개발 여정을 기록하고 성장시키세요
+            COditor의 핵심 기능으로 당신의 개발 여정을 기록하고 성장시키세요
           </p>
         </motion.div>
 
