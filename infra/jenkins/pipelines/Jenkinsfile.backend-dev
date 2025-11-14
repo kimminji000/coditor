@@ -105,8 +105,26 @@ pipeline {
                     echo "=== Checkout: ${env.GIT_BRANCH} @ ${env.GIT_COMMIT?.take(7)} [DEV/${TARGET_ENVIRONMENT}] ==="
                 }
 
-                // 소스 체크아웃
-                checkout scm
+                // Workspace 완전 정리 및 최신 코드 강제 pull
+                sh """
+                    echo "Current directory: \$(pwd)"
+                    echo "Git status before cleanup:"
+                    git status || true
+
+                    # Workspace 완전 정리
+                    git clean -fdx
+                    git reset --hard HEAD
+
+                    # 최신 코드 강제 pull
+                    git fetch --all
+                    git checkout ${env.GIT_BRANCH ?: 'dev'}
+                    git pull origin ${env.GIT_BRANCH ?: 'dev'}
+
+                    echo "=== Checkout completed ==="
+                    echo "Current commit: \$(git rev-parse HEAD)"
+                    echo "Current branch: \$(git branch --show-current)"
+                    echo "Last commit message: \$(git log -1 --pretty=%B)"
+                """
 
                 // Git 정보 저장
                 script {
@@ -114,6 +132,14 @@ pipeline {
                         script: 'git log -1 --pretty=%B',
                         returnStdout: true
                     ).trim()
+
+                    // 실제 현재 커밋 해시 저장
+                    env.ACTUAL_GIT_COMMIT = sh(
+                        script: 'git rev-parse HEAD',
+                        returnStdout: true
+                    ).trim()
+
+                    echo "Actual Git Commit: ${env.ACTUAL_GIT_COMMIT}"
                 }
             }
         }
@@ -187,6 +213,26 @@ pipeline {
             }
         }
 
+        stage('Clean Build Cache') {
+            steps {
+                script {
+                    echo "=== Cleaning Docker Build Cache ==="
+                    sh """
+                        # BuildKit 캐시 완전 정리 (1시간 이상 된 캐시만)
+                        docker builder prune -af --filter "until=1h" || true
+
+                        # 기존 빌드 이미지 완전 삭제
+                        docker rmi -f ${DOCKER_HUB_USERNAME}/spring-boot:${IMAGE_TAG}-dev || true
+                        docker rmi -f ${DOCKER_HUB_USERNAME}/spring-boot:latest-dev || true
+                        docker rmi -f ${DOCKER_HUB_USERNAME}/fastapi:${IMAGE_TAG}-dev || true
+                        docker rmi -f ${DOCKER_HUB_USERNAME}/fastapi:latest-dev || true
+
+                        echo "✓ Build cache cleaned"
+                    """
+                }
+            }
+        }
+
         stage('Build - Docker Images') {
             parallel {
                 stage('Build - Spring Boot') {
@@ -198,7 +244,13 @@ pipeline {
 
                                 sh """
                                     [ ! -f Dockerfile ] && echo "Error: Dockerfile not found" && exit 1
-                                    docker build --no-cache -t ${imageName} -f Dockerfile .
+
+                                    # 소스 파일 확인
+                                    echo "=== Verifying source files ==="
+                                    ls -la src/main/java/com/sixsense || true
+
+                                    # 빌드 (BuildKit 캐시 완전 무시)
+                                    DOCKER_BUILDKIT=1 docker build --no-cache --pull -t ${imageName} -f Dockerfile .
                                     docker tag ${imageName} ${DOCKER_HUB_USERNAME}/spring-boot:latest-dev
                                     echo "✓ Built: ${imageName}"
                                 """
@@ -216,7 +268,14 @@ pipeline {
 
                                 sh """
                                     [ ! -f Dockerfile.dev ] && echo "Error: Dockerfile.dev not found" && exit 1
-                                    docker build --no-cache -t ${imageName} -f Dockerfile.dev .
+
+                                    # 소스 파일 확인
+                                    echo "=== Verifying source files ==="
+                                    ls -la app/services/ || true
+                                    tail -20 app/services/chat_service.py || true
+
+                                    # 빌드 (BuildKit 캐시 완전 무시)
+                                    DOCKER_BUILDKIT=1 docker build --no-cache --pull -t ${imageName} -f Dockerfile.dev .
                                     docker tag ${imageName} ${DOCKER_HUB_USERNAME}/fastapi:latest-dev
                                     echo "✓ Built: ${imageName}"
                                 """
