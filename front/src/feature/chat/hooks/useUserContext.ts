@@ -274,7 +274,7 @@ function createMockProjectContext(): ProjectContext {
     active_projects: [
       {
         id: 'proj-001',
-        name: 'SSArchive',
+        name: 'COditor',
         description: '개발자 성장 자동 기록 플랫폼',
         tech_stack: ['React', 'TypeScript', 'Spring Boot', 'PostgreSQL'],
         started_at: '2024-12-01',

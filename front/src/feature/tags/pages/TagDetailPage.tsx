@@ -320,7 +320,7 @@ export const TagDetailPage: React.FC = () => {
               <div className="flex items-center justify-between">
                 <div className="text-sm text-gray-600 dark:text-gray-400">
                   <span className="font-bold text-blue-600 dark:text-blue-400">
-                    SSArchive
+                    COditor
                   </span>{' '}
                   - SSAFY Project Archive
                 </div>

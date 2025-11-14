@@ -24,7 +24,7 @@ export const GitHubConnectCard: React.FC<GitHubConnectCardProps> = ({
       {/* Logo */}
       <div className="text-center mb-8">
         <h1 className="text-4xl font-bold" style={{ color: '#296CF2' }}>
-          SSArchive
+          COditor
         </h1>
       </div>
 
@@ -46,7 +46,7 @@ export const GitHubConnectCard: React.FC<GitHubConnectCardProps> = ({
           className="text-base md:text-lg text-center mb-8"
           style={{ color: '#253140', opacity: 0.7 }}
         >
-          SSArchive를 시작하려면
+          COditor를 시작하려면
           <br />
           GitHub 계정이 필요합니다
         </p>

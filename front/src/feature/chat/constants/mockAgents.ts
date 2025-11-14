@@ -1,7 +1,7 @@
 import type { ChatStarter } from '../types/agent'
 
 /**
- * Chat Starters for SSArchive (채팅 스타터)
+ * Chat Starters for COditor (채팅 스타터)
  * 3가지 대화 타입: 학습, 디버깅, 프로젝트
  * 서비스 전략의 맥락 인식 AI와 자동 산출물 생성 기능과 연계
  */

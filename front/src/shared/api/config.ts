@@ -1,7 +1,7 @@
 /**
  * API 기본 설정
  *
- * SSArchive API 서버 연결을 위한 설정값들을 정의합니다.
+ * COditor API 서버 연결을 위한 설정값들을 정의합니다.
  */
 
 /**
@@ -66,5 +66,9 @@ export const API_ENDPOINTS = {
   BATCH: {
     SYNC_TAGS: '/batch/sync-tags',
     SYNC_PROJECTS: '/batch/sync-projects',
+  },
+  // GitHub
+  GITHUB: {
+    REPOS: '/github/repos',
   },
 } as const

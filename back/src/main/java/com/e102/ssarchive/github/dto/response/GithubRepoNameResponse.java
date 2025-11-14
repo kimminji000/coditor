@@ -18,4 +18,6 @@ public class GithubRepoNameResponse {
 
     @JsonProperty("fork")
     private boolean isFork;
+
+
 }
