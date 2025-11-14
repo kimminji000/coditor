@@ -143,7 +143,7 @@ export const LeftNavigation: React.FC<LeftNavigationProps> = ({
         {/* Service Logo */}
         <div className="mb-6">
           <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center shadow-lg">
-            <span className="text-white font-bold text-lg">SA</span>
+            <span className="text-white font-bold text-lg">CO</span>
           </div>
         </div>
 

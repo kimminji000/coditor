@@ -1,6 +1,6 @@
 import { Bookmark } from 'lucide-react'
 import React from 'react'
-import { MdCheckCircle, MdVisibility } from 'react-icons/md'
+import { MdVisibility } from 'react-icons/md'
 
 import type { Project } from '../types'
 
@@ -27,14 +27,9 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
 
       {/* Project Content */}
       <div className="flex-1 min-w-0">
-        <div className="flex items-start justify-between gap-2 mb-2">
-          <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100 line-clamp-1">
-            {project.title}
-          </h3>
-          {project.isBookmarked && (
-            <MdCheckCircle className="w-5 h-5 text-green-500 flex-shrink-0" />
-          )}
-        </div>
+        <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100 line-clamp-1 mb-2">
+          {project.title}
+        </h3>
 
         <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2 mb-3">
           {project.summary}

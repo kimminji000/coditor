@@ -32,15 +32,22 @@ RUN apk add --no-cache wget && \
 # 빌드된 파일 복사 (Vite는 dist 디렉토리에 빌드)
 COPY --from=build /app/dist /usr/share/nginx/html
 
-# Nginx 설정 (SPA를 위한 fallback 설정)
+# Nginx 설정 (SPA를 위한 fallback 설정 + 캐시 비활성화)
 RUN echo 'server { \
     listen 80; \
     server_name localhost; \
     root /usr/share/nginx/html; \
     index index.html; \
+    \
+    # 모든 요청에 캐시 비활성화 (항상 최신 버전 로드) \
+    add_header Cache-Control "no-cache, no-store, must-revalidate" always; \
+    add_header Pragma "no-cache" always; \
+    add_header Expires "0" always; \
+    \
     location / { \
         try_files $uri $uri/ /index.html; \
     } \
+    \
     location /health { \
         access_log off; \
         return 200 "OK"; \
