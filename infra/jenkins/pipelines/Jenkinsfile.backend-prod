@@ -322,6 +322,13 @@ pipeline {
                                 cd ${DEPLOY_SERVER_PATH}
                                 export DOCKER_MOUNT_PATH=${DEPLOY_SERVER_PATH}
 
+                                # 기존 이미지 삭제하여 캐시 문제 방지
+                                docker rmi -f ${DOCKER_HUB_USERNAME}/spring-boot:latest-prod || true
+                                docker rmi -f ${DOCKER_HUB_USERNAME}/fastapi:latest-prod || true
+                                docker rmi -f prod-spring-boot-${TARGET_ENVIRONMENT}:latest || true
+                                docker rmi -f prod-fastapi-${TARGET_ENVIRONMENT}:latest || true
+
+                                # 새 이미지 pull
                                 docker pull ${DOCKER_HUB_USERNAME}/spring-boot:latest-prod
                                 docker pull ${DOCKER_HUB_USERNAME}/fastapi:latest-prod
 
@@ -332,8 +339,8 @@ pipeline {
                                 docker-compose -p prod --env-file .env.prod -f infra/docker-compose.prod.yml stop spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT} || true
                                 docker-compose -p prod --env-file .env.prod -f infra/docker-compose.prod.yml rm -f spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT} || true
 
-                                # --no-build 유지: prod는 검증된 이미지만 사용
-                                docker-compose -p prod --env-file .env.prod -f infra/docker-compose.prod.yml up -d --no-build spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT}
+                                # 컨테이너 강제 재생성
+                                docker-compose -p prod --env-file .env.prod -f infra/docker-compose.prod.yml up -d --force-recreate --no-build spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT}
 
                                 echo '✓ Deployed Backend to ${TARGET_ENVIRONMENT}'
                             "
