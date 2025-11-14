@@ -156,7 +156,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
     p: ({ node, children, ...props }: any) => {
       return (
         <p
-          className="text-base leading-relaxed text-gray-800 dark:text-gray-200 mb-4"
+          className="text-lg leading-relaxed text-gray-800 dark:text-gray-200 mb-4"
           {...props}
         >
           {children}
@@ -189,7 +189,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
 
     li: ({ node, children, ...props }: any) => {
       return (
-        <li className="text-base leading-relaxed ml-4" {...props}>
+        <li className="text-lg leading-relaxed ml-4" {...props}>
           {children}
         </li>
       )

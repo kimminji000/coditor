@@ -7,6 +7,7 @@ import { VisualizationParser } from './VisualizationParser'
 
 interface ChatMessageProps {
   message: ChatMessageType
+  isSidebarCollapsed?: boolean
 }
 
 /**
@@ -14,7 +15,7 @@ interface ChatMessageProps {
  * Displays user or assistant messages
  */
 
-export const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
+export const ChatMessage: React.FC<ChatMessageProps> = ({ message, isSidebarCollapsed = false }) => {
   const isUser = message.role === 'user'
   const isSystem = message.role === 'system'
 
@@ -47,7 +48,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
 
       {/* Message Content */}
       <div
-        className={`flex-1 max-w-4xl ${isUser ? 'items-end' : 'items-start'}`}
+        className={`flex-1 ${isSidebarCollapsed ? 'max-w-7xl' : 'max-w-6xl'} ${isUser ? 'items-end' : 'items-start'}`}
       >
         <div
           className={`
@@ -61,7 +62,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
           `}
         >
           {isUser ? (
-            <p className="text-base leading-relaxed whitespace-pre-wrap">
+            <p className="text-lg leading-relaxed whitespace-pre-wrap">
               {message.content}
             </p>
           ) : (

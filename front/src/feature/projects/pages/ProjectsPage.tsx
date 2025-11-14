@@ -250,7 +250,7 @@ export const ProjectsPage = () => {
                 Projects
               </h1>
               <p className="text-xs text-gray-500 dark:text-gray-400">
-                Explore SSArchive project collection
+                Explore COditor project collection
               </p>
             </div>
           </div>

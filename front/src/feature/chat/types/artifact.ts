@@ -1,6 +1,6 @@
 /**
  * Artifact types for auto-generated outputs
- * SSArchive의 핵심 가치: 대화에서 자동으로 TIL, Log, Idea 문서 생성
+ * COditor의 핵심 가치: 대화에서 자동으로 TIL, Log, Idea 문서 생성
  */
 
 /**
