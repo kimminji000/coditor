@@ -11,7 +11,6 @@ llm = ChatOpenAI(
     base_url=f"{GPT_URL}/",
     api_key=GMS_API_KEY,
     model=PROJECT_ANALYSIS_MODEL,
-    temperature=0.2  # 코드를 짜야 하므로 창의성보다는 정확성 중요
 ).with_structured_output(ArchitectureResponse)
 
 def generate_architecture(user_uuid: str, owner: str, repo: str) -> ArchitectureResponse:
