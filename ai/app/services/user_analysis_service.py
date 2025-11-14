@@ -2,52 +2,218 @@
 
 import httpx
 import asyncio
+import aio_pika
+import uuid # 작업 ID용
 from ..config.settings import GITHUB_API, HEADERS
 from fastapi import HTTPException
+from . import mq_service
+from ..db.session import SessionLocal
+from ..models.user import User
 
 
 # --- (신규) LLM 서비스 임포트 ---
 from . import user_analysis_llm_service
 
-async def generate_user_analysis(client: httpx.AsyncClient, username: str):
+
+def get_user_by_uuid(user_uuid_str: str) -> str:
     """
-    MVP v1.5 (소유 + PR 레포) 전략으로 GitHub 프로필을 분석합니다.
+    UUID 문자열로 DB에서 사용자를 조회하여 nickname(GitHub username)을 반환합니다.
     """
-    # 1, 2 단계: 데이터 수집 (동시)
+    db = SessionLocal()
+    try:
+        # UUID 문자열을 bytes로 변환
+        import uuid as uuid_lib
+        user_uuid_bytes = uuid_lib.UUID(user_uuid_str).bytes
+
+        # DB에서 UUID로 사용자 조회
+        user = db.query(User).filter(User.uuid == user_uuid_bytes).first()
+
+        if not user:
+            raise HTTPException(status_code=404, detail=f"User with UUID '{user_uuid_str}' not found in database.")
+
+        if not user.nickname:
+            raise HTTPException(status_code=400, detail=f"User '{user_uuid_str}' has no GitHub username (nickname).")
+
+        return user.nickname
+
+    except ValueError:
+        raise HTTPException(status_code=400, detail=f"Invalid UUID format: '{user_uuid_str}'")
+    finally:
+        db.close()
+async def fetch_contribution_commit_list(client: httpx.AsyncClient, username: str):
+    """
+    GitHub GraphQL API로 6개월간의 커밋 목록(SHA)을 가져옵니다.
+    """
+    print(f"[{username}] GraphQL로 커밋 목록 수집 시작...")
+
+    commit_list = []
+
+    try:
+        from datetime import datetime, timedelta, timezone
+
+        # 6개월 전부터 현재까지
+        to_date = datetime.now(timezone.utc)
+        from_date = to_date - timedelta(days=180)
+
+        from_iso = from_date.strftime('%Y-%m-%dT%H:%M:%SZ')
+        to_iso = to_date.strftime('%Y-%m-%dT%H:%M:%SZ')
+
+        # GraphQL 쿼리
+        query = """
+        query($username: String!, $from: DateTime!, $to: DateTime!) {
+          user(login: $username) {
+            contributionsCollection(from: $from, to: $to) {
+              commitContributionsByRepository {
+                repository {
+                  nameWithOwner
+                }
+                contributions(first: 100) {
+                  nodes {
+                    commitCount
+                    occurredAt
+                  }
+                  pageInfo {
+                    hasNextPage
+                  }
+                }
+              }
+            }
+          }
+        }
+        """
+
+        variables = {
+            "username": username,
+            "from": from_iso,
+            "to": to_iso
+        }
+
+        # GraphQL API 호출
+        graphql_url = "https://api.github.com/graphql"
+        response = await client.post(
+            graphql_url,
+            json={"query": query, "variables": variables},
+            headers=HEADERS
+        )
+
+        if response.status_code != 200:
+            print(f"[{username}] GraphQL API 오류: {response.status_code}")
+            print(f"Response: {response.text}")
+            return []
+
+        data = response.json()
+
+        if "errors" in data:
+            print(f"[{username}] GraphQL 쿼리 오류: {data['errors']}")
+            return []
+
+        # 데이터 파싱
+        user_data = data.get("data", {}).get("user")
+        if not user_data:
+            print(f"[{username}] 사용자 데이터를 찾을 수 없습니다.")
+            return []
+
+        contributions_collection = user_data.get("contributionsCollection", {})
+        commit_contributions = contributions_collection.get("commitContributionsByRepository", [])
+
+        print(f"[{username}] {len(commit_contributions)}개 저장소에서 기여 발견")
+
+        # 각 저장소별로 커밋 수집
+        total_commits_collected = 0
+        for repo_contribution in commit_contributions:
+            repo_name = repo_contribution.get("repository", {}).get("nameWithOwner")
+            if not repo_name:
+                continue
+
+            # 해당 저장소의 최근 커밋 목록 가져오기 (REST API 사용)
+            # GraphQL로는 커밋 SHA를 직접 가져올 수 없으므로,
+            # 각 저장소의 커밋 목록을 REST API로 조회
+            try:
+                commits_url = f"{GITHUB_API}/repos/{repo_name}/commits?author={username}&per_page=100"
+                commits_response = await client.get(commits_url, headers=HEADERS)
+
+                if commits_response.status_code == 200:
+                    commits_data = commits_response.json()
+                    for commit in commits_data:
+                        sha = commit.get("sha")
+                        if sha:
+                            commit_list.append((repo_name, sha))
+                            total_commits_collected += 1
+
+                    print(f"[{username}] {repo_name}: {len(commits_data)}개 커밋 수집")
+
+                # API Rate Limit 고려하여 짧은 대기
+                await asyncio.sleep(0.1)
+
+            except Exception as e:
+                print(f"[{username}] {repo_name} 커밋 수집 실패: {e}")
+                continue
+
+        print(f"[{username}] GraphQL + REST API: 총 {len(commit_list)}개 커밋 발견")
+
+        # 최대 500개로 제한 (API 호출 부담 감소)
+        if len(commit_list) > 500:
+            commit_list = commit_list[:500]
+            print(f"[{username}] 커밋 목록을 500개로 제한")
+
+        return commit_list
+
+    except Exception as e:
+        print(f"--- ⚠️ 커밋 목록 수집 실패 ---: {e}")
+        import traceback
+        traceback.print_exc()
+        return []
+
+
+# --- 메인 함수 (UUID 기반으로 수정) ---
+async def start_user_analysis_job(client: httpx.AsyncClient, channel: aio_pika.Channel, user_uuid_str: str):
+    """
+    UUID를 받아 DB에서 GitHub username을 조회한 후, 분석 작업을 시작합니다.
+    빠른 분석(v1.5) + 느린 작업 목록(v2)을 수집하여 MQ에 발행합니다.
+    """
+
+    # 0. DB에서 UUID로 사용자 조회
+    username = get_user_by_uuid(user_uuid_str)
+    print(f"[UUID: {user_uuid_str}] GitHub username: {username}")
+
+    # 1, 2 단계 (v1.5): 빠른 데이터 (동시)
     print(f"[{username}] Phase 1 (광범위) & Phase 2 (레포 목록) 수집 시작...")
     phase1_task = fetch_phase1_data(client, username)
     phase2_task = fetch_phase2_repo_list(client, username)
-    
-    phase1_data, repo_list_r = await asyncio.gather(phase1_task, phase2_task)
-    
-    # 3 단계: 2단계 결과 기반 데이터 수집 (순차)
+
+    # (신규) v2: GraphQL로 커밋 목록(M) 확보 (동시)
+    phase_v2_task = fetch_contribution_commit_list(client, username)
+
+    phase1_data, repo_list_r, commit_list_m = await asyncio.gather(
+        phase1_task,
+        phase2_task,
+        phase_v2_task
+    )
+
+    # 3 단계 (v1.5): R개 저장소 순회 (순차)
     phase3_data = {}
     if repo_list_r:
         phase3_data = await fetch_phase3_repo_details(client, repo_list_r)
     else:
         print(f"[{username}] 분석할 레포가 없어 Phase 3 스킵.")
 
-    
-    # --- 4단계: LLM 호출 ---
-    print(f"[{username}] LLM 분석 엔진 호출 시작...")
-    
-    # 수집한 데이터를 LLM 분석 서비스로 전달
-    final_report = await user_analysis_llm_service.analyze_user(
-        username=username,
-        phase1_data=phase1_data, # 1단계 요약본
-        phase3_data=phase3_data  # 3단계 요약본
-    )
-    
-    if final_report is None:
-        raise HTTPException(status_code=500, detail="LLM 분석 중 오류가 발생했습니다.")
+    # --- 4단계: MQ 작업 발행 ---
+    job_id = str(uuid.uuid4())
 
-    print(f"[{username}] LLM 분석 완료.")
-    
-    # final_report는 LangChain이 Pydantic 모델(UserAnalysisResult)로 반환한 객체
-    return final_report
+    job_data = {
+        "job_id": job_id,
+        "user_uuid": user_uuid_str,  # UUID 문자열 전달
+        "username": username,         # GitHub username 전달
+        "phase1_data": phase1_data,
+        "phase3_data": phase3_data,
+        "v2_commit_list_m": commit_list_m
+    }
+
+    await mq_service.publish_analysis_job(channel, job_data)
+
+    return job_id
 
 
-# --- 메인 함수 (반드시 이 버전으로 수정!) ---
 async def fetch_phase1_data(client: httpx.AsyncClient, username: str):
     print(f"[Phase 1] 광범위 데이터 수집 시작: {username}")
     
