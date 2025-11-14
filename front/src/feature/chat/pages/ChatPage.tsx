@@ -1,11 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react'
-import {
-  MdLightbulb,
-  MdAttachFile,
-  MdMic,
-  MdImage,
-  MdSend,
-} from 'react-icons/md'
+import { MdSend } from 'react-icons/md'
 
 import { ArtifactGenerator } from '../components/ArtifactGenerator'
 import { ChatMessageList } from '../components/ChatMessageList'
@@ -1478,39 +1472,7 @@ ${
               </div>
             )}
 
-            <div className="flex items-end gap-3">
-              {/* Attachment Buttons */}
-              <div className="flex items-center gap-2 mb-2">
-                <button
-                  className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                  aria-label="Add attachment"
-                  disabled={isLoading}
-                >
-                  <MdAttachFile className="w-5 h-5 text-gray-600 dark:text-gray-400" />
-                </button>
-                <button
-                  className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                  aria-label="Add image"
-                  disabled={isLoading}
-                >
-                  <MdImage className="w-5 h-5 text-gray-600 dark:text-gray-400" />
-                </button>
-                <button
-                  className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                  aria-label="Voice input"
-                  disabled={isLoading}
-                >
-                  <MdMic className="w-5 h-5 text-gray-600 dark:text-gray-400" />
-                </button>
-                <button
-                  className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                  aria-label="Suggestions"
-                  disabled={isLoading}
-                >
-                  <MdLightbulb className="w-5 h-5 text-gray-600 dark:text-gray-400" />
-                </button>
-              </div>
-
+            <div className="flex items-center gap-3">
               {/* Input Field */}
               <div className="flex-1 relative">
                 <textarea
@@ -1518,14 +1480,14 @@ ${
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  placeholder="메시지를 입력하세요 (Shift+Enter로 줄바꿈)"
-                  rows={3}
+                  placeholder="메시지를 입력하세요..."
+                  rows={1}
                   disabled={isLoading}
                   className="
-                    w-full px-4 py-3
+                    w-full px-5 py-3.5
                     bg-gray-100 dark:bg-gray-700
                     border border-gray-300 dark:border-gray-600
-                    rounded-xl
+                    rounded-full
                     text-gray-900 dark:text-gray-100
                     placeholder-gray-500 dark:placeholder-gray-400
                     focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-600
@@ -1539,7 +1501,7 @@ ${
               <button
                 onClick={handleSendMessage}
                 disabled={isLoading || !inputValue.trim()}
-                className="p-3 bg-blue-500 hover:bg-blue-600 text-white rounded-xl transition-colors mb-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="p-3.5 bg-blue-500 hover:bg-blue-600 text-white rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 aria-label="Send message"
               >
                 <MdSend className="w-5 h-5" />
