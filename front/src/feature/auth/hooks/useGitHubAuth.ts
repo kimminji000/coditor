@@ -1,53 +1,38 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
+
+import { exchangeCode, getGitHubLoginUrl } from '@/shared/api/authApi'
+import type { ExchangeCodeResponse } from '@/shared/api/types/auth'
+import { useAuthStore } from '@/shared/store/authStore'
 
 interface AuthState {
   isLoading: boolean
   error: string | null
 }
 
-export const useGitHubAuth = () => {
+interface GitHubUserInfo {
+  uuid: string
+  name: string
+  nickname: string
+}
+
+interface UseGitHubAuthReturn extends AuthState {
+  handleGitHubLogin: () => void
+  handleCallback: (code: string) => Promise<boolean>
+}
+
+export const useGitHubAuth = (): UseGitHubAuthReturn => {
   const [authState, setAuthState] = useState<AuthState>({
     isLoading: false,
     error: null,
   })
+  const { setAuth, setLoading } = useAuthStore()
 
-  const handleGitHubLogin = () => {
+  const handleGitHubLogin = useCallback(() => {
     try {
       setAuthState({ isLoading: true, error: null })
 
-      // Generate CSRF protection state
-      const state = crypto.randomUUID()
-      sessionStorage.setItem('oauth_state', state)
-
-      // TODO: Backend integration - Replace with API call
-      // const response = await fetch('/api/auth/github/url', {
-      //   method: 'POST',
-      //   headers: { 'Content-Type': 'application/json' },
-      //   body: JSON.stringify({ state }),
-      // })
-      // const { authUrl } = await response.json()
-      // window.location.href = authUrl
-
-      // Temporary: Direct GitHub OAuth for development
-      const clientId = import.meta.env.VITE_GITHUB_CLIENT_ID
-      const redirectUri =
-        import.meta.env.VITE_GITHUB_REDIRECT_URI ||
-        `${window.location.origin}/auth/callback`
-      const scope = 'read:user user:email'
-
-      if (!clientId) {
-        throw new Error(
-          'GitHub Client ID가 설정되지 않았습니다. 환경 변수를 확인해주세요.',
-        )
-      }
-
-      const authUrl = new URL('https://github.com/login/oauth/authorize')
-      authUrl.searchParams.set('client_id', clientId)
-      authUrl.searchParams.set('redirect_uri', redirectUri)
-      authUrl.searchParams.set('scope', scope)
-      authUrl.searchParams.set('state', state)
-
-      window.location.href = authUrl.toString()
+      const githubLoginUrl = getGitHubLoginUrl()
+      window.location.href = githubLoginUrl
     } catch (error) {
       setAuthState({
         isLoading: false,
@@ -57,34 +42,79 @@ export const useGitHubAuth = () => {
             : '로그인 중 오류가 발생했습니다.',
       })
     }
-  }
+  }, [])
 
-  const handleCallback = (code: string, state: string) => {
-    const savedState = sessionStorage.getItem('oauth_state')
+  const persistAuth = useCallback(
+    (data: ExchangeCodeResponse) => {
+      const userInfo: GitHubUserInfo = {
+        uuid: data.userUuid,
+        name: data.name,
+        nickname: data.nickname,
+      }
 
-    if (state !== savedState) {
-      setAuthState({
-        isLoading: false,
-        error: '보안 검증에 실패했습니다. 다시 시도해주세요.',
-      })
-      return
-    }
+      setAuth(data.accessToken, userInfo)
+    },
+    [setAuth],
+  )
 
-    // TODO: Backend integration - Exchange code for token
-    // const response = await fetch('/api/auth/github/callback', {
-    //   method: 'POST',
-    //   headers: { 'Content-Type': 'application/json' },
-    //   body: JSON.stringify({ code, state }),
-    // })
-    // const { accessToken, user } = await response.json()
-    // Store token and redirect to dashboard
+  const handleCallback = useCallback(
+    async (code: string) => {
+      setAuthState({ isLoading: true, error: null })
+      setLoading(true)
 
-    sessionStorage.removeItem('oauth_state')
+      try {
+        const response = await exchangeCode({ code })
 
-    // Temporary: Log code for debugging
-    console.log('GitHub OAuth code received:', code)
-    console.log('Ready for backend integration')
-  }
+        if (!response.ok || !response.data) {
+          const errorDetails = response.error?.details as
+            | Record<string, unknown>
+            | undefined
+          let detailedMessage =
+            response.error?.message || '토큰 교환에 실패했습니다.'
+
+          if (response.status === 404) {
+            detailedMessage = 'OAuth 토큰 교환 엔드포인트를 찾을 수 없습니다.'
+          } else if (response.status === 400) {
+            detailedMessage = `잘못된 요청입니다: ${errorDetails?.error || '인증 코드가 올바르지 않습니다.'}`
+          } else if (response.status === 401) {
+            detailedMessage = '인증에 실패했습니다. 다시 로그인해주세요.'
+          } else if (response.status === 500) {
+            detailedMessage =
+              '서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.'
+          }
+
+          throw new Error(detailedMessage)
+        }
+
+        persistAuth(response.data)
+        setAuthState({ isLoading: false, error: null })
+        return true
+      } catch (error) {
+        let message = '인증 처리 중 오류가 발생했습니다.'
+
+        if (error instanceof Error) {
+          message = error.message
+
+          if (
+            error.message.includes('네트워크') ||
+            error.message.includes('Failed to fetch')
+          ) {
+            message = '네트워크 연결을 확인해주세요.'
+          }
+        }
+
+        setAuthState({
+          isLoading: false,
+          error: message,
+        })
+
+        return false
+      } finally {
+        setLoading(false)
+      }
+    },
+    [persistAuth, setLoading],
+  )
 
   return {
     ...authState,

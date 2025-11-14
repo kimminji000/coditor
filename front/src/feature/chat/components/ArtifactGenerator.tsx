@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { FiGithub } from 'react-icons/fi'
 import {
   MdClose,
   MdDownload,
@@ -6,7 +7,6 @@ import {
   MdCheck,
   MdCode,
 } from 'react-icons/md'
-import { FiGithub } from 'react-icons/fi'
 
 import type { Artifact, ArtifactType } from '../types/artifact'
 
@@ -109,7 +109,8 @@ export const ArtifactGenerator: React.FC<ArtifactGeneratorProps> = ({
                 {artifact.title}
               </h2>
               <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                {getArtifactTypeLabel(artifact.type)} • {new Date(artifact.created_at).toLocaleString('ko-KR')}
+                {getArtifactTypeLabel(artifact.type)} •{' '}
+                {new Date(artifact.created_at).toLocaleString('ko-KR')}
               </p>
             </div>
           </div>

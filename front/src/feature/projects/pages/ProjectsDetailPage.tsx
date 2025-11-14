@@ -11,18 +11,18 @@ import { Link, useParams } from 'react-router-dom'
 import {
   getProjectDetail,
   type ProjectDetailResponse,
-} from '@/feature/archive/api/projectApi'
-import { ArchiveDescriptionSection } from '@/feature/archive/components/ArchiveDescriptionSection'
-import { ArchiveDetailHero } from '@/feature/archive/components/ArchiveDetailHero'
-import { ArchiveFeatureHighlights } from '@/feature/archive/components/ArchiveFeatureHighlights'
-import { ArchiveMainFeatures } from '@/feature/archive/components/ArchiveMainFeatures'
-import type { Language } from '@/feature/archive/constants/i18n'
+} from '@/feature/projects/api/projectApi'
+import { ArchiveDescriptionSection } from '@/feature/projects/components/ArchiveDescriptionSection'
+import { ArchiveDetailHero } from '@/feature/projects/components/ArchiveDetailHero'
+import { ArchiveFeatureHighlights } from '@/feature/projects/components/ArchiveFeatureHighlights'
+import { ArchiveMainFeatures } from '@/feature/projects/components/ArchiveMainFeatures'
+import type { Language } from '@/feature/projects/constants/i18n'
 import type {
   ProjectDetail,
   ProjectLink,
   ProjectFeature,
   Technology,
-} from '@/feature/archive/types/project'
+} from '@/feature/projects/types/archive-project'
 
 /**
  * API 응답 태그 타입
