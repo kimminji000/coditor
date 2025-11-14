@@ -1,17 +1,13 @@
 from typing import List, Dict, Tuple, Optional
 from pydantic import BaseModel
 
+from app.schemas.github_schema import GitHubContributor
+
 
 class PeriodSchema(BaseModel):
     start: Optional[str]
     end: Optional[str]
     days: int
-
-
-class DiffStatsSchema(BaseModel):
-    additions: int
-    deletions: int
-    net_changes: int
 
 
 class NormalizedRepoSchema(BaseModel):
@@ -32,12 +28,10 @@ class NormalizedRepoSchema(BaseModel):
     top_directories: List[Tuple[str, int]]
     file_types: List[Tuple[str, int]]
 
-    diff_stats: DiffStatsSchema
-
     issue_count: int
     pr_count: int
 
-    contributors: int
+    contributors: List[GitHubContributor]
 
     readme_length: int
     readme_keywords: List[str]

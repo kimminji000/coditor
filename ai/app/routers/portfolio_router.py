@@ -9,6 +9,15 @@ from app.services.portfolio.project_llm_service import run_portfolio_llm_analysi
 from app.services.portfolio.project_builder_service import build_portfolio_json
 from app.services.portfolio.profile_service import build_user_profile
 from app.services.portfolio.skill_service import build_user_skill
+from datetime import datetime
+
+
+def dt(s):
+    try:
+        return datetime.fromisoformat(s.replace("Z", "+00:00"))
+    except:
+        return None
+
 
 router = APIRouter(prefix="/artifacts", tags=["Artifacts"])
 
@@ -47,7 +56,7 @@ def build_user_portfolios(userUuid: str):
 
     # 저장소가 없으면 빈 포트폴리오 반환
     if not repos:
-        print("[Portfolio] 저장소 없음, 빈 포트폴리오 반환")
+        print("[Portfolio] 저장소 없음, 빈 포트폴리오 반환 ")
         return {"profile": {}, "skills": [], "projects": []}
 
     bundles_all = []  # 전체원본 데이터
@@ -55,8 +64,8 @@ def build_user_portfolios(userUuid: str):
     normalized_all = []  # 전체 정규화 데이터
     analysis_all = []  # 전체 분석 데이터
 
-    # 각 Repo 분석
     for repo in repos:
+        print("-", repo["name"])
         repo_name = repo["name"]
         owner = repo["owner"]["login"]
         print(f"\n[Portfolio] --- 분석 시작: {repo_name} ---")
@@ -68,21 +77,27 @@ def build_user_portfolios(userUuid: str):
             bundles_all.append(bundle)
 
             # 정규화
+            print(f"[Portfolio] 정규화 시작: {repo_name}")
             normalized = normalize_github_bundle(bundle)
             print(f"[Portfolio] 정규화 완료: {repo_name}")
             normalized_all.append(normalized)
 
             # 정량 분석
+            print(f"[Portfolio] 정량 분석 시작: {repo_name}")
             analysis = analyze_normalized_data(normalized)
             print(f"[Portfolio] 정량 분석 완료: {repo_name}")
             analysis_all.append(analysis)
 
             # LLM 기반 분석
+            print(f"[Portfolio] LLM 분석 시작: {repo_name}")
             llm_output = run_portfolio_llm_analysis(normalized, analysis)
             print(f"[Portfolio] LLM 분석 완료: {repo_name}")
 
             # 프로젝트 단위 포트폴리오 JSON 생성
-            project_json = build_portfolio_json(normalized, analysis, llm_output)
+            print(f"[Portfolio] 프로젝트 JSON 생성 시작: {repo_name}")
+            project_json = build_portfolio_json(
+                normalized, analysis, llm_output, github_username
+            )
             projects.append(project_json)
             print(f"[Portfolio] 프로젝트 JSON 생성 완료: {repo_name}")
 
@@ -102,6 +117,16 @@ def build_user_portfolios(userUuid: str):
         f"[Portfolio] 기술 스킬 {len(skills.skills) if hasattr(skills, 'skills') else len(skills)}개 생성 완료"
     )
 
+    # LLM 기반 Top3 레포 선택
+    from app.services.portfolio.project_selector_service import pick_top3_repos
+
+    selected_names = pick_top3_repos(projects)
+
+    # ⭐ 전체 projects 중 LLM이 선택한 이름만 필터링
+    selected_projects = [p for p in projects if p.title in selected_names]
+
     # 최종 Portfolio 생성
-    final_portfolio = PortfolioSchema(profile=profile, skills=skills, projects=projects)
+    final_portfolio = PortfolioSchema(
+        profile=profile, skills=skills, projects=selected_projects
+    )
     return final_portfolio

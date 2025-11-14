@@ -9,10 +9,9 @@ from app.schemas.portfolio.portfolio_analysis_schema import (
 from app.schemas.portfolio.portfolio_normalize_schema import NormalizedRepoSchema
 
 
-def _score_roles(normalized: NormalizedRepoSchema) -> Dict[str, int]:
+def _score_roles(normalized: NormalizedRepoSchema) -> RoleScoreSchema:
     lang = normalized.languages or {}
     dirs = [d[0] for d in normalized.top_directories]
-    file_types = [f[0] for f in normalized.file_types]
 
     backend_score = 0
     frontend_score = 0
@@ -25,7 +24,7 @@ def _score_roles(normalized: NormalizedRepoSchema) -> Dict[str, int]:
             backend_score += ratio
         if l.lower() in ["python"]:
             ai_score += ratio
-        if l.lower() in ["javascript", "typescript"]:
+        if l.lower() in ["html", "css", "javascript", "typescript"]:
             frontend_score += ratio
         if l.lower() in ["dockerfile"]:
             devops_score += ratio
@@ -41,53 +40,39 @@ def _score_roles(normalized: NormalizedRepoSchema) -> Dict[str, int]:
         if d in ["devops", "infra", "docker"]:
             devops_score += 20
 
-    # 파일 확장자 기반
-    for ext in file_types:
-        if ext in ["java", "kt"]:
-            backend_score += 10
-        if ext in ["py"]:
-            ai_score += 10
-        if ext in ["js", "tsx", "jsx", "ts"]:
-            frontend_score += 10
-        if ext in ["yaml", "yml", "dockerfile"]:
-            devops_score += 10
-
-    return {
-        "backend": backend_score,
-        "frontend": frontend_score,
-        "ai": ai_score,
-        "devops": devops_score,
-    }
+    return RoleScoreSchema(
+        backend=backend_score,
+        frontend=frontend_score,
+        ai=ai_score,
+        devops=devops_score,
+    )
 
 
-def _select_role(role_scores: Dict[str, int]) -> str:
-    sorted_roles = sorted(role_scores.items(), key=lambda x: x[1], reverse=True)
+def _select_role(role_scores: RoleScoreSchema) -> str:
+    scores = role_scores.model_dump()
+    sorted_roles = sorted(scores.items(), key=lambda x: x[1], reverse=True)
     return sorted_roles[0][0]
 
 
-def _calculate_contribution(normalized: NormalizedRepoSchema) -> Dict[str, Any]:
+def _calculate_contribution(normalized: NormalizedRepoSchema) -> ContributionSchema:
     commit_count = normalized.commit_count
-    additions = normalized.diff_stats.additions
 
-    score = commit_count + additions * 0.5
-
-    if score > 500:
+    if commit_count > 100:
         level = "very_high"
-    elif score > 200:
+    elif commit_count > 70:
         level = "high"
-    elif score > 50:
+    elif commit_count > 40:
         level = "medium"
     else:
         level = "low"
 
-    return {"score": int(score), "level": level}
+    return ContributionSchema(score=int(commit_count), level=level)
 
 
-def _calculate_difficulty(normalized: NormalizedRepoSchema) -> Dict[str, Any]:
+def _calculate_difficulty(normalized: NormalizedRepoSchema) -> DifficultySchema:
     langs = len(normalized.languages)
-    files = len(normalized.file_types)
     days = normalized.repo_period.days
-    diff_score = langs * 10 + files * 5 + days * 0.5
+    diff_score = langs * 10 + days * 0.5
 
     if diff_score > 300:
         level = "hard"
@@ -96,21 +81,21 @@ def _calculate_difficulty(normalized: NormalizedRepoSchema) -> Dict[str, Any]:
     else:
         level = "easy"
 
-    return {"score": int(diff_score), "level": level}
+    return DifficultySchema(score=int(diff_score), level=level)
 
 
-def _calculate_activity(normalized: NormalizedRepoSchema) -> Dict[str, Any]:
+def _calculate_activity(normalized: NormalizedRepoSchema) -> ActivitySchema:
     commits = normalized.commit_count
     days = normalized.commit_period.days or 1
 
     commit_density = commits / days
     score = int(commit_density * 50)
 
-    return {
-        "commit_density": round(commit_density, 2),
-        "active_days": days,
-        "score": score,
-    }
+    return ActivitySchema(
+        commit_density=round(commit_density, 2),
+        active_days=days,
+        score=score,
+    )
 
 
 def analyze_normalized_data(normalized: NormalizedRepoSchema) -> AnalysisSchema:
@@ -125,16 +110,13 @@ def analyze_normalized_data(normalized: NormalizedRepoSchema) -> AnalysisSchema:
     major_directories = [d[0] for d in normalized.top_directories]
     major_file_types = [f[0] for f in normalized.file_types]
 
-    tech_summary = major_languages + major_file_types
-
     return AnalysisSchema(
         role=role,
-        role_scores=RoleScoreSchema(**role_scores),
-        contribution=ContributionSchema(**contribution),
-        difficulty=DifficultySchema(**difficulty),
-        activity=ActivitySchema(**activity),
+        role_scores=role_scores,
+        contribution=contribution,
+        difficulty=difficulty,
+        activity=activity,
         major_languages=major_languages,
         major_directories=major_directories,
         major_file_types=major_file_types,
-        tech_summary=tech_summary,
     )

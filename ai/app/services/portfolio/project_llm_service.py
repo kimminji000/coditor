@@ -11,6 +11,7 @@ def _build_prompt(normalized: NormalizedRepoSchema, analysis: AnalysisSchema) ->
     """
     LLM 요청 프롬프트 생성
     """
+    commit_messages = "\n".join([f"- {msg}" for msg in normalized.commit_messages])
 
     prompt = f"""
 다음은 GitHub 프로젝트 데이터를 기반으로 한 분석 정보이다. 
@@ -29,6 +30,10 @@ def _build_prompt(normalized: NormalizedRepoSchema, analysis: AnalysisSchema) ->
 - Commit Active Days: {analysis.activity.active_days}
 - Commit Density: {analysis.activity.commit_density}
 
+[내 전체 커밋 메시지 목록]
+아래는 내가 실제로 작성한 모든 커밋 메시지이다:
+{commit_messages}
+
 [기여도]
 - Contribution Score: {analysis.contribution.score}
 - Contribution Level: {analysis.contribution.level}
@@ -40,11 +45,6 @@ def _build_prompt(normalized: NormalizedRepoSchema, analysis: AnalysisSchema) ->
 [파일 구조 기반 역할 근거]
 - Major Directories: {analysis.major_directories}
 - Major File Types: {analysis.major_file_types}
-
-[Diff 변경량]
-- Additions: {normalized.diff_stats.additions}
-- Deletions: {normalized.diff_stats.deletions}
-- Net Changes: {normalized.diff_stats.net_changes}
 
 [README 분석]
 - Length: {normalized.readme_length}
@@ -96,7 +96,6 @@ def run_portfolio_llm_analysis(
     response = llm.invoke(messages)
 
     try:
-
         result = json.loads(response.content)
         return result
     except Exception:

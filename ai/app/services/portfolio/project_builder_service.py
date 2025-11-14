@@ -14,11 +14,7 @@ from app.schemas.portfolio.portfolio_schema import (
 def _extract_team_info(
     normalized: NormalizedRepoSchema, analysis: AnalysisSchema
 ) -> ProjectTeam:
-    """
-    팀원 수 추론 로직
-    """
-    members = normalized.contributors if normalized.contributors > 0 else 1
-
+    members = len(normalized.contributors)
     return ProjectTeam(
         members=members, role=analysis.role  # backend / frontend / ai / devops
     )
@@ -30,7 +26,6 @@ def _extract_tech_stack(
     """
     언어 및 파일 타입 기반으로 기술 스택 추출
     """
-
     languages = list(normalized.languages.keys())
 
     frameworks = []
@@ -67,16 +62,28 @@ def _extract_tech_stack(
 
 
 def _extract_contribution(
-    normalized: NormalizedRepoSchema, analysis: AnalysisSchema
+    normalized: NormalizedRepoSchema, github_username: str
 ) -> ProjectContribution:
     """
-    기여도는 analysis.contribution.score 기반으로 변환
-    score → rate(%)로 단순 매핑
+    기여도(%) = (내 contribution / 전체 contribution) * 100
     """
-    score = analysis.contribution.score
+    contribs = normalized.contributors
 
-    # 단순 점수 → 비율
-    rate = 90 if score > 300 else 70 if score > 150 else 40 if score > 50 else 20
+    if not contribs:
+        return ProjectContribution(rate=0, highlights=[])
+
+    # 전체 기여도 합
+    total = sum(c.contributions for c in contribs)
+
+    # 내 기여도
+    my_contrib = 0
+    for c in contribs:
+        if c.login == github_username:
+            my_contrib = c.contributions
+            break
+
+    # 백분율 계산
+    rate = round((my_contrib / total) * 100) if total > 0 else 0
 
     return ProjectContribution(rate=rate, highlights=[])
 
@@ -109,13 +116,14 @@ def build_portfolio_json(
     normalized: NormalizedRepoSchema,
     analysis: AnalysisSchema,
     llm_output: Dict[str, Any],
+    github_username: str,
 ) -> ProjectSchema:
     """
     LLM + 분석 데이터 → 최종 프로젝트 생성
     """
     project_period = build_project_period(normalized)
     project_team = _extract_team_info(normalized, analysis)
-    project_contribution = _extract_contribution(normalized, analysis)
+    project_contribution = _extract_contribution(normalized, github_username)
     tech_stack = _extract_tech_stack(normalized, analysis)
     troubleshooting = build_troubleshooting(llm_output)
 

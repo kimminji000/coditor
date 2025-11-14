@@ -43,11 +43,20 @@ class GitHubClient:
             params["author"] = author
         return self._get(f"/repos/{owner}/{repo}/commits", params=params)
 
-    def get_issues(self, owner: str, repo: str):
-        return self._get(f"/repos/{owner}/{repo}/issues?state=all")
+    def get_commit_detail(self, owner: str, repo: str, sha: str):
+        return self._get(f"/repos/{owner}/{repo}/commits/{sha}")
 
-    def get_pulls(self, owner: str, repo: str):
-        return self._get(f"/repos/{owner}/{repo}/pulls?state=all")
+    def get_issues(self, owner: str, repo: str, creator: Optional[str] = None):
+        params = {"state": "all"}
+        if creator:
+            params["creator"] = creator
+        return self._get(f"/repos/{owner}/{repo}/issues", params=params)
+
+    def get_pulls(self, owner: str, repo: str, creator: Optional[str] = None):
+        params = {"state": "all"}
+        if creator:
+            params["creator"] = creator
+        return self._get(f"/repos/{owner}/{repo}/pulls", params=params)
 
     def get_readme_markdown(self, owner: str, repo: str):
         res = self.session.get(
@@ -60,3 +69,6 @@ class GitHubClient:
             return res.text
 
         return None
+
+    def get_contributors(self, owner: str, repo: str):
+        return self._get(f"/repos/{owner}/{repo}/contributors")

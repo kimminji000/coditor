@@ -36,5 +36,3 @@ class AnalysisSchema(BaseModel):
     major_languages: List[str]
     major_directories: List[str]
     major_file_types: List[str]
-
-    tech_summary: List[str]

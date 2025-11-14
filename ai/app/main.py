@@ -47,8 +47,8 @@ async def lifespan(app: FastAPI):
     # scheduler.shutdown()
     # print("APScheduler 중지")
 
-    shutdown_mcp_client()
-    print("MCP 클라이언트 종료")
+    # shutdown_mcp_client()
+    # print("MCP 클라이언트 종료")
 
     print("FastAPI 서버 종료 중...")
 

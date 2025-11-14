@@ -5,6 +5,7 @@ from datetime import datetime
 from langchain_openai import ChatOpenAI
 from langchain_core.messages import HumanMessage
 
+from app.schemas.github_schema import GitHubRepoBundle
 from app.schemas.portfolio.portfolio_analysis_schema import AnalysisSchema
 from app.schemas.portfolio.portfolio_normalize_schema import NormalizedRepoSchema
 from app.config.settings import GPT_URL, GMS_API_KEY, PORTFOLIO_MODEL
@@ -141,14 +142,11 @@ def _ask_llm_description(skill_name: str, category: str) -> str:
 
 def _collect_language_commit_timestamps(
     normalized_projects: List[NormalizedRepoSchema],
-    raw_projects: List[Dict],
+    raw_projects: List[GitHubRepoBundle],
 ) -> Dict[str, List[datetime]]:
-    """
-    언어별 커밋 timestamp를 전부 수집
-    """
+
     lang_commit_map: Dict[str, List[datetime]] = {}
 
-    # 확장자 → 언어 매핑 (GitHub languages 이름과 맞추기 위해 소문자 기준)
     ext_to_lang = {
         "py": "python",
         "java": "java",
@@ -160,21 +158,33 @@ def _collect_language_commit_timestamps(
     }
 
     for idx, raw in enumerate(raw_projects):
-        commits = raw.get("commits", [])
-        # 이 프로젝트에서 사용된 언어들 (GitHub languages API 기준)
-        project_langs = {l.lower() for l in normalized_projects[idx].languages.keys()}
+
+        # ✔ BaseModel 필드 접근
+        commits = raw.commits
+
+        # ✔ NormalizedRepoSchema에서 언어 목록
+        project_langs = {
+            lang.lower() for lang in normalized_projects[idx].languages.keys()
+        }
 
         for c in commits:
-            date_str = c.get("commit", {}).get("author", {}).get("date")
+
+            # ✔ GitHubCommit(BaseModel)에서 commit dict 가져오기
+            commit_info = c.commit or {}
+
+            # ✔ 날짜 파싱
+            date_str = commit_info.get("author", {}).get("date")
             if not date_str:
                 continue
 
             try:
                 commit_dt = datetime.fromisoformat(date_str.replace("Z", "+00:00"))
-            except Exception:
+            except:
                 continue
 
-            files = c.get("files", [])
+            # ✔ 파일 리스트 (dict list)
+            files = c.files or []
+
             for f in files:
                 filename = f.get("filename", "")
                 if "." not in filename:
@@ -182,10 +192,11 @@ def _collect_language_commit_timestamps(
 
                 ext = filename.split(".")[-1].lower()
                 lang = ext_to_lang.get(ext)
+
                 if not lang:
                     continue
 
-                # 이 언어가 해당 프로젝트의 languages에 실제로 존재할 때만 카운트
+                # ✔ repo에서 사용된 언어일 때만 카운트
                 if lang in project_langs:
                     lang_commit_map.setdefault(lang, []).append(commit_dt)
 

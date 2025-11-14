@@ -20,11 +20,10 @@ class GitHubRepo(BaseModel):
 
 class GitHubCommit(BaseModel):
     sha: str
-    author_name: Optional[str]
-    author_email: Optional[str]
-    date: str
-    message: str
-    url: str
+    commit: dict
+    author: Optional[dict]
+    html_url: Optional[str]
+    files: Optional[List[dict]]
 
 
 class GitHubIssue(BaseModel):
@@ -34,8 +33,14 @@ class GitHubIssue(BaseModel):
     state: str
     created_at: str
     closed_at: Optional[str]
-    is_pull_request: bool
+    pull_request: Optional[dict]  # ← 존재하면 PR
     url: str
+
+    @property
+    def is_pull_request(self):
+        return self.pull_request is not None
+
+    model_config = {"extra": "ignore"}  # 가장 중요
 
 
 class GitHubPullRequest(BaseModel):
@@ -48,14 +53,19 @@ class GitHubPullRequest(BaseModel):
     url: str
 
 
+class GitHubContributor(BaseModel):
+    login: str
+    contributions: int
+
+
 class GitHubRepoBundle(BaseModel):
     """
     하나의 레포에 대해 분석에 쓸 모든 원시 데이터 묶음
     """
 
     repo: GitHubRepo
-    languages: Dict[str, int]
     commits: List[GitHubCommit]
     issues: List[GitHubIssue]
     pull_requests: List[GitHubPullRequest]
     readme: Optional[str]
+    contributors: List[GitHubContributor]
