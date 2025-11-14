@@ -320,7 +320,7 @@ export const ProjectsDetailPage: React.FC = () => {
             <div className="px-6 py-8">
               <div className="flex items-center justify-between">
                 <div className="text-sm text-gray-600">
-                  <span className="font-bold text-blue-600">SSArchive</span> -
+                  <span className="font-bold text-blue-600">COditor</span> -
                   SSAFY Project Archive
                 </div>
                 <Link

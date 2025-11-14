@@ -64,7 +64,7 @@ ${aiResponse.includes('**') ? aiResponse.split('**')[1] || '학습 내용 요약
 - 관련 커밋: ${userContext.recent_commits[0]?.sha || 'N/A'}
 
 ---
-*자동 생성: SSArchive Learning Tutor*
+*자동 생성: COditor Learning Tutor*
 `
 
   return {
@@ -144,7 +144,7 @@ ${aiResponse.includes('분석') ? aiResponse.split('분석')[1]?.substring(0, 20
 - 참고 커밋: ${userContext.recent_commits[0]?.sha || 'N/A'}
 
 ---
-*자동 생성: SSArchive Debug Assistant*
+*자동 생성: COditor Debug Assistant*
 `
 
   return {
@@ -256,7 +256,7 @@ ${userMessage}
 - 테스트 커버리지 > 70%
 
 ---
-*자동 생성: SSArchive Project Planner*
+*자동 생성: COditor Project Planner*
 `
 
   return {

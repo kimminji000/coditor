@@ -38,7 +38,7 @@ export const ChatPage: React.FC = () => {
   const [selectedNode, setSelectedNode] = useState<TreeNode | null>(null)
   const [inputValue, setInputValue] = useState('')
   const [currentSession, setCurrentSession] = useState<ChatSession | null>(null)
-  // Example sessions demonstrating the best use of SSArchive
+  // Example sessions demonstrating the best use of COditor
   const exampleSessions: ChatSession[] = [
     {
       id: 'example-learning-1',
@@ -1308,7 +1308,7 @@ ${
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-3">
               <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-                SSArchive
+                COditor
               </h1>
               <span className="text-gray-300 dark:text-gray-600">|</span>
               <p className="text-lg font-semibold text-gray-700 dark:text-gray-300">
