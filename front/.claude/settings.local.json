@@ -25,7 +25,8 @@
       "Bash(npm run format:*)",
       "Bash(npm run format:check:*)",
       "Bash(pnpm install:*)",
-      "Bash(lsof:*)"
+      "Bash(lsof:*)",
+      "Bash(npx tsc:*)"
     ],
     "deny": [],
     "ask": []

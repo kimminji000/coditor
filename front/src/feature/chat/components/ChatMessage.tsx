@@ -15,7 +15,10 @@ interface ChatMessageProps {
  * Displays user or assistant messages
  */
 
-export const ChatMessage: React.FC<ChatMessageProps> = ({ message, isSidebarCollapsed = false }) => {
+export const ChatMessage: React.FC<ChatMessageProps> = ({
+  message,
+  isSidebarCollapsed = false,
+}) => {
   const isUser = message.role === 'user'
   const isSystem = message.role === 'system'
 
