@@ -278,6 +278,8 @@ services:
       LANGCHAIN_API_KEY: ${LANGCHAIN_API_KEY}
       LANGCHAIN_PROJECT: ${LANGCHAIN_PROJECT}
       AES_PRIVATE_KEY: ${AES_PRIVATE_KEY}
+      RABBITMQ_URL: ${RABBITMQ_URL}
+      USER_ANALYSIS_QUEUE_NAME: ${USER_ANALYSIS_QUEUE_NAME}
     networks:
       - devops-network
       - backend-network
