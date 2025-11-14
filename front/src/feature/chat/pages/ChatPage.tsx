@@ -21,6 +21,7 @@ import {
 
 import { getProjects } from '@/feature/projects/api'
 import { getTags } from '@/feature/tags/api'
+import { getGitHubRepositories } from '@/shared/api/githubApi'
 
 /**
  * Main chat page with TypingMind-like layout
@@ -870,6 +871,46 @@ export async function getGitHubStats(username: string) {
     }
 
     fetchTags()
+  }, [])
+
+  // Fetch GitHub repositories and update My_Repo folder
+  useEffect(() => {
+    const fetchGitHubRepos = async () => {
+      try {
+        const response = await getGitHubRepositories()
+
+        if (response.ok && response.data) {
+          setTreeData((prevData) => {
+            const newData = [...prevData]
+            const myRepoFolder = newData.find((node) => node.id === 'my-repo')
+
+            if (myRepoFolder) {
+              myRepoFolder.children = response.data!.repositories.map(
+                (repo) => ({
+                  id: `repo-${repo.id}`,
+                  name: repo.name,
+                  type: 'chat' as const,
+                  metadata: {
+                    icon: repo.fork ? '🔀' : '📁',
+                    createdAt: '최근',
+                  },
+                }),
+              )
+              myRepoFolder.metadata = {
+                ...myRepoFolder.metadata,
+                badge: response.data!.count,
+              }
+            }
+
+            return newData
+          })
+        }
+      } catch (error) {
+        console.error('[API] GitHub 저장소 조회 에러:', error)
+      }
+    }
+
+    fetchGitHubRepos()
   }, [])
 
   // Sync user context with Context folder in treeData

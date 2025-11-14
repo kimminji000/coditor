@@ -1,5 +1,6 @@
+import { Bookmark } from 'lucide-react'
 import React from 'react'
-import { MdCheckCircle, MdAdd, MdVisibility } from 'react-icons/md'
+import { MdCheckCircle, MdVisibility } from 'react-icons/md'
 
 import type { Project } from '../types'
 
@@ -71,23 +72,25 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
 
       {/* Bookmark Button */}
       <button
-        onClick={() => onToggleBookmark?.(project.id)}
+        onClick={(e) => {
+          e.stopPropagation()
+          onToggleBookmark?.(project.id)
+        }}
         className={`
-          flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center
-          transition-colors
+          flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center
+          transition-all duration-200
           ${
             project.isBookmarked
-              ? 'bg-green-100 dark:bg-green-900 text-green-600 dark:text-green-400'
-              : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 hover:bg-green-100 dark:hover:bg-green-900'
+              ? 'bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400'
+              : 'bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-500 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:text-blue-500 dark:hover:text-blue-400'
           }
         `}
-        aria-label={project.isBookmarked ? 'Remove bookmark' : 'Add bookmark'}
+        aria-label={project.isBookmarked ? '북마크 제거' : '북마크 추가'}
+        title={project.isBookmarked ? '북마크 제거' : '북마크 추가'}
       >
-        {project.isBookmarked ? (
-          <MdCheckCircle className="w-5 h-5" />
-        ) : (
-          <MdAdd className="w-5 h-5" />
-        )}
+        <Bookmark
+          className={`w-5 h-5 ${project.isBookmarked ? 'fill-current' : ''}`}
+        />
       </button>
     </div>
   )

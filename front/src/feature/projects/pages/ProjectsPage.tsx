@@ -5,7 +5,7 @@
  */
 
 import { Loader, Search, Folder } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { ProjectCard } from '../components/ProjectCard'
@@ -23,18 +23,24 @@ export const ProjectsPage = () => {
   const [bookmarkedProjects, setBookmarkedProjects] = useState<Project[]>([])
   const [searchQuery, setSearchQuery] = useState('')
   const [isLoading, setIsLoading] = useState(true)
+  const [isLoadingMore, setIsLoadingMore] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [currentPage, setCurrentPage] = useState(0)
+  const [hasNext, setHasNext] = useState(false)
+  const loadMoreRef = useRef<HTMLDivElement>(null)
 
-  // 프로젝트 목록 로드
+  // 초기 프로젝트 로드
   useEffect(() => {
     const loadProjects = async () => {
       try {
         setIsLoading(true)
         setError(null)
+        setProjects([])
+        setCurrentPage(0)
 
         const response = await getProjects({
           page: 0,
-          size: 100,
+          size: 12, // 초기 로드 시 12개
           sort: 'ordinalDesc',
         })
 
@@ -54,6 +60,8 @@ export const ProjectsPage = () => {
 
           setProjects(items)
           setBookmarkedProjects(items.filter((p) => p.isBookmarked))
+          setHasNext(response.data.hasNext)
+          setCurrentPage(0)
         } else {
           setError(
             response.error?.message || '프로젝트 목록을 불러올 수 없습니다',
@@ -69,6 +77,69 @@ export const ProjectsPage = () => {
 
     loadProjects()
   }, [])
+
+  // 무한 스크롤 - 추가 데이터 로드
+
+  useEffect(() => {
+    if (!loadMoreRef.current || !hasNext || isLoading || isLoadingMore) {
+      return
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasNext && !isLoadingMore) {
+          loadMoreProjects()
+        }
+      },
+      { threshold: 0.1 },
+    )
+
+    observer.observe(loadMoreRef.current)
+    return () => observer.disconnect()
+  }, [hasNext, isLoadingMore, isLoading])
+
+  const loadMoreProjects = async () => {
+    if (!hasNext || isLoadingMore) return
+
+    try {
+      setIsLoadingMore(true)
+      const nextPage = currentPage + 1
+
+      const response = await getProjects({
+        page: nextPage,
+        size: 12,
+        sort: 'ordinalDesc',
+      })
+
+      if (response.ok && response.data) {
+        const items = response.data.items.map((item) => ({
+          id: item.id,
+          title: item.title,
+          summary: item.summary,
+          category: item.track,
+          cohort: `기수 ${item.ordinalNum}`,
+          track: item.track,
+          tags: item.tags.map((t) => t.name),
+          views: 0,
+          dateISO: new Date().toISOString(),
+          isBookmarked: item.bookmarks > 0,
+        }))
+
+        setProjects((prev) => [...prev, ...items])
+        setHasNext(response.data.hasNext)
+        setCurrentPage(nextPage)
+      } else {
+        console.error(
+          '[ProjectsPage] 추가 프로젝트 로드 실패:',
+          response.error?.message,
+        )
+      }
+    } catch (err) {
+      console.error('[ProjectsPage] 추가 프로젝트 로드 에러:', err)
+    } finally {
+      setIsLoadingMore(false)
+    }
+  }
 
   // 검색 필터링
   const filteredProjects = projects.filter((project) => {
@@ -219,20 +290,43 @@ export const ProjectsPage = () => {
               </div>
             </div>
           ) : filteredProjects.length > 0 ? (
-            <div className="grid grid-cols-2 gap-6">
-              {filteredProjects.map((project) => (
+            <>
+              <div className="grid grid-cols-2 gap-6">
+                {filteredProjects.map((project) => (
+                  <div
+                    key={project.id}
+                    onClick={() => handleProjectClick(project.id)}
+                    className="cursor-pointer"
+                  >
+                    <ProjectCard
+                      project={project}
+                      onToggleBookmark={handleToggleBookmark}
+                    />
+                  </div>
+                ))}
+              </div>
+
+              {/* 무한 스크롤 로딩 표시 */}
+              {hasNext && (
                 <div
-                  key={project.id}
-                  onClick={() => handleProjectClick(project.id)}
-                  className="cursor-pointer"
+                  ref={loadMoreRef}
+                  className="mt-12 flex justify-center items-center py-8"
                 >
-                  <ProjectCard
-                    project={project}
-                    onToggleBookmark={handleToggleBookmark}
-                  />
+                  {isLoadingMore ? (
+                    <div className="flex items-center gap-3">
+                      <Loader className="h-5 w-5 animate-spin text-blue-600" />
+                      <p className="text-gray-600 dark:text-gray-400 text-sm">
+                        더 많은 프로젝트를 로드 중...
+                      </p>
+                    </div>
+                  ) : (
+                    <p className="text-gray-400 dark:text-gray-500 text-sm">
+                      스크롤하여 더 보기
+                    </p>
+                  )}
                 </div>
-              ))}
-            </div>
+              )}
+            </>
           ) : (
             <div className="flex items-center justify-center">
               <div className="text-center">
