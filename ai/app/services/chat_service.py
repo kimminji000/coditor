@@ -1,6 +1,6 @@
 import json
 import re
-from typing import Annotated, Sequence, TypedDict, List
+from typing import Annotated, Sequence, TypedDict, List, Optional
 from fastapi import HTTPException
 from langchain_openai import ChatOpenAI
 from langchain_core.messages import BaseMessage, SystemMessage, ToolMessage, HumanMessage
@@ -17,6 +17,8 @@ from app.config.settings import (
 )
 from app.services.architecture_service import generate_architecture as gen_arch_service
 from app.schemas.architecture_schema import ArchitectureResponse
+from app.services.github_search_service import search_github_repositories
+from app.schemas.github_search_schema import GitHubSearchResponse
 
 # --- 1. LLM 정의 (전역) ---
 llm = ChatOpenAI(
@@ -46,17 +48,38 @@ def generate_architecture_tool(owner: str, repo: str) -> str:
     # 실제 실행 로직은 tool_node에 있습니다.
     pass
 
+@tool
+def github_search_tool(user_query: str, page: int = 1, per_page: int = 10) -> str:
+    """
+    사용자가 GitHub 레포지토리를 검색하고 싶을 때 사용합니다.
+    자연어로 입력된 검색 쿼리를 GitHub 검색 쿼리로 변환하여 검색합니다.
+
+    예시:
+    - "React와 Spring Boot를 사용한 프로젝트 찾아줘"
+    - "Python으로 만든 머신러닝 프로젝트 검색해줘"
+    - "Vue와 Django 프로젝트 찾아줘"
+
+    Args:
+        user_query: 자연어로 된 검색 쿼리
+        page: 페이지 번호 (기본값: 1)
+        per_page: 페이지당 결과 수 (기본값: 10)
+    """
+    # 이 도구는 시그니처(함수명, 설명, 인자)만 제공합니다.
+    # 실제 실행 로직은 tool_node에 있습니다.
+    pass
+
 # 도구 리스트를 전역으로 생성
-tools = [generate_architecture_tool]
+tools = [generate_architecture_tool, github_search_tool]
 # 도구 이름으로 실제 도구 함수를 매핑 (LLM은 이름만 줌)
 tools_by_name = {t.name: t for t in tools}
 
 # --- 3. Agent State 정의 (전역) ---
-class AgentState(TypedDict):
+class AgentState(TypedDict, total=False):
     """에이전트의 상태를 정의합니다."""
     messages: Annotated[Sequence[BaseMessage], add_messages]
     user_info: str
     user_uuid: str
+    _github_search_result: dict  # GitHub 검색 결과 임시 저장
 
 # --- 4. Redis 히스토리 함수 (전역) ---
 def get_redis_history(session_id: str):
@@ -112,15 +135,18 @@ def sanitize_mermaid_code(code: str) -> str:
 
 def call_model(state: AgentState, config: RunnableConfig):
     """LLM을 호출하는 노드입니다."""
+    tool_names = ", ".join([t.name for t in tools])
     system_prompt = SystemMessage(
         content=f"당신은 사용자의 상황을 잘 이해하는 AI 멘토입니다.\n"
                 f"아래 제공된 [사용자 정보]를 바탕으로 친절하게 답변해주세요.\n\n"
                 f"[사용자 정보]\n{state['user_info']}\n\n"
-                f"당신은 {tools[0].name} 도구를 사용할 수 있습니다. "
-                f"만약 사용자가 특정 레포지토리의 아키텍처를 요청하면 *반드시* 도구를 사용하세요. "
-                f"그 외 모든 대화는 도구 없이 직접 답변하세요."
-                f"[중요] 도구 실행 결과가 JSON 객체(mermaid_code 포함)이면, "
-                f"그 JSON 객체를 그대로 반환하세요. 자연어로 바꾸지 마세요."
+                f"당신은 다음 도구들을 사용할 수 있습니다: {tool_names}\n"
+                f"- 사용자가 특정 레포지토리의 아키텍처를 요청하면 generate_architecture_tool을 사용하세요.\n"
+                f"- 사용자가 GitHub 레포지토리를 검색하고 싶어하면 github_search_tool을 사용하세요.\n"
+                f"- 그 외 모든 대화는 도구 없이 직접 답변하세요.\n\n"
+                f"[중요 - 도구 결과 처리 규칙]\n"
+                f"1. generate_architecture_tool 결과: JSON 객체(mermaid_code 포함)를 그대로 반환하세요.\n"
+                f"2. github_search_tool 결과: '검색이 완료되었습니다'라고만 간단히 답변하세요. 절대 전체 결과를 반환하지 마세요.\n"
     )
 
     model_with_tools = llm.bind_tools(tools)
@@ -135,6 +161,7 @@ def tool_node(state: AgentState):
     user_uuid = state.get('user_uuid')
 
     outputs = []
+    github_result = None  # GitHub 검색 결과 저장용
     last_message = state["messages"][-1]
 
     for tool_call in last_message.tool_calls:
@@ -164,6 +191,51 @@ def tool_node(state: AgentState):
                     result_obj = {"error": f"HTTP {e.status_code}: {e.detail}"}
                 except Exception as e:
                     result_obj = {"error": f"Tool 실행 중 오류: {str(e)}"}
+
+        elif tool_name == "github_search_tool":
+            try:
+                # 실제 서비스 로직(search_github_repositories)을 호출합니다.
+                search_response: GitHubSearchResponse = search_github_repositories(
+                    user_query=tool_args.get('user_query') if isinstance(tool_args, dict) else tool_args['user_query'],
+                    page=tool_args.get('page', 1) if isinstance(tool_args, dict) else 1,
+                    per_page=tool_args.get('per_page', 5) if isinstance(tool_args, dict) else 5  # 기본값을 5로 축소
+                )
+
+                # LLM에게는 간단한 요약만 전달 (페이로드 크기 최소화)
+                repositories = search_response.repositories if search_response.repositories else []
+                repo_summary = f"총 {search_response.total_count}개 검색됨. 상위 {len(repositories[:3])}개: " + \
+                               ", ".join([f"{r.full_name}({r.stargazers_count}⭐)" for r in repositories[:3]])
+
+                # 간단한 요약을 result_obj로 설정
+                result_obj = {
+                    "success": True,
+                    "summary": repo_summary,
+                    "count": len(repositories)
+                }
+
+                # 실제 전체 결과는 변수에 저장 (나중에 return으로 state에 반영)
+                github_result = {
+                    "original_query": search_response.original_query,
+                    "extracted_query": search_response.extracted_query,
+                    "total_count": search_response.total_count,
+                    "repositories": [
+                        {
+                            "name": repo.name,
+                            "full_name": repo.full_name,
+                            "description": repo.description[:200] if repo.description else None,
+                            "html_url": repo.html_url,
+                            "stars": repo.stargazers_count,
+                            "language": repo.language,
+                        }
+                        for repo in repositories[:5]
+                    ]
+                }
+
+            except HTTPException as e:
+                result_obj = {"error": f"HTTP {e.status_code}: {e.detail}"}
+            except Exception as e:
+                result_obj = {"error": f"Tool 실행 중 오류: {str(e)}"}
+
         else:
             result_obj = {"error": f"알 수 없는 도구: {tool_name}"}
 
@@ -176,7 +248,11 @@ def tool_node(state: AgentState):
             )
         )
 
-    return {"messages": outputs}
+    # GitHub 검색 결과가 있으면 state에 포함시켜 반환
+    result = {"messages": outputs}
+    if github_result is not None:
+        result["_github_search_result"] = github_result
+    return result
 
 # --- 6. 그래프 생성 함수 (전역) ---
 def create_agent_graph():
@@ -236,20 +312,43 @@ def generate_chat_response(
         ai_message = result["messages"][-1]
         ai_content = ai_message.content if hasattr(ai_message, 'content') else str(ai_message)
 
+        # state에 GitHub 검색 결과가 있는지 확인
+        github_search_result = result.get("_github_search_result")
+
         # Redis에 저장 (사용자 메시지 + AI의 최종 응답)
         history_store.add_user_message(user_message)
-        history_store.add_ai_message(ai_content)
+        if github_search_result:
+            # GitHub 검색 결과는 요약만 저장
+            history_store.add_ai_message(f"GitHub 검색 완료: {github_search_result.get('total_count', 0)}개의 레포지토리를 찾았습니다.")
+        else:
+            history_store.add_ai_message(ai_content)
+
+        # GitHub 검색 결과가 있으면 우선적으로 반환
+        if github_search_result:
+            return ChatResponse(
+                content=json.dumps(github_search_result, ensure_ascii=False),
+                content_type="github_search"
+            )
 
         # 문자열 태그 대신 JSON 파싱을 시도합니다.
         try:
             # LLM이 도구 결과를 JSON 그대로 반환했는지 확인
             data = json.loads(ai_content)
+
+            # data가 딕셔너리가 아니면 일반 텍스트로 처리
+            if not isinstance(data, dict):
+                return ChatResponse(content=ai_content, content_type="text")
+
             if "mermaid_code" in data and data["mermaid_code"]:
                 # JSON에서 mermaid 코드를 발견하면, 이를 반환
                 return ChatResponse(content=data["mermaid_code"], content_type="mermaid")
+            elif "repositories" in data:
+                # GitHub 검색 결과를 발견하면, JSON 전체를 반환
+                return ChatResponse(content=json.dumps(data, ensure_ascii=False), content_type="github_search")
             else:
-                # 유효한 JSON이지만 mermaid 코드가 없음 (예: {"error": ...})
-                return ChatResponse(content=f"오류: {data.get('error', ai_content)}", content_type="text")
+                # 유효한 JSON이지만 mermaid 코드나 repositories가 없음 (예: {"error": ...})
+                error_msg = data.get('error', ai_content) if isinstance(data, dict) else ai_content
+                return ChatResponse(content=f"오류: {error_msg}", content_type="text")
         except (json.JSONDecodeError, TypeError):
             # AI가 일반 텍스트(자연어)로 응답한 경우
             return ChatResponse(content=ai_content, content_type="text")
