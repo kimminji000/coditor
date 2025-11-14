@@ -11,9 +11,6 @@ from ..db.session import SessionLocal
 from ..models.user import User
 
 
-# --- (신규) LLM 서비스 임포트 ---
-from . import user_analysis_llm_service
-
 
 def get_user_by_uuid(user_uuid_str: str) -> str:
     """
