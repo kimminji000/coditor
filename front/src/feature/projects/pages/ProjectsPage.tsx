@@ -79,7 +79,7 @@ export const ProjectsPage = () => {
   }, [])
 
   // 무한 스크롤 - 추가 데이터 로드
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     if (!loadMoreRef.current || !hasNext || isLoading || isLoadingMore) {
       return

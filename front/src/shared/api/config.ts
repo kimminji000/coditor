@@ -67,4 +67,8 @@ export const API_ENDPOINTS = {
     SYNC_TAGS: '/batch/sync-tags',
     SYNC_PROJECTS: '/batch/sync-projects',
   },
+  // GitHub
+  GITHUB: {
+    REPOS: '/github/repos',
+  },
 } as const
