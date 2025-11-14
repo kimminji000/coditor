@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react'
 
-import type { SortOption } from './modals/SortModal'
 import type { TreeNode } from '../types/chat'
+
 import { FolderActions } from './FolderActions'
 import { FolderTree } from './FolderTree'
+import type { SortOption } from './modals/SortModal'
 import { SidebarHeader } from './SidebarHeader'
 import { SidebarSearch } from './SidebarSearch'
 
@@ -42,38 +43,33 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
   const sidebarWidth = isCollapsed ? 64 : 320
   const treeHeight = sidebarHeight - 220 // Subtract header, search, and folder actions height
 
-  const handleCreateFolder = (folderName: string) => {
-    console.log('Created folder:', folderName)
+  const handleCreateFolder = (_folderName: string) => {
     // TODO: Implement folder creation in tree data
   }
 
-  const handleBulkAction = (action: 'move' | 'archive' | 'export' | 'delete') => {
-    console.log('Bulk action:', action)
+  const handleBulkAction = (
+    _action: 'move' | 'archive' | 'export' | 'delete',
+  ) => {
     // TODO: Implement bulk actions
   }
 
-  const handleFilter = (tags: string[]) => {
-    console.log('Filter by tags:', tags)
+  const handleFilter = (_tags: string[]) => {
     // TODO: Implement tag filtering
   }
 
-  const handleSort = (sortOption: SortOption) => {
-    console.log('Sort by:', sortOption)
+  const handleSort = (_sortOption: SortOption) => {
     // TODO: Implement sorting
   }
 
   const handleAddFolder = () => {
-    console.log('Add folder clicked')
     // TODO: Implement add folder functionality
   }
 
   const handleEditFolder = () => {
-    console.log('Edit folder clicked')
     // TODO: Implement edit folder functionality
   }
 
   const handleDeleteFolder = () => {
-    console.log('Delete folder clicked')
     // TODO: Implement delete folder functionality
   }
 

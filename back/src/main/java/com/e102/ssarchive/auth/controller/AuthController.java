@@ -44,7 +44,7 @@ public class AuthController {
     @GetMapping("/login/github")
     public RedirectView loginWithGitHub() {
         // Spring Security가 /oauth2/authorization/github로 자동으로 리디렉트
-        return new RedirectView("/api/oauth2/authorization/github");
+        return new RedirectView("api/oauth2/authorization/github");
     }
 
     @Operation(summary = "인증 코드를 토큰으로 교환", description = "OAuth2 로그인 후 받은 일회용 인증 코드를 액세스 토큰과 사용자 정보로 교환합니다.")

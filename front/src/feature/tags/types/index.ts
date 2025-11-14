@@ -1,5 +1,5 @@
 /**
- * Tag types for SSArchive
+ * Tag types for COditor
  */
 
 export type TagCategory = 'tech' | 'domain' | 'feature'

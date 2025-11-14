@@ -1,9 +1,11 @@
 package com.e102.ssarchive.search.controller;
 
 import com.e102.ssarchive.search.dto.request.ProjectSearchRequest;
+import com.e102.ssarchive.search.dto.request.SearchRequest;
 import com.e102.ssarchive.search.dto.response.ProjectSearchResponse;
+import com.e102.ssarchive.search.dto.response.SearchResponse;
 import com.e102.ssarchive.search.entity.TagDocument;
-import com.e102.ssarchive.search.service.ProjectSearchService;
+import com.e102.ssarchive.search.service.SearchService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -20,15 +22,22 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class SearchController {
 
-    private final ProjectSearchService projectSearchService;
+    private final SearchService searchService;
 
     @PostMapping
-    public ProjectSearchResponse search(@RequestBody ProjectSearchRequest req) {
-        return projectSearchService.search(req);
+    public SearchResponse search(
+        @RequestBody SearchRequest request
+    ) {
+        return searchService.search(request);
+    }
+
+    @PostMapping("/projects")
+    public ProjectSearchResponse searchProject(@RequestBody ProjectSearchRequest request) {
+        return searchService.searchProject(request);
     }
 
     @GetMapping("/suggest")
     public List<TagDocument> tagSuggest(@RequestParam String prefix) {
-        return projectSearchService.suggest(prefix);
+        return searchService.suggest(prefix);
     }
 }

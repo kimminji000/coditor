@@ -47,10 +47,13 @@ export const TopNav: React.FC<TopNavProps> = ({
           <NavLink
             to="/"
             className="group flex items-center gap-3"
-            aria-label="SSArchive home"
+            aria-label="COditor home"
           >
-            <div className="text-2xl font-bold bg-gradient-to-r from-primary-600 via-primary-400 to-secondary-300 bg-clip-text text-transparent transition-all duration-300 group-hover:scale-105" style={{ textShadow: '0 0 1px rgba(87, 170, 242, 0.3)' }}>
-              SSArchive
+            <div
+              className="text-2xl font-bold bg-gradient-to-r from-primary-600 via-primary-400 to-secondary-300 bg-clip-text text-transparent transition-all duration-300 group-hover:scale-105"
+              style={{ textShadow: '0 0 1px rgba(87, 170, 242, 0.3)' }}
+            >
+              COditor
             </div>
           </NavLink>
 
@@ -109,7 +112,9 @@ export const TopNav: React.FC<TopNavProps> = ({
                     ))}
                     {/* 검색어가 있으면 표시 */}
                     {searchQuery && (
-                      <span className="text-text-light-secondary dark:text-text-dark-secondary">"{searchQuery}"</span>
+                      <span className="text-text-light-secondary dark:text-text-dark-secondary">
+                        "{searchQuery}"
+                      </span>
                     )}
                   </>
                 ) : (

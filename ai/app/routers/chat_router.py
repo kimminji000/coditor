@@ -1,17 +1,30 @@
 from fastapi import APIRouter, HTTPException
-from app.config.settings import CHAT_MODEL
-from app.services.llm_service import call_gemini
 from app.schemas.chat_schema import ChatRequest, ChatResponse
+from app.services.chat_service import generate_chat_response
 
-router = APIRouter(prefix="/chat")
-
+router = APIRouter(prefix="/chats", tags=["Chat"])
 
 @router.post("", response_model=ChatResponse)
 def chat(request: ChatRequest):
-    """채팅"""
-    user_message = request.content
-    if not user_message:
-        raise HTTPException(status_code=400, detail="content 필드가 필요합니다.")
+    """
+    컨텍스트 기반 채팅 API (의도 분기 포함)
+    - session_id: 대화 내역 유지용
+    - content: 질문
+    - user_info: (선택) 유저 프로필
+    - user_uuid: (선택) 깃허브 토큰 접근용
+    """
+    if not request.content or not request.session_id:
+        raise HTTPException(status_code=400, detail="session_id와 content는 필수입니다.")
 
-    ai_response = call_gemini(user_message, CHAT_MODEL)
-    return {"response": ai_response}
+    try:
+        response = generate_chat_response(
+            user_message=request.content,
+            session_id=request.session_id,
+            user_info=request.user_info,
+            user_uuid=request.user_uuid
+        )
+        return response
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"호출 실패: {e}")

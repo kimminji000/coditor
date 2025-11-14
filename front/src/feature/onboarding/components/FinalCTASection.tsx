@@ -1,7 +1,7 @@
-import React from 'react'
 import { motion } from 'framer-motion'
-import { Link } from 'react-router-dom'
+import React from 'react'
 import { FiMessageCircle, FiArrowRight } from 'react-icons/fi'
+import { Link } from 'react-router-dom'
 
 export const FinalCTASection: React.FC = () => {
   return (
@@ -11,8 +11,14 @@ export const FinalCTASection: React.FC = () => {
     >
       {/* Decorative Elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full opacity-20 blur-3xl" style={{ backgroundColor: '#296CF2' }} />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 rounded-full opacity-20 blur-3xl" style={{ backgroundColor: '#296CF2' }} />
+        <div
+          className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full opacity-20 blur-3xl"
+          style={{ backgroundColor: '#296CF2' }}
+        />
+        <div
+          className="absolute bottom-1/4 right-1/4 w-96 h-96 rounded-full opacity-20 blur-3xl"
+          style={{ backgroundColor: '#296CF2' }}
+        />
       </div>
 
       <div className="relative z-10 max-w-5xl mx-auto text-center">
@@ -26,7 +32,7 @@ export const FinalCTASection: React.FC = () => {
           style={{
             backgroundColor: 'rgba(41, 108, 242, 0.3)',
             color: '#296CF2',
-            border: '1px solid rgba(41, 108, 242, 0.5)'
+            border: '1px solid rgba(41, 108, 242, 0.5)',
           }}
         >
           시작하기
@@ -104,7 +110,7 @@ export const FinalCTASection: React.FC = () => {
               className="rounded-2xl p-6 transition-all duration-300 hover:scale-105"
               style={{
                 backgroundColor: 'rgba(255, 255, 255, 0.15)',
-                border: '1px solid rgba(255, 255, 255, 0.15)'
+                border: '1px solid rgba(255, 255, 255, 0.15)',
               }}
             >
               <div

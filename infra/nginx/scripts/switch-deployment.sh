@@ -45,8 +45,10 @@ echo -e "${YELLOW}========================================${NC}"
 echo ""
 
 # 컨테이너 이름 suffix 및 포트 결정
+# Prod: no suffix (e.g. spring-boot-blue)
+# Dev: -dev suffix (e.g. spring-boot-blue-dev)
 if [ "$DEPLOY_ENV" = "prod" ]; then
-    CONTAINER_SUFFIX="-prod"
+    CONTAINER_SUFFIX=""
     REACT_PORT="80"
 else
     CONTAINER_SUFFIX="-dev"

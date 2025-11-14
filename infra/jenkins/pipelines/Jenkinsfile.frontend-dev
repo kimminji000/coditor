@@ -210,9 +210,29 @@ pipeline {
 
                         sh """
                             [ ! -f Dockerfile ] && echo "Error: Dockerfile not found" && exit 1
-                            DOCKER_BUILDKIT=1 docker build -t ${imageName} -f Dockerfile .
+                            docker build --no-cache -t ${imageName} -f Dockerfile .
                             docker tag ${imageName} ${DOCKER_HUB_USERNAME}/react:latest-dev
                             echo "✓ Built: ${imageName}"
+                        """
+                    }
+                }
+            }
+        }
+
+        stage('Docker Login') {
+            steps {
+                script {
+                    echo "=== Docker Registry Login ==="
+
+                    withCredentials([usernamePassword(
+                        credentialsId: 'docker-registry-credentials',
+                        usernameVariable: 'REGISTRY_USER',
+                        passwordVariable: 'REGISTRY_PASS'
+                    )]) {
+                        sh """
+                            echo "Logging in to Docker Hub as \${REGISTRY_USER}..."
+                            echo \${REGISTRY_PASS} | docker login -u \${REGISTRY_USER} --password-stdin 2>&1 | grep -v "WARNING" || echo "Login completed"
+                            echo "✓ Docker login successful"
                         """
                     }
                 }
@@ -224,28 +244,19 @@ pipeline {
                 script {
                     echo "=== Pushing Image to Docker Hub ==="
 
-                    // credentials가 설정되어 있으면 사용, 없으면 로컬 로그인 상태 사용
-                    try {
-                        withCredentials([usernamePassword(
-                            credentialsId: 'docker-registry-credentials',
-                            usernameVariable: 'REGISTRY_USER',
-                            passwordVariable: 'REGISTRY_PASS'
-                        )]) {
-                            sh """
-                                echo \${REGISTRY_PASS} | docker login -u \${REGISTRY_USER} --password-stdin 2>&1 | grep -v "WARNING"
-                                docker push ${DOCKER_HUB_USERNAME}/react:${IMAGE_TAG}-dev
-                                docker push ${DOCKER_HUB_USERNAME}/react:latest-dev
-                                echo "✓ Pushed React images"
-                                docker logout
-                            """
-                        }
-                    } catch (Exception e) {
-                        echo "⚠ Credentials not found, using existing login"
-                        sh """
-                            docker push ${DOCKER_HUB_USERNAME}/react:${IMAGE_TAG}-dev
-                            docker push ${DOCKER_HUB_USERNAME}/react:latest-dev
-                        """
-                    }
+                    sh """
+                        docker push ${DOCKER_HUB_USERNAME}/react:${IMAGE_TAG}-dev
+                        docker push ${DOCKER_HUB_USERNAME}/react:latest-dev
+                        echo "✓ Pushed React images"
+                    """
+                }
+            }
+        }
+
+        stage('Docker Logout') {
+            steps {
+                script {
+                    sh 'docker logout || true'
                 }
             }
         }

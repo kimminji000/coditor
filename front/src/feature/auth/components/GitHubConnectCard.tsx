@@ -1,7 +1,7 @@
-import React from 'react'
 import { motion } from 'framer-motion'
-import { Link } from 'react-router-dom'
+import React from 'react'
 import { FiGithub, FiArrowRight } from 'react-icons/fi'
+import { Link } from 'react-router-dom'
 
 interface GitHubConnectCardProps {
   onConnect: () => void
@@ -24,7 +24,7 @@ export const GitHubConnectCard: React.FC<GitHubConnectCardProps> = ({
       {/* Logo */}
       <div className="text-center mb-8">
         <h1 className="text-4xl font-bold" style={{ color: '#296CF2' }}>
-          SSArchive
+          COditor
         </h1>
       </div>
 
@@ -46,7 +46,7 @@ export const GitHubConnectCard: React.FC<GitHubConnectCardProps> = ({
           className="text-base md:text-lg text-center mb-8"
           style={{ color: '#253140', opacity: 0.7 }}
         >
-          SSArchive를 시작하려면
+          COditor를 시작하려면
           <br />
           GitHub 계정이 필요합니다
         </p>
@@ -57,7 +57,10 @@ export const GitHubConnectCard: React.FC<GitHubConnectCardProps> = ({
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             className="mb-6 p-4 rounded-xl"
-            style={{ backgroundColor: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.3)' }}
+            style={{
+              backgroundColor: 'rgba(239, 68, 68, 0.1)',
+              border: '1px solid rgba(239, 68, 68, 0.3)',
+            }}
           >
             <p className="text-sm text-center" style={{ color: '#DC2626' }}>
               {error}
@@ -93,7 +96,7 @@ export const GitHubConnectCard: React.FC<GitHubConnectCardProps> = ({
           style={{
             color: '#296CF2',
             border: '1px solid #296CF2',
-            backgroundColor: 'transparent'
+            backgroundColor: 'transparent',
           }}
         >
           테스트: 채팅으로 바로가기

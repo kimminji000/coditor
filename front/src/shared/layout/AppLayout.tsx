@@ -74,7 +74,9 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
         />
 
         {/* Main Content - 좌우 여백 증가 */}
-        <main className="flex-1 mx-auto max-w-7xl px-12 py-8 w-full">{children}</main>
+        <main className="flex-1 mx-auto max-w-7xl px-12 py-8 w-full">
+          {children}
+        </main>
 
         {/* Footer */}
         <Footer />

@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 
 import type { ChatStarter } from '../types/agent'
+
 import { StarterCard } from './StarterCard'
 import { StarterDetailView } from './StarterDetailView'
 
@@ -20,7 +21,9 @@ export const StarterGrid: React.FC<StarterGridProps> = ({
   onStarterClick,
   onQuestionClick,
 }) => {
-  const [selectedStarter, setSelectedStarter] = useState<ChatStarter | null>(null)
+  const [selectedStarter, setSelectedStarter] = useState<ChatStarter | null>(
+    null,
+  )
   const [isAnimating, setIsAnimating] = useState(false)
 
   const handleStarterClick = (starter: ChatStarter) => {
@@ -50,7 +53,6 @@ export const StarterGrid: React.FC<StarterGridProps> = ({
 
   const handleQuestionClick = (question: string) => {
     onQuestionClick?.(question)
-    console.log('Question clicked:', question)
   }
 
   // Show detail view if a starter is selected
@@ -95,7 +97,11 @@ export const StarterGrid: React.FC<StarterGridProps> = ({
       {/* Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {starters.map((starter) => (
-          <StarterCard key={starter.id} starter={starter} onClick={handleStarterClick} />
+          <StarterCard
+            key={starter.id}
+            starter={starter}
+            onClick={handleStarterClick}
+          />
         ))}
       </div>
     </div>

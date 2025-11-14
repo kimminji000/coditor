@@ -1,5 +1,5 @@
-import React from 'react'
 import { motion } from 'framer-motion'
+import React from 'react'
 import { FiBook, FiZap, FiGithub } from 'react-icons/fi'
 
 export const FeatureSection: React.FC = () => {
@@ -8,7 +8,8 @@ export const FeatureSection: React.FC = () => {
       id: 1,
       icon: FiBook,
       title: '개발 일지 자동 작성',
-      description: '코드만 작성하면 AI가 오늘의 학습을 자동으로 정리합니다. 어제 고민했던 버그, 새로 배운 기술, 개선한 코드 패턴이 깔끔한 개발 일지로 완성됩니다.',
+      description:
+        '코드만 작성하면 AI가 오늘의 학습을 자동으로 정리합니다. 어제 고민했던 버그, 새로 배운 기술, 개선한 코드 패턴이 깔끔한 개발 일지로 완성됩니다.',
       color: '#296CF2',
       features: [
         '매일 자동으로 일지 생성',
@@ -20,7 +21,8 @@ export const FeatureSection: React.FC = () => {
       id: 2,
       icon: FiZap,
       title: '막힐 때 바로 배우는 AI 튜터',
-      description: '코드를 작성하다 막혔을 때, AI 튜터가 실시간으로 도와줍니다. 당신의 코드 맥락을 이해하고, 지금 필요한 지식을 예제와 함께 설명해드립니다.',
+      description:
+        '코드를 작성하다 막혔을 때, AI 튜터가 실시간으로 도와줍니다. 당신의 코드 맥락을 이해하고, 지금 필요한 지식을 예제와 함께 설명해드립니다.',
       color: '#253140',
       features: [
         '막히는 순간 바로 질문',
@@ -32,7 +34,8 @@ export const FeatureSection: React.FC = () => {
       id: 3,
       icon: FiGithub,
       title: '성장 궤적 자동 기록',
-      description: '당신의 GitHub 활동이 자동으로 포트폴리오가 됩니다. 프로젝트별 기술 스택, 해결한 문제들, 성장 곡선을 타임라인으로 한눈에 확인하세요.',
+      description:
+        '당신의 GitHub 활동이 자동으로 포트폴리오가 됩니다. 프로젝트별 기술 스택, 해결한 문제들, 성장 곡선을 타임라인으로 한눈에 확인하세요.',
       color: '#296CF2',
       features: [
         'GitHub 연동 자동 기록',
@@ -73,7 +76,7 @@ export const FeatureSection: React.FC = () => {
             className="text-lg max-w-2xl mx-auto"
             style={{ color: '#253140', opacity: 0.7 }}
           >
-            SSArchive의 핵심 기능으로 당신의 개발 여정을 기록하고 성장시키세요
+            COditor의 핵심 기능으로 당신의 개발 여정을 기록하고 성장시키세요
           </p>
         </motion.div>
 

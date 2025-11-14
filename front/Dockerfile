@@ -15,6 +15,9 @@ RUN --mount=type=cache,target=/root/.npm \
 # 소스 복사
 COPY . .
 
+# Vite 캐시 정리 (빌드 시 깨끗한 상태 보장)
+RUN rm -rf node_modules/.vite .vite 2>/dev/null || true
+
 # Entrypoint 스크립트 복사
 COPY docker-entrypoint.sh /usr/local/bin/
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh

@@ -2,6 +2,7 @@ import React from 'react'
 import { Tree } from 'react-arborist'
 
 import type { TreeNode } from '../types/chat'
+
 import { CustomTreeNode } from './CustomTreeNode'
 
 interface FolderTreeProps {
@@ -33,7 +34,7 @@ export const FolderTree: React.FC<FolderTreeProps> = ({
       rowHeight={44}
       overscanCount={5}
       openByDefault={false}
-      initialOpenState={{ 'my-repo': true }}
+      initialOpenState={{ logs: true }}
       searchTerm={searchTerm}
       searchMatch={(node, term) =>
         node.data.name.toLowerCase().includes(term.toLowerCase())

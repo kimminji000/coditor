@@ -9,10 +9,10 @@ import {
   MdChecklist,
 } from 'react-icons/md'
 
-import type { SortOption } from './modals/SortModal'
 import { BulkActionMenu } from './modals/BulkActionMenu'
 import { FilterModal } from './modals/FilterModal'
 import { FolderCreateModal } from './modals/FolderCreateModal'
+import type { SortOption } from './modals/SortModal'
 import { SortModal } from './modals/SortModal'
 
 interface SidebarHeaderProps {
@@ -47,38 +47,31 @@ export const SidebarHeader: React.FC<SidebarHeaderProps> = ({
 
   const handleCreateFolder = (folderName: string) => {
     onCreateFolder?.(folderName)
-    console.log('Created folder:', folderName)
   }
 
   const handleBulkMoveToFolder = () => {
     onBulkAction?.('move')
-    console.log('Bulk action: Move to folder')
   }
 
   const handleBulkArchive = () => {
     onBulkAction?.('archive')
-    console.log('Bulk action: Archive')
   }
 
   const handleBulkExport = () => {
     onBulkAction?.('export')
-    console.log('Bulk action: Export')
   }
 
   const handleBulkDelete = () => {
     onBulkAction?.('delete')
-    console.log('Bulk action: Delete')
   }
 
   const handleFilter = (tags: string[]) => {
     onFilter?.(tags)
-    console.log('Filter by tags:', tags)
   }
 
   const handleSort = (sortOption: SortOption) => {
     setCurrentSort(sortOption)
     onSort?.(sortOption)
-    console.log('Sort by:', sortOption)
   }
 
   if (isCollapsed) {

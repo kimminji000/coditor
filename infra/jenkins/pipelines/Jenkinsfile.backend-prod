@@ -198,8 +198,7 @@ pipeline {
 
                                 sh """
                                     [ ! -f Dockerfile.prod ] && echo "Error: Dockerfile.prod not found" && exit 1
-                                    export DOCKER_BUILDKIT=1
-                                    docker build -t ${imageName} -f Dockerfile.prod .
+                                    docker build --no-cache -t ${imageName} -f Dockerfile.prod .
                                     docker tag ${imageName} ${DOCKER_HUB_USERNAME}/spring-boot:latest-prod
                                     echo "✓ Built: ${imageName}"
                                 """
@@ -217,8 +216,7 @@ pipeline {
 
                                 sh """
                                     [ ! -f Dockerfile.prod ] && echo "Error: Dockerfile.prod not found" && exit 1
-                                    export DOCKER_BUILDKIT=1
-                                    docker build -t ${imageName} -f Dockerfile.prod .
+                                    docker build --no-cache -t ${imageName} -f Dockerfile.prod .
                                     docker tag ${imageName} ${DOCKER_HUB_USERNAME}/fastapi:latest-prod
                                     echo "✓ Built: ${imageName}"
                                 """
@@ -330,10 +328,12 @@ pipeline {
                                 docker tag ${DOCKER_HUB_USERNAME}/spring-boot:latest-prod prod-spring-boot-${TARGET_ENVIRONMENT}:latest
                                 docker tag ${DOCKER_HUB_USERNAME}/fastapi:latest-prod prod-fastapi-${TARGET_ENVIRONMENT}:latest
 
-                                docker-compose --env-file .env.prod -f infra/docker-compose.prod.yml stop spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT} || true
-                                docker-compose --env-file .env.prod -f infra/docker-compose.prod.yml rm -f spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT} || true
+                                # Docker Compose 프로젝트 이름을 'prod'로 명시하여 dev와 분리
+                                docker-compose -p prod --env-file .env.prod -f infra/docker-compose.prod.yml stop spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT} || true
+                                docker-compose -p prod --env-file .env.prod -f infra/docker-compose.prod.yml rm -f spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT} || true
 
-                                docker-compose --env-file .env.prod -f infra/docker-compose.prod.yml up -d --no-build spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT}
+                                # --no-build 유지: prod는 검증된 이미지만 사용
+                                docker-compose -p prod --env-file .env.prod -f infra/docker-compose.prod.yml up -d --no-build spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT}
 
                                 echo '✓ Deployed Backend to ${TARGET_ENVIRONMENT}'
                             "

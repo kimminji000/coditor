@@ -9,10 +9,13 @@ interface StarterCardProps {
 
 /**
  * Chat Starter card component (채팅 스타터 카드)
- * Displays a conversation template card
+ * Displays conversation template card with dialogue type badge and benefits
  */
 
-export const StarterCard: React.FC<StarterCardProps> = ({ starter, onClick }) => {
+export const StarterCard: React.FC<StarterCardProps> = ({
+  starter,
+  onClick,
+}) => {
   return (
     <button
       onClick={() => onClick?.(starter)}
@@ -30,18 +33,30 @@ export const StarterCard: React.FC<StarterCardProps> = ({ starter, onClick }) =>
         group
       "
     >
-      {/* Icon */}
-      <div
-        className={`
-        flex items-center justify-center
-        w-12 h-12 rounded-lg
-        ${starter.iconBgColor}
-        text-white text-2xl
-        group-hover:scale-105
-        transition-transform duration-200
-      `}
-      >
-        {starter.icon}
+      {/* Icon and Type Badge */}
+      <div className="flex items-start justify-between gap-2">
+        <div
+          className={`
+          flex items-center justify-center
+          w-12 h-12 rounded-lg
+          ${starter.iconBgColor}
+          text-white text-2xl
+          group-hover:scale-105
+          transition-transform duration-200
+        `}
+        >
+          {starter.icon}
+        </div>
+
+        {/* Dialogue Type Badge */}
+        <div
+          className="px-2.5 py-1 rounded-md text-xs font-semibold text-white"
+          style={{ backgroundColor: starter.color }}
+        >
+          {starter.category === 'learning' && '학습'}
+          {starter.category === 'debugging' && '디버깅'}
+          {starter.category === 'project' && '프로젝트'}
+        </div>
       </div>
 
       {/* Content */}
@@ -54,21 +69,16 @@ export const StarterCard: React.FC<StarterCardProps> = ({ starter, onClick }) =>
         </p>
       </div>
 
-      {/* Capabilities */}
-      {starter.capabilities && starter.capabilities.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 mt-1">
-          {starter.capabilities.slice(0, 3).map((capability) => (
-            <span
-              key={capability}
-              className="
-                px-2 py-0.5 text-xs font-medium
-                bg-gray-100 dark:bg-gray-700
-                text-gray-700 dark:text-gray-300
-                rounded
-              "
+      {/* Benefits (Auto-generated outputs) */}
+      {starter.benefits && starter.benefits.length > 0 && (
+        <div className="flex flex-col gap-1 mt-1 pt-3 border-t border-gray-100 dark:border-gray-700">
+          {starter.benefits.map((benefit, index) => (
+            <div
+              key={index}
+              className="text-xs text-gray-700 dark:text-gray-300"
             >
-              {capability}
-            </span>
+              {benefit}
+            </div>
           ))}
         </div>
       )}
