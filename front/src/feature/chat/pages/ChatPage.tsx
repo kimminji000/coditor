@@ -168,7 +168,8 @@ Mount → Effect 실행 → [의존성 변경] → Cleanup → 새 Effect
             type: 'card',
             cardData: {
               title: '📚 당신의 학습 맥락 분석',
-              description: '숙련 기술: React, TypeScript, Next.js\n학습 레벨: 중급 (Intermediate)\n최근 학습: React Hooks 고급 패턴, Context API 최적화\n프로젝트 경험: E-Commerce Platform 개발 중',
+              description:
+                '숙련 기술: React, TypeScript, Next.js\n학습 레벨: 중급 (Intermediate)\n최근 학습: React Hooks 고급 패턴, Context API 최적화\n프로젝트 경험: E-Commerce Platform 개발 중',
               icon: '📚',
             },
           },
