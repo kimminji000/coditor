@@ -3,18 +3,18 @@ import type { TreeNode } from '../types/chat'
 /**
  * Mock tree data for sidebar
  * Reorganized into main folders:
- * - Logs: Chat conversation history
- * - My_Repo: Personal project repositories
- * - Context: User context information (맥락 정보)
- * - Artifacts: Generated documents (TIL, Troubleshooting Logs, Project Ideas)
- * - Archive: Platform-curated SSAFY projects
+ * - Chats: Chat conversation history
+ * - Github: Personal project repositories
+ * - Assets: Generated documents (TIL, Troubleshooting Logs, Project Ideas)
+ * - Projects: Platform-curated SSAFY projects
  * - Tags: Technology tags
+ * - Context: User context information (맥락 정보)
  */
 
 export const mockTreeData: TreeNode[] = [
   {
     id: 'logs',
-    name: 'Logs',
+    name: 'Chats',
     type: 'folder',
     metadata: {
       badge: 8,
@@ -96,7 +96,7 @@ export const mockTreeData: TreeNode[] = [
   },
   {
     id: 'my-repo',
-    name: 'My_Repo',
+    name: 'Github',
     type: 'folder',
     metadata: {
       badge: 5,
@@ -150,141 +150,8 @@ export const mockTreeData: TreeNode[] = [
     ],
   },
   {
-    id: 'context',
-    name: 'Context',
-    type: 'folder',
-    metadata: {
-      icon: '🧠',
-      badge: 7,
-      resourceType: 'context',
-    },
-    children: [
-      {
-        id: 'context-profile',
-        name: 'Profile',
-        type: 'folder',
-        metadata: {
-          icon: '👤',
-          resourceType: 'context',
-        },
-        children: [
-          {
-            id: 'context-basic-info',
-            name: 'basic_info.json',
-            type: 'context-file',
-            metadata: {
-              icon: '📄',
-              resourceType: 'context',
-              contextType: 'profile',
-              contextData: null, // Will be populated by ChatPage useEffect
-            },
-          },
-          {
-            id: 'context-tech-stack',
-            name: 'tech_stack.json',
-            type: 'context-file',
-            metadata: {
-              icon: '📄',
-              resourceType: 'context',
-              contextType: 'tech_stack',
-              contextData: null,
-            },
-          },
-        ],
-      },
-      {
-        id: 'context-activity',
-        name: 'Activity',
-        type: 'folder',
-        metadata: {
-          icon: '📊',
-          resourceType: 'context',
-        },
-        children: [
-          {
-            id: 'context-commits',
-            name: 'recent_commits.json',
-            type: 'context-file',
-            metadata: {
-              icon: '📄',
-              resourceType: 'context',
-              contextType: 'commits',
-              contextData: null,
-            },
-          },
-          {
-            id: 'context-learning',
-            name: 'learning_history.json',
-            type: 'context-file',
-            metadata: {
-              icon: '📄',
-              resourceType: 'context',
-              contextType: 'learning',
-              contextData: null,
-            },
-          },
-          {
-            id: 'context-troubleshooting',
-            name: 'troubleshooting.json',
-            type: 'context-file',
-            metadata: {
-              icon: '📄',
-              resourceType: 'context',
-              contextType: 'troubleshooting',
-              contextData: null,
-            },
-          },
-        ],
-      },
-      {
-        id: 'context-projects',
-        name: 'Projects',
-        type: 'folder',
-        metadata: {
-          icon: '📁',
-          resourceType: 'context',
-        },
-        children: [
-          {
-            id: 'context-active-projects',
-            name: 'active_projects.json',
-            type: 'context-file',
-            metadata: {
-              icon: '📄',
-              resourceType: 'context',
-              contextType: 'projects',
-              contextData: null,
-            },
-          },
-          {
-            id: 'context-repos',
-            name: 'repos_summary.json',
-            type: 'context-file',
-            metadata: {
-              icon: '📄',
-              resourceType: 'context',
-              contextType: 'repos',
-              contextData: null,
-            },
-          },
-        ],
-      },
-      {
-        id: 'context-stats',
-        name: 'stats.json',
-        type: 'context-file',
-        metadata: {
-          icon: '📄',
-          resourceType: 'context',
-          contextType: 'stats',
-          contextData: null,
-        },
-      },
-    ],
-  },
-  {
     id: 'artifacts',
-    name: 'Artifacts',
+    name: 'Assets',
     type: 'folder',
     metadata: {
       icon: '📄',
@@ -326,7 +193,7 @@ export const mockTreeData: TreeNode[] = [
   },
   {
     id: 'archive',
-    name: 'Archive',
+    name: 'Projects',
     type: 'folder',
     metadata: {
       badge: 12,
@@ -540,6 +407,139 @@ export const mockTreeData: TreeNode[] = [
           createdAt: '2mo',
           resourceType: 'tag',
           resourceId: 'tag-008',
+        },
+      },
+    ],
+  },
+  {
+    id: 'context',
+    name: 'Context',
+    type: 'folder',
+    metadata: {
+      icon: '🧠',
+      badge: 7,
+      resourceType: 'context',
+    },
+    children: [
+      {
+        id: 'context-profile',
+        name: 'Profile',
+        type: 'folder',
+        metadata: {
+          icon: '👤',
+          resourceType: 'context',
+        },
+        children: [
+          {
+            id: 'context-basic-info',
+            name: 'basic_info.json',
+            type: 'context-file',
+            metadata: {
+              icon: '📄',
+              resourceType: 'context',
+              contextType: 'profile',
+              contextData: null, // Will be populated by ChatPage useEffect
+            },
+          },
+          {
+            id: 'context-tech-stack',
+            name: 'tech_stack.json',
+            type: 'context-file',
+            metadata: {
+              icon: '📄',
+              resourceType: 'context',
+              contextType: 'tech_stack',
+              contextData: null,
+            },
+          },
+        ],
+      },
+      {
+        id: 'context-activity',
+        name: 'Activity',
+        type: 'folder',
+        metadata: {
+          icon: '📊',
+          resourceType: 'context',
+        },
+        children: [
+          {
+            id: 'context-commits',
+            name: 'recent_commits.json',
+            type: 'context-file',
+            metadata: {
+              icon: '📄',
+              resourceType: 'context',
+              contextType: 'commits',
+              contextData: null,
+            },
+          },
+          {
+            id: 'context-learning',
+            name: 'learning_history.json',
+            type: 'context-file',
+            metadata: {
+              icon: '📄',
+              resourceType: 'context',
+              contextType: 'learning',
+              contextData: null,
+            },
+          },
+          {
+            id: 'context-troubleshooting',
+            name: 'troubleshooting.json',
+            type: 'context-file',
+            metadata: {
+              icon: '📄',
+              resourceType: 'context',
+              contextType: 'troubleshooting',
+              contextData: null,
+            },
+          },
+        ],
+      },
+      {
+        id: 'context-projects',
+        name: 'Projects',
+        type: 'folder',
+        metadata: {
+          icon: '📁',
+          resourceType: 'context',
+        },
+        children: [
+          {
+            id: 'context-active-projects',
+            name: 'active_projects.json',
+            type: 'context-file',
+            metadata: {
+              icon: '📄',
+              resourceType: 'context',
+              contextType: 'projects',
+              contextData: null,
+            },
+          },
+          {
+            id: 'context-repos',
+            name: 'repos_summary.json',
+            type: 'context-file',
+            metadata: {
+              icon: '📄',
+              resourceType: 'context',
+              contextType: 'repos',
+              contextData: null,
+            },
+          },
+        ],
+      },
+      {
+        id: 'context-stats',
+        name: 'stats.json',
+        type: 'context-file',
+        metadata: {
+          icon: '📄',
+          resourceType: 'context',
+          contextType: 'stats',
+          contextData: null,
         },
       },
     ],
