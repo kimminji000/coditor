@@ -16,6 +16,12 @@ export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
 export const API_TIMEOUT = 30000 // 30초
 
 /**
+ * Chat API 타임아웃 (밀리초)
+ * AI 서버의 복잡한 응답 처리에 충분한 시간 할당
+ */
+export const CHAT_API_TIMEOUT = 600000 // 10분
+
+/**
  * 토큰 저장소 키
  */
 export const TOKEN_STORAGE_KEY = 'ssarchive_access_token'
