@@ -6,8 +6,8 @@ import { TagCard } from '../components/TagCard'
 import type { Tag, TagCategory } from '../types'
 
 import { getTags } from '@/feature/tags/api'
-import type { TagListCounts } from '@/shared/api/types/tag'
 import type { TagType } from '@/shared/api/types'
+import type { TagListCounts } from '@/shared/api/types/tag'
 
 /**
  * Tags page component
@@ -82,6 +82,7 @@ export const TagsPage: React.FC = () => {
   }, [selectedCategory])
 
   // 무한 스크롤 - 추가 데이터 로드
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!loadMoreRef.current || !hasNext || isLoading || isLoadingMore) {
       return
@@ -93,7 +94,7 @@ export const TagsPage: React.FC = () => {
           loadMoreTags()
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.1 },
     )
 
     observer.observe(loadMoreRef.current)
