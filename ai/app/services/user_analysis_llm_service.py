@@ -2,16 +2,15 @@ import json, os
 # from langchain_core.prompts import PromptTemplate
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI # (A님의 예제와 동일)
-from ..config.settings import GPT_URL, GMS_API_KEY, PROJECT_ANALYSIS_MODEL # (설정 파일에서 가져오기)
+from ..config.settings import GPT_URL, GMS_API_KEY, USER_ANALYSIS_MODEL # (설정 파일에서 가져오기)
 
 from ..schemas.user_analsis_schema import UserAnalysisResult
 
 # LLM 정의 (Structured Output 바인딩)
-#    PROJECT_ANALYSIS_MODEL은 'USER_ANALYSIS_MODEL'로 변경하는 것이 좋을 수 있습니다.
 llm = ChatOpenAI(
     base_url=f"{GPT_URL}/",
     api_key=GMS_API_KEY,
-    model=PROJECT_ANALYSIS_MODEL, # 또는 새 모델
+    model=USER_ANALYSIS_MODEL,
     temperature=0.1 # 분석 작업이므로 일관성을 위해 0에 가깝게 설정
 ).with_structured_output(UserAnalysisResult)
 
