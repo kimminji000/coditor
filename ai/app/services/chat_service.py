@@ -2,68 +2,124 @@ from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.runnables.history import RunnableWithMessageHistory
 from langchain_community.chat_message_histories import RedisChatMessageHistory
+from langchain_core.output_parsers import JsonOutputParser
+from langchain_core.messages import SystemMessage
+from pydantic import BaseModel
 from fastapi import HTTPException
 from app.schemas.chat_schema import ChatResponse
-from app.config.settings import GPT_URL, GMS_API_KEY, CHAT_MODEL, REDIS_URL
+from app.config.settings import GPT_URL, GMS_API_KEY, CHAT_MODEL
+from app.config.settings import REDIS_URL, PROJECT_ANALYSIS_MODEL
+from app.services.architecture_service import generate_architecture
 
-# 1. LLM 설정
-llm = ChatOpenAI(
+# --- 1. 라우터(의도 파악용) LLM 설정 ---
+
+class ChatRouterOutput(BaseModel):
+    """LLM이 사용자의 의도를 분석한 결과"""
+    intent: str # "chat" 또는 "architecture"
+    owner: Optional[str] = None
+    repo: Optional[str] = None
+
+# 의도 파악용 LLM (JSON 출력 설정)
+router_llm = ChatOpenAI(
+    base_url=f"{GPT_URL}/",
+    api_key=GMS_API_KEY,
+    model=CHAT_MODEL, # 비교적 간단한 작업이라 CHAT_MODEL 사용
+    temperature=0
+).with_structured_output(ChatRouterOutput)
+
+router_prompt = ChatPromptTemplate.from_messages([
+    SystemMessage(content="""
+You are an intent router. Analyze the user's latest message and chat history.
+Decide whether to "chat" or "architecture".
+
+- "architecture": Use *only if* the user asks for a system architecture, diagram, or infrastructure of a *specific GitHub repository*.
+- "chat": Use for all other general conversation.
+
+You MUST extract "owner" and "repo" if the intent is "architecture".
+If the owner/repo is missing, set intent to "chat" and ask the user for it.
+"""),
+    MessagesPlaceholder(variable_name="history"),
+    ("human", "{content}")
+])
+
+# 의도 파악 체인
+intent_chain = router_prompt | router_llm
+
+# --- 2. 일반 대화용 LLM 설정 (기존과 동일) ---
+chat_llm = ChatOpenAI(
     base_url=f"{GPT_URL}/",
     api_key=GMS_API_KEY,
     model=CHAT_MODEL,
     temperature=0.7
 )
 
-# 2. 프롬프트 설정 (유저 정보 + 대화 내역 + 질문)
-prompt = ChatPromptTemplate.from_messages([
-  (
-    "system",
-    "당신은 사용자의 상황을 잘 이해하는 AI 멘토입니다.\n"
-    "아래 제공된 [사용자 정보]를 바탕으로 친절하게 답변해주세요.\n\n"
-    "[사용자 정보]\n{user_info}"
-  ),
-  MessagesPlaceholder(variable_name="history"), # Redis에서 가져온 대화 내역이 들어감
-  ("human", "{content}"),
+chat_prompt = ChatPromptTemplate.from_messages([
+    (
+        "system",
+        "You are a helpful AI mentor.\nUse the following user info for context:\n[User Info]\n{user_info}"
+    ),
+    MessagesPlaceholder(variable_name="history"),
+    ("human", "{content}"),
 ])
 
-# 3. 체인 생성
-chain = prompt | llm
-
 def get_redis_history(session_id: str):
-  """
-  세션 ID에 해당하는 Redis 대화 기록 반환
-  """
-  return RedisChatMessageHistory(
-      session_id=session_id,
-      url=REDIS_URL,
-      ttl=3600 * 24 * 7  # 3일 보관 (필요시 조정)
-  )
+    return RedisChatMessageHistory(session_id=session_id, url=REDIS_URL, ttl=3600 * 24 * 3)
 
-# 4. 기억력을 가진 Runnable 생성
-with_message_history = RunnableWithMessageHistory(
-    chain,
+chat_chain = RunnableWithMessageHistory(
+    chat_prompt | chat_llm,
     get_redis_history,
     input_messages_key="content",
     history_messages_key="history",
-)
-
-def generate_chat_response(user_message: str, session_id: str, user_info: str = None) -> ChatResponse:
-  """
-  Redis 컨텍스트 기반 채팅
-  """
-  try:
-    # 유저 정보가 없으면 기본값 처리
-    if not user_info:
-      user_info = "제공된 사용자 정보가 없습니다."
-
-    # 체인 실행 (session_id를 config로 전달)
-    response = with_message_history.invoke(
-        {"content": user_message, "user_info": user_info},
-        config={"configurable": {"session_id": session_id}}
     )
 
-    return ChatResponse(response=response.content)
+# --- 3. 메인 서비스 함수 ---
 
-  except Exception as e:
-    print(f"[Chat Error] {e}")
-    raise HTTPException(status_code=500, detail=f"AI 응답 생성 실패: {e}")
+def generate_chat_response(user_message: str, session_id: str, user_info: str = None, user_uuid: str = None) -> ChatResponse:
+    """
+    사용자 의도를 파악하고 적절한 응답 (텍스트 또는 Mermaid)을 반환
+    """
+    if not user_info:
+        user_info = "정보 없음"
+
+    # 1. 의도 파악 (LLM 1차 호출)
+    history = get_redis_history(session_id).messages
+    intent_result = intent_chain.invoke({
+        "history": history,
+        "content": user_message
+    })
+
+    # 2. 의도에 따라 분기
+    if intent_result.intent == "architecture" and intent_result.owner and intent_result.repo:
+        # 2a. 아키텍처 생성
+        print(f"🤖 [Intent: Architecture] {intent_result.owner}/{intent_result.repo} 분석 시작")
+        try:
+            # user_uuid가 없으면 아키텍처 분석 불가
+            if not user_uuid:
+                return ChatResponse(content="아키텍처 분석을 위해 사용자 인증이 필요합니다.", content_type="text")
+
+            # 아키텍처 "도구" 호출
+            arch_response = generate_architecture(user_uuid, intent_result.owner, intent_result.repo)
+
+            # 대화 기록에 저장
+            history_store = get_redis_history(session_id)
+            history_store.add_user_message(user_message)
+            history_store.add_ai_message(arch_response.mermaid_code) # 기록에는 mermaid 코드 원본 저장
+
+            return ChatResponse(
+                content=arch_response.mermaid_code,
+                content_type="mermaid"
+            )
+        except Exception as e:
+            print(f"Error during architecture generation: {e}")
+            return ChatResponse(content=f"아키텍처 분석 중 오류 발생: {e}", content_type="text")
+
+    else:
+        # 2b. 일반 대화
+        print("🤖 [Intent: Chat] 일반 대화 응답")
+
+        # chat_chain은 RunnableWithMessageHistory라서 자동으로 기록 저장됨
+        response = chat_chain.invoke(
+            {"content": user_message, "user_info": user_info},
+            config={"configurable": {"session_id": session_id}}
+        )
+        return ChatResponse(content=response.content, content_type="text")
