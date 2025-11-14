@@ -19,15 +19,18 @@ import lombok.Setter;
 @Builder
 public class User extends BaseTimeEntity {
 
-    @Column(name = "nickname", length = 100, nullable = false)
-    private String nickname;
+  @Column(name = "nickname", length = 100, nullable = false)
+  private String nickname;
 
-    @Column(name = "name", length = 100)
-    private String name;
+  @Column(name = "name", length = 100)
+  private String name;
 
-    @Column(name = "provider", length = 50)
-    private String provider; // github, google 등
+  @Column(name = "provider", length = 50)
+  private String provider; // github, google 등
 
-    @Column(name = "provider_id", length = 100)
-    private String providerId; // OAuth2 제공자에서 받은 사용자 ID
+  @Column(name = "provider_id", length = 100)
+  private String providerId; // OAuth2 제공자에서 받은 사용자 ID
+
+  @Column(name = "git_analysis", columnDefinition = "TEXT")
+  private String gitAnalysis;
 }
