@@ -1385,49 +1385,52 @@ ${
               </div>
             )}
 
-            <ChatMessageList
-              messages={currentSession.messages}
-              isLoading={isLoading}
-            />
+            <div className="flex-1 overflow-y-auto">
+              <ChatMessageList
+                messages={currentSession.messages}
+                isLoading={isLoading}
+                isSidebarCollapsed={isSidebarCollapsed}
+              />
 
-            {/* Artifact Generation Button */}
-            {selectedStarter && currentSession.messages.length >= 2 && (
-              <div className="px-8 py-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
-                <div className="max-w-4xl mx-auto">
-                  <button
-                    onClick={handleGenerateArtifact}
-                    className="w-full flex items-center justify-center gap-3 px-6 py-4 rounded-xl font-medium text-white transition-all hover:shadow-lg"
-                    style={{
-                      backgroundColor:
-                        selectedStarter.id === 'learning'
-                          ? '#296CF2'
+              {/* Artifact Generation Button - 메시지 끝에 표시 */}
+              {selectedStarter && currentSession.messages.length >= 2 && !isLoading && (
+                <div className="px-8 pb-8">
+                  <div className={`${isSidebarCollapsed ? 'max-w-7xl' : 'max-w-6xl'} mx-auto`}>
+                    <button
+                      onClick={handleGenerateArtifact}
+                      className="w-full flex items-center justify-center gap-3 px-6 py-4 rounded-xl font-medium text-white transition-all hover:shadow-lg hover:scale-[1.02]"
+                      style={{
+                        backgroundColor:
+                          selectedStarter.id === 'learning'
+                            ? '#296CF2'
+                            : selectedStarter.id === 'debug'
+                              ? '#DC2626'
+                              : '#10B981',
+                      }}
+                    >
+                      <span className="text-2xl">
+                        {selectedStarter.id === 'learning'
+                          ? '📚'
                           : selectedStarter.id === 'debug'
-                            ? '#DC2626'
-                            : '#10B981',
-                    }}
-                  >
-                    <span className="text-2xl">
-                      {selectedStarter.id === 'learning'
-                        ? '📚'
-                        : selectedStarter.id === 'debug'
-                          ? '🔍'
-                          : '💡'}
-                    </span>
-                    <span>
-                      {selectedStarter.id === 'learning'
-                        ? 'TIL 문서 생성하기'
-                        : selectedStarter.id === 'debug'
-                          ? 'Troubleshooting Log 생성하기'
-                          : 'Project Idea 문서 생성하기'}
-                    </span>
-                  </button>
-                  <p className="text-xs text-center text-gray-500 dark:text-gray-400 mt-2">
-                    이 대화를 바탕으로 자동 생성된 문서를 GitHub에 저장할 수
-                    있습니다
-                  </p>
+                            ? '🔍'
+                            : '💡'}
+                      </span>
+                      <span>
+                        {selectedStarter.id === 'learning'
+                          ? 'TIL 문서 생성하기'
+                          : selectedStarter.id === 'debug'
+                            ? 'Troubleshooting Log 생성하기'
+                            : 'Project Idea 문서 생성하기'}
+                      </span>
+                    </button>
+                    <p className="text-xs text-center text-gray-500 dark:text-gray-400 mt-2">
+                      이 대화를 바탕으로 자동 생성된 문서를 GitHub에 저장할 수
+                      있습니다
+                    </p>
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         ) : (
           <div className="flex-1 overflow-y-auto px-8 py-8">
@@ -1445,33 +1448,6 @@ ${
         {/* Bottom Input Area */}
         <footer className="px-8 py-6 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
           <div className="max-w-4xl mx-auto">
-            {/* Loading Indicator */}
-            {isLoading && (
-              <div className="mb-3 flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-                <span>AI가 응답 중입니다</span>
-                <div className="flex gap-1">
-                  <span
-                    className="animate-bounce"
-                    style={{ animationDelay: '0ms' }}
-                  >
-                    .
-                  </span>
-                  <span
-                    className="animate-bounce"
-                    style={{ animationDelay: '150ms' }}
-                  >
-                    .
-                  </span>
-                  <span
-                    className="animate-bounce"
-                    style={{ animationDelay: '300ms' }}
-                  >
-                    .
-                  </span>
-                </div>
-              </div>
-            )}
-
             <div className="flex items-center gap-3">
               {/* Input Field */}
               <div className="flex-1 relative">
