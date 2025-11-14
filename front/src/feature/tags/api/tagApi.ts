@@ -26,13 +26,14 @@ export type { GetTagsParams }
 export async function getTags(
   params: GetTagsParams,
 ): Promise<ApiResponse<TagListResponse>> {
-  const { tagType, page, size, sort } = params
+  const { tagType, page, size, sort, lastId } = params
 
   return get<TagListResponse>(API_ENDPOINTS.TAG.LIST, {
     tagType,
-    'pageable.page': page,
+    ...(page !== undefined && { 'pageable.page': page }),
     'pageable.size': size,
     ...(sort && { 'pageable.sort': sort.join(',') }),
+    ...(lastId !== undefined && { lastId }),
   })
 }
 
