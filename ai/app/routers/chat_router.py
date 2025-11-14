@@ -4,6 +4,7 @@ from app.services.chat_service import generate_chat_response
 
 router = APIRouter(prefix="/chats", tags=["Chat"])
 
+
 @router.post("", response_model=ChatResponse)
 def chat(request: ChatRequest):
     """
@@ -14,14 +15,16 @@ def chat(request: ChatRequest):
     - user_uuid: (선택) 깃허브 토큰 접근용
     """
     if not request.content or not request.session_id:
-        raise HTTPException(status_code=400, detail="session_id와 content는 필수입니다.")
+        raise HTTPException(
+            status_code=400, detail="session_id와 content는 필수입니다."
+        )
 
     try:
         response = generate_chat_response(
             user_message=request.content,
             session_id=request.session_id,
             user_info=request.user_info,
-            user_uuid=request.user_uuid
+            user_uuid=request.user_uuid,
         )
         return response
     except HTTPException as e:
