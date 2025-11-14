@@ -21,7 +21,6 @@ import {
 } from '../utils/artifactTemplates'
 
 import { getProjects } from '@/feature/projects/api'
-import { getTags } from '@/feature/tags/api'
 import { getGitHubRepositories } from '@/shared/api/githubApi'
 
 /**
@@ -881,50 +880,6 @@ export async function getGitHubStats(username: string) {
     }
 
     fetchArchiveProjects()
-  }, [])
-
-  // Fetch Tags from API
-  useEffect(() => {
-    const fetchTags = async () => {
-      try {
-        const response = await getTags({
-          page: 0,
-          size: 50,
-        })
-
-        if (response.ok && response.data) {
-          setTreeData((prevData) => {
-            const newData = [...prevData]
-            const tagsFolder = newData.find((node) => node.id === 'tags')
-            const data = response.data!
-
-            if (tagsFolder) {
-              tagsFolder.children = data.content.map((tag) => ({
-                id: `tag-${tag.tagUuid}`,
-                name: tag.tagName,
-                type: 'tag' as const,
-                metadata: {
-                  icon: '🏷️',
-                  createdAt: '최근',
-                  resourceType: 'tag' as const,
-                  resourceId: tag.tagUuid,
-                },
-              }))
-              tagsFolder.metadata = {
-                ...tagsFolder.metadata,
-                badge: data.counts.total,
-              }
-            }
-
-            return newData
-          })
-        }
-      } catch (error) {
-        console.error('[API] 태그 목록 조회 에러:', error)
-      }
-    }
-
-    fetchTags()
   }, [])
 
   // Fetch GitHub repositories and update My_Repo folder
