@@ -198,8 +198,7 @@ pipeline {
 
                                 sh """
                                     [ ! -f Dockerfile.prod ] && echo "Error: Dockerfile.prod not found" && exit 1
-                                    export DOCKER_BUILDKIT=1
-                                    docker build -t ${imageName} -f Dockerfile.prod .
+                                    docker build --no-cache -t ${imageName} -f Dockerfile.prod .
                                     docker tag ${imageName} ${DOCKER_HUB_USERNAME}/spring-boot:latest-prod
                                     echo "✓ Built: ${imageName}"
                                 """
@@ -217,8 +216,7 @@ pipeline {
 
                                 sh """
                                     [ ! -f Dockerfile.prod ] && echo "Error: Dockerfile.prod not found" && exit 1
-                                    export DOCKER_BUILDKIT=1
-                                    docker build -t ${imageName} -f Dockerfile.prod .
+                                    docker build --no-cache -t ${imageName} -f Dockerfile.prod .
                                     docker tag ${imageName} ${DOCKER_HUB_USERNAME}/fastapi:latest-prod
                                     echo "✓ Built: ${imageName}"
                                 """

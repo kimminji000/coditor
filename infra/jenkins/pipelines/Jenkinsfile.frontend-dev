@@ -210,7 +210,7 @@ pipeline {
 
                         sh """
                             [ ! -f Dockerfile ] && echo "Error: Dockerfile not found" && exit 1
-                            DOCKER_BUILDKIT=1 docker build -t ${imageName} -f Dockerfile .
+                            docker build --no-cache -t ${imageName} -f Dockerfile .
                             docker tag ${imageName} ${DOCKER_HUB_USERNAME}/react:latest-dev
                             echo "✓ Built: ${imageName}"
                         """
