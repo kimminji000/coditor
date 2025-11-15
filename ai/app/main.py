@@ -1,12 +1,18 @@
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
+
+# [추가] DB 테이블 생성을 위한 import
+from app.db.session import engine, Base
+import app.db.models  # ChatSession, ChatMessage가 정의된 파일
+import app.models.user  # User가 정의된 파일
+# ---
+
 from app.db.vector_client import get_qdrant_client
 from app.routers import (
     tag_description_router,
     similar_projects_router,
     chat_router,
     mcp_test_router,
-    portfolio_router,
     user_analysis_router,
     github_search_router,
 )
@@ -24,6 +30,14 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     print("🚀 FastAPI 서버 시작 중...")
+
+    # 서버 시작 시 DB 테이블 자동 생성 (개발용)
+    try:
+        print("DB 테이블 생성 시도...")
+        Base.metadata.create_all(bind=engine)
+        print("✅ DB 테이블 준비 완료.")
+    except Exception as e:
+        print(f"❌ DB 테이블 생성 실패: {e}")
 
     # Qdrant 클라이언트 설정
     client = get_qdrant_client()
@@ -60,14 +74,14 @@ async def lifespan(app: FastAPI):
     # scheduler.shutdown()
     # print("APScheduler 중지")
 
-    # shutdown_mcp_client()
-    # print("MCP 클라이언트 종료")
-
     # 앱 종료 시: AsyncClient 닫기
-    await app.state.http_client.close()
+    await app.state.http_client.aclose()
 
     # RabbitMQ 연결 닫기
     await mq_service.close_rabbitmq_connection(app)
+
+    shutdown_mcp_client()
+    print("MCP 클라이언트 종료")
 
     print("FastAPI 서버 종료 중...")
 
@@ -85,7 +99,6 @@ app.include_router(tag_description_router.router)
 app.include_router(similar_projects_router.router)
 app.include_router(chat_router.router)
 app.include_router(mcp_test_router.router)
-app.include_router(portfolio_router.router)
 app.include_router(user_analysis_router.router)
 app.include_router(github_search_router.router)
 
