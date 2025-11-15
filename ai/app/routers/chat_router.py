@@ -1,30 +1,188 @@
-from fastapi import APIRouter, HTTPException
-from app.schemas.chat_schema import ChatRequest, ChatResponse
+from fastapi import APIRouter, HTTPException, Depends, Request, Query
+from sqlalchemy.orm import Session
+import uuid
+from typing import List
+
+from app.db.session import get_db
+from app.db.models import ChatSession, ChatMessage
+from app.models.user import User
+from app.schemas.chat_schema import (
+    MessageRequest, # [수정] NewChatRequest -> MessageRequest
+    ChatMessageResponse,
+    ChatSessionResponse,
+    ChatSessionDetailResponse,
+    NewChatResponse
+)
 from app.services.chat_service import generate_chat_response
+
 
 router = APIRouter(prefix="/chats", tags=["Chat"])
 
-@router.post("", response_model=ChatResponse)
-def chat(request: ChatRequest):
+
+# --- API 엔드포인트 ---
+
+@router.get("/user/{user_uuid}", response_model=List[ChatSessionResponse])
+def get_user_chat_sessions(
+    user_uuid: uuid.UUID,
+    db: Session = Depends(get_db)
+):
     """
-    컨텍스트 기반 채팅 API (의도 분기 포함)
-    - session_id: 대화 내역 유지용
-    - content: 질문
-    - user_info: (선택) 유저 프로필
-    - user_uuid: (선택) 깃허브 토큰 접근용
+    특정 사용자의 모든 채팅방(세션) 목록을 반환합니다.
     """
-    if not request.content or not request.session_id:
-        raise HTTPException(status_code=400, detail="session_id와 content는 필수입니다.")
+    sessions = db.query(ChatSession) \
+        .filter(ChatSession.user_uuid == user_uuid.bytes) \
+        .order_by(ChatSession.updated_at.desc()) \
+        .all()
+    return sessions
+
+
+@router.get("/{session_uuid}", response_model=ChatSessionDetailResponse)
+def get_chat_session_messages(
+    session_uuid: uuid.UUID,
+    user_uuid: uuid.UUID = Query(..., alias="user_uuid"),
+    db: Session = Depends(get_db)
+):
+    """
+    특정 채팅방의 정보와 모든 메시지 내역을 반환합니다.
+    (반드시 ?user_uuid=... 쿼리 파라미터로 본인 UUID를 보내야 함)
+    """
+    session = db.query(ChatSession).filter(
+        ChatSession.uuid == session_uuid.bytes,
+        ChatSession.user_uuid == user_uuid.bytes
+    ).first()
+
+    if not session:
+        raise HTTPException(status_code=404, detail="Chat session not found or access denied")
+
+    return {"session": session, "messages": session.messages}
+
+
+@router.post("/user/{user_uuid}", response_model=NewChatResponse)
+def create_new_chat_session(
+    user_uuid: uuid.UUID,
+    request_data: MessageRequest,
+    db: Session = Depends(get_db)
+):
+    """
+    새 채팅방을 생성하고 첫 메시지를 전송합니다.
+    (user_uuid를 Path 파라미터로 받습니다)
+    """
+    db_session = None
+    try:
+        user_uuid_bytes = user_uuid.bytes
+        user_uuid_string = str(user_uuid)
+
+        session_uuid_obj = uuid.uuid4()
+        user_message_uuid = uuid.uuid4()
+        ai_message_uuid = uuid.uuid4()
+
+        # 1. 새 ChatSession 생성 (DB)
+        db_session = ChatSession(
+            uuid=session_uuid_obj.bytes,
+            user_uuid=user_uuid_bytes,
+            title=request_data.content[:50] + ("..." if len(request_data.content) > 50 else "")
+        )
+        db.add(db_session)
+
+        # 2. 사용자 첫 메시지 저장 (DB)
+        db_user_msg = ChatMessage(
+            uuid=user_message_uuid.bytes,
+            session_uuid=session_uuid_obj.bytes,
+            role="user",
+            content=request_data.content
+        )
+        db.add(db_user_msg)
+
+        # 3. AI 응답 생성 (chat_service 호출)
+        ai_response = generate_chat_response(
+            user_message=request_data.content,
+            session_id=str(session_uuid_obj),
+            user_info=request_data.user_info,
+            user_uuid=user_uuid_string
+        )
+
+        # 4. AI 첫 응답 저장 (DB)
+        db_ai_msg = ChatMessage(
+            uuid=ai_message_uuid.bytes,
+            session_uuid=session_uuid_obj.bytes,
+            role="ai",
+            content=ai_response.content,
+            metadata_json={"content_type": ai_response.content_type}
+        )
+        db.add(db_ai_msg)
+
+        db.commit()
+
+        db.refresh(db_session)
+        db.refresh(db_ai_msg)
+
+        return {"session": db_session, "ai_first_message": db_ai_msg}
+
+    except Exception as e:
+        db.rollback()
+        print(f"Error creating new chat: {e}")
+        raise HTTPException(status_code=500, detail=f"채팅 생성 실패: {e}")
+
+
+@router.post("/{session_uuid}", response_model=ChatMessageResponse)
+def send_message_to_session(
+    session_uuid: uuid.UUID,
+    request_data: MessageRequest,     # [수정] MessageRequest 사용
+    user_uuid: uuid.UUID = Query(..., alias="user_uuid"), # [수정] user_uuid를 Query로 받음
+    db: Session = Depends(get_db)
+):
+    """
+    기존 채팅방(세션)에 새 메시지를 전송합니다.
+    (소유권 확인을 위해 user_uuid를 Query 파라미터로 받습니다)
+    """
+    # [수정] 변수명 정리
+    user_uuid_bytes = user_uuid.bytes
+    user_uuid_string = str(user_uuid)
+    # ---
+
+    # 1. 세션 존재 및 소유권 확인
+    db_session = db.query(ChatSession).filter(
+        ChatSession.uuid == session_uuid.bytes,
+        ChatSession.user_uuid == user_uuid_bytes # Query의 UUID로 소유권 확인
+    ).first()
+
+    if not db_session:
+        raise HTTPException(status_code=404, detail="Chat session not found or access denied")
 
     try:
-        response = generate_chat_response(
-            user_message=request.content,
-            session_id=request.session_id,
-            user_info=request.user_info,
-            user_uuid=request.user_uuid
+        # 2. 사용자 메시지 저장 (DB)
+        db_user_msg = ChatMessage(
+            uuid=uuid.uuid4().bytes,
+            session_uuid=session_uuid.bytes,
+            role="user",
+            content=request_data.content
         )
-        return response
-    except HTTPException as e:
-        raise e
+        db.add(db_user_msg)
+
+        # 3. AI 응답 생성 (chat_service 호출)
+        ai_response = generate_chat_response(
+            user_message=request_data.content,
+            session_id=str(session_uuid),
+            user_info=request_data.user_info,
+            user_uuid=user_uuid_string
+        )
+
+        # 4. AI 응답 저장 (DB)
+        db_ai_msg = ChatMessage(
+            uuid=uuid.uuid4().bytes,
+            session_uuid=session_uuid.bytes,
+            role="ai",
+            content=ai_response.content,
+            metadata_json={"content_type": ai_response.content_type}
+        )
+        db.add(db_ai_msg)
+
+        db.commit()
+        db.refresh(db_ai_msg)
+
+        return db_ai_msg
+
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"호출 실패: {e}")
+        db.rollback()
+        print(f"Error sending message: {e}")
+        raise HTTPException(status_code=500, detail=f"메시지 전송 실패: {e}")

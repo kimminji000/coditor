@@ -113,7 +113,7 @@ export const SidebarHeader: React.FC<SidebarHeaderProps> = ({
             aria-label="New chat"
           >
             <MdAdd className="w-5 h-5" />
-            <span className="text-sm">New chat</span>
+            <span className="text-sm">New chat11</span>
           </button>
         </div>
 

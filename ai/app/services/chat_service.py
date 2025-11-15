@@ -2,6 +2,8 @@ import json
 import re
 from typing import Annotated, Sequence, TypedDict, List
 from fastapi import HTTPException
+# [수정] pydantic에서 BaseModel을 직접 임포트
+from pydantic import BaseModel
 from langchain_openai import ChatOpenAI
 from langchain_core.messages import BaseMessage, SystemMessage, ToolMessage, HumanMessage
 from langchain_core.tools import tool
@@ -10,13 +12,22 @@ from langgraph.graph import StateGraph, END
 from langgraph.graph.message import add_messages
 from langchain_community.chat_message_histories import RedisChatMessageHistory
 
-from app.schemas.chat_schema import ChatResponse
+# [삭제] ChatResponse 임포트 라인 제거 (오류 원인)
+# from app.schemas.chat_schema import ChatResponse
+
 from app.config.settings import (
     GPT_URL, GMS_API_KEY, CHAT_MODEL,
     PROJECT_ANALYSIS_MODEL, REDIS_URL
 )
 from app.services.architecture_service import generate_architecture as gen_arch_service
 from app.schemas.architecture_schema import ArchitectureResponse
+
+# [추가] chat_router.py가 기대하는 반환 객체를 여기서 직접 정의
+class ChatServiceResponse(BaseModel):
+    """LangGraph 서비스의 내부 응답 스키마"""
+    content: str
+    content_type: str = "text"
+
 
 # --- 1. LLM 정의 (전역) ---
 llm = ChatOpenAI(
@@ -214,7 +225,7 @@ def generate_chat_response(
     session_id: str,
     user_info: str = None,
     user_uuid: str = None
-) -> ChatResponse:
+) -> ChatServiceResponse: # [수정] 반환 타입을 새로 정의한 ChatServiceResponse로 변경
     """
     (개선됨) 컴파일된 LangGraph를 사용하여 사용자 의도를 파악하고,
     일반 대화 또는 아키텍처 도구를 호출합니다.
@@ -246,13 +257,13 @@ def generate_chat_response(
             data = json.loads(ai_content)
             if "mermaid_code" in data and data["mermaid_code"]:
                 # JSON에서 mermaid 코드를 발견하면, 이를 반환
-                return ChatResponse(content=data["mermaid_code"], content_type="mermaid")
+                return ChatServiceResponse(content=data["mermaid_code"], content_type="mermaid")
             else:
                 # 유효한 JSON이지만 mermaid 코드가 없음 (예: {"error": ...})
-                return ChatResponse(content=f"오류: {data.get('error', ai_content)}", content_type="text")
+                return ChatServiceResponse(content=f"오류: {data.get('error', ai_content)}", content_type="text")
         except (json.JSONDecodeError, TypeError):
             # AI가 일반 텍스트(자연어)로 응답한 경우
-            return ChatResponse(content=ai_content, content_type="text")
+            return ChatServiceResponse(content=ai_content, content_type="text")
 
     except Exception as e:
         print(f"[Agent Error] {e}")

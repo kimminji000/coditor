@@ -30,7 +30,9 @@ def get_decrypted_github_token(user_uuid: str) -> str | None:
     encrypted_token = redis_client.get(redis_key)
 
     if not encrypted_token:
-        print(f"[GitHub Auth] Redis에 사용자 토큰 없음: {redis_key}. 서버 토큰으로 폴백합니다.")
+        print(
+            f"[GitHub Auth] Redis에 사용자 토큰 없음: {redis_key}. 서버 토큰으로 폴백합니다."
+        )
         # 에러를 발생시키지 않고 None을 반환하여 서버 토큰 사용 유도
         return None
 
