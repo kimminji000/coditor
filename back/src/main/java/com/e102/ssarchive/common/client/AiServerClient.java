@@ -25,9 +25,17 @@ public class AiServerClient {
 
     private final WebClientUtil webClientUtil;
 
+<<<<<<< Updated upstream
     private static final String TAG_DESCRIPTION_URL = "/tags";
     private static final String IDEA_ANALYSIS_URL = "/ideas/feedback";
     private static final String SIMILAR_PROJECTS_URL_TEMPLATE = "/projects/%s/similar";
+=======
+  private static final String TAG_DESCRIPTION_URL = "/tags";
+  private static final String IDEA_ANALYSIS_URL = "/ideas/feedback";
+  private static final String SIMILAR_PROJECTS_URL_TEMPLATE = "/projects/%s/similar";
+  private static final String CHAT_URL = "/chats";
+  private static final String USER_ANALYZE_URL_TEMPLATE = "/user-analyze/%s";
+>>>>>>> Stashed changes
 
     /**
      * AI 서버에 아이디어 분석을 비동기로 요청합니다.
@@ -89,6 +97,7 @@ public class AiServerClient {
 
         log.info("[AI Server] {} 개의 태그 설명 요청 시작", tagNames.size());
 
+<<<<<<< Updated upstream
         Map<String, String> descriptions = Flux.fromIterable(tagNames)
                 .flatMap(tagName ->
                         getTagDescription(tagName)
@@ -115,4 +124,46 @@ public class AiServerClient {
               log.info("[AI Server] project uuid: {} 에 대한 유사 프로젝트 요청 시작", projectUuid)
           );
     }
+=======
+  public Mono<ConversationContent> getChatResponse(ConversationAiServerRequest request) {
+    log.info("[AI Server] 채팅 답변 요청 시작");
+    return webClientUtil.post(CHAT_URL, request, ConversationContent.class)
+        .flatMap(response -> {
+          // 200 OK로 왔지만, body가 "null"이거나 객체로 변환 시 null인 경우
+          if (response == null) {
+            log.error("[AI Server] 챗봇 응답이 null (onNext(null))입니다: {}", request.getContent());
+            return Mono.error(new BusinessException(ErrorCode.AI_EMPTY_RESPONSE));
+          }
+          return Mono.just(response);
+        })
+        .doOnSuccess(response -> {
+          log.info("[AI Server] 챗봇 응답: {} - {}", request.getContent(), response.getContent());
+        })
+        .doOnError(error -> log.error("[AI Server] 채팅 응답 요청 실패: {}", request.getContent(), error));
+  }
+
+  /**
+   * AI 서버에 신규 사용자 분석을 비동기로 요청합니다.
+   *
+   * @param userUuid 사용자 UUID
+   * @return 비동기 요청 Mono (응답 무시)
+   */
+  public Mono<Void> analyzeNewUser(String userUuid) {
+    String uri = String.format(USER_ANALYZE_URL_TEMPLATE, userUuid);
+    log.info("[AI Server] 신규 사용자 분석 요청: userUuid={}", userUuid);
+
+    return webClientUtil.post(uri, null, Void.class)
+        .doOnSuccess(response -> {
+          log.info("[AI Server] 신규 사용자 분석 요청 성공: userUuid={}", userUuid);
+        })
+        .doOnError(error -> {
+          log.error("[AI Server] 신규 사용자 분석 요청 실패: userUuid={}", userUuid, error);
+        })
+        .onErrorResume(error -> {
+          // 에러가 발생해도 무시하고 계속 진행
+          log.warn("[AI Server] 신규 사용자 분석 요청 실패 (계속 진행): userUuid={}", userUuid);
+          return Mono.empty();
+        });
+  }
+>>>>>>> Stashed changes
 }
