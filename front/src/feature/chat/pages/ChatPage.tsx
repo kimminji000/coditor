@@ -1465,7 +1465,7 @@ export async function getGitHubStats(username: string) {
                   icon: folderIcon,
                   createdAt: getRelativeTime(artifact.created_at),
                   contextData: artifact,
-                  contextType: artifact.type as any,
+                  contextType: artifact.type,
                   resourceType: 'context',
                 },
               }
