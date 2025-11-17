@@ -1,6 +1,6 @@
 package com.e102.ssarchive.conversation.dto.response;
 
-import com.e102.ssarchive.conversation.entity.Conversation;
+import com.e102.ssarchive.conversation.entity.Chat;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -15,7 +15,7 @@ public class ConversationSessionIdResponse {
 
   private UUID conversationId;
 
-  public static ConversationSessionIdResponse fromEntity(Conversation conversation) {
+  public static ConversationSessionIdResponse fromEntity(Chat conversation) {
     return ConversationSessionIdResponse.builder()
         .conversationId(conversation.getUuid())
         .build();
