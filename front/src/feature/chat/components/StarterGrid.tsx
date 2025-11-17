@@ -35,14 +35,6 @@ export const StarterGrid: React.FC<StarterGridProps> = ({
     }, 150)
   }
 
-  const handleReset = () => {
-    setIsAnimating(true)
-    setTimeout(() => {
-      setSelectedStarter(null)
-      setIsAnimating(false)
-    }, 150)
-  }
-
   const handleChange = () => {
     setIsAnimating(true)
     setTimeout(() => {
@@ -67,8 +59,10 @@ export const StarterGrid: React.FC<StarterGridProps> = ({
       >
         <StarterDetailView
           starter={selectedStarter}
-          onReset={handleReset}
           onChange={handleChange}
+          onSelect={() => {
+            handleStarterClick(selectedStarter)
+          }}
           onQuestionClick={handleQuestionClick}
         />
       </div>
