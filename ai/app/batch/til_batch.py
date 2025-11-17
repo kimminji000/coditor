@@ -16,7 +16,8 @@ def run_daily_kpt():
 
         ensure_repo_exists(token, github_username, "coditor")
 
-        kpt_json = generate_kpt(u)
+        kpt_json = generate_kpt(u, token, github_username, "coditor")
+
         md = render_markdown(kpt_json)
 
         upload_til_to_github(token, github_username, "coditor", md)
