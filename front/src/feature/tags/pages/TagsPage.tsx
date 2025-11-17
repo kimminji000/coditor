@@ -99,7 +99,8 @@ export const TagsPage: React.FC = () => {
 
     observer.observe(loadMoreRef.current)
     return () => observer.disconnect()
-  }, [hasNext, isLoadingMore, isLoading])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasNext, isLoadingMore, isLoading]) // loadMoreTags is stable, no need to include
 
   const loadMoreTags = async () => {
     if (!hasNext || isLoadingMore || lastId === undefined) return

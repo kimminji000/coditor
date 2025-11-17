@@ -99,6 +99,7 @@ export const useUserContext = () => {
           },
         })
       } catch (error) {
+        console.error('[useUserContext] 맥락 수집 중 오류:', error)
         setStatus({
           is_loading: false,
           last_updated: null,

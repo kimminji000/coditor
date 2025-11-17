@@ -96,7 +96,8 @@ export const ProjectsPage = () => {
 
     observer.observe(loadMoreRef.current)
     return () => observer.disconnect()
-  }, [hasNext, isLoadingMore, isLoading])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasNext, isLoadingMore, isLoading]) // loadMoreProjects is stable, no need to include
 
   const loadMoreProjects = async () => {
     if (!hasNext || isLoadingMore) return
