@@ -48,8 +48,8 @@ def build_user_portfolios(userUuid: str):
 
     # GitHub 전체 저장소
     try:
-        repos = client.get_my_repos(per_page=100)
-        print(f"[Portfolio] 저장소 {len(repos)}개 조회 완료")
+        repos = client.get_all_repos(per_page=100)
+        print(f"[Portfolio] 전체 저장소 {len(repos)}개 조회 완료")
     except Exception as e:
         print(f"[Portfolio] GitHub Repos 조회 실패: {e}")
         raise HTTPException(status_code=500, detail=f"GitHub Repos 조회 실패: {e}")

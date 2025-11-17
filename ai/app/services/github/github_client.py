@@ -31,6 +31,46 @@ class GitHubClient:
     def get_my_repos(self, per_page: int = 100):
         return self._get("/user/repos", params={"per_page": per_page})
 
+    def get_my_orgs(self):
+        return self._get("/user/orgs")
+
+    def get_org_repos(self, org: str, per_page: int = 100):
+        return self._get(f"/orgs/{org}/repos", params={"per_page": per_page})
+
+    def get_all_repos(self, per_page: int = 100):
+        """
+        개인 + 조직 저장소 전체 가져오기
+        """
+        all_repos = []
+
+        # 1) 개인 저장소
+        try:
+            my_repos = self.get_my_repos(per_page=per_page)
+            all_repos.extend(my_repos)
+        except Exception as e:
+            print(f"[GitHubClient] 개인 저장소 조회 실패: {e}")
+
+        # 2) 내가 속한 조직 목록
+        try:
+            orgs = self.get_my_orgs()
+        except Exception as e:
+            print(f"[GitHubClient] 조직 목록 조회 실패: {e}")
+            orgs = []
+
+        # 3) 각 조직 저장소 조회
+        for org in orgs:
+            org_login = org.get("login")
+            if not org_login:
+                continue
+
+            try:
+                org_repos = self.get_org_repos(org_login, per_page=per_page)
+                all_repos.extend(org_repos)
+            except Exception as e:
+                print(f"[GitHubClient] 조직 '{org_login}' 저장소 조회 실패: {e}")
+
+        return all_repos
+
     def get_repo(self, owner: str, repo: str):
         return self._get(f"/repos/{owner}/{repo}")
 
