@@ -117,13 +117,8 @@ pipeline {
                         echo "Git status before fetch:"
                         git status || true
 
-                        # Git credentials 설정 - credential helper를 사용하여 자격 증명 저장
-                        git config --local credential.helper store
-                        echo "https://\${GIT_USERNAME}:\${GIT_PASSWORD}@lab.ssafy.com" > ~/.git-credentials
-                        chmod 600 ~/.git-credentials
-
-                        # Git remote URL을 HTTPS로 명시적으로 설정 (credential helper가 동작하도록)
-                        git remote set-url origin https://lab.ssafy.com/s13-final/S13P31E102.git
+                        # Git remote URL을 credentials 포함 HTTPS로 임시 설정
+                        git remote set-url origin https://\${GIT_USERNAME}:\${GIT_PASSWORD}@lab.ssafy.com/s13-final/S13P31E102.git
 
                         # 최신 변경사항 가져오기
                         git fetch --all --tags --prune
@@ -137,9 +132,8 @@ pipeline {
                         # Workspace 완전 정리 (untracked 파일 삭제)
                         git clean -fdx
 
-                        # Git credentials 정리
-                        rm -f ~/.git-credentials
-                        git config --local --unset credential.helper
+                        # Git remote URL을 credentials 없이 복원
+                        git remote set-url origin https://lab.ssafy.com/s13-final/S13P31E102.git
 
                         echo "=== Checkout completed ==="
                         echo "Current commit: \$(git rev-parse HEAD)"
