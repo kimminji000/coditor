@@ -1,5 +1,4 @@
 import React from 'react'
-import { MdClose } from 'react-icons/md'
 
 /**
  * Service Flow component (서비스 플로우 설명)
@@ -10,30 +9,9 @@ interface ServiceFlowProps {
   onDismiss?: () => void
 }
 
-export const ServiceFlow: React.FC<ServiceFlowProps> = ({ onDismiss }) => {
+export const ServiceFlow: React.FC<ServiceFlowProps> = () => {
   return (
     <div className="w-full relative">
-      {/* Dismiss Button */}
-      {onDismiss && (
-        <button
-          onClick={onDismiss}
-          className="
-            absolute top-0 right-0
-            flex items-center gap-1.5
-            px-3 py-1.5
-            text-xs font-medium
-            text-gray-500 dark:text-gray-400
-            hover:text-gray-700 dark:hover:text-gray-300
-            hover:bg-gray-100 dark:hover:bg-gray-700
-            rounded-lg
-            transition-colors
-          "
-          aria-label="다시 보지 않기"
-        >
-          <MdClose className="w-3.5 h-3.5" />
-          <span>다시 보지 않기</span>
-        </button>
-      )}
 
       {/* Title */}
       <div className="mb-8">
