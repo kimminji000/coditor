@@ -5,6 +5,7 @@ from langchain_core.prompts import PromptTemplate
 from app.config.settings import GMS_API_KEY, GPT_URL, KPT_MODEL
 from app.db.redis_client import redis_client
 from app.schemas.kpt_schema import KPTSchema
+from app.services.til.til_commit_fetcher import fetch_today_commits
 
 llm = ChatOpenAI(
     base_url=f"{GPT_URL}/",
@@ -15,24 +16,30 @@ llm = ChatOpenAI(
 prompt = PromptTemplate(
     template="""
 당일은 {date}이다.
-당일 전체 대화 로그와 KPT 후보를 기반으로 깊이 있는 KPT 회고를 작성하라.
+당일 전체 대화 로그와 KPT 후보, 그리고 오늘 발생한 GitHub 커밋 기록을 기반으로 깊이 있는 KPT 회고를 작성하라.
 
+규칙:
+- keep/problem/try는 단순 bullet이 아니라, 실제 개발 활동을 반영하여 작성한다.
 - date는 반드시 "YYYY-MM-DD" 형식 문자열로 넣어라.
-- keep/problem/try에는 깊이 있게 구체적으로 작성한다.
+- 오늘 작업한 코드 변경 사항, 파일 수정 내역, 커밋 메시지를 적극적으로 반영한다.
+- 사용자 관점에서 “오늘 실제로 무엇을 만들었고 어떤 문제를 해결했는지” 드러나도록 서술한다.
 
 대화 로그:
 {chatlog}
 
 KPT 후보:
 {candidates}
+
+오늘 커밋 기록:
+{commits}
 """,
-    input_variables=["date", "chatlog", "candidates"],
+    input_variables=["date", "chatlog", "candidates", "commits"],
 )
 
 chain = prompt | llm
 
 
-def generate_kpt(user_uuid: str):
+def generate_kpt(user_uuid: str, github_token: str, owner: str, repo: str):
     today = datetime.now().strftime("%Y-%m-%d")
 
     chat_key = f"chatlog:{user_uuid}:{today}"
@@ -44,8 +51,15 @@ def generate_kpt(user_uuid: str):
     chatlog = json.loads(chat_raw or "[]")
     candidates = json.loads(cand_raw or '{"keep":[],"problem":[],"try":[]}')
 
+    commits = fetch_today_commits(github_token, owner, repo)
+
     result: KPTSchema = chain.invoke(
-        {"date": today, "chatlog": chatlog, "candidates": candidates}
+        {
+            "date": today,
+            "chatlog": chatlog,
+            "candidates": candidates,
+            "commits": commits,
+        }
     )
 
     return result
