@@ -8,7 +8,6 @@ llm = ChatOpenAI(
     base_url=f"{GPT_URL}/",
     api_key=GMS_API_KEY,
     model=KPT_MODEL,
-    temperature=0,
 )
 
 structured_llm = llm.with_structured_output(KPTSchema)

@@ -3,7 +3,7 @@ import requests
 from datetime import datetime
 
 
-def upload_til_to_github(token: str, owner: str, repo: str, content: str):
+async def upload_til_to_github(token: str, owner: str, repo: str, content: str):
     date = datetime.now().strftime("%Y-%m-%d")
     filename = f"{date}-KPT.md"
 
