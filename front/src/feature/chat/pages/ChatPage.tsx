@@ -1,12 +1,14 @@
-import React, { useState, useRef, useEffect } from 'react'
-import { MdSend } from 'react-icons/md'
+import React, { useState, useRef, useEffect, useCallback } from 'react'
+import { MdSend, MdAdd, MdHelpOutline } from 'react-icons/md'
 
 import { sendChatMessage, getUserUuid } from '../api/chatApi'
 import { ArtifactGenerator } from '../components/ArtifactGenerator'
 import { ChatMessageList } from '../components/ChatMessageList'
 import { ChatSidebar } from '../components/ChatSidebar'
 import { ContextViewer } from '../components/ContextViewer'
-import { StarterGrid } from '../components/StarterGrid'
+import { ServiceFlow } from '../components/ServiceFlow'
+import { StarterDropdown } from '../components/StarterDropdown'
+import { TodayActivity } from '../components/TodayActivity'
 import { mockChatStarters } from '../constants/mockAgents'
 import { mockTreeData } from '../constants/mockTreeData'
 import { useUserContext } from '../hooks/useUserContext'
@@ -33,6 +35,9 @@ export const ChatPage: React.FC = () => {
   const [selectedNode, setSelectedNode] = useState<TreeNode | null>(null)
   const [inputValue, setInputValue] = useState('')
   const [currentSession, setCurrentSession] = useState<ChatSession | null>(null)
+  const [footerHeight, setFooterHeight] = useState(0)
+  const footerRef = useRef<HTMLElement>(null)
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
   // Example sessions demonstrating the best use of COditor
   const exampleSessions: ChatSession[] = [
     {
@@ -805,10 +810,30 @@ export async function getGitHubStats(username: string) {
   } | null>(null)
   const [currentArtifact, setCurrentArtifact] = useState<Artifact | null>(null)
   const [showArtifactGenerator, setShowArtifactGenerator] = useState(false)
-  const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const [showStarterDropdown, setShowStarterDropdown] = useState(false)
+  const [showServiceFlow, setShowServiceFlow] = useState(() => {
+    // localStorage에서 "다시 보지 않기" 상태 확인
+    const dismissed = localStorage.getItem('coditor_service_flow_dismissed')
+    return dismissed !== 'true'
+  })
 
   // Load user context for context-aware AI
   const { context: userContext } = useUserContext()
+
+  // Helper function to get relative time
+  const getRelativeTime = useCallback((dateString: string): string => {
+    const date = new Date(dateString)
+    const now = new Date()
+    const diffInMinutes = Math.floor(
+      (now.getTime() - date.getTime()) / (1000 * 60),
+    )
+
+    if (diffInMinutes < 60) return `${diffInMinutes}m`
+    if (diffInMinutes < 1440) return `${Math.floor(diffInMinutes / 60)}h`
+    if (diffInMinutes < 10080) return `${Math.floor(diffInMinutes / 1440)}d`
+    if (diffInMinutes < 43200) return `${Math.floor(diffInMinutes / 10080)}w`
+    return `${Math.floor(diffInMinutes / 43200)}mo`
+  }, [])
 
   // Update Logs folder with sessions dynamically
   useEffect(() => {
@@ -834,7 +859,7 @@ export async function getGitHubStats(username: string) {
 
       return newData
     })
-  }, [sessions])
+  }, [sessions, getRelativeTime])
 
   // Fetch Archive projects from API
   useEffect(() => {
@@ -919,6 +944,30 @@ export async function getGitHubStats(username: string) {
 
     fetchGitHubRepos()
   }, [])
+
+  // Track footer height for TodayActivity positioning
+  useEffect(() => {
+    const updateFooterHeight = () => {
+      if (footerRef.current) {
+        setFooterHeight(footerRef.current.offsetHeight)
+      }
+    }
+
+    updateFooterHeight()
+
+    // Use ResizeObserver to track footer height changes
+    const resizeObserver = new ResizeObserver(() => {
+      updateFooterHeight()
+    })
+
+    if (footerRef.current) {
+      resizeObserver.observe(footerRef.current)
+    }
+
+    return () => {
+      resizeObserver.disconnect()
+    }
+  }, [inputValue, selectedStarter])
 
   // Sync user context with Context folder in treeData
   useEffect(() => {
@@ -1008,21 +1057,6 @@ export async function getGitHubStats(username: string) {
       return newData
     })
   }, [userContext])
-
-  // Helper function to get relative time
-  const getRelativeTime = (dateString: string): string => {
-    const date = new Date(dateString)
-    const now = new Date()
-    const diffInMinutes = Math.floor(
-      (now.getTime() - date.getTime()) / (1000 * 60),
-    )
-
-    if (diffInMinutes < 60) return `${diffInMinutes}m`
-    if (diffInMinutes < 1440) return `${Math.floor(diffInMinutes / 60)}h`
-    if (diffInMinutes < 10080) return `${Math.floor(diffInMinutes / 1440)}d`
-    if (diffInMinutes < 43200) return `${Math.floor(diffInMinutes / 10080)}w`
-    return `${Math.floor(diffInMinutes / 43200)}mo`
-  }
 
   // Create new session
   const createNewSession = (
@@ -1350,8 +1384,12 @@ export async function getGitHubStats(username: string) {
   }
 
   const handleQuestionClick = (question: string) => {
-    // Send the question as a message with starter context
-    sendMessage(question)
+    // Set the question in the input field
+    setInputValue(question)
+    // Focus on textarea
+    if (textareaRef.current) {
+      textareaRef.current.focus()
+    }
   }
 
   const handleNewChat = () => {
@@ -1699,43 +1737,141 @@ export async function getGitHubStats(username: string) {
             </div>
           </div>
         ) : (
-          <div className="flex-1 overflow-y-auto px-8 py-8">
+          <div className="flex-1 overflow-y-auto px-8 py-8 relative">
             <div className="max-w-4xl mx-auto">
-              {/* Chat Starters Grid */}
-              <StarterGrid
-                starters={mockChatStarters}
-                onStarterClick={handleStarterClick}
-                onQuestionClick={handleQuestionClick}
+              {/* Service Flow */}
+              {showServiceFlow && (
+                <ServiceFlow
+                  onDismiss={() => {
+                    localStorage.setItem('coditor_service_flow_dismissed', 'true')
+                    setShowServiceFlow(false)
+                  }}
+                />
+              )}
+
+              {/* Help Button - Show when ServiceFlow is dismissed */}
+              {!showServiceFlow && (
+                <button
+                  onClick={() => {
+                    localStorage.removeItem('coditor_service_flow_dismissed')
+                    setShowServiceFlow(true)
+                  }}
+                  className="
+                    fixed top-20 right-64
+                    flex items-center justify-center
+                    w-12 h-12
+                    bg-white dark:bg-gray-800
+                    border border-gray-200 dark:border-gray-700
+                    rounded-full
+                    text-gray-600 dark:text-gray-400
+                    hover:text-blue-600 dark:hover:text-blue-400
+                    hover:bg-blue-50 dark:hover:bg-blue-900/20
+                    hover:border-blue-300 dark:hover:border-blue-700
+                    shadow-lg hover:shadow-xl
+                    transition-all duration-200
+                    z-30
+                  "
+                  aria-label="도움말 보기"
+                  title="처음 사용자를 위한 안내"
+                >
+                  <MdHelpOutline className="w-6 h-6" />
+                </button>
+              )}
+
+              {/* Today Activity - Bookmark style at bottom-right */}
+              <TodayActivity
+                userContext={userContext}
+                sessions={sessions}
+                footerHeight={footerHeight}
               />
             </div>
           </div>
         )}
 
         {/* Bottom Input Area */}
-        <footer className="px-8 py-6 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+        <footer
+          ref={footerRef}
+          className="px-8 py-6 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800"
+        >
           <div className="max-w-4xl mx-auto">
+            {/* Selected Starter Badge */}
+            {selectedStarter && !currentSession && (
+              <div className="mb-3 flex items-center gap-2">
+                <div
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium text-white"
+                  style={{ backgroundColor: selectedStarter.color }}
+                >
+                  <span>{selectedStarter.name}</span>
+                </div>
+                <button
+                  onClick={() => setSelectedStarter(null)}
+                  className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
+                >
+                  취소
+                </button>
+              </div>
+            )}
+
             <div className="flex items-center gap-3">
+              {/* Plus Button */}
+              <button
+                onClick={() => setShowStarterDropdown(!showStarterDropdown)}
+                className="
+                  p-3.5
+                  bg-gray-100 dark:bg-gray-700
+                  hover:bg-gray-200 dark:hover:bg-gray-600
+                  text-gray-700 dark:text-gray-300
+                  rounded-full
+                  transition-colors
+                  flex-shrink-0
+                "
+                aria-label="Open chat starters"
+              >
+                <MdAdd className="w-5 h-5" />
+              </button>
+
               {/* Input Field */}
               <div className="flex-1 relative">
                 <textarea
                   ref={textareaRef}
                   value={inputValue}
-                  onChange={(e) => setInputValue(e.target.value)}
+                  onChange={(e) => {
+                    setInputValue(e.target.value)
+                    // Auto-resize textarea
+                    if (textareaRef.current) {
+                      textareaRef.current.style.height = 'auto'
+                      const scrollHeight = textareaRef.current.scrollHeight
+                      const lineHeight = 24 // Approximate line height
+                      const maxHeight = lineHeight * 4 // 4 lines max
+                      textareaRef.current.style.height = `${Math.min(scrollHeight, maxHeight)}px`
+                      textareaRef.current.style.overflowY = scrollHeight > maxHeight ? 'auto' : 'hidden'
+                    }
+                  }}
                   onKeyDown={handleKeyDown}
-                  placeholder="메시지를 입력하세요..."
+                  placeholder={
+                    selectedStarter
+                      ? `${selectedStarter.name}로 대화를 시작하세요...`
+                      : '메시지를 입력하세요...'
+                  }
                   rows={1}
                   disabled={isLoading}
                   className="
                     w-full px-5 py-3.5
                     bg-gray-100 dark:bg-gray-700
                     border border-gray-300 dark:border-gray-600
-                    rounded-full
+                    rounded-2xl
                     text-gray-900 dark:text-gray-100
                     placeholder-gray-500 dark:placeholder-gray-400
                     focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-600
                     resize-none
                     disabled:opacity-50 disabled:cursor-not-allowed
+                    min-h-[56px]
+                    max-h-[96px]
+                    overflow-y-auto
                   "
+                  style={{
+                    lineHeight: '24px',
+                  }}
                 />
               </div>
 
@@ -1751,6 +1887,15 @@ export async function getGitHubStats(username: string) {
             </div>
           </div>
         </footer>
+
+        {/* Starter Dropdown */}
+        <StarterDropdown
+          starters={mockChatStarters}
+          isOpen={showStarterDropdown}
+          onClose={() => setShowStarterDropdown(false)}
+          onStarterClick={handleStarterClick}
+          onQuestionClick={handleQuestionClick}
+        />
       </main>
 
       {/* Artifact Generator Modal */}
