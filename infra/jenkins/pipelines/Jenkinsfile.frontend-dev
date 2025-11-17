@@ -272,6 +272,7 @@ pipeline {
 
                     dir('front') {
                         def imageName = "${DOCKER_HUB_USERNAME}/react:${IMAGE_TAG}-dev"
+                        def buildTime = new Date().getTime()
 
                         sh """
                             [ ! -f Dockerfile ] && echo "Error: Dockerfile not found" && exit 1
@@ -281,10 +282,12 @@ pipeline {
                             ls -la src/feature/chat/components/ || true
                             ls -la src/feature/chat/pages/ || true
 
-                            # 빌드 (BuildKit 캐시 완전 무시)
-                            DOCKER_BUILDKIT=1 docker build --no-cache --pull -t ${imageName} -f Dockerfile .
+                            # 빌드 (BuildKit 캐시 완전 무시 + CACHEBUST 인자로 강제 재빌드)
+                            DOCKER_BUILDKIT=1 docker build --no-cache --pull \
+                                --build-arg CACHEBUST=${buildTime} \
+                                -t ${imageName} -f Dockerfile .
                             docker tag ${imageName} ${DOCKER_HUB_USERNAME}/react:latest-dev
-                            echo "✓ Built: ${imageName}"
+                            echo "✓ Built: ${imageName} (build time: ${buildTime})"
                         """
                     }
                 }

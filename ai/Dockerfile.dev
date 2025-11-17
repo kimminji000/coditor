@@ -1,6 +1,9 @@
 # 개발 환경용 Dockerfile
 FROM python:3.11-slim
 
+# 캐시 무효화를 위한 빌드 인자
+ARG CACHEBUST=1
+
 WORKDIR /app
 
 # 시스템 의존성 설치 (Node.js 포함)
@@ -23,7 +26,8 @@ RUN apt-get update && \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# 소스 복사
+# 소스 복사 (CACHEBUST로 캐시 무효화)
+RUN echo "Build time: ${CACHEBUST}"
 COPY app ./app
 
 # 헬스체크

@@ -2,6 +2,9 @@
 # 운영 환경용 Dockerfile - Multi-stage build
 FROM node:20-alpine AS build
 
+# 캐시 무효화를 위한 빌드 인자
+ARG CACHEBUST=1
+
 WORKDIR /app
 
 # 빌드 인자 선언
@@ -13,7 +16,8 @@ COPY package*.json ./
 RUN --mount=type=cache,target=/root/.npm \
     npm ci --prefer-offline
 
-# 소스 복사
+# 소스 복사 (CACHEBUST로 캐시 무효화)
+RUN echo "Build time: ${CACHEBUST}"
 COPY . .
 
 # Vite 캐시 정리 (빌드 전 깨끗한 상태 보장)

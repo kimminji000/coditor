@@ -262,6 +262,7 @@ pipeline {
                             echo "=== Building Spring Boot ==="
                             dir('back') {
                                 def imageName = "${DOCKER_HUB_USERNAME}/spring-boot:${IMAGE_TAG}-prod"
+                                def buildTime = new Date().getTime()
 
                                 sh """
                                     [ ! -f Dockerfile.prod ] && echo "Error: Dockerfile.prod not found" && exit 1
@@ -270,10 +271,12 @@ pipeline {
                                     echo "=== Verifying source files ==="
                                     ls -la src/main/java/com/sixsense || true
 
-                                    # 빌드 (BuildKit 캐시 완전 무시)
-                                    DOCKER_BUILDKIT=1 docker build --no-cache --pull -t ${imageName} -f Dockerfile.prod .
+                                    # 빌드 (BuildKit 캐시 완전 무시 + CACHEBUST 인자로 강제 재빌드)
+                                    DOCKER_BUILDKIT=1 docker build --no-cache --pull \
+                                        --build-arg CACHEBUST=${buildTime} \
+                                        -t ${imageName} -f Dockerfile.prod .
                                     docker tag ${imageName} ${DOCKER_HUB_USERNAME}/spring-boot:latest-prod
-                                    echo "✓ Built: ${imageName}"
+                                    echo "✓ Built: ${imageName} (build time: ${buildTime})"
                                 """
                             }
                         }
@@ -286,6 +289,7 @@ pipeline {
                             echo "=== Building FastAPI ==="
                             dir('ai') {
                                 def imageName = "${DOCKER_HUB_USERNAME}/fastapi:${IMAGE_TAG}-prod"
+                                def buildTime = new Date().getTime()
 
                                 sh """
                                     [ ! -f Dockerfile.prod ] && echo "Error: Dockerfile.prod not found" && exit 1
@@ -295,10 +299,12 @@ pipeline {
                                     ls -la app/services/ || true
                                     tail -20 app/services/chat_service.py || true
 
-                                    # 빌드 (BuildKit 캐시 완전 무시)
-                                    DOCKER_BUILDKIT=1 docker build --no-cache --pull -t ${imageName} -f Dockerfile.prod .
+                                    # 빌드 (BuildKit 캐시 완전 무시 + CACHEBUST 인자로 강제 재빌드)
+                                    DOCKER_BUILDKIT=1 docker build --no-cache --pull \
+                                        --build-arg CACHEBUST=${buildTime} \
+                                        -t ${imageName} -f Dockerfile.prod .
                                     docker tag ${imageName} ${DOCKER_HUB_USERNAME}/fastapi:latest-prod
-                                    echo "✓ Built: ${imageName}"
+                                    echo "✓ Built: ${imageName} (build time: ${buildTime})"
                                 """
                             }
                         }
