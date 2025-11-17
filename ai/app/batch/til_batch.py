@@ -7,20 +7,19 @@ from app.services.github_auth_service import get_decrypted_github_token
 from app.services.user_service import get_all_user_uuids, get_github_username
 
 
-def run_daily_kpt():
+async def run_daily_kpt():
     users = get_all_user_uuids()
 
     for u in users:
-        github_username = get_github_username(u)
         token = get_decrypted_github_token(u)
 
-        ensure_repo_exists(token, github_username, "coditor")
+        owner = ensure_repo_exists(token, "coditor")
 
-        kpt_json = generate_kpt(u, token, github_username, "coditor")
+        kpt = generate_kpt(u, token, owner, "coditor")
 
-        md = render_markdown(kpt_json)
+        md = render_markdown(kpt)
 
-        upload_til_to_github(token, github_username, "coditor", md)
+        upload_til_to_github(token, owner, "coditor", md)
 
 
 def setup_scheduler():

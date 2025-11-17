@@ -39,7 +39,7 @@ KPT 후보:
 chain = prompt | llm
 
 
-def generate_kpt(user_uuid: str, github_token: str, owner: str, repo: str):
+async def generate_kpt(user_uuid: str, github_token: str, owner: str, repo: str):
     today = datetime.now().strftime("%Y-%m-%d")
 
     chat_key = f"chatlog:{user_uuid}:{today}"
@@ -53,13 +53,24 @@ def generate_kpt(user_uuid: str, github_token: str, owner: str, repo: str):
 
     commits = fetch_today_commits(github_token, owner, repo)
 
-    result: KPTSchema = chain.invoke(
-        {
-            "date": today,
-            "chatlog": chatlog,
-            "candidates": candidates,
-            "commits": commits,
-        }
-    )
+    print("=== generate_kpt 입력 확인 ===")
+    print("chatlog:", chatlog)
+    print("candidates:", candidates)
+    print("commits:", commits)
+
+    try:
+        result = chain.invoke(
+            {
+                "date": today,
+                "chatlog": chatlog,
+                "candidates": candidates,
+                "commits": commits,
+            }
+        )
+        print("=== generate_kpt 출력 ===")
+        print(result)
+    except Exception as e:
+        print("generate_kpt에서 LLM 오류 발생:", e)
+        raise
 
     return result
