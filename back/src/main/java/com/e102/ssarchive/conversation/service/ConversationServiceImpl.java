@@ -9,7 +9,7 @@ import com.e102.ssarchive.conversation.dto.common.ConversationMessageDto;
 import com.e102.ssarchive.conversation.dto.common.MessageRole;
 import com.e102.ssarchive.conversation.dto.request.ConversationAiServerRequest;
 import com.e102.ssarchive.conversation.dto.response.ConversationSessionIdResponse;
-import com.e102.ssarchive.conversation.entity.Conversation;
+import com.e102.ssarchive.conversation.entity.Chat;
 import com.e102.ssarchive.conversation.repository.ConversationCacheRepository;
 import com.e102.ssarchive.conversation.repository.ConversationRepository;
 import com.e102.ssarchive.user.entity.User;
@@ -43,7 +43,7 @@ public class ConversationServiceImpl implements ConversationService {
       return new BusinessException(ErrorCode.USER_NOT_FOUND);
     });
 
-    Conversation conversation = conversationRepository.save(Conversation.builder()
+    Chat conversation = conversationRepository.save(Chat.builder()
         .user(user)
         .build());
 

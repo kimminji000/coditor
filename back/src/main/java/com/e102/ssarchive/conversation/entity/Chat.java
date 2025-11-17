@@ -15,17 +15,13 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "conversations")
+@Table(name = "chat_sessions")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Conversation extends BaseTimeEntity {
-
-//  @ManyToOne(fetch = FetchType.LAZY)
-//  @JoinColumn(name = "my_project_uuid", nullable = false)
-//  private MyProject myProject;
+public class Chat extends BaseTimeEntity {
 
   @Column(length = 100)
   private String title;
