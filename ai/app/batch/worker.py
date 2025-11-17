@@ -172,7 +172,8 @@ async def main():
                         final_report = await user_analysis_llm_service.analyze_user(
                             username=username,
                             phase1_data=final_raw_data["phase1_data"],
-                            phase3_data=final_raw_data["phase3_data"]
+                            phase3_data=final_raw_data["phase3_data"], 
+                            technical_data=tech_data
                         )
 
                         if final_report:

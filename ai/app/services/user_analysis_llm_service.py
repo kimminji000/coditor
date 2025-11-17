@@ -37,6 +37,7 @@ prompt = ChatPromptTemplate.from_messages([
         "==== 분석 대상 사용자 ====\n{username}\n\n"
         "==== 1단계: 광범위/누적 데이터 (JSON) ====\n{phase1_data}\n\n"
         "==== 3단계: R개 저장소 순회 분석 (JSON) ====\n{phase3_data}\n\n"
+        "==== 사용자 상세 커밋 분석 ===\n{technical_data}\n\n"
         "==== 지시 ====\n"
         "위 원시 데이터를 바탕으로, Evaluation Framework에 따라 JSON 출력을 생성하세요."
         "MVP v1.5의 한계(Growth Score 불가, 모노레포 오염 가능성)를 인지하고, "
@@ -48,7 +49,7 @@ prompt = ChatPromptTemplate.from_messages([
 chain = prompt | llm
 
 #  비동기 분석 함수
-async def analyze_user(username: str, phase1_data: dict, phase3_data: dict) -> UserAnalysisResult:
+async def analyze_user(username: str, phase1_data: dict, phase3_data: dict, technical_data: dict) -> UserAnalysisResult:
     """
     수집된 GitHub 데이터를 LangChain으로 전달하여 JSON 구조로 분석을 수행합니다.
     """
@@ -59,6 +60,7 @@ async def analyze_user(username: str, phase1_data: dict, phase3_data: dict) -> U
                 "username": username,
                 "phase1_data": json.dumps(phase1_data, ensure_ascii=False, indent=2),
                 "phase3_data": json.dumps(phase3_data, ensure_ascii=False, indent=2),
+                "technical_data": json.dumps(technical_data, ensure_ascii=False, indent=2)
             }
         )
         return response
