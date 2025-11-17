@@ -31,12 +31,6 @@ class GitHubClient:
     def get_my_repos(self, per_page: int = 100):
         return self._get("/user/repos", params={"per_page": per_page})
 
-    def get_my_orgs(self):
-        return self._get("/user/orgs")
-
-    def get_org_repos(self, org: str, per_page: int = 100):
-        return self._get(f"/orgs/{org}/repos", params={"per_page": per_page})
-
     def get_all_repos(self, per_page: int = 100):
         """
         개인 + 조직 저장소 전체 가져오기
