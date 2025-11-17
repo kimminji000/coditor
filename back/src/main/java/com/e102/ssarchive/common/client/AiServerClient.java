@@ -1,6 +1,10 @@
 package com.e102.ssarchive.common.client;
 
+import com.e102.ssarchive.common.exception.BusinessException;
+import com.e102.ssarchive.common.exception.ErrorCode;
 import com.e102.ssarchive.common.util.WebClientUtil;
+import com.e102.ssarchive.conversation.dto.common.ConversationContent;
+import com.e102.ssarchive.conversation.dto.request.ConversationAiServerRequest;
 import com.e102.ssarchive.idea.dto.ai.AiIdeaRequest;
 import com.e102.ssarchive.idea.dto.ai.AiIdeaResponse;
 import com.e102.ssarchive.project.dto.common.AiSimilarProjectResponse;
@@ -117,22 +121,22 @@ public class AiServerClient {
         );
   }
 
-//  public Mono<ConversationContent> getChatResponse(ConversationAiServerRequest request) {
-//    log.info("[AI Server] 채팅 답변 요청 시작");
-//    return webClientUtil.post(CHAT_URL, request, ConversationContent.class)
-//        .flatMap(response -> {
-//          // 200 OK로 왔지만, body가 "null"이거나 객체로 변환 시 null인 경우
-//          if (response == null) {
-//            log.error("[AI Server] 챗봇 응답이 null (onNext(null))입니다: {}", request.getContent());
-//            return Mono.error(new BusinessException(ErrorCode.AI_EMPTY_RESPONSE));
-//          }
-//          return Mono.just(response);
-//        })
-//        .doOnSuccess(response -> {
-//          log.info("[AI Server] 챗봇 응답: {} - {}", request.getContent(), response.getContent());
-//        })
-//        .doOnError(error -> log.error("[AI Server] 채팅 응답 요청 실패: {}", request.getContent(), error));
-//  }
+  public Mono<ConversationContent> getChatResponse(ConversationAiServerRequest request) {
+    log.info("[AI Server] 채팅 답변 요청 시작");
+    return webClientUtil.post(CHAT_URL, request, ConversationContent.class)
+        .flatMap(response -> {
+          // 200 OK로 왔지만, body가 "null"이거나 객체로 변환 시 null인 경우
+          if (response == null) {
+            log.error("[AI Server] 챗봇 응답이 null (onNext(null))입니다: {}", request.getContent());
+            return Mono.error(new BusinessException(ErrorCode.AI_EMPTY_RESPONSE));
+          }
+          return Mono.just(response);
+        })
+        .doOnSuccess(response -> {
+          log.info("[AI Server] 챗봇 응답: {} - {}", request.getContent(), response.getContent());
+        })
+        .doOnError(error -> log.error("[AI Server] 채팅 응답 요청 실패: {}", request.getContent(), error));
+  }
 
   /**
    * AI 서버에 신규 사용자 분석을 비동기로 요청합니다.
