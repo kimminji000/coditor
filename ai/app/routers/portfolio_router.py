@@ -3,6 +3,8 @@ from app.schemas.portfolio.portfolio_schema import PortfolioSchema
 from app.services.github_auth_service import get_decrypted_github_token
 from app.services.github.github_client import GitHubClient
 from app.services.github.repo_fetcher import fetch_repo_bundle
+from app.services.portfolio.github_upload_service import upload_portfolio_to_github
+from app.services.portfolio.portfolio_markdown_service import portfolio_to_markdown
 from app.services.portfolio.project_normalize_service import normalize_github_bundle
 from app.services.portfolio.project_analysis_service import analyze_normalized_data
 from app.services.portfolio.project_llm_service import run_portfolio_llm_analysis
@@ -22,7 +24,7 @@ def dt(s):
 router = APIRouter(prefix="/artifacts", tags=["Artifacts"])
 
 
-@router.get("/portfolio/{userUuid}", response_model=PortfolioSchema)
+@router.post("/portfolio/{userUuid}", response_model=PortfolioSchema)
 def build_user_portfolios(userUuid: str):
     """
     포트폴리오 생성
@@ -48,7 +50,7 @@ def build_user_portfolios(userUuid: str):
 
     # GitHub 전체 저장소
     try:
-        repos = client.get_all_repos(per_page=100)
+        repos = client.get_my_repos(per_page=100)
         print(f"[Portfolio] 전체 저장소 {len(repos)}개 조회 완료")
     except Exception as e:
         print(f"[Portfolio] GitHub Repos 조회 실패: {e}")
@@ -129,4 +131,29 @@ def build_user_portfolios(userUuid: str):
     final_portfolio = PortfolioSchema(
         profile=profile, skills=skills, projects=selected_projects
     )
+
+    # Markdown 변환
+    portfolio_dict = final_portfolio.model_dump()
+    md_text = portfolio_to_markdown(portfolio_dict)
+
+    # GitHub 업로드
+    try:
+        owner = github_username  # 로그인된 GitHub 계정명
+        target_repo = "coditor"  # 업로드할 리포지토리 이름
+        file_path = f"{github_username}_portfolio.md"
+        commit_message = f"Update portfolio for {github_username}"
+
+        upload_url = upload_portfolio_to_github(
+            owner=owner,
+            repo=target_repo,
+            token=github_token,
+            path=file_path,
+            markdown_text=md_text,
+            commit_message=commit_message,
+        )
+
+        print(f"[Portfolio] Markdown GitHub 업로드 완료: {upload_url}")
+
+    except Exception as e:
+        print(f"[Portfolio Error] Markdown 업로드 실패: {e}")
     return final_portfolio
