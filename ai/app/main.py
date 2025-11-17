@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from app.db.session import engine, Base
 import app.db.models  # ChatSession, ChatMessage가 정의된 파일
 import app.models.user  # User가 정의된 파일
+
 # ---
 
 from app.db.vector_client import get_qdrant_client
@@ -13,6 +14,7 @@ from app.routers import (
     similar_projects_router,
     chat_router,
     mcp_test_router,
+    portfolio_router,
     user_analysis_router,
     github_search_router,
 )
@@ -99,6 +101,7 @@ app.include_router(tag_description_router.router)
 app.include_router(similar_projects_router.router)
 app.include_router(chat_router.router)
 app.include_router(mcp_test_router.router)
+app.include_router(portfolio_router.router)
 app.include_router(user_analysis_router.router)
 app.include_router(github_search_router.router)
 
