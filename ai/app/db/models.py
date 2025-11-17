@@ -1,7 +1,6 @@
 from sqlalchemy import Column, Integer, String, Text, JSON, DateTime, func, ForeignKey, BINARY, Enum
 from sqlalchemy.orm import relationship
 from app.db.session import Base
-from app.models.user import User
 
 
 class ChatSession(Base):
