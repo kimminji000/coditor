@@ -3,15 +3,28 @@
  */
 
 export interface ChatRequest {
-  session_id: string
   content: string
   user_info?: string
-  user_uuid: string
 }
 
 export interface ChatResponse {
-  content: string
-  content_type: 'text'
+  session: {
+    uuid: string
+    user_uuid: string
+    title: string
+    created_at: string
+    updated_at: string
+  }
+  ai_first_message: {
+    uuid: string
+    session_uuid: string
+    role: 'ai'
+    content: string
+    metadata_json: {
+      content_type: 'text' | 'mermaid' | 'artifact'
+    }
+    created_at: string
+  }
 }
 
 export interface ChatMessage {

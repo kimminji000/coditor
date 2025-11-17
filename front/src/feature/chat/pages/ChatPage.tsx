@@ -33,7 +33,6 @@ export const ChatPage: React.FC = () => {
   const [selectedNode, setSelectedNode] = useState<TreeNode | null>(null)
   const [inputValue, setInputValue] = useState('')
   const [currentSession, setCurrentSession] = useState<ChatSession | null>(null)
-  const [sessionId, setSessionId] = useState<string | null>(null)
   // Example sessions demonstrating the best use of COditor
   const exampleSessions: ChatSession[] = [
     {
@@ -1113,14 +1112,9 @@ export async function getGitHubStats(username: string) {
       setCurrentSession(newSession)
       setSessions((prev) => [newSession, ...prev])
 
-      // Generate session ID
-      const newSessionId = `session-${Date.now()}`
-      setSessionId(newSessionId)
-
       try {
-        // Call AI Chat API
-        const response = await sendChatMessage({
-          session_id: newSessionId,
+        // Call AI Chat API with new format
+        const response = await sendChatMessage(userUuid, {
           content,
           user_info: userContext
             ? JSON.stringify({
@@ -1129,19 +1123,35 @@ export async function getGitHubStats(username: string) {
                 learning_history: userContext.learning_history.slice(0, 2),
               })
             : undefined,
-          user_uuid: userUuid,
         })
 
         if (response.ok && response.data) {
+          // 새로운 응답 형식: session + ai_first_message
+          const aiMessage = response.data.ai_first_message
+          const messageMetadata =
+            aiMessage.metadata_json.content_type === 'mermaid'
+              ? {
+                  type: 'mermaid' as const,
+                  mermaidData: {
+                    diagram: aiMessage.content,
+                  },
+                }
+              : undefined
+
           const assistantMessage: ChatMessage = {
             id: `msg-${Date.now()}-assistant`,
             role: 'assistant',
-            content: response.data.content,
-            timestamp: new Date().toISOString(),
+            // mermaid 타입이면 content를 빈 문자열로 설정 (중복 표시 방지)
+            content:
+              aiMessage.metadata_json.content_type === 'mermaid'
+                ? ''
+                : aiMessage.content,
+            timestamp: new Date(aiMessage.created_at).toISOString(),
             starterContext: selectedStarter
               ? { id: selectedStarter.id, name: selectedStarter.name }
               : undefined,
             projectContext: projectContext || undefined,
+            metadata: messageMetadata,
           }
 
           setCurrentSession((prev) => {
@@ -1232,15 +1242,8 @@ export async function getGitHubStats(username: string) {
       })
 
       try {
-        // Use existing session ID
-        const currentSessionId = sessionId || `session-${Date.now()}`
-        if (!sessionId) {
-          setSessionId(currentSessionId)
-        }
-
-        // Call AI Chat API
-        const response = await sendChatMessage({
-          session_id: currentSessionId,
+        // Call AI Chat API with new format
+        const response = await sendChatMessage(userUuid, {
           content,
           user_info: userContext
             ? JSON.stringify({
@@ -1249,17 +1252,33 @@ export async function getGitHubStats(username: string) {
                 learning_history: userContext.learning_history.slice(0, 2),
               })
             : undefined,
-          user_uuid: userUuid,
         })
 
         if (response.ok && response.data) {
+          // 새로운 응답 형식: session + ai_first_message
+          const aiMessage = response.data.ai_first_message
+          const messageMetadata =
+            aiMessage.metadata_json.content_type === 'mermaid'
+              ? {
+                  type: 'mermaid' as const,
+                  mermaidData: {
+                    diagram: aiMessage.content,
+                  },
+                }
+              : undefined
+
           const assistantMessage: ChatMessage = {
             id: `msg-${Date.now()}-assistant`,
             role: 'assistant',
-            content: response.data.content,
-            timestamp: new Date().toISOString(),
+            // mermaid 타입이면 content를 빈 문자열로 설정 (중복 표시 방지)
+            content:
+              aiMessage.metadata_json.content_type === 'mermaid'
+                ? ''
+                : aiMessage.content,
+            timestamp: new Date(aiMessage.created_at).toISOString(),
             starterContext: currentSession.starterContext,
             projectContext: currentSession.projectContext,
+            metadata: messageMetadata,
           }
 
           setCurrentSession((prev) => {
@@ -1337,7 +1356,6 @@ export async function getGitHubStats(username: string) {
 
   const handleNewChat = () => {
     setCurrentSession(null)
-    setSessionId(null)
     setSelectedStarter(null)
     setProjectContext(null)
     setSelectedNode(null)
