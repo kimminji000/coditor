@@ -1,114 +1,170 @@
 from datetime import datetime
-from typing import Dict, Any, List
+from typing import Any, Dict
+
+DEVICON_MAP = {
+    "java": "java/java-original.svg",
+    "python": "python/python-original.svg",
+    "javascript": "javascript/javascript-original.svg",
+    "typescript": "typescript/typescript-original.svg",
+    "react": "react/react-original.svg",
+    "spring boot": "spring/spring-original.svg",
+    "spring": "spring/spring-original.svg",
+    "kotlin": "kotlin/kotlin-original.svg",
+    "fastapi": "fastapi/fastapi-original.svg",
+    "docker": "docker/docker-original.svg",
+    "mysql": "mysql/mysql-original.svg",
+    "postgresql": "postgresql/postgresql-original.svg",
+    "aws": "amazonwebservices/amazonwebservices-original.svg",
+    "cpp": "cplusplus/cplusplus-original.svg",
+}
+
+
+def escape_md(text: str) -> str:
+    """Markdown 표 깨짐 방지 + 개행 처리"""
+    if not isinstance(text, str):
+        return text
+    return text.replace("|", "\\|").replace("\n", "<br>").replace("\r", "")
 
 
 def portfolio_to_markdown(portfolio: Dict[str, Any]) -> str:
-    """
-    PortfolioSchema → README 스타일 Markdown 변환기
-    """
     profile = portfolio.get("profile", {})
     skills = portfolio.get("skills", [])
     projects = portfolio.get("projects", [])
+
     name = profile.get("name", "이름 미상")
     role = profile.get("role", "")
     summary = profile.get("summary", "")
 
     md = []
 
-    # Profile
-    md.append('<div align="center">')
-    md.append("")
-    md.append(f"# 🌟 {name} 포트폴리오")
-    md.append(f"**{role}**")
-    md.append("")
-    md.append("_“{summary}”_")
-    md.append("</div>")
+    # 헤더 + 태그라인 + 배지
+    md.append(f"<div align='center'>")
+    md.append(f"<h1>🌟 {escape_md(name)} 포트폴리오</h1>")
+    md.append(f"<h3>{escape_md(role)}</h3>")
+    md.append(f"<p><i>“{escape_md(summary)}”</i></p>")
+    md.append("</div>\n")
+
+    md.append("---\n")
+
+    # 목차
+    md.append("## 📑 목차\n")
+    md.append("- [🛠 기술 스택 개요](#-기술-스택-개요)")
+    md.append("- [🚀 대표 프로젝트](#-대표-프로젝트)")
+    md.append("- [⚙️ 트러블슈팅 사례](#️-트러블슈팅-사례)")
+    md.append("- [📚 학습 및 성장](#-학습-및-성장)")
+    md.append("- [📄 Footer](#footer)")
     md.append("\n---\n")
 
-    # Skills
+    # 기술 스택 아이콘 섹션
+    md.append("## 🎨 Skill Icons\n")
+    
+    icon_html = '<p align="center">\n'
+
+    for s in skills:
+        tech = s.get("name", "").lower()
+        if tech in DEVICON_MAP:
+            icon_html += f'  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/{DEVICON_MAP[tech]}" width="50" />\n'
+
+    icon_html += "</p>\n"
+
+    md.append(icon_html)
+    md.append("\n---\n")
+
+    # 기술 스택 테이블
     md.append("## 🛠 기술 스택 개요\n")
     md.append("| 분야 | 기술 | 숙련도 | 사용 빈도 | 경험 연차 | 자신도 | 설명 |")
-    md.append("|------|------|---------|------------|-------------|----------|")
+    md.append("|------|------|---------|------------|-------------|----------|-------|")
 
     for s in skills:
         stars = "⭐" * s.get("level", 0) + "☆" * (5 - s.get("level", 0))
+        desc = escape_md(s.get("description", ""))
+
         md.append(
-            f"| **{s.get('category','')}** | {s.get('name','')} | {stars} | "
-            f"{s.get('frequency','')} | {s.get('experience_years','')}년 | {s.get('confidence','')} | {s.get('description','')} |"
+            f"| **{escape_md(s.get('category',''))}** "
+            f"| {escape_md(s.get('name',''))} "
+            f"| {stars} "
+            f"| {escape_md(s.get('frequency',''))} "
+            f"| {s.get('experience_years','')}년 "
+            f"| {escape_md(s.get('confidence',''))} "
+            f"| {desc} |"
         )
+
     md.append("\n---\n")
 
-    # Projects
+    # 프로젝트 카드 리스트
+    if projects:
+        md.append("## 🚀 대표 프로젝트\n")
+
     for p in projects:
-        title = p.get("title", "Untitled")
-        summary = p.get("summary", "")
-        start = p.get("period", {}).get("start_date", "")
-        end = p.get("period", {}).get("end_date", "")
-        members = p.get("team", {}).get("members", "")
-        role = p.get("team", {}).get("role", "")
+        title = escape_md(p.get("title", "Untitled"))
+        summ = escape_md(p.get("summary", ""))
+
+        period = p.get("period", {})
+        start = escape_md(period.get("start_date", "-"))
+        end = escape_md(period.get("end_date", "-"))
+
+        team = p.get("team", {})
+        members = escape_md(str(team.get("members", "?")))
+        role = escape_md(team.get("role", ""))
+
         contrib = p.get("contribution", {})
 
-        md.append("## 🚀 대표 프로젝트\n")
-        md.append(f"### 🧭 {title}")
-        md.append(f"> {summary}\n")
-        md.append(f"📅 **프로젝트 기간:** {start} ~ {end}  ")
-        md.append(f"👥 **팀 구성:** {members}명  ")
-        md.append(f"💼 **담당 역할:** {role}\n")
-        md.append("\n---\n")
+        # 카드 형태
+        md.append(
+            f"""
+<div align="center">
 
-        # Contribution
+### 🧭 {title}
+
+> {summ}
+
+📅 <b>기간:</b> {start} ~ {end}  
+👥 <b>팀 구성:</b> {members}명  
+💼 <b>담당 역할:</b> {role}  
+
+</div>
+"""
+        )
+
+        # 주요 기여
         md.append("### 💪 주요 기여")
-        md.append(f"**기여율:** {contrib.get('rate','?')}%\n")
+        md.append(f"- **기여율:** {contrib.get('rate', '?')}%")
         if contrib.get("highlights"):
             for h in contrib["highlights"]:
-                md.append(f"- {h}")
-        md.append("\n")
+                md.append(f"- {escape_md(h)}")
+        md.append("")
 
-        # Tech Stack
-        tech = p.get("tech_stack", {})
-        md.append("### ⚙️ 기술 스택")
-        md.append("| 구분 | 기술 |")
-        md.append("|------|------|")
-        for key, values in tech.items():
-            md.append(f"| **{key.capitalize()}** | {', '.join(values)} |")
-        md.append("\n---\n")
-
-        # Responsibilities
+        # 책임
         if p.get("responsibilities"):
             md.append("### 🧠 주요 책임")
             for r in p["responsibilities"]:
-                md.append(f"- {r}")
-            md.append("\n")
+                md.append(f"- {escape_md(r)}")
+            md.append("")
 
-        # Troubleshooting
+        # Troubleshooting 카드
         if p.get("troubleshooting"):
             md.append("### ⚙️ 트러블슈팅 사례\n")
-            md.append("| 문제 상황 | 분석 | 해결 | 결과 |")
-            md.append("|------------|-------|-------|-------|")
             for t in p["troubleshooting"]:
                 md.append(
-                    f"| {t.get('problem','')} | {t.get('analysis','')} | {t.get('solution','')} | {t.get('result','')} |"
+                    f"""
+<details>
+<summary><b>🔧 {escape_md(t.get('problem','문제 상황'))}</b></summary>
+
+**분석:** {escape_md(t.get('analysis',''))}  
+**해결:** {escape_md(t.get('solution',''))}  
+**결과:** {escape_md(t.get('result',''))}
+
+</details>
+"""
                 )
-            md.append("\n---\n")
 
-        # Achievements
-        if p.get("achievements"):
-            md.append("### 🏆 주요 성과")
-            for a in p["achievements"]:
-                md.append(f"- {a}")
-            md.append("\n")
+        md.append("\n---\n")
 
-        # Learning points
-        if p.get("learning_points"):
-            md.append("### 📚 학습 및 성장 포인트")
-            for l in p["learning_points"]:
-                md.append(f"- {l}")
-            md.append("\n")
-
+    # =====================================================
     # Footer
-    md.append("<div align='center'>")
-    md.append("")
-    md.append("_Generated by **COditor – AI Developer Archive System**_  ")
+    # =====================================================
+    md.append("<div id='footer' align='center'>")
+    md.append("Generated by **COditor – AI Developer Archive System**<br>")
     md.append(f"🕒 마지막 업데이트: {datetime.now().strftime('%Y-%m-%d')}")
     md.append("</div>")
 

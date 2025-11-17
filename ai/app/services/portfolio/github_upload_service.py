@@ -21,9 +21,6 @@ def upload_portfolio_to_github(
     - path: 저장할 경로 (예: 'portfolios/kimminji_portfolio.md')
     - markdown_text: 업로드할 Markdown 내용
     """
-
-    ensure_repo_exists(token, owner, repo)
-
     # API URL 구성
     url = f"https://api.github.com/repos/{owner}/{repo}/contents/{path}"
     headers = {
@@ -52,7 +49,6 @@ def upload_portfolio_to_github(
             f"GitHub 업로드 실패: {upload_response.status_code} - {upload_response.text}"
         )
 
-    result = upload_response.json()
-    html_url = result.get("content", {}).get("html_url", "")
-    print(f"[GitHub] ✅ Markdown 업로드 완료: {html_url}")
+    html_url = upload_response.json()["content"]["html_url"]
+    print(f"[GitHub] Markdown 업로드 완료: {html_url}")
     return html_url
