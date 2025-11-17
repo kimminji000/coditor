@@ -20,11 +20,11 @@ public class ConversationMessageDto {
 
   public static ConversationMessageDto createUserMessageDto(
       ConversationContent conversationContent) {
-    return createMessageDto(MessageRole.USER, conversationContent);
+    return createMessageDto(MessageRole.user, conversationContent);
   }
 
   public static ConversationMessageDto createAiMessageDto(ConversationContent conversationContent) {
-    return createMessageDto(MessageRole.ASSISTANT, conversationContent);
+    return createMessageDto(MessageRole.ai, conversationContent);
   }
 
   private static ConversationMessageDto createMessageDto(MessageRole role,

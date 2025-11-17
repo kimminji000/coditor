@@ -71,7 +71,7 @@ public class ConversationServiceImpl implements ConversationService {
     conversationCacheRepository.addOrUpdateConversationContext(conversationUuid,
         ConversationMessageDto.builder()
             .content(conversationContent.getContent())
-            .role(MessageRole.USER)
+            .role(MessageRole.user)
             .timeStamp(LocalDateTime.now())
             .build());
 
