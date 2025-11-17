@@ -144,7 +144,7 @@ public class AiServerClient {
     String uri = String.format(USER_ANALYZE_URL_TEMPLATE, userUuid);
     log.info("[AI Server] 신규 사용자 분석 요청: userUuid={}", userUuid);
 
-    return webClientUtil.post(uri, null, Void.class)
+    return webClientUtil.post(uri, Void.class)
         .doOnSuccess(response -> {
           log.info("[AI Server] 신규 사용자 분석 요청 성공: userUuid={}", userUuid);
         })

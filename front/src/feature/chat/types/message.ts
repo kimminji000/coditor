@@ -11,6 +11,7 @@ export type MessageType =
   | 'accordion' // Collapsible sections
   | 'tabs' // Tabbed content
   | 'comparison' // Side-by-side comparison
+  | 'mermaid' // Mermaid diagram visualization
 
 // Metadata for different message types
 export interface CardData {
@@ -63,6 +64,12 @@ export interface ComparisonData {
   }>
 }
 
+export interface MermaidData {
+  diagram: string // Mermaid diagram syntax
+  title?: string // Optional title
+  description?: string // Optional description
+}
+
 export interface MessageMetadata {
   type?: MessageType
   cardData?: CardData
@@ -71,6 +78,7 @@ export interface MessageMetadata {
   accordionData?: AccordionSection[]
   tabsData?: TabItem[]
   comparisonData?: ComparisonData
+  mermaidData?: MermaidData // Mermaid diagram support
   citations?: Citation[] // Citation support
 }
 
