@@ -43,6 +43,7 @@ pipeline {
 
         // 프로젝트 경로 (Jenkins의 실제 작업 디렉토리 사용)
         WORKSPACE_PATH = "${WORKSPACE}"
+        DOCKER_MOUNT_PATH = "${WORKSPACE}"
 
         // Docker Hub 사용자명 (Jenkins Global Environment에서 읽어옴)
         // Jenkins 관리 > System > Global properties > Environment variables에서 DOCKER_HUB_USERNAME 설정 필요
@@ -110,11 +111,20 @@ pipeline {
                     echo "=== Checkout: ${env.GIT_BRANCH} @ ${env.GIT_COMMIT?.take(7)} [DEV/${TARGET_ENVIRONMENT}] ==="
                 }
 
-                // Workspace 완전 정리 (Jenkins가 이미 올바른 커밋을 체크아웃함)
+                // Git 저장소 최신 상태로 업데이트
                 sh """
                     echo "Current directory: \$(pwd)"
-                    echo "Git status:"
+                    echo "Git status before fetch:"
                     git status || true
+
+                    # 최신 변경사항 가져오기
+                    git fetch --all --tags --prune
+
+                    # 브랜치 체크아웃 및 최신 상태로 리셋
+                    BRANCH=\${GIT_BRANCH:-dev}
+                    echo "Checking out branch: \${BRANCH}"
+                    git checkout \${BRANCH} || git checkout -b \${BRANCH} origin/\${BRANCH}
+                    git reset --hard origin/\${BRANCH}
 
                     # Workspace 완전 정리 (untracked 파일 삭제)
                     git clean -fdx
