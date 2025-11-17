@@ -106,29 +106,43 @@ pipeline {
                     echo "=== Checkout: ${env.GIT_BRANCH} @ ${env.GIT_COMMIT?.take(7)} [PROD/${TARGET_ENVIRONMENT}] ==="
                 }
 
-                // Git 저장소 최신 상태로 업데이트
-                sh """
-                    echo "Current directory: \$(pwd)"
-                    echo "Git status before fetch:"
-                    git status || true
+                // Git 저장소 최신 상태로 업데이트 (credentials 사용)
+                withCredentials([usernamePassword(
+                    credentialsId: 'gitlab-credentials',
+                    usernameVariable: 'GIT_USERNAME',
+                    passwordVariable: 'GIT_PASSWORD'
+                )]) {
+                    sh """
+                        echo "Current directory: \$(pwd)"
+                        echo "Git status before fetch:"
+                        git status || true
 
-                    # 최신 변경사항 가져오기
-                    git fetch --all --tags --prune
+                        # Git credentials 설정
+                        git config credential.helper store
+                        echo "https://\${GIT_USERNAME}:\${GIT_PASSWORD}@lab.ssafy.com" > ~/.git-credentials
 
-                    # 브랜치 체크아웃 및 최신 상태로 리셋
-                    BRANCH=\${GIT_BRANCH:-master}
-                    echo "Checking out branch: \${BRANCH}"
-                    git checkout \${BRANCH} || git checkout -b \${BRANCH} origin/\${BRANCH}
-                    git reset --hard origin/\${BRANCH}
+                        # 최신 변경사항 가져오기
+                        git fetch --all --tags --prune
 
-                    # Workspace 완전 정리 (untracked 파일 삭제)
-                    git clean -fdx
+                        # 브랜치 체크아웃 및 최신 상태로 리셋
+                        BRANCH=\${GIT_BRANCH:-master}
+                        echo "Checking out branch: \${BRANCH}"
+                        git checkout \${BRANCH} || git checkout -b \${BRANCH} origin/\${BRANCH}
+                        git reset --hard origin/\${BRANCH}
 
-                    echo "=== Checkout completed ==="
-                    echo "Current commit: \$(git rev-parse HEAD)"
-                    echo "Current branch: \$(git branch --show-current || echo 'detached HEAD')"
-                    echo "Last commit message: \$(git log -1 --pretty=%B)"
-                """
+                        # Workspace 완전 정리 (untracked 파일 삭제)
+                        git clean -fdx
+
+                        # Git credentials 정리
+                        rm -f ~/.git-credentials
+                        git config --unset credential.helper
+
+                        echo "=== Checkout completed ==="
+                        echo "Current commit: \$(git rev-parse HEAD)"
+                        echo "Current branch: \$(git branch --show-current || echo 'detached HEAD')"
+                        echo "Last commit message: \$(git log -1 --pretty=%B)"
+                    """
+                }
 
                 // Git 정보 저장
                 script {
