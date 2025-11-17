@@ -15,11 +15,6 @@ def upload_portfolio_to_github(
 ):
     """
     Markdown 파일을 GitHub Repo에 업로드 (기존 파일 있으면 업데이트)
-    - owner: 깃허브 사용자명
-    - repo: 업로드할 리포지토리 이름
-    - token: Personal Access Token (repo 권한 필요)
-    - path: 저장할 경로 (예: 'portfolios/kimminji_portfolio.md')
-    - markdown_text: 업로드할 Markdown 내용
     """
     # API URL 구성
     url = f"https://api.github.com/repos/{owner}/{repo}/contents/{path}"

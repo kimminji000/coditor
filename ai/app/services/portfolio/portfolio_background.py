@@ -71,7 +71,6 @@ def generate_portfolio_background(userUuid: str):
     analysis_all = []  # 전체 분석 데이터
 
     for repo in repos:
-        print("-", repo["name"])
         repo_name = repo["name"]
         owner = repo["owner"]["login"]
         print(f"\n[Portfolio] --- 분석 시작: {repo_name} ---")
