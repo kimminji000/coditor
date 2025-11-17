@@ -33,6 +33,7 @@ public class AiServerClient {
   private static final String SIMILAR_PROJECTS_URL_TEMPLATE = "/projects/%s/similar";
   private static final String CHAT_URL = "/chats";
   private static final String USER_ANALYZE_URL_TEMPLATE = "/user-analyze/%s";
+  private static final String USER_PORTFOLIO_URL_TEMPLATE = "/portfolio/%s";
 
   /**
    * AI 서버에 아이디어 분석을 비동기로 요청합니다.
@@ -158,6 +159,24 @@ public class AiServerClient {
         .onErrorResume(error -> {
           // 에러가 발생해도 무시하고 계속 진행
           log.warn("[AI Server] 신규 사용자 분석 요청 실패 (계속 진행): userUuid={}", userUuid);
+          return Mono.empty();
+        });
+  }
+
+  public Mono<Void> createUserPortFolio(String userUuid) {
+    String uri = String.format(USER_PORTFOLIO_URL_TEMPLATE, userUuid);
+    log.info("[AI Server] 신규 사용자 포트폴리오 생성 요청: userUuid={}", userUuid);
+
+    return webClientUtil.post(uri, Void.class)
+        .doOnSuccess(response -> {
+          log.info("[AI Server] 신규 사용자 포트폴리오 생성 요청 성공: userUuid={}", userUuid);
+        })
+        .doOnError(error -> {
+          log.error("[AI Server] 신규 사용자 포트폴리오 생성 요청 실패: userUuid={}", userUuid, error);
+        })
+        .onErrorResume(error -> {
+          // 에러가 발생해도 무시하고 계속 진행
+          log.warn("[AI Server] 신규 사용자 포트폴리오 생성 요청 실패 (계속 진행): userUuid={}", userUuid);
           return Mono.empty();
         });
   }

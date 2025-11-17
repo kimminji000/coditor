@@ -1,11 +1,12 @@
 package com.e102.ssarchive.auth.oauth;
 
-import com.e102.ssarchive.common.client.AiServerClient;
 import com.e102.ssarchive.user.entity.User;
+import com.e102.ssarchive.user.event.UserSignedUpEvent;
 import com.e102.ssarchive.user.repository.UserRepository;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
@@ -19,7 +20,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 
   private final UserRepository userRepository;
-  private final AiServerClient aiServerClient;
+  //  private final AiServerClient aiServerClient;
+  private final ApplicationEventPublisher eventPublisher;
 
   @Override
   @Transactional
@@ -77,11 +79,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 
       // AI 서버로 신규 사용자 분석 요청 (비동기, 논블로킹)
       String userUuid = user.getUuid().toString();
-      aiServerClient.analyzeNewUser(userUuid)
-          .subscribe(
-              result -> log.info("AI 서버 신규 사용자 분석 완료: {}", userUuid),
-              error -> log.warn("AI 서버 신규 사용자 분석 실패 (무시): {}", userUuid, error)
-          );
+      eventPublisher.publishEvent(new UserSignedUpEvent(user.getUuid().toString()));
 
     } else {
       // 기존 사용자 정보 업데이트 (이름이나 닉네임이 변경되었을 수 있음)
