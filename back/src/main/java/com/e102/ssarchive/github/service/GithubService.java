@@ -24,6 +24,6 @@ public interface GithubService {
    */
   GithubRepoDetailResponse getRepoDetail(String userUuid, String owner, String repoName);
 
-  int getTodayCommitCount(String githubId, String githubToken);
+  int getTodayCommitCount(String githubId, String userUuid);
 
 }
