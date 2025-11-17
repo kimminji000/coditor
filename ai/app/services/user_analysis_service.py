@@ -37,122 +37,101 @@ def get_user_by_uuid(user_uuid_str: str) -> str:
         raise HTTPException(status_code=400, detail=f"Invalid UUID format: '{user_uuid_str}'")
     finally:
         db.close()
+
+
 async def fetch_contribution_commit_list(client: httpx.AsyncClient, username: str):
     """
-    GitHub GraphQL API로 6개월간의 커밋 목록(SHA)을 가져옵니다.
+    GitHub GraphQL Search API로 6개월간의 커밋 목록(SHA, repoName)을 가져옵니다.
+    (수정됨: N+1 REST 호출 제거, 단일 GraphQL Search 쿼리로 변경)
     """
-    print(f"[{username}] GraphQL로 커밋 목록 수집 시작...")
+    print(f"[{username}] GraphQL Search API로 커밋 목록 수집 시작...")
 
     commit_list = []
 
     try:
-        from datetime import datetime, timedelta, timezone
+        from datetime import datetime, timedelta
 
-        # 6개월 전부터 현재까지
-        to_date = datetime.now(timezone.utc)
-        from_date = to_date - timedelta(days=180)
+        # 6개월 전 날짜 계산 (YYYY-MM-DD 형식)
+        from_date = datetime.now() - timedelta(days=180)
+        from_date_str = from_date.strftime('%Y-%m-%d')
+        
+        # 1. GraphQL Search 쿼리 (단일 쿼리로 변경)
+        # author:{username} : 작성자 기준
+        # committer-date:>{date} : 6개월 이내
+        search_query_str = f"author:{username} committer-date:>{from_date_str}"
 
-        from_iso = from_date.strftime('%Y-%m-%dT%H:%M:%SZ')
-        to_iso = to_date.strftime('%Y-%m-%dT%H:%M:%SZ')
-
-        # GraphQL 쿼리
         query = """
-        query($username: String!, $from: DateTime!, $to: DateTime!) {
-          user(login: $username) {
-            contributionsCollection(from: $from, to: $to) {
-              commitContributionsByRepository {
+        query($searchQuery: String!, $afterCursor: String) {
+          search(query: $searchQuery, type: COMMIT, first: 100, after: $afterCursor) {
+            nodes {
+              ... on Commit {
+                sha: oid
                 repository {
                   nameWithOwner
                 }
-                contributions(first: 100) {
-                  nodes {
-                    commitCount
-                    occurredAt
-                  }
-                  pageInfo {
-                    hasNextPage
-                  }
-                }
               }
+            }
+            pageInfo {
+              hasNextPage
+              endCursor
             }
           }
         }
         """
 
-        variables = {
-            "username": username,
-            "from": from_iso,
-            "to": to_iso
-        }
-
-        # GraphQL API 호출
+        # 2. 페이지네이션(Pagination) 처리
+        has_next_page = True
+        after_cursor = None
         graphql_url = "https://api.github.com/graphql"
-        response = await client.post(
-            graphql_url,
-            json={"query": query, "variables": variables},
-            headers=HEADERS
-        )
 
-        if response.status_code != 200:
-            print(f"[{username}] GraphQL API 오류: {response.status_code}")
-            print(f"Response: {response.text}")
-            return []
+        while has_next_page:
+            variables = {
+                "searchQuery": search_query_str,
+                "afterCursor": after_cursor
+            }
 
-        data = response.json()
+            response = await client.post(
+                graphql_url,
+                json={"query": query, "variables": variables},
+                headers=HEADERS
+            )
 
-        if "errors" in data:
-            print(f"[{username}] GraphQL 쿼리 오류: {data['errors']}")
-            return []
+            if response.status_code != 200:
+                print(f"[{username}] GraphQL API 오류: {response.status_code}")
+                print(f"Response: {response.text}")
+                break # 오류 발생 시 중단
 
-        # 데이터 파싱
-        user_data = data.get("data", {}).get("user")
-        if not user_data:
-            print(f"[{username}] 사용자 데이터를 찾을 수 없습니다.")
-            return []
+            data = response.json()
 
-        contributions_collection = user_data.get("contributionsCollection", {})
-        commit_contributions = contributions_collection.get("commitContributionsByRepository", [])
+            if "errors" in data:
+                print(f"[{username}] GraphQL 쿼리 오류: {data['errors']}")
+                break # 오류 발생 시 중단
 
-        print(f"[{username}] {len(commit_contributions)}개 저장소에서 기여 발견")
+            # 3. 데이터 파싱
+            search_data = data.get("data", {}).get("search", {})
+            
+            for node in search_data.get("nodes", []):
+                # ... on Commit 타입이 아닌 노드(예: GPGSignatures)는 건너뜀
+                if "repository" in node and "sha" in node:
+                    repo_name = node["repository"].get("nameWithOwner")
+                    sha = node.get("sha")
+                    if repo_name and sha:
+                        commit_list.append((repo_name, sha))
 
-        # 각 저장소별로 커밋 수집
-        total_commits_collected = 0
-        for repo_contribution in commit_contributions:
-            repo_name = repo_contribution.get("repository", {}).get("nameWithOwner")
-            if not repo_name:
-                continue
+            # 4. 다음 페이지 정보 업데이트
+            page_info = search_data.get("pageInfo", {})
+            has_next_page = page_info.get("hasNextPage", False)
+            after_cursor = page_info.get("endCursor")
 
-            # 해당 저장소의 최근 커밋 목록 가져오기 (REST API 사용)
-            # GraphQL로는 커밋 SHA를 직접 가져올 수 없으므로,
-            # 각 저장소의 커밋 목록을 REST API로 조회
-            try:
-                commits_url = f"{GITHUB_API}/repos/{repo_name}/commits?author={username}&per_page=100"
-                commits_response = await client.get(commits_url, headers=HEADERS)
-
-                if commits_response.status_code == 200:
-                    commits_data = commits_response.json()
-                    for commit in commits_data:
-                        sha = commit.get("sha")
-                        if sha:
-                            commit_list.append((repo_name, sha))
-                            total_commits_collected += 1
-
-                    print(f"[{username}] {repo_name}: {len(commits_data)}개 커밋 수집")
-
-                # API Rate Limit 고려하여 짧은 대기
-                await asyncio.sleep(0.1)
-
-            except Exception as e:
-                print(f"[{username}] {repo_name} 커밋 수집 실패: {e}")
-                continue
-
-        print(f"[{username}] GraphQL + REST API: 총 {len(commit_list)}개 커밋 발견")
-
-        # 최대 500개로 제한 (API 호출 부담 감소)
-        if len(commit_list) > 500:
-            commit_list = commit_list[:500]
-            print(f"[{username}] 커밋 목록을 500개로 제한")
-
+            # 5. (중요) 500개 제한 (원본 코드와 동일)
+            # Search API는 최대 1000개(100 * 10페이지)까지 반환하지만,
+            # 우리는 500개만 수집하도록 강제 중단
+            if len(commit_list) >= 500:
+                has_next_page = False # 페이지네이션 강제 중단
+                commit_list = commit_list[:500]
+                print(f"[{username}] 커밋 목록을 500개로 제한")
+        
+        print(f"[{username}] GraphQL Search: 총 {len(commit_list)}개 커밋 발견")
         return commit_list
 
     except Exception as e:
@@ -160,7 +139,6 @@ async def fetch_contribution_commit_list(client: httpx.AsyncClient, username: st
         import traceback
         traceback.print_exc()
         return []
-
 
 # --- 메인 함수 (UUID 기반으로 수정) ---
 async def start_user_analysis_job(client: httpx.AsyncClient, channel: aio_pika.Channel, user_uuid_str: str):
