@@ -1,44 +1,13 @@
-# schemas/user_analysis_schema.py
-
 from pydantic import BaseModel
-from typing import List, Dict, Optional
+from typing import List, Dict, Literal
 
-# 내부 모델부터 정의
+# --- L2L 컨텍스트 객체 스키마 ---
+
 class AnalysisMetadata(BaseModel):
     analyzed_at: str
     confidence_score: int
 
-class OverallAssessment(BaseModel):
-    level: str
-    level_score: int
-    level_reasoning: str
-
-class ScoreItem(BaseModel):
-    score: int
-    reasoning: str
-
-class CategoryScores(BaseModel):
-    activity: ScoreItem
-    technical: ScoreItem
-    quality: ScoreItem
-    collaboration: ScoreItem
-    growth: ScoreItem
-
-class Strength(BaseModel):
-    category: str
-    description: str
-    evidence: str
-
-class Improvement(BaseModel):
-    category: str
-    description: str
-    current_value: str
-    target_value: str
-    action_items: List[str]
-
-class RecommendedPath(BaseModel):
-    next_3_months: List[str]
-    next_6_months: List[str]
+# --- chatbot_context (최상위 요약본) ---
 
 class ChatbotContextTags(BaseModel):
     level: str
@@ -51,12 +20,59 @@ class ChatbotContext(BaseModel):
     summary: str
     tags: ChatbotContextTags
 
-# --- 최종 출력 모델 ---
+# --- key_metrics (정량 지표) ---
+
+class WeeklyPattern(BaseModel):
+    """'weekly_pattern_90d' 딕셔너리를 대체하는 객체 리스트 (OpenAI 스키마 호환용)"""
+    day: str  # "mon", "tue", "wed", "thu", "fri", "sat", "sun"
+    count: int
+
+class ActivityMetrics(BaseModel):
+    recent_events_90d: int
+    weekly_pattern_90d: List[WeeklyPattern] # ⬅️ 수정 완료
+    status: Literal['HIGH', 'MEDIUM', 'LOW', 'NONE']
+
+class LanguageUsage(BaseModel):
+    """'language_bytes' 딕셔너리를 대체하는 객체 리스트 (OpenAI 스키마 호환용)"""
+    language: str
+    bytes: int
+
+class TechnicalMetrics(BaseModel):
+    language_usage: List[LanguageUsage] # ⬅️ 수정 완료
+    language_count: int
+    primary_language: str
+
+class QualityMetrics(BaseModel):
+    pr_approval_rate_percent: float
+    readme_coverage_percent: float
+    review_comment_count: int
+
+class CollaborationMetrics(BaseModel):
+    external_pr_count: int
+    team_project_ratio_percent: float
+    status: Literal['HIGH_WRITE_LOW_READ', 'BALANCED', 'LOW', 'NONE']
+
+class GrowthMetrics(BaseModel):
+    status: Literal['ANALYZED', 'NOT_ANALYZED']
+
+class KeyMetrics(BaseModel):
+    activity: ActivityMetrics
+    technical: TechnicalMetrics
+    quality: QualityMetrics
+    collaboration: CollaborationMetrics
+    growth: GrowthMetrics
+
+# --- overall_assessment (레벨 판정) ---
+
+class OverallAssessment(BaseModel):
+    level: Literal['junior', 'mid', 'senior']
+    level_score: int
+    level_reasoning: str
+
+
+# --- [최종] Main Model ---
 class UserAnalysisResult(BaseModel):
     analysis_metadata: AnalysisMetadata
-    overall_assessment: OverallAssessment
-    category_scores: CategoryScores
-    strengths: List[Strength]
-    improvements: List[Improvement]
-    recommended_path: RecommendedPath
     chatbot_context: ChatbotContext
+    key_metrics: KeyMetrics
+    overall_assessment: OverallAssessment
