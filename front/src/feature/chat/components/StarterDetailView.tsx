@@ -1,12 +1,12 @@
 import React from 'react'
-import { MdRefresh, MdSwapHoriz } from 'react-icons/md'
+import { MdSwapHoriz, MdCheck } from 'react-icons/md'
 
 import type { ChatStarter } from '../types/agent'
 
 interface StarterDetailViewProps {
   starter: ChatStarter
-  onReset?: () => void
   onChange?: () => void
+  onSelect?: () => void
   onQuestionClick?: (question: string) => void
 }
 
@@ -17,8 +17,8 @@ interface StarterDetailViewProps {
 
 export const StarterDetailView: React.FC<StarterDetailViewProps> = ({
   starter,
-  onReset,
   onChange,
+  onSelect,
   onQuestionClick,
 }) => {
   return (
@@ -52,17 +52,18 @@ export const StarterDetailView: React.FC<StarterDetailViewProps> = ({
         {/* Action Buttons */}
         <div className="flex items-center gap-2">
           <button
-            onClick={onReset}
+            onClick={onSelect}
             className="
               flex items-center gap-2 px-4 py-2
               text-sm font-medium
-              text-gray-700 dark:text-gray-300
-              hover:bg-gray-100 dark:hover:bg-gray-700
+              text-white
               rounded-lg transition-colors
+              shadow-sm hover:shadow-md
             "
+            style={{ backgroundColor: starter.color }}
           >
-            <MdRefresh className="w-4 h-4" />
-            <span>Reset</span>
+            <MdCheck className="w-4 h-4" />
+            <span>Select</span>
           </button>
           <button
             onClick={onChange}
