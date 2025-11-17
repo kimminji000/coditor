@@ -117,8 +117,11 @@ pipeline {
                         echo "Git status before fetch:"
                         git status || true
 
+                        # URL encode username (@ -> %40 for email addresses)
+                        ENCODED_USERNAME=\$(echo "\${GIT_USERNAME}" | sed 's/@/%40/g')
+
                         # Git remote URL을 credentials 포함 HTTPS로 임시 설정
-                        git remote set-url origin https://\${GIT_USERNAME}:\${GIT_PASSWORD}@lab.ssafy.com/s13-final/S13P31E102.git
+                        git remote set-url origin https://\${ENCODED_USERNAME}:\${GIT_PASSWORD}@lab.ssafy.com/s13-final/S13P31E102.git
 
                         # 최신 변경사항 가져오기
                         git fetch --all --tags --prune
