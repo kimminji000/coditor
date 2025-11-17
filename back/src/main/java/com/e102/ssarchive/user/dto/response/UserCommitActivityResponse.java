@@ -14,4 +14,10 @@ public class UserCommitActivityResponse {
   private Boolean isCommit;
   private Integer totalCommit;
 
+  public static UserCommitActivityResponse fromTotal(Integer cnt) {
+    return UserCommitActivityResponse.builder()
+        .isCommit(cnt > 0)
+        .totalCommit(cnt)
+        .build();
+  }
 }
