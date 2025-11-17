@@ -583,3 +583,59 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
+
+  # ========================================
+  # RabbitMQ Worker - 비동기 작업 처리 (개발)
+  # ========================================
+  rabbitmq-worker-dev:
+    build:
+      context: ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/ai
+      dockerfile: Dockerfile.worker.dev
+    image: dev-rabbitmq-worker:latest
+    container_name: rabbitmq-worker-dev
+    restart: always
+    environment:
+      FASTAPI_ENV: ${FASTAPI_ENV:-development}
+      DATABASE_URL: ${FASTAPI_DB_URL}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_PORT: ${MYSQL_PORT}
+      MYSQL_HOST: ${MYSQL_HOST}
+      SPRING_BASE_URL: ${SPRING_BASE_URL}
+      QDRANT_URL: ${QDRANT_URL}
+      GPT_URL: ${GPT_URL}
+      CLAUDE_URL: ${CLAUDE_URL}
+      GEMINI_URL: ${GEMINI_URL}
+      GMS_API_KEY: ${GMS_API_KEY}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL}
+      TAG_MODEL: ${TAG_MODEL}
+      PROJECT_ANALYSIS_MODEL: ${PROJECT_ANALYSIS_MODEL}
+      QUERY_EXTRACT_MODEL: ${QUERY_EXTRACT_MODEL}
+      CHAT_MODEL: ${CHAT_MODEL}
+      PORTFOLIO_MODEL: ${PORTFOLIO_MODEL}
+      GITHUB_TOKEN: ${GITHUB_TOKEN}
+      GITHUB_API: ${GITHUB_API}
+      REDIS_HOST: ${REDIS_HOST}
+      REDIS_PORT: ${REDIS_PORT}
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      LANGCHAIN_TRACING_V2: ${LANGCHAIN_TRACING_V2}
+      LANGCHAIN_ENDPOINT: ${LANGCHAIN_ENDPOINT}
+      LANGCHAIN_API_KEY: ${LANGCHAIN_API_KEY}
+      LANGCHAIN_PROJECT: ${LANGCHAIN_PROJECT}
+      AES_PRIVATE_KEY: ${AES_PRIVATE_KEY}
+      RABBITMQ_URL: ${RABBITMQ_URL}
+      USER_ANALYSIS_QUEUE_NAME: ${USER_ANALYSIS_QUEUE_NAME}
+    volumes:
+      - ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/ai/app:/app/app
+    networks:
+      unified-dev-network:
+        ipv4_address: 172.24.20.25
+    depends_on:
+      mysql-dev:
+        condition: service_healthy
+      rabbitmq-dev:
+        condition: service_healthy
+      redis-dev:
+        condition: service_healthy

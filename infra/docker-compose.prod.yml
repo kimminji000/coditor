@@ -678,3 +678,57 @@ services:
   #     options:
   #       max-size: "10m"
   #       max-file: "3"
+
+  # ========================================
+  # RabbitMQ Worker - 비동기 작업 처리 (운영)
+  # ========================================
+  rabbitmq-worker-prod:
+    image: prod-rabbitmq-worker:latest
+    build:
+      context: ../ai
+      dockerfile: Dockerfile.worker.prod
+    container_name: rabbitmq-worker-prod
+    restart: always
+    environment:
+      FASTAPI_ENV: ${FASTAPI_ENV}
+      DATABASE_URL: ${FASTAPI_DB_URL}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_PORT: ${MYSQL_PORT}
+      MYSQL_HOST: ${MYSQL_HOST}
+      SPRING_BASE_URL: ${SPRING_BASE_URL}
+      QDRANT_URL: ${QDRANT_URL}
+      GPT_URL: ${GPT_URL}
+      CLAUDE_URL: ${CLAUDE_URL}
+      GEMINI_URL: ${GEMINI_URL}
+      GMS_API_KEY: ${GMS_API_KEY}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL}
+      TAG_MODEL: ${TAG_MODEL}
+      PROJECT_ANALYSIS_MODEL: ${PROJECT_ANALYSIS_MODEL}
+      QUERY_EXTRACT_MODEL: ${QUERY_EXTRACT_MODEL}
+      CHAT_MODEL: ${CHAT_MODEL}
+      PORTFOLIO_MODEL: ${PORTFOLIO_MODEL}
+      GITHUB_TOKEN: ${GITHUB_TOKEN}
+      GITHUB_API: ${GITHUB_API}
+      REDIS_HOST: ${REDIS_HOST}
+      REDIS_PORT: ${REDIS_PORT}
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      LANGCHAIN_TRACING_V2: ${LANGCHAIN_TRACING_V2}
+      LANGCHAIN_ENDPOINT: ${LANGCHAIN_ENDPOINT}
+      LANGCHAIN_API_KEY: ${LANGCHAIN_API_KEY}
+      LANGCHAIN_PROJECT: ${LANGCHAIN_PROJECT}
+      AES_PRIVATE_KEY: ${AES_PRIVATE_KEY}
+      RABBITMQ_URL: ${RABBITMQ_URL}
+      USER_ANALYSIS_QUEUE_NAME: ${USER_ANALYSIS_QUEUE_NAME}
+    networks:
+      - backend-network
+    depends_on:
+      rabbitmq-prod:
+        condition: service_healthy
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
