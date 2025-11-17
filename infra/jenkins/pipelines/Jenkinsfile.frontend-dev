@@ -133,6 +133,8 @@ pipeline {
 
                         # 브랜치 체크아웃 및 최신 상태로 리셋
                         BRANCH=\${GIT_BRANCH:-dev}
+                        # Remove 'origin/' prefix if present
+                        BRANCH=\${BRANCH#origin/}
                         echo "Checking out branch: \${BRANCH}"
                         git checkout \${BRANCH} || git checkout -b \${BRANCH} origin/\${BRANCH}
                         git reset --hard origin/\${BRANCH}
