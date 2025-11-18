@@ -111,15 +111,17 @@ export const TodayActivity: React.FC<TodayActivityProps> = ({
           )}
           
           {/* Bookmark Folded Corner - Right bottom */}
-          <div
-            className="
-              absolute -bottom-1 -right-1
-              w-0 h-0
-              border-l-[14px] border-l-transparent
-              border-b-[14px] border-b-emerald-500 dark:border-b-emerald-400
-              opacity-80
-            "
-          />
+          {!isExpanded && (
+            <div
+              className="
+                absolute -bottom-1 -right-1
+                w-0 h-0
+                border-l-[14px] border-l-transparent
+                border-b-[14px] border-b-emerald-500 dark:border-b-emerald-400
+                opacity-80
+              "
+            />
+          )}
         </button>
 
         {/* Content - Expandable, appears below button, 0px from footer */}

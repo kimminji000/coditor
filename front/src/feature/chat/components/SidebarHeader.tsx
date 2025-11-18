@@ -1,78 +1,25 @@
-import React, { useState } from 'react'
+import React from 'react'
 import {
   MdAdd,
   MdChevronLeft,
   MdChevronRight,
-  MdFilterList,
-  MdSort,
-  MdCreateNewFolder,
-  MdChecklist,
 } from 'react-icons/md'
-
-import { BulkActionMenu } from './modals/BulkActionMenu'
-import { FilterModal } from './modals/FilterModal'
-import { FolderCreateModal } from './modals/FolderCreateModal'
-import type { SortOption } from './modals/SortModal'
-import { SortModal } from './modals/SortModal'
 
 interface SidebarHeaderProps {
   isCollapsed: boolean
   onToggleCollapse: () => void
   onNewChat?: () => void
-  onCreateFolder?: (folderName: string) => void
-  onBulkAction?: (action: 'move' | 'archive' | 'export' | 'delete') => void
-  onFilter?: (tags: string[]) => void
-  onSort?: (sortOption: SortOption) => void
 }
 
 /**
  * Sidebar header with controls
- * Integrated with modals for folder creation, bulk actions, filtering, and sorting
  */
 
 export const SidebarHeader: React.FC<SidebarHeaderProps> = ({
   isCollapsed,
   onToggleCollapse,
   onNewChat,
-  onCreateFolder,
-  onBulkAction,
-  onFilter,
-  onSort,
 }) => {
-  const [isFolderCreateOpen, setIsFolderCreateOpen] = useState(false)
-  const [isBulkActionOpen, setIsBulkActionOpen] = useState(false)
-  const [isFilterOpen, setIsFilterOpen] = useState(false)
-  const [isSortOpen, setIsSortOpen] = useState(false)
-  const [currentSort, setCurrentSort] = useState<SortOption>('recent')
-
-  const handleCreateFolder = (folderName: string) => {
-    onCreateFolder?.(folderName)
-  }
-
-  const handleBulkMoveToFolder = () => {
-    onBulkAction?.('move')
-  }
-
-  const handleBulkArchive = () => {
-    onBulkAction?.('archive')
-  }
-
-  const handleBulkExport = () => {
-    onBulkAction?.('export')
-  }
-
-  const handleBulkDelete = () => {
-    onBulkAction?.('delete')
-  }
-
-  const handleFilter = (tags: string[]) => {
-    onFilter?.(tags)
-  }
-
-  const handleSort = (sortOption: SortOption) => {
-    setCurrentSort(sortOption)
-    onSort?.(sortOption)
-  }
 
   if (isCollapsed) {
     return (
@@ -117,77 +64,7 @@ export const SidebarHeader: React.FC<SidebarHeaderProps> = ({
           </button>
         </div>
 
-        {/* Bottom row: Action icons */}
-        <div className="flex items-center justify-between gap-1">
-          <div className="flex items-center gap-1 relative">
-            <button
-              onClick={() => setIsFolderCreateOpen(!isFolderCreateOpen)}
-              className="p-2 rounded-lg hover:bg-gray-700 transition-colors"
-              aria-label="Create folder"
-            >
-              <MdCreateNewFolder className="w-4 h-4 text-gray-400" />
-            </button>
-            <button
-              onClick={() => setIsBulkActionOpen(!isBulkActionOpen)}
-              className="p-2 rounded-lg hover:bg-gray-700 transition-colors relative"
-              aria-label="Bulk actions"
-            >
-              <MdChecklist className="w-4 h-4 text-gray-400" />
-            </button>
-
-            {/* Bulk Action Menu */}
-            <BulkActionMenu
-              isOpen={isBulkActionOpen}
-              onClose={() => setIsBulkActionOpen(false)}
-              selectedCount={0}
-              onMoveToFolder={handleBulkMoveToFolder}
-              onArchive={handleBulkArchive}
-              onExport={handleBulkExport}
-              onDelete={handleBulkDelete}
-            />
-          </div>
-          <div className="flex items-center gap-1">
-            <button
-              onClick={() => setIsFilterOpen(true)}
-              className="p-2 rounded-lg hover:bg-gray-700 transition-colors"
-              aria-label="Filter"
-            >
-              <MdFilterList className="w-4 h-4 text-gray-400" />
-            </button>
-            <button
-              onClick={() => setIsSortOpen(true)}
-              className="p-2 rounded-lg hover:bg-gray-700 transition-colors"
-              aria-label="Sort"
-            >
-              <MdSort className="w-4 h-4 text-gray-400" />
-            </button>
-          </div>
-        </div>
       </div>
-
-      {/* Folder Create Modal (inline) */}
-      {isFolderCreateOpen && (
-        <FolderCreateModal
-          isOpen={isFolderCreateOpen}
-          onClose={() => setIsFolderCreateOpen(false)}
-          onConfirm={handleCreateFolder}
-        />
-      )}
-
-      {/* Filter Modal */}
-      <FilterModal
-        isOpen={isFilterOpen}
-        onClose={() => setIsFilterOpen(false)}
-        onApply={handleFilter}
-      />
-
-      {/* Sort Modal */}
-      <SortModal
-        isOpen={isSortOpen}
-        onClose={() => setIsSortOpen(false)}
-        currentSort={currentSort}
-        onApply={handleSort}
-      />
     </>
   )
 }
