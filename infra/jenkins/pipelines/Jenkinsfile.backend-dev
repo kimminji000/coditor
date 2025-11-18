@@ -329,15 +329,25 @@ pipeline {
                         passwordVariable: 'REGISTRY_PASS'
                     )]) {
                         sh """
+                            set -e  # Exit immediately if any command fails
+
+                            echo "=== Docker Hub Login ==="
                             echo "Logging in to Docker Hub as \${REGISTRY_USER}..."
                             echo \${REGISTRY_PASS} | docker login -u \${REGISTRY_USER} --password-stdin 2>&1 | grep -v "WARNING" || echo "Login completed"
+
+                            # Verify login succeeded
+                            if ! docker info | grep -q "Username: \${REGISTRY_USER}"; then
+                                echo "❌ Docker login failed"
+                                exit 1
+                            fi
                             echo "✓ Docker login successful"
 
-                            echo "Pushing images to Docker Hub..."
+                            echo "=== Pushing Spring Boot Images ==="
                             docker push ${DOCKER_HUB_USERNAME}/spring-boot:${IMAGE_TAG}-dev
                             docker push ${DOCKER_HUB_USERNAME}/spring-boot:latest-dev
                             echo "✓ Pushed Spring Boot images"
 
+                            echo "=== Pushing FastAPI Images ==="
                             docker push ${DOCKER_HUB_USERNAME}/fastapi:${IMAGE_TAG}-dev
                             docker push ${DOCKER_HUB_USERNAME}/fastapi:latest-dev
                             echo "✓ Pushed FastAPI images"
@@ -366,6 +376,7 @@ pipeline {
                             }
 
                             ssh -o StrictHostKeyChecking=no ${DEPLOY_SERVER_USER}@${DEPLOY_SERVER_HOST} "
+                                set -e  # Exit immediately if any command fails
                                 cd ${DEPLOY_SERVER_PATH}
                                 export DOCKER_MOUNT_PATH=${DEPLOY_SERVER_PATH}
 
@@ -376,18 +387,52 @@ pipeline {
                                 docker rmi -f dev-fastapi-${TARGET_ENVIRONMENT}:latest || true
 
                                 # 새 이미지 pull
+                                echo '=== Pulling Spring Boot image ==='
                                 docker pull ${DOCKER_HUB_USERNAME}/spring-boot:latest-dev
-                                docker pull ${DOCKER_HUB_USERNAME}/fastapi:latest-dev
+                                echo '✓ Spring Boot image pulled'
 
+                                echo '=== Pulling FastAPI image ==='
+                                docker pull ${DOCKER_HUB_USERNAME}/fastapi:latest-dev
+                                echo '✓ FastAPI image pulled'
+
+                                # 이미지 태깅
+                                echo '=== Tagging images ==='
                                 docker tag ${DOCKER_HUB_USERNAME}/spring-boot:latest-dev dev-spring-boot-${TARGET_ENVIRONMENT}:latest
                                 docker tag ${DOCKER_HUB_USERNAME}/fastapi:latest-dev dev-fastapi-${TARGET_ENVIRONMENT}:latest
+                                echo '✓ Images tagged successfully'
+
+                                # 이미지 검증
+                                echo '=== Verifying images exist ==='
+                                docker images | grep dev-spring-boot-${TARGET_ENVIRONMENT} || (echo '❌ Spring Boot image not found' && exit 1)
+                                docker images | grep dev-fastapi-${TARGET_ENVIRONMENT} || (echo '❌ FastAPI image not found' && exit 1)
 
                                 # Docker Compose 프로젝트 이름을 'dev'로 명시하여 prod와 분리
+                                echo '=== Stopping old containers ==='
                                 docker-compose -p dev --env-file .env.dev -f infra/docker-compose.dev.yml stop spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT} || true
                                 docker-compose -p dev --env-file .env.dev -f infra/docker-compose.dev.yml rm -f spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT} || true
 
                                 # 컨테이너 강제 재생성
+                                echo '=== Starting containers ==='
                                 docker-compose -p dev --env-file .env.dev -f infra/docker-compose.dev.yml up -d --force-recreate spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT}
+
+                                # 컨테이너 시작 확인
+                                sleep 3
+                                SPRING_RUNNING=\$(docker ps --format '{{.Names}}' | grep -c '^spring-boot-${TARGET_ENVIRONMENT}-dev\$' || echo 0)
+                                FASTAPI_RUNNING=\$(docker ps --format '{{.Names}}' | grep -c '^fastapi-${TARGET_ENVIRONMENT}-dev\$' || echo 0)
+
+                                if [ \"\$SPRING_RUNNING\" -eq 0 ]; then
+                                    echo '❌ Spring Boot container failed to start'
+                                    docker logs spring-boot-${TARGET_ENVIRONMENT}-dev --tail 50 2>&1 || true
+                                    exit 1
+                                fi
+                                echo '✓ Spring Boot container started'
+
+                                if [ \"\$FASTAPI_RUNNING\" -eq 0 ]; then
+                                    echo '❌ FastAPI container failed to start'
+                                    docker logs fastapi-${TARGET_ENVIRONMENT}-dev --tail 50 2>&1 || true
+                                    exit 1
+                                fi
+                                echo '✓ FastAPI container started'
 
                                 echo '✓ Deployed Backend to ${TARGET_ENVIRONMENT}'
                             "

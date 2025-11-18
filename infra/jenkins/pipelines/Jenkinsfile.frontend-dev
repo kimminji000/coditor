@@ -308,11 +308,20 @@ pipeline {
                         passwordVariable: 'REGISTRY_PASS'
                     )]) {
                         sh """
+                            set -e  # Exit immediately if any command fails
+
+                            echo "=== Docker Hub Login ==="
                             echo "Logging in to Docker Hub as \${REGISTRY_USER}..."
                             echo \${REGISTRY_PASS} | docker login -u \${REGISTRY_USER} --password-stdin 2>&1 | grep -v "WARNING" || echo "Login completed"
+
+                            # Verify login succeeded
+                            if ! docker info | grep -q "Username: \${REGISTRY_USER}"; then
+                                echo "❌ Docker login failed"
+                                exit 1
+                            fi
                             echo "✓ Docker login successful"
 
-                            echo "Pushing images to Docker Hub..."
+                            echo "=== Pushing React Images ==="
                             docker push ${DOCKER_HUB_USERNAME}/react:${IMAGE_TAG}-dev
                             docker push ${DOCKER_HUB_USERNAME}/react:latest-dev
                             echo "✓ Pushed React images"
@@ -342,6 +351,7 @@ pipeline {
 
                             # SSH를 통한 원격 명령 실행
                             ssh -o StrictHostKeyChecking=no ${DEPLOY_SERVER_USER}@${DEPLOY_SERVER_HOST} "
+                                set -e  # Exit immediately if any command fails
                                 cd ${DEPLOY_SERVER_PATH}
 
                                 export DOCKER_MOUNT_PATH=${DEPLOY_SERVER_PATH} DOCKER_BUILDKIT=1 COMPOSE_DOCKER_CLI_BUILD=1
@@ -351,11 +361,33 @@ pipeline {
                                 docker rmi -f dev-react-${TARGET_ENVIRONMENT}:latest || true
 
                                 # 새 이미지 pull
+                                echo '=== Pulling React image ==='
                                 docker pull ${DOCKER_HUB_USERNAME}/react:latest-dev
+                                echo '✓ Image pulled successfully'
+
+                                # 이미지 태깅
+                                echo '=== Tagging image ==='
                                 docker tag ${DOCKER_HUB_USERNAME}/react:latest-dev dev-react-${TARGET_ENVIRONMENT}:latest
+                                echo '✓ Image tagged successfully'
+
+                                # 이미지 검증
+                                echo '=== Verifying image exists ==='
+                                docker images | grep dev-react-${TARGET_ENVIRONMENT} || (echo '❌ Image not found' && exit 1)
 
                                 # 컨테이너 강제 재생성
+                                echo '=== Starting container ==='
                                 docker-compose --env-file .env.dev -f infra/docker-compose.dev.yml up -d --force-recreate --no-build react-${TARGET_ENVIRONMENT}
+
+                                # 컨테이너 시작 확인
+                                sleep 2
+                                if docker ps --format '{{.Names}}' | grep -q '^react-${TARGET_ENVIRONMENT}-dev\$'; then
+                                    echo '✓ Container started: react-${TARGET_ENVIRONMENT}-dev'
+                                else
+                                    echo '❌ Container failed to start'
+                                    docker logs react-${TARGET_ENVIRONMENT}-dev --tail 50 2>&1 || true
+                                    exit 1
+                                fi
+
                                 echo '✓ Deployed React to ${TARGET_ENVIRONMENT}'
                             "
                         """
