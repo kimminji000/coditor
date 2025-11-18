@@ -28,7 +28,8 @@
       "Bash(lsof:*)",
       "Bash(npx tsc:*)",
       "Bash(npm install:*)",
-      "Bash(pgrep:*)"
+      "Bash(pgrep:*)",
+      "Bash(ls -la \"C:\\Users\\SSAFY\\Desktop\\S13P31E102\\front\\src\\feature\\projects\\data\"\" 2>&1 || echo \"Directory not found \")"
     ],
     "deny": [],
     "ask": []

@@ -2,6 +2,9 @@
 # 개발 환경용 Dockerfile
 FROM node:20-alpine
 
+# 캐시 무효화를 위한 빌드 인자
+ARG CACHEBUST=1
+
 WORKDIR /app
 
 # curl 설치 (health check용)
@@ -12,7 +15,8 @@ COPY package*.json ./
 RUN --mount=type=cache,target=/root/.npm \
     npm ci --prefer-offline --no-audit
 
-# 소스 복사
+# 소스 복사 (CACHEBUST로 캐시 무효화)
+RUN echo "Build time: ${CACHEBUST}"
 COPY . .
 
 # Vite 캐시 정리 (빌드 시 깨끗한 상태 보장)

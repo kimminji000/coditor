@@ -1,5 +1,10 @@
+import os
+import sys
 from app.services.github_service import search_repositories
 from app.services.extract_service import extract_metadata
+
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 
 def test_extract_metadata():

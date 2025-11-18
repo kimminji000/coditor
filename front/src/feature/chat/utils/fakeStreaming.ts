@@ -103,7 +103,8 @@ export const useTextStreaming = (
     })
 
     return cleanup
-  }, [fullText])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fullText]) // Only re-run when fullText changes, not options
 
   return { streamedText, isStreaming }
 }

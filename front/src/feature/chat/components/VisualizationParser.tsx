@@ -194,8 +194,8 @@ export const VisualizationParser: React.FC<VisualizationParserProps> = ({
         <MermaidRenderer diagram={mermaidDiagram} />
 
         {/* Citation Panel at the bottom */}
-        {hasCitations && (
-          <CitationPanel citations={metadata?.citations!} variant="detailed" />
+        {hasCitations && metadata?.citations && (
+          <CitationPanel citations={metadata.citations} variant="detailed" />
         )}
       </div>
     )
@@ -225,6 +225,7 @@ export const VisualizationParser: React.FC<VisualizationParserProps> = ({
  * Helper function to wrap content in a Callout
  * Can be used programmatically from backend
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export const renderWithCallout = (
   content: string,
   type: 'info' | 'warning' | 'error' | 'success' | 'tip',

@@ -2,6 +2,8 @@
  * Chat feature types
  */
 
+import type { ArtifactType } from './artifact'
+
 export interface TreeNode {
   id: string
   name: string
@@ -24,6 +26,7 @@ export interface TreeNode {
       | 'projects'
       | 'repos'
       | 'stats'
+      | ArtifactType // Support artifact types: 'til', 'troubleshooting_log', 'project_idea'
   }
 }
 

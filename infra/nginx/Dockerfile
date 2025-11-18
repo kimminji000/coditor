@@ -13,12 +13,9 @@ RUN chmod +x /scripts/*.sh
 
 # Entrypoint wrapper 생성
 RUN echo '#!/bin/sh' > /docker-entrypoint-wrapper.sh && \
-    echo '# Remove dev.conf and default.conf in production environment' >> /docker-entrypoint-wrapper.sh && \
-    echo 'if [ "$ENVIRONMENT" = "production" ]; then' >> /docker-entrypoint-wrapper.sh && \
-    echo '  rm -f /etc/nginx/conf.d/dev.conf' >> /docker-entrypoint-wrapper.sh && \
-    echo '  rm -f /etc/nginx/conf.d/default.conf' >> /docker-entrypoint-wrapper.sh && \
-    echo '  echo "Removed dev.conf and default.conf in production mode"' >> /docker-entrypoint-wrapper.sh && \
-    echo 'fi' >> /docker-entrypoint-wrapper.sh && \
+    echo '# Remove default.conf only' >> /docker-entrypoint-wrapper.sh && \
+    echo 'rm -f /etc/nginx/conf.d/default.conf' >> /docker-entrypoint-wrapper.sh && \
+    echo 'echo "Removed default.conf"' >> /docker-entrypoint-wrapper.sh && \
     echo 'exec /docker-entrypoint.sh "$@"' >> /docker-entrypoint-wrapper.sh && \
     chmod +x /docker-entrypoint-wrapper.sh
 

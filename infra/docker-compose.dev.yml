@@ -133,6 +133,14 @@ services:
         condition: service_healthy
       fastapi-blue:
         condition: service_started
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
     healthcheck:
       test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/api/actuator/health"]
       interval: 10s
@@ -215,7 +223,9 @@ services:
       PROJECT_ANALYSIS_MODEL: ${PROJECT_ANALYSIS_MODEL}
       QUERY_EXTRACT_MODEL: ${QUERY_EXTRACT_MODEL}
       CHAT_MODEL: ${CHAT_MODEL}
-      PORTFOLIO_MODEL: ${PORTFOLIO_MODEL}      
+      PORTFOLIO_MODEL: ${PORTFOLIO_MODEL}
+      USER_ANALYSIS_MODEL: ${USER_ANALYSIS_MODEL}
+      KPT_MODEL: ${KPT_MODEL}
       GITHUB_TOKEN: ${GITHUB_TOKEN}
       GITHUB_API: ${GITHUB_API}
       REDIS_HOST: ${REDIS_HOST}
@@ -236,6 +246,14 @@ services:
     depends_on:
       mysql-dev:
         condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
       interval: 5s
@@ -449,34 +467,42 @@ services:
       retries: 5
 
   # Logstash
-  # logstash-dev:
-  #   image: docker.elastic.co/logstash/logstash:9.2.0
-  #   container_name: logstash-dev
-  #   restart: always
-  #   ports:
-  #     - "${LOGSTASH_PORT}:5000"
-  #     - "${LOGSTASH_API_PORT}:9600"
-  #   environment:
-  #     - LS_JAVA_OPTS=${LOGSTASH_JAVA_OPTS}
-  #     - ELASTICSEARCH_HOST=${LOGSTASH_ELASTICSEARCH_HOST}
-  #     - ELASTICSEARCH_MONITORING_HOSTS=${ELASTICSEARCH_MONITORING_HOSTS}
-  #     - ELASTICSEARCH_USERNAME=${KIBANA_ELASTICSEARCH_USERNAME}
-  #     - ELASTICSEARCH_PASSWORD=${KIBANA_ELASTICSEARCH_PASSWORD}
-  #   volumes:
-  #     - logstash_data_dev:/usr/share/logstash/data
-  #     - ./monitoring/logstash/pipeline:/usr/share/logstash/pipeline:ro
-  #     - ./monitoring/logstash/config/logstash.yml:/usr/share/logstash/config/logstash.yml:ro
-  #     - ./monitoring/certificates:/usr/share/logstash/config/certificates:ro
-  #   networks:
-  #     unified-dev-network:
-  #       ipv4_address: 172.24.10.50
-  #   depends_on:
-  #     - elasticsearch-dev
-  #   healthcheck:
-  #     test: ["CMD", "curl", "-f", "http://localhost:9600"]
-  #     interval: 30s
-  #     timeout: 10s
-  #     retries: 5
+  logstash-dev:
+    image: docker.elastic.co/logstash/logstash:9.2.0
+    container_name: logstash-dev
+    restart: always
+    ports:
+      - "${LOGSTASH_PORT}:5000"
+      - "${LOGSTASH_API_PORT}:9600"
+    environment:
+      - LS_JAVA_OPTS=${LOGSTASH_JAVA_OPTS}
+      - ELASTICSEARCH_HOST=${LOGSTASH_ELASTICSEARCH_HOST}
+      - ELASTICSEARCH_MONITORING_HOSTS=${ELASTICSEARCH_MONITORING_HOSTS}
+      - ELASTICSEARCH_USERNAME=${KIBANA_ELASTICSEARCH_USERNAME}
+      - ELASTICSEARCH_PASSWORD=${KIBANA_ELASTICSEARCH_PASSWORD}
+    volumes:
+      - logstash_data_dev:/usr/share/logstash/data
+      - ./monitoring/logstash/pipeline:/usr/share/logstash/pipeline:ro
+      - ./monitoring/logstash/config/logstash.yml:/usr/share/logstash/config/logstash.yml:ro
+      - ./monitoring/certificates:/usr/share/logstash/config/certificates:ro
+    networks:
+      unified-dev-network:
+        ipv4_address: 172.24.10.50
+    depends_on:
+      - elasticsearch-dev
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9600"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
 
   # Kibana
   kibana-dev:
@@ -615,6 +641,8 @@ services:
       QUERY_EXTRACT_MODEL: ${QUERY_EXTRACT_MODEL}
       CHAT_MODEL: ${CHAT_MODEL}
       PORTFOLIO_MODEL: ${PORTFOLIO_MODEL}
+      USER_ANALYSIS_MODEL: ${USER_ANALYSIS_MODEL}
+      KPT_MODEL: ${KPT_MODEL}
       GITHUB_TOKEN: ${GITHUB_TOKEN}
       GITHUB_API: ${GITHUB_API}
       REDIS_HOST: ${REDIS_HOST}
@@ -639,3 +667,11 @@ services:
         condition: service_healthy
       redis-dev:
         condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 256M

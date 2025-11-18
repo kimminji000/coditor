@@ -1,3 +1,4 @@
+from uuid import UUID
 from app.db.session import SessionLocal
 from app.models.user import User
 from sqlalchemy.orm import Session
@@ -8,7 +9,8 @@ def get_all_user_uuids() -> list[str]:
     try:
         rows = db.query(User.uuid).all()
 
-        return [u[0].hex() for u in rows]
+        # return [u[0].hex() for u in rows]
+        return [str(UUID(bytes=u[0])) for u in rows]
     finally:
         db.close()
 

@@ -1664,7 +1664,7 @@ Vite 설정에서 프록시를 추가합니다.
                   icon: folderIcon,
                   createdAt: getRelativeTime(artifact.created_at),
                   contextData: artifact,
-                  contextType: artifact.type as any,
+                  contextType: artifact.type,
                   resourceType: 'context',
                 },
               }

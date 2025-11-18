@@ -1,7 +1,6 @@
 from sqlalchemy import Column, Integer, String, Text, JSON, DateTime, func, ForeignKey, BINARY, Enum
 from sqlalchemy.orm import relationship
 from app.db.session import Base
-from app.models.user import User
 
 
 class ChatSession(Base):
@@ -37,7 +36,7 @@ class ChatMessage(Base):
 
   session_uuid = Column(BINARY(16), ForeignKey("chat_sessions.uuid"), nullable=False, index=True)
 
-  role = Column(Enum('user', 'ai'), nullable=False)
+  role = Column(Enum('user', 'ai', native_enum=False), nullable=False)
   content = Column(Text, nullable=False)
   metadata_json = Column(JSON, nullable=True)
   created_at = Column(DateTime, nullable=False, server_default=func.now())
