@@ -26,5 +26,5 @@ RUN pip install --no-cache-dir -r requirements.txt
 # 소스 복사
 COPY app ./app
 
-# Worker 실행
-CMD ["python", "-m", "app.batch.worker"]
+# Worker 실행 (unbuffered mode for real-time logs)
+CMD ["python", "-u", "-m", "app.batch.worker"]

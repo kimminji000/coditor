@@ -32,5 +32,5 @@ COPY --chown=fastapi:fastapi app ./app
 
 USER fastapi
 
-# Worker 실행
-CMD ["python", "-m", "app.batch.worker"]
+#  Worker 실행 (unbuffered mode for real-time logs)
+CMD ["python", "-u", "-m", "app.batch.worker"]
