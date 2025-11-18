@@ -385,7 +385,7 @@ pipeline {
                                     --name react-${TARGET_ENVIRONMENT}-dev \
                                     --restart always \
                                     --network dev_unified-dev-network \
-                                    --ip 10.10.20.30 \
+                                    --ip 10.20.20.30 \
                                     -p \${REACT_BLUE_PORT:-5273}:5173 \
                                     -v ${DEPLOY_SERVER_PATH}/front:/app \
                                     -v /app/node_modules \
