@@ -1,37 +1,38 @@
 // Backend Jenkins Pipeline
 // GitLab Webhook으로 트리거되며, master/dev 브랜치에 따라 환경을 선택합니다.
+// ⚠️ DISABLED: 이 파일은 비활성화되었습니다. backend-dev 및 backend-prod 파일을 사용하세요.
 
 pipeline {
     agent any
 
-    // Generic Webhook Trigger 설정 (GitLab Webhook 연동)
-    triggers {
-        GenericTrigger(
-            // GitLab Webhook에서 추출할 변수
-            genericVariables: [
-                [key: 'GIT_BRANCH', value: '$.ref', regexpFilter: 'refs/heads/'],
-                [key: 'GIT_COMMIT', value: '$.checkout_sha'],
-                [key: 'PROJECT_NAME', value: '$.project.name'],
-                [key: 'USER_NAME', value: '$.user_name'],
-                [key: 'COMMIT_MESSAGE', value: '$.commits[0].message'],
-                [key: 'EVENT_TYPE', value: '$.object_kind']
-            ],
-
-            // Webhook 인증 토큰
-            token: 'gitlab-webhook-secret',
-
-            // 빌드 트리거 조건 (master, dev 브랜치만)
-            regexpFilterText: '$GIT_BRANCH',
-            regexpFilterExpression: '^(master|dev)$',
-
-            // 빌드 원인 표시
-            causeString: 'Triggered by GitLab: $USER_NAME pushed to $GIT_BRANCH',
-
-            // 디버깅용
-            printContributedVariables: true,
-            printPostContent: false
-        )
-    }
+    // Generic Webhook Trigger 설정 (GitLab Webhook 연동) - DISABLED
+    // triggers {
+    //     GenericTrigger(
+    //         // GitLab Webhook에서 추출할 변수
+    //         genericVariables: [
+    //             [key: 'GIT_BRANCH', value: '$.ref', regexpFilter: 'refs/heads/'],
+    //             [key: 'GIT_COMMIT', value: '$.checkout_sha'],
+    //             [key: 'PROJECT_NAME', value: '$.project.name'],
+    //             [key: 'USER_NAME', value: '$.user_name'],
+    //             [key: 'COMMIT_MESSAGE', value: '$.commits[0].message'],
+    //             [key: 'EVENT_TYPE', value: '$.object_kind']
+    //         ],
+    //
+    //         // Webhook 인증 토큰
+    //         token: 'gitlab-webhook-secret',
+    //
+    //         // 빌드 트리거 조건 (master, dev 브랜치만)
+    //         regexpFilterText: '$GIT_BRANCH',
+    //         regexpFilterExpression: '^(master|dev)$',
+    //
+    //         // 빌드 원인 표시
+    //         causeString: 'Triggered by GitLab: $USER_NAME pushed to $GIT_BRANCH',
+    //
+    //         // 디버깅용
+    //         printContributedVariables: true,
+    //         printPostContent: false
+    //     )
+    // }
 
     environment {
         // 환경 결정 (GitLab webhook은 'master' 또는 'dev' 형태로 전달)
