@@ -4,6 +4,8 @@ import com.e102.ssarchive.common.entity.BaseEntity;
 import com.e102.ssarchive.conversation.dto.common.MessageRole;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -28,6 +30,7 @@ public class ChatMessage extends BaseEntity {
   @Column(columnDefinition = "TEXT")
   private String content;
 
+  @Enumerated(EnumType.STRING)
   private MessageRole role;
 
   @CreatedDate
