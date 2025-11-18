@@ -1,4 +1,4 @@
-import { post } from '@/shared/api/client'
+import { get, post } from '@/shared/api/client'
 import { CHAT_API_TIMEOUT } from '@/shared/api/config'
 import type { ChatRequest, ChatResponse } from '@/shared/api/types/chat'
 import type { ApiResponse } from '@/shared/api/types/common'
@@ -36,4 +36,22 @@ export const getUserUuid = (): string | null => {
     console.error('사용자 정보 파싱 오류:', error)
     return null
   }
+}
+
+/**
+ * 오늘의 대화 개수 조회
+ */
+export const getTodayConversations = async (): Promise<
+  ApiResponse<{ count: number }>
+> => {
+  return get<{ count: number }>('/users/activity/conversations/today')
+}
+
+/**
+ * 오늘의 커밋 개수 조회
+ */
+export const getTodayCommits = async (): Promise<
+  ApiResponse<{ count: number }>
+> => {
+  return get<{ count: number }>('/users/activity/commits/today')
 }
