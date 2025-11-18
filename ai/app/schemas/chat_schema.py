@@ -7,9 +7,8 @@ class ConfigDict:
     from_attributes = True
 
 class MessageRequest(BaseModel):
-    """채팅 메시지 전송용 (content, user_info만 포함)"""
+    """채팅 메시지 전송용"""
     content: str = Field(..., min_length=1)
-    user_info: Optional[str] = None
 
 class ChatMessageResponse(BaseModel):
     """채팅 메시지 응답"""
