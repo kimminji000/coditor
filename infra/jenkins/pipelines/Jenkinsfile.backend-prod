@@ -448,17 +448,17 @@ pipeline {
 
                                 # 컨테이너 시작 확인
                                 sleep 3
-                                SPRING_RUNNING=\$(docker ps --format '{{.Names}}' | grep -c '^spring-boot-${TARGET_ENVIRONMENT}\$' || echo 0)
-                                FASTAPI_RUNNING=\$(docker ps --format '{{.Names}}' | grep -c '^fastapi-${TARGET_ENVIRONMENT}\$' || echo 0)
+                                SPRING_RUNNING=\\\$(docker ps --format '{{.Names}}' | grep -c '^spring-boot-${TARGET_ENVIRONMENT}\\\$' || echo 0)
+                                FASTAPI_RUNNING=\\\$(docker ps --format '{{.Names}}' | grep -c '^fastapi-${TARGET_ENVIRONMENT}\\\$' || echo 0)
 
-                                if [ \"\$SPRING_RUNNING\" -eq 0 ]; then
+                                if [ \"\\\$SPRING_RUNNING\" -eq 0 ]; then
                                     echo '❌ Spring Boot container failed to start'
                                     docker logs spring-boot-${TARGET_ENVIRONMENT} --tail 50 2>&1 || true
                                     exit 1
                                 fi
                                 echo '✓ Spring Boot container started'
 
-                                if [ \"\$FASTAPI_RUNNING\" -eq 0 ]; then
+                                if [ \"\\\$FASTAPI_RUNNING\" -eq 0 ]; then
                                     echo '❌ FastAPI container failed to start'
                                     docker logs fastapi-${TARGET_ENVIRONMENT} --tail 50 2>&1 || true
                                     exit 1
