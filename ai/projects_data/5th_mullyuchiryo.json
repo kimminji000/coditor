@@ -1,0 +1,98 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "물류치료",
+  "ordinal_num": 5,
+  "summary": "통합 물류 자동화 시뮬레이션 분석 시스템",
+  "description": "물류치료는 삼성 SDI 물류 자동화를 위해 AGV(자율주행 무인자동차)의 최적동선을 알고리즘으로 찾아내고 ACS(AGV Control System) 시뮬레이션을 통해 시연하는 프로젝트입니다. 사용자는 공장 도면 이미지를 불러와 도로, 포트, 충전기 등을 자유롭게 배치하고, AGV와 환경 변수를 설정한 후 시뮬레이션을 실행하여 물류 자동화 효율을 사전 검증할 수 있습니다. A*, MAPF 알고리즘 기반의 자체 개발 최적 동선 배정 시스템과 물리법칙을 적용한 실시간 시뮬레이션을 통해 AGV들의 충돌 방지, 배터리 관리, 동선 최적화를 구현하며, 시뮬레이션 결과를 다양한 통계 그래프와 Excel 파일로 분석할 수 있습니다.",
+  "planning_background": "삼성 SDI와 같은 대규모 제조 공장에서는 다수의 AGV를 활용한 물류 자동화가 필수적이지만, 기존에는 AGV들의 동선을 수작업으로 작성하여 휴먼 에러와 병목현상이 빈번하게 발생했습니다. 특히 여러 대의 AGV가 동시에 운영되는 환경에서 충돌 방지, 효율적인 경로 배정, 충전 스케줄링 등을 수동으로 관리하는 것은 매우 어렵고 비효율적입니다. 실제 공장에 시스템을 도입하기 전에 사전 검증 없이 배치할 경우 막대한 비용 손실과 운영 중단이 발생할 수 있습니다. 이러한 문제를 해결하기 위해 물류치료는 검증된 경로 탐색 알고리즘과 물리 시뮬레이션을 결합하여, 실제 공장 환경을 가상으로 구현하고 AGV 동선을 최적화하며 시뮬레이션 결과를 분석할 수 있는 데스크톱 애플리케이션을 개발했습니다.",
+  "project_features": [
+    {
+      "name": "맞춤형 레이아웃 생성 및 편집",
+      "description": "공장 도면 이미지를 불러와 노드, 포트, 대기장소, 경로, AGV를 마우스로 자유롭게 배치하고 실측 거리 기반 스케일을 설정하여 실제 공장 환경을 정밀하게 재현할 수 있습니다.",
+      "tech_tags": ["PyQt5", "Pillow"],
+      "tech_description": "PyQt5로 GUI 기반 드래그앤드롭 인터페이스를 구현하여 도면 위에 객체를 직관적으로 배치하고, Pillow로 이미지 로딩 및 스케일링을 처리하며, 좌표 시스템을 통해 픽셀-실측거리 변환을 수행합니다."
+    },
+    {
+      "name": "A* 및 MAPF 기반 최적 동선 배정",
+      "description": "다수의 AGV에 대해 A* 알고리즘과 MAPF(Multi-Agent Path Finding) 개념을 적용한 자체 개발 알고리즘으로 충돌을 회피하고 회전 비용을 고려한 최적 경로를 실시간으로 계산합니다.",
+      "tech_tags": [],
+      "tech_description": ""
+    },
+    {
+      "name": "물리법칙 적용 실시간 시뮬레이션",
+      "description": "AGV의 가속도, 최고속도, 회전속도 등 물리 파라미터를 설정하여 1초 단위로 실제 물리적 움직임을 모사하고, 2D 모델링으로 실시간 시각화합니다.",
+      "tech_tags": ["Matplotlib"],
+      "tech_description": "Matplotlib을 이용해 AGV의 위치, 각도, 적재 상태를 실시간으로 시각화하고, 삼각함수 기반 물리 계산(sin/cos)으로 가속도, 속도, 제동거리를 계산하며, threading을 통해 시뮬레이션 속도를 제어합니다."
+    },
+    {
+      "name": "충돌 제어 및 배터리 관리",
+      "description": "직선 경로와 교차로에서 AGV 간 충돌을 사전 감지하여 우선순위 기반으로 정지 명령을 내리고, 배터리 잔량에 따른 자동 충전 스케줄링과 방전 시뮬레이션을 수행합니다.",
+      "tech_tags": [],
+      "tech_description": ""
+    },
+    {
+      "name": "시뮬레이션 데이터 분석 및 내보내기",
+      "description": "시뮬레이션 실행 중 AGV별 가동률, 충전률, 명령 비율, 작업 진행도, 노드별 방문 빈도를 SQLite DB에 저장하고 다양한 그래프로 시각화하며 Excel 파일로 내보냅니다.",
+      "tech_tags": ["SQLite", "Pandas", "Matplotlib", "NumPy", "Openpyxl"],
+      "tech_description": "SQLite로 시뮬레이션 데이터(vehicle, command, progress, scene 테이블)를 저장하고, Pandas로 데이터프레임 처리 및 Excel 변환(Openpyxl)을 수행하며, NumPy와 Matplotlib을 활용해 막대 그래프, 꺾은선 그래프, 노드 방문 히트맵 등 통계 시각화를 제공합니다."
+    }
+  ],
+  "characteristics": [
+    "삼성 SDI 기업연계 실무 시나리오 적용",
+    "A* 기반 자체 개발 MAPF 알고리즘",
+    "물리법칙 기반 1초 단위 정밀 시뮬레이션",
+    "GUI 기반 레이아웃 편집 및 사전 검증",
+    "다중 AGV 충돌 방지 및 배터리 관리"
+  ],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/mullyuchiryo.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108332",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108376",
+  "target": "제조업 물류 담당자",
+  "limitation": "이 프로젝트는 삼성 SDI와 같은 특정 공장 레이아웃에 최적화된 알고리즘을 사용하므로, 다양한 공장 형태와 복잡한 장애물 환경에 범용적으로 적용하기 어렵습니다. AGV의 동선 알고리즘이 직선 경로와 단순 교차로 충돌에 집중되어 있어, 복잡한 곡선 경로나 동적 장애물이 많은 환경에서는 효율이 떨어질 수 있습니다. 또한 로컬 데스크톱 애플리케이션으로 설계되어 웹 기반 접근이나 원격 모니터링, 실시간 협업이 불가능하며, 실제 AGV 하드웨어와의 연동이나 API 통신 기능이 없어 시뮬레이션 결과를 실제 ACS 시스템에 적용하기 위해서는 별도의 개발이 필요합니다. 시뮬레이션 속도가 빠를수록 정확도가 떨어지고, 대규모 AGV 군집(100대 이상)에서는 계산 복잡도가 기하급수적으로 증가하여 실시간 처리가 어려울 수 있습니다.",
+  "extensibility": "이 프로젝트는 웹 기반 클라우드 플랫폼으로 전환하여 원격에서 여러 공장의 AGV 시뮬레이션을 관리하고 실시간으로 협업할 수 있도록 확장 가능합니다. AI 기반 강화학습 알고리즘(예: DQN, PPO)을 도입하여 AGV가 동적 환경 변화에 적응적으로 최적 경로를 학습하도록 발전시킬 수 있습니다. 실제 AGV 하드웨어와 ROS(Robot Operating System) 또는 MQTT 프로토콜을 통해 연동하여 시뮬레이션 결과를 실제 공장에 직접 적용하고, IoT 센서 데이터를 실시간으로 수집하여 디지털 트윈 환경을 구축할 수 있습니다. 또한 3D 시각화 엔진(Unity, Unreal Engine)을 도입하여 더욱 직관적이고 현실적인 시뮬레이션 환경을 제공하고, 다양한 산업군(물류센터, 항만, 공항)에 맞춤형 알고리즘을 추가하여 범용 AGV 시뮬레이션 플랫폼으로 확장할 수 있습니다.",
+  "tags": {
+    "domain": ["물류", "제조", "자동화"],
+    "feature": ["경로최적화", "시뮬레이션", "충돌회피", "배터리관리", "데이터분석", "레이아웃편집", "시각화", "통계", "실시간모니터링", "경로탐색"],
+    "tech": {
+      "FE": [],
+      "BE": [],
+      "DB": ["SQLite"],
+      "AI_ML": [],
+      "Mobile": [],
+      "Infra_DevOps": [],
+      "IoT_Hardware": [],
+      "Tool": ["GitLab"],
+      "Etc": ["Python", "PyQt5", "Matplotlib", "NumPy", "Pandas", "Pillow", "Openpyxl"]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 31,
+    "총코드라인수": 4188,
+    "실제읽은파일수": 20,
+    "읽은파일목록": [
+      "README.md",
+      "requirements.txt",
+      "main.py",
+      "Core/README.md",
+      "UI/README.md",
+      "Core/a_star.py",
+      "Core/call_agv.py",
+      "Core/send_agv.py",
+      "Core/back_agv.py",
+      "Core/check_collision.py",
+      "simulator/simulator.py",
+      "db.py",
+      "mapreader.py",
+      "statistics.py",
+      "res/vehicle.py",
+      "res/node.py",
+      "UI/mainPage.py",
+      "UI/classes.py",
+      "UI/operationData.py",
+      "UI/sidebar.py",
+      "UI/vehicleEditor.py"
+    ]
+  }
+}

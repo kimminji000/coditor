@@ -19,9 +19,22 @@ RUN apt-get update && \
     npm install -g npm@latest && \
     rm -rf /var/lib/apt/lists/*
 
-# Python 의존성 설치
+# ========================================
+# 2단계: Python 의존성 설치 (BuildKit 캐시 마운트)
+# requirements.txt 변경 시에만 재실행됨
+# 캐시 위치: /root/.cache/pip (BuildKit이 자동 관리)
+# ========================================
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN --mount=type=cache,id=pip-dev-deps,target=/root/.cache/pip \
+    pip install -r requirements.txt
+
+# ========================================
+# 3단계: 캐시 무효화 포인트 (Git commit hash)
+# Git commit이 변경되면 여기서부터 재실행됨
+# 이를 통해 코드 변경이 100% 반영됨
+# ========================================
+ARG CACHEBUST=unknown
+RUN echo "🔨 Build triggered by Git commit: ${CACHEBUST}"
 
 # 소스 복사
 COPY app ./app

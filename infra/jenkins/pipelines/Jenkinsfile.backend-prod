@@ -43,6 +43,7 @@ pipeline {
 
         // 프로젝트 경로 (Jenkins 작업 디렉토리)
         WORKSPACE_PATH = "${WORKSPACE}"
+        DOCKER_MOUNT_PATH = "${WORKSPACE}"
 
         // Docker Hub 사용자명 (Jenkins Global Environment에서 읽어옴)
         // Jenkins 관리 > System > Global properties > Environment variables에서 DOCKER_HUB_USERNAME 설정 필요
@@ -105,8 +106,46 @@ pipeline {
                     echo "=== Checkout: ${env.GIT_BRANCH} @ ${env.GIT_COMMIT?.take(7)} [PROD/${TARGET_ENVIRONMENT}] ==="
                 }
 
-                // 소스 체크아웃
-                checkout scm
+                // Git 저장소 최신 상태로 업데이트 (credentials 사용)
+                withCredentials([usernamePassword(
+                    credentialsId: 'gitlab-credentials',
+                    usernameVariable: 'GIT_USERNAME',
+                    passwordVariable: 'GIT_PASSWORD'
+                )]) {
+                    sh """
+                        echo "Current directory: \$(pwd)"
+                        echo "Git status before fetch:"
+                        git status || true
+
+                        # URL encode username (@ -> %40 for email addresses)
+                        ENCODED_USERNAME=\$(echo "\${GIT_USERNAME}" | sed 's/@/%40/g')
+
+                        # Git remote URL을 credentials 포함 HTTPS로 임시 설정
+                        git remote set-url origin https://\${ENCODED_USERNAME}:\${GIT_PASSWORD}@lab.ssafy.com/s13-final/S13P31E102.git
+
+                        # 최신 변경사항 가져오기
+                        git fetch --all --tags --prune
+
+                        # 브랜치 체크아웃 및 최신 상태로 리셋
+                        BRANCH=\${GIT_BRANCH:-master}
+                        # Remove 'origin/' prefix if present
+                        BRANCH=\${BRANCH#origin/}
+                        echo "Checking out branch: \${BRANCH}"
+                        git checkout \${BRANCH} || git checkout -b \${BRANCH} origin/\${BRANCH}
+                        git reset --hard origin/\${BRANCH}
+
+                        # Workspace 완전 정리 (untracked 파일 삭제)
+                        git clean -fdx
+
+                        # Git remote URL을 credentials 없이 복원
+                        git remote set-url origin https://lab.ssafy.com/s13-final/S13P31E102.git
+
+                        echo "=== Checkout completed ==="
+                        echo "Current commit: \$(git rev-parse HEAD)"
+                        echo "Current branch: \$(git branch --show-current || echo 'detached HEAD')"
+                        echo "Last commit message: \$(git log -1 --pretty=%B)"
+                    """
+                }
 
                 // Git 정보 저장
                 script {
@@ -114,6 +153,14 @@ pipeline {
                         script: 'git log -1 --pretty=%B',
                         returnStdout: true
                     ).trim()
+
+                    // 실제 현재 커밋 해시 저장
+                    env.ACTUAL_GIT_COMMIT = sh(
+                        script: 'git rev-parse HEAD',
+                        returnStdout: true
+                    ).trim()
+
+                    echo "Actual Git Commit: ${env.ACTUAL_GIT_COMMIT}"
                 }
             }
         }
@@ -187,6 +234,23 @@ pipeline {
             }
         }
 
+        stage('Prepare Build') {
+            steps {
+                script {
+                    echo "=== Preparing Build Environment ==="
+                    sh """
+                        # 오래된 BuildKit 캐시만 정리 (7일 이상 - 의존성 캐시는 유지)
+                        docker builder prune -af --filter "until=168h" || true
+
+                        # 오래된 이미지만 정리 (캐시 레이어는 유지)
+                        docker image prune -af --filter "until=168h" || true
+
+                        echo "✓ Old cache cleaned (dependency cache preserved)"
+                    """
+                }
+            }
+        }
+
         stage('Build - Docker Images') {
             parallel {
                 stage('Build - Spring Boot') {
@@ -195,13 +259,27 @@ pipeline {
                             echo "=== Building Spring Boot ==="
                             dir('back') {
                                 def imageName = "${DOCKER_HUB_USERNAME}/spring-boot:${IMAGE_TAG}-prod"
+                                def gitCommit = env.ACTUAL_GIT_COMMIT ?: sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
 
                                 sh """
                                     [ ! -f Dockerfile.prod ] && echo "Error: Dockerfile.prod not found" && exit 1
-                                    export DOCKER_BUILDKIT=1
-                                    docker build -t ${imageName} -f Dockerfile.prod .
+
+                                    # 소스 파일 확인
+                                    echo "=== Verifying source files ==="
+                                    ls -la src/main/java/com/e102 || true
+
+                                    # 캐시 디렉토리 생성
+                                    mkdir -p /tmp/.gradle-cache
+
+                                    # 빌드 (의존성 캐시 활용, Git commit으로 코드 변경 감지)
+                                    # --no-cache 제거: 의존성 레이어 캐싱
+                                    # CACHEBUST=${gitCommit}: Git commit 변경 시 소스 코드 재빌드 보장
+                                    DOCKER_BUILDKIT=1 docker build --pull \
+                                        --build-arg BUILDKIT_INLINE_CACHE=1 \
+                                        --build-arg CACHEBUST=${gitCommit} \
+                                        -t ${imageName} -f Dockerfile.prod .
                                     docker tag ${imageName} ${DOCKER_HUB_USERNAME}/spring-boot:latest-prod
-                                    echo "✓ Built: ${imageName}"
+                                    echo "✓ Built: ${imageName} (commit: ${gitCommit})"
                                 """
                             }
                         }
@@ -214,13 +292,28 @@ pipeline {
                             echo "=== Building FastAPI ==="
                             dir('ai') {
                                 def imageName = "${DOCKER_HUB_USERNAME}/fastapi:${IMAGE_TAG}-prod"
+                                def gitCommit = env.ACTUAL_GIT_COMMIT ?: sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
 
                                 sh """
                                     [ ! -f Dockerfile.prod ] && echo "Error: Dockerfile.prod not found" && exit 1
-                                    export DOCKER_BUILDKIT=1
-                                    docker build -t ${imageName} -f Dockerfile.prod .
+
+                                    # 소스 파일 확인
+                                    echo "=== Verifying source files ==="
+                                    ls -la app/services/ || true
+                                    tail -20 app/services/chat_service.py || true
+
+                                    # 캐시 디렉토리 생성
+                                    mkdir -p /tmp/.pip-cache
+
+                                    # 빌드 (의존성 캐시 활용, Git commit으로 코드 변경 감지)
+                                    # --no-cache 제거: 의존성 레이어 캐싱
+                                    # CACHEBUST=${gitCommit}: Git commit 변경 시 소스 코드 재빌드 보장
+                                    DOCKER_BUILDKIT=1 docker build --pull \
+                                        --build-arg BUILDKIT_INLINE_CACHE=1 \
+                                        --build-arg CACHEBUST=${gitCommit} \
+                                        -t ${imageName} -f Dockerfile.prod .
                                     docker tag ${imageName} ${DOCKER_HUB_USERNAME}/fastapi:latest-prod
-                                    echo "✓ Built: ${imageName}"
+                                    echo "✓ Built: ${imageName} (commit: ${gitCommit})"
                                 """
                             }
                         }
@@ -232,74 +325,40 @@ pipeline {
         stage('Push - Docker Registry') {
             steps {
                 script {
-                    echo "=== Pushing Images to Docker Hub (Parallel) ==="
+                    echo "=== Docker Login and Push ==="
 
-                    try {
-                        // Jenkins credentials 사용
-                        withCredentials([usernamePassword(
-                            credentialsId: 'docker-registry-credentials',
-                            usernameVariable: 'REGISTRY_USER',
-                            passwordVariable: 'REGISTRY_PASS'
-                        )]) {
-                            sh """
-                                set -e
-                                echo "\${REGISTRY_PASS}" | docker login -u "\${REGISTRY_USER}" --password-stdin 2>&1 | grep -v "WARNING"
+                    withCredentials([usernamePassword(
+                        credentialsId: 'docker-registry-credentials',
+                        usernameVariable: 'REGISTRY_USER',
+                        passwordVariable: 'REGISTRY_PASS'
+                    )]) {
+                        sh """
+                            set -e  # Exit immediately if any command fails
 
-                                push_image() {
-                                    local image_name=\$1
-                                    local max_retries=3
-                                    local retry_delay=2
+                            echo "=== Docker Hub Login ==="
+                            echo "Logging in to Docker Hub as \${REGISTRY_USER}..."
+                            echo \${REGISTRY_PASS} | docker login -u \${REGISTRY_USER} --password-stdin 2>&1 | grep -v "WARNING" || echo "Login completed"
 
-                                    for i in \$(seq 1 \$max_retries); do
-                                        [ \$i -gt 1 ] && echo "\${REGISTRY_PASS}" | docker login -u "\${REGISTRY_USER}" --password-stdin 2>/dev/null && sleep 1
+                            # Verify login succeeded
+                            if ! docker info | grep -q "Username: \${REGISTRY_USER}"; then
+                                echo "❌ Docker login failed"
+                                exit 1
+                            fi
+                            echo "✓ Docker login successful"
 
-                                        if docker push \${image_name}; then
-                                            echo "✓ Pushed \${image_name}"
-                                            return 0
-                                        else
-                                            [ \$i -lt \$max_retries ] && echo "⚠ Retry \$i/\$max_retries" && sleep \$retry_delay
-                                        fi
-                                    done
+                            echo "=== Pushing Spring Boot Images ==="
+                            docker push ${DOCKER_HUB_USERNAME}/spring-boot:${IMAGE_TAG}-prod
+                            docker push ${DOCKER_HUB_USERNAME}/spring-boot:latest-prod
+                            echo "✓ Pushed Spring Boot images"
 
-                                    echo "❌ Failed: \${image_name}"
-                                    return 1
-                                }
+                            echo "=== Pushing FastAPI Images ==="
+                            docker push ${DOCKER_HUB_USERNAME}/fastapi:${IMAGE_TAG}-prod
+                            docker push ${DOCKER_HUB_USERNAME}/fastapi:latest-prod
+                            echo "✓ Pushed FastAPI images"
 
-                                (
-                                    push_image "${DOCKER_HUB_USERNAME}/spring-boot:${IMAGE_TAG}-prod"
-                                    SPRING_TAG_EXIT=\$?
-                                    push_image "${DOCKER_HUB_USERNAME}/spring-boot:latest-prod"
-                                    SPRING_LATEST_EXIT=\$?
-                                    exit \$((SPRING_TAG_EXIT + SPRING_LATEST_EXIT))
-                                ) &
-                                SPRING_PID=\$!
-
-                                (
-                                    push_image "${DOCKER_HUB_USERNAME}/fastapi:${IMAGE_TAG}-prod"
-                                    FASTAPI_TAG_EXIT=\$?
-                                    push_image "${DOCKER_HUB_USERNAME}/fastapi:latest-prod"
-                                    FASTAPI_LATEST_EXIT=\$?
-                                    exit \$((FASTAPI_TAG_EXIT + FASTAPI_LATEST_EXIT))
-                                ) &
-                                FASTAPI_PID=\$!
-
-                                SPRING_EXIT_CODE=0
-                                FASTAPI_EXIT_CODE=0
-                                wait \$SPRING_PID || SPRING_EXIT_CODE=\$?
-                                wait \$FASTAPI_PID || FASTAPI_EXIT_CODE=\$?
-
-                                [ \$SPRING_EXIT_CODE -ne 0 ] && echo "⚠ Spring Boot push failed"
-                                [ \$FASTAPI_EXIT_CODE -ne 0 ] && echo "⚠ FastAPI push failed"
-                                [ \$SPRING_EXIT_CODE -ne 0 ] || [ \$FASTAPI_EXIT_CODE -ne 0 ] && exit 1
-
-                                echo "✓ All images pushed"
-                            """
-                        }
-                    } catch (Exception e) {
-                        error("Failed to push Docker images: ${e.message}")
-                    } finally {
-                        // 항상 로그아웃 실행
-                        sh 'docker logout || true'
+                            docker logout || true
+                            echo "✓ Docker logout completed"
+                        """
                     }
                 }
             }
@@ -321,21 +380,90 @@ pipeline {
                             }
 
                             ssh -o StrictHostKeyChecking=no ${DEPLOY_SERVER_USER}@${DEPLOY_SERVER_HOST} "
+                                set -e  # Exit immediately if any command fails
                                 cd ${DEPLOY_SERVER_PATH}
                                 export DOCKER_MOUNT_PATH=${DEPLOY_SERVER_PATH}
 
-                                docker pull ${DOCKER_HUB_USERNAME}/spring-boot:latest-prod
-                                docker pull ${DOCKER_HUB_USERNAME}/fastapi:latest-prod
+                                # 기존 이미지 삭제하여 캐시 문제 방지
+                                docker rmi -f ${DOCKER_HUB_USERNAME}/spring-boot:latest-prod || true
+                                docker rmi -f ${DOCKER_HUB_USERNAME}/fastapi:latest-prod || true
+                                docker rmi -f prod-spring-boot-${TARGET_ENVIRONMENT}:latest || true
+                                docker rmi -f prod-fastapi-${TARGET_ENVIRONMENT}:latest || true
 
+                                # 새 이미지 pull
+                                echo '=== Pulling Spring Boot image ==='
+                                docker pull ${DOCKER_HUB_USERNAME}/spring-boot:latest-prod
+                                echo '✓ Spring Boot image pulled'
+
+                                echo '=== Pulling FastAPI image ==='
+                                docker pull ${DOCKER_HUB_USERNAME}/fastapi:latest-prod
+                                echo '✓ FastAPI image pulled'
+
+                                # 이미지 태깅
+                                echo '=== Tagging images ==='
                                 docker tag ${DOCKER_HUB_USERNAME}/spring-boot:latest-prod prod-spring-boot-${TARGET_ENVIRONMENT}:latest
                                 docker tag ${DOCKER_HUB_USERNAME}/fastapi:latest-prod prod-fastapi-${TARGET_ENVIRONMENT}:latest
+                                echo '✓ Images tagged successfully'
 
-                                # Docker Compose 프로젝트 이름을 'prod'로 명시하여 dev와 분리
-                                docker-compose -p prod --env-file .env.prod -f infra/docker-compose.prod.yml stop spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT} || true
-                                docker-compose -p prod --env-file .env.prod -f infra/docker-compose.prod.yml rm -f spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT} || true
+                                # 이미지 검증
+                                echo '=== Verifying images exist ==='
+                                docker images | grep prod-spring-boot-${TARGET_ENVIRONMENT} || (echo '❌ Spring Boot image not found' && exit 1)
+                                docker images | grep prod-fastapi-${TARGET_ENVIRONMENT} || (echo '❌ FastAPI image not found' && exit 1)
 
-                                # --no-build 유지: prod는 검증된 이미지만 사용
-                                docker-compose -p prod --env-file .env.prod -f infra/docker-compose.prod.yml up -d --no-build spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT}
+                                # 기존 컨테이너 제거 (docker 명령어 직접 사용으로 네트워크 문제 방지)
+                                echo '=== Stopping old containers ==='
+                                docker stop spring-boot-${TARGET_ENVIRONMENT} 2>/dev/null || true
+                                docker rm -f spring-boot-${TARGET_ENVIRONMENT} 2>/dev/null || true
+                                docker stop fastapi-${TARGET_ENVIRONMENT} 2>/dev/null || true
+                                docker rm -f fastapi-${TARGET_ENVIRONMENT} 2>/dev/null || true
+
+                                # 컨테이너 재생성 (docker run으로 네트워크 재생성 방지)
+                                echo '=== Starting FastAPI container ==='
+                                docker run -d \
+                                    --name fastapi-${TARGET_ENVIRONMENT} \
+                                    --restart always \
+                                    --network prod_devops-network \
+                                    --ip 10.10.10.12 \
+                                    --env-file .env.prod \
+                                    --cpus=1.0 \
+                                    --memory=1g \
+                                    prod-fastapi-${TARGET_ENVIRONMENT}:latest
+
+                                # backend-network 추가 연결
+                                docker network connect prod_backend-network fastapi-${TARGET_ENVIRONMENT} || true
+
+                                echo '=== Starting Spring Boot container ==='
+                                docker run -d \
+                                    --name spring-boot-${TARGET_ENVIRONMENT} \
+                                    --restart always \
+                                    --network prod_devops-network \
+                                    --ip 10.10.10.11 \
+                                    --env-file .env.prod \
+                                    --cpus=1.5 \
+                                    --memory=2g \
+                                    prod-spring-boot-${TARGET_ENVIRONMENT}:latest
+
+                                # backend-network 추가 연결
+                                docker network connect prod_backend-network spring-boot-${TARGET_ENVIRONMENT} || true
+
+                                # 컨테이너 시작 확인
+                                sleep 3
+                                SPRING_RUNNING=\\\$(docker ps --format '{{.Names}}' | grep -c '^spring-boot-${TARGET_ENVIRONMENT}\\\$' || echo 0)
+                                FASTAPI_RUNNING=\\\$(docker ps --format '{{.Names}}' | grep -c '^fastapi-${TARGET_ENVIRONMENT}\\\$' || echo 0)
+
+                                if [ \"\\\$SPRING_RUNNING\" -eq 0 ]; then
+                                    echo '❌ Spring Boot container failed to start'
+                                    docker logs spring-boot-${TARGET_ENVIRONMENT} --tail 50 2>&1 || true
+                                    exit 1
+                                fi
+                                echo '✓ Spring Boot container started'
+
+                                if [ \"\\\$FASTAPI_RUNNING\" -eq 0 ]; then
+                                    echo '❌ FastAPI container failed to start'
+                                    docker logs fastapi-${TARGET_ENVIRONMENT} --tail 50 2>&1 || true
+                                    exit 1
+                                fi
+                                echo '✓ FastAPI container started'
 
                                 echo '✓ Deployed Backend to ${TARGET_ENVIRONMENT}'
                             "

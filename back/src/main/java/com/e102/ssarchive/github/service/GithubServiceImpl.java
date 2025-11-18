@@ -1,17 +1,20 @@
-// ⭐️ ssarchive/github/service/GithubServiceImpl.java
-
 package com.e102.ssarchive.github.service;
 
 import com.e102.ssarchive.common.exception.BusinessException;
 import com.e102.ssarchive.common.exception.ErrorCode;
 import com.e102.ssarchive.common.util.AesUtil;
+import com.e102.ssarchive.github.dto.response.GithubEventDto;
 import com.e102.ssarchive.github.dto.response.GithubRepoDetailResponse;
+import com.e102.ssarchive.github.dto.response.GithubRepoListResponse;
 import com.e102.ssarchive.github.dto.response.GithubRepoNameResponse;
 import com.e102.ssarchive.github.entity.MyProject;
 import com.e102.ssarchive.github.repository.MyProjectRepository;
 import com.e102.ssarchive.user.entity.User;
 import com.e102.ssarchive.user.repository.UserRepository;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -30,126 +33,153 @@ import org.springframework.web.reactive.function.client.WebClientResponseExcepti
 @RequiredArgsConstructor
 public class GithubServiceImpl implements GithubService {
 
-    @Qualifier("githubWebClient")
-    private final WebClient githubWebClient; // ⭐️ 'webClient' -> 'githubWebClient'로 필드명 변경
+  @Qualifier("githubWebClient")
+  private final WebClient githubWebClient;
 
-    private final MyProjectRepository myProjectRepository;
-    private final UserRepository userRepository;
-    private final StringRedisTemplate redisTemplate;
-    private final AesUtil aesUtil;
+  private final MyProjectRepository myProjectRepository;
+  private final UserRepository userRepository;
+  private final StringRedisTemplate redisTemplate;
+  private final AesUtil aesUtil;
 
-    /**
-     * ⭐️ [신규] userUuid로 Redis에서 GitHub 토큰을 가져와 복호화하는 헬퍼 메서드
-     */
-    private String getDecryptedGithubToken(String userUuid) {
-        String redisKey = "github:token:" + userUuid;
-        String encryptedToken = redisTemplate.opsForValue().get(redisKey);
+  private String getDecryptedGithubToken(String userUuid) {
+    String redisKey = "github:token:" + userUuid;
+    String encryptedToken = redisTemplate.opsForValue().get(redisKey);
 
-        if (encryptedToken == null || encryptedToken.isEmpty()) {
-            log.warn("[GitHub] Redis에서 GitHub 토큰을 찾을 수 없음: userUuid={}", userUuid);
-            // 이 토큰은 로그인 시 저장되므로, 없다는 것은 심각한 오류이거나 토큰이 만료된 것
-            throw new BusinessException(ErrorCode.GITHUB_INVALID_TOKEN);
-        }
-
-        try {
-            return aesUtil.decrypt(encryptedToken);
-        } catch (Exception e) {
-            log.error("[GitHub] GitHub 토큰 복호화 실패: userUuid={}", userUuid, e);
-            throw new BusinessException(ErrorCode.GITHUB_INVALID_TOKEN);
-        }
+    if (encryptedToken == null || encryptedToken.isEmpty()) {
+      log.warn("[GitHub] Redis에서 GitHub 토큰을 찾을 수 없음: userUuid={}", userUuid);
+      throw new BusinessException(ErrorCode.GITHUB_INVALID_TOKEN);
     }
 
-    @Override
-    @Transactional
-    // ⭐️ 파라미터에서 githubToken 제거
-    public List<GithubRepoNameResponse> getMyRepos(String userUuid) {
-        log.info("[GitHub] 내 레포지토리 목록 조회 요청 for user: {}", userUuid);
+    try {
+      return aesUtil.decrypt(encryptedToken);
+    } catch (Exception e) {
+      log.error("[GitHub] GitHub 토큰 복호화 실패: userUuid={}", userUuid, e);
+      throw new BusinessException(ErrorCode.GITHUB_INVALID_TOKEN);
+    }
+  }
 
-        // ⭐️ 1. Redis에서 토큰 가져오기 (메서드 초입에서 수행)
-        String githubToken = getDecryptedGithubToken(userUuid);
+  @Override
+  @Transactional
+  public GithubRepoListResponse getMyRepos(String userUuid) {
+    log.info("[GitHub] 내 레포지토리 목록 조회 요청 for user: {}", userUuid);
 
-        User user = userRepository.findById(UUID.fromString(userUuid))
-            .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+    String githubToken = getDecryptedGithubToken(userUuid);
 
-        Set<Long> existingRepoIds = myProjectRepository.findRepoIdsByUserUuid(user.getUuid());
-        log.info("[GitHub] User {} has {} existing repos in DB.", userUuid, existingRepoIds.size());
+    User user = userRepository.findById(UUID.fromString(userUuid))
+        .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
 
-        List<GithubRepoNameResponse> allReposIncludingForks;
-        try {
-            // 3. (API) type=all로 모든 레포 (포크 포함) 호출
-            allReposIncludingForks = githubWebClient.get() // ⭐️ 'webClient' -> 'githubWebClient'로 변경
-                .uri("/user/repos?type=all&sort=updated")
-                .header(HttpHeaders.AUTHORIZATION, "Bearer " + githubToken) // ⭐️ 가져온 토큰 사용
-                .retrieve()
-                .bodyToFlux(GithubRepoNameResponse.class)
-                .collectList()
-                .block();
-        } catch (WebClientResponseException e) {
-            log.error("GitHub API /user/repos 호출 실패: {}", e.getMessage());
-            if (e.getStatusCode() == HttpStatus.UNAUTHORIZED) {
-                // 토큰이 만료되었거나 유효하지 않음
-                redisTemplate.delete("github:token:" + userUuid); // ⭐️ 만료된 토큰 Redis에서 삭제
-                throw new BusinessException(ErrorCode.GITHUB_INVALID_TOKEN);
-            }
-            if (e.getStatusCode() == HttpStatus.FORBIDDEN) {
-                throw new BusinessException(ErrorCode.GITHUB_FORBIDDEN);
-            }
-            throw new BusinessException(ErrorCode.WEBCLIENT_CLIENT_ERROR);
-        }
+    Set<Long> existingRepoIds = myProjectRepository.findRepoIdsByUserUuid(user.getUuid());
+    log.info("[GitHub] User {} has {} existing repos in DB.", userUuid, existingRepoIds.size());
 
-        if (allReposIncludingForks == null || allReposIncludingForks.isEmpty()) {
-            return List.of();
-        }
-
-        // ... (이하 로직 동일) ...
-        List<GithubRepoNameResponse> githubRepos = allReposIncludingForks.stream()
-            .filter(repo -> !repo.isFork())
-            .toList();
-
-        List<MyProject> newProjectsToSave = githubRepos.stream()
-            .filter(repo -> !existingRepoIds.contains(repo.getRepoId()))
-            .map(repoDto -> MyProject.builder()
-                .user(user)
-                .repoId(repoDto.getRepoId())
-                .name(repoDto.getName())
-                .build())
-            .toList();
-
-        if (!newProjectsToSave.isEmpty()) {
-            myProjectRepository.saveAll(newProjectsToSave);
-            log.info("[GitHub] Saved {} new (non-fork) repos to DB for user {}.", newProjectsToSave.size(), userUuid);
-        }
-        return githubRepos;
+    List<GithubRepoNameResponse> allReposIncludingForks;
+    try {
+      allReposIncludingForks = githubWebClient.get()
+          .uri("/user/repos?type=all&sort=updated")
+          .header(HttpHeaders.AUTHORIZATION, "Bearer " + githubToken)
+          .retrieve()
+          .bodyToFlux(GithubRepoNameResponse.class)
+          .collectList()
+          .block();
+    } catch (WebClientResponseException e) {
+      log.error("GitHub API /user/repos 호출 실패: {}", e.getMessage());
+      if (e.getStatusCode() == HttpStatus.UNAUTHORIZED) {
+        redisTemplate.delete("github:token:" + userUuid);
+        throw new BusinessException(ErrorCode.GITHUB_INVALID_TOKEN);
+      }
+      if (e.getStatusCode() == HttpStatus.FORBIDDEN) {
+        throw new BusinessException(ErrorCode.GITHUB_FORBIDDEN);
+      }
+      throw new BusinessException(ErrorCode.WEBCLIENT_CLIENT_ERROR);
     }
 
-    @Override
-    // ⭐️ 파라미터에서 githubToken 제거
-    public GithubRepoDetailResponse getRepoDetail(String userUuid, String owner, String repoName) {
-        log.info("[GitHub] 레포지토리 상세 조회 요청: {}/{}", owner, repoName);
-
-        // ⭐️ 1. Redis에서 토큰 가져오기
-        String githubToken = getDecryptedGithubToken(userUuid);
-
-        try {
-            return githubWebClient.get() // ⭐️ 'webClient' -> 'githubWebClient'로 변경
-                .uri("/repos/{owner}/{repoName}", owner, repoName)
-                .header(HttpHeaders.AUTHORIZATION, "Bearer " + githubToken) // ⭐️ 가져온 토큰 사용
-                .retrieve()
-                .bodyToMono(GithubRepoDetailResponse.class)
-                .block();
-        } catch (WebClientResponseException e) {
-            log.error("GitHub API /repos/{}/{} 호출 실패: {}", owner, repoName, e.getMessage());
-            if (e.getStatusCode() == HttpStatus.NOT_FOUND) { // 404
-                throw new BusinessException(ErrorCode.GITHUB_REPO_NOT_FOUND);
-            }
-            if (e.getStatusCode() == HttpStatus.UNAUTHORIZED) { // 401
-                redisTemplate.delete("github:token:" + userUuid); // ⭐️ 만료된 토큰 Redis에서 삭제
-                throw new BusinessException(ErrorCode.GITHUB_INVALID_TOKEN);
-            }
-            if (e.getStatusCode() == HttpStatus.FORBIDDEN) { // 403
-                throw new BusinessException(ErrorCode.GITHUB_FORBIDDEN);
-            }
-            throw new BusinessException(ErrorCode.WEBCLIENT_CLIENT_ERROR);
-        }
+    if (allReposIncludingForks == null) {
+      return GithubRepoListResponse.of(List.of());
     }
+
+    List<GithubRepoNameResponse> githubRepos = allReposIncludingForks.stream()
+        .filter(repo -> !repo.isFork())
+        .toList();
+
+    List<MyProject> newProjectsToSave = githubRepos.stream()
+        .filter(repo -> !existingRepoIds.contains(repo.getRepoId()))
+        .map(repoDto -> MyProject.builder()
+            .user(user)
+            .repoId(repoDto.getRepoId())
+            .name(repoDto.getName())
+            .build())
+        .toList();
+
+    if (!newProjectsToSave.isEmpty()) {
+      myProjectRepository.saveAll(newProjectsToSave);
+      log.info("[GitHub] Saved {} new (non-fork) repos to DB for user {}.",
+          newProjectsToSave.size(), userUuid);
+    }
+
+    // DTO로 감싸서 반환
+    return GithubRepoListResponse.of(githubRepos);
+  }
+
+  @Override
+  public GithubRepoDetailResponse getRepoDetail(String userUuid, String owner, String repoName) {
+    log.info("[GitHub] 레포지토리 상세 조회 요청: {}/{}", owner, repoName);
+
+    String githubToken = getDecryptedGithubToken(userUuid);
+
+    try {
+      return githubWebClient.get()
+          .uri("/repos/{owner}/{repoName}", owner, repoName)
+          .header(HttpHeaders.AUTHORIZATION, "Bearer " + githubToken)
+          .retrieve()
+          .bodyToMono(GithubRepoDetailResponse.class)
+          .block();
+    } catch (WebClientResponseException e) {
+      log.error("GitHub API /repos/{}/{} 호출 실패: {}", owner, repoName, e.getMessage());
+      if (e.getStatusCode() == HttpStatus.NOT_FOUND) {
+        throw new BusinessException(ErrorCode.GITHUB_REPO_NOT_FOUND);
+      }
+      if (e.getStatusCode() == HttpStatus.UNAUTHORIZED) {
+        redisTemplate.delete("github:token:" + userUuid);
+        throw new BusinessException(ErrorCode.GITHUB_INVALID_TOKEN);
+      }
+      if (e.getStatusCode() == HttpStatus.FORBIDDEN) {
+        throw new BusinessException(ErrorCode.GITHUB_FORBIDDEN);
+      }
+      throw new BusinessException(ErrorCode.WEBCLIENT_CLIENT_ERROR);
+    }
+  }
+
+  @Override
+  public int getTodayCommitCount(String githubId, String userUuid) {
+    // 한국 시간 기준 오늘 날짜
+    ZoneId kstZone = ZoneId.of("Asia/Seoul");
+    LocalDate todayKst = LocalDate.now(kstZone);
+    String githubToken = getDecryptedGithubToken(userUuid);
+
+    try {
+      // WebClient로 API 호출 (비동기 스트림 처리)
+      Integer commitCount = githubWebClient.get()
+          .uri("/users/{username}/events", githubId) // 엔드포인트: /users/{유저명}/events
+          .header(HttpHeaders.AUTHORIZATION, "Bearer " + githubToken) // 토큰 필수 (Rate Limit 방지)
+          .retrieve()
+          .bodyToFlux(GithubEventDto.class)
+          // 오늘 생성한 커밋 필터링
+          .filter(event -> "PushEvent".equals(event.getType())) // PushEvent만 골라냄
+          .filter(event -> {
+            LocalDate eventDateKst = event.getCreatedAt()
+                .withZoneSameInstant(kstZone)
+                .toLocalDate();
+            return todayKst.isEqual(eventDateKst);
+          })
+          .map(event -> event.getPayload().getSize())
+          .reduce(0, Integer::sum)
+          .block();
+
+      return Objects.requireNonNullElse(commitCount, 0);
+
+    } catch (Exception e) {
+      log.error("GitHub API 호출 중 오류 발생: {}", e.getMessage());
+      // 오류 발생 시 0을 반환하거나, 예외를 던져서 컨트롤러에서 처리
+      return 0;
+    }
+  }
 }

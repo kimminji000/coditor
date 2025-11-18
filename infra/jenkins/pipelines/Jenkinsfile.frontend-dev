@@ -43,6 +43,7 @@ pipeline {
 
         // 프로젝트 경로 (Jenkins의 실제 작업 디렉토리 사용)
         WORKSPACE_PATH = "${WORKSPACE}"
+        DOCKER_MOUNT_PATH = "${WORKSPACE}"
 
         // Docker Hub 사용자명 (Jenkins Global Environment에서 읽어옴)
         // Jenkins 관리 > System > Global properties > Environment variables에서 DOCKER_HUB_USERNAME 설정 필요
@@ -110,8 +111,46 @@ pipeline {
                     echo "=== Checkout: ${env.GIT_BRANCH} @ ${env.GIT_COMMIT?.take(7)} [DEV/${TARGET_ENVIRONMENT}] ==="
                 }
 
-                // 소스 체크아웃
-                checkout scm
+                // Git 저장소 최신 상태로 업데이트 (credentials 사용)
+                withCredentials([usernamePassword(
+                    credentialsId: 'gitlab-credentials',
+                    usernameVariable: 'GIT_USERNAME',
+                    passwordVariable: 'GIT_PASSWORD'
+                )]) {
+                    sh """
+                        echo "Current directory: \$(pwd)"
+                        echo "Git status before fetch:"
+                        git status || true
+
+                        # URL encode username (@ -> %40 for email addresses)
+                        ENCODED_USERNAME=\$(echo "\${GIT_USERNAME}" | sed 's/@/%40/g')
+
+                        # Git remote URL을 credentials 포함 HTTPS로 임시 설정
+                        git remote set-url origin https://\${ENCODED_USERNAME}:\${GIT_PASSWORD}@lab.ssafy.com/s13-final/S13P31E102.git
+
+                        # 최신 변경사항 가져오기
+                        git fetch --all --tags --prune
+
+                        # 브랜치 체크아웃 및 최신 상태로 리셋
+                        BRANCH=\${GIT_BRANCH:-dev}
+                        # Remove 'origin/' prefix if present
+                        BRANCH=\${BRANCH#origin/}
+                        echo "Checking out branch: \${BRANCH}"
+                        git checkout \${BRANCH} || git checkout -b \${BRANCH} origin/\${BRANCH}
+                        git reset --hard origin/\${BRANCH}
+
+                        # Workspace 완전 정리 (untracked 파일 삭제)
+                        git clean -fdx
+
+                        # Git remote URL을 credentials 없이 복원
+                        git remote set-url origin https://lab.ssafy.com/s13-final/S13P31E102.git
+
+                        echo "=== Checkout completed ==="
+                        echo "Current commit: \$(git rev-parse HEAD)"
+                        echo "Current branch: \$(git branch --show-current || echo 'detached HEAD')"
+                        echo "Last commit message: \$(git log -1 --pretty=%B)"
+                    """
+                }
 
                 // Git 정보 저장
                 script {
@@ -119,6 +158,14 @@ pipeline {
                         script: 'git log -1 --pretty=%B',
                         returnStdout: true
                     ).trim()
+
+                    // 실제 현재 커밋 해시 저장
+                    env.ACTUAL_GIT_COMMIT = sh(
+                        script: 'git rev-parse HEAD',
+                        returnStdout: true
+                    ).trim()
+
+                    echo "Actual Git Commit: ${env.ACTUAL_GIT_COMMIT}"
                 }
             }
         }
@@ -200,6 +247,23 @@ pipeline {
             }
         }
 
+        stage('Prepare Build') {
+            steps {
+                script {
+                    echo "=== Preparing Build Environment ==="
+                    sh """
+                        # 오래된 BuildKit 캐시만 정리 (7일 이상 - 의존성 캐시는 유지)
+                        docker builder prune -af --filter "until=168h" || true
+
+                        # 오래된 이미지만 정리 (캐시 레이어는 유지)
+                        docker image prune -af --filter "until=168h" || true
+
+                        echo "✓ Old cache cleaned (dependency cache preserved)"
+                    """
+                }
+            }
+        }
+
         stage('Build - React App') {
             steps {
                 script {
@@ -207,32 +271,26 @@ pipeline {
 
                     dir('front') {
                         def imageName = "${DOCKER_HUB_USERNAME}/react:${IMAGE_TAG}-dev"
+                        def gitCommit = env.ACTUAL_GIT_COMMIT ?: sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
 
                         sh """
                             [ ! -f Dockerfile ] && echo "Error: Dockerfile not found" && exit 1
-                            DOCKER_BUILDKIT=1 docker build -t ${imageName} -f Dockerfile .
+
+                            # 소스 파일 확인
+                            echo "=== Verifying source files ==="
+                            ls -la src/feature/chat/components/ || true
+                            ls -la src/feature/chat/pages/ || true
+
+                            # 캐시 디렉토리 생성
+                            mkdir -p /tmp/.npm-cache
+
+                            # 빌드 (의존성 캐시 활용, Git commit으로 코드 변경 감지)
+                            DOCKER_BUILDKIT=1 docker build --pull \
+                                --build-arg BUILDKIT_INLINE_CACHE=1 \
+                                --build-arg CACHEBUST=${gitCommit} \
+                                -t ${imageName} -f Dockerfile .
                             docker tag ${imageName} ${DOCKER_HUB_USERNAME}/react:latest-dev
-                            echo "✓ Built: ${imageName}"
-                        """
-                    }
-                }
-            }
-        }
-
-        stage('Docker Login') {
-            steps {
-                script {
-                    echo "=== Docker Registry Login ==="
-
-                    withCredentials([usernamePassword(
-                        credentialsId: 'docker-registry-credentials',
-                        usernameVariable: 'REGISTRY_USER',
-                        passwordVariable: 'REGISTRY_PASS'
-                    )]) {
-                        sh """
-                            echo "Logging in to Docker Hub as \${REGISTRY_USER}..."
-                            echo \${REGISTRY_PASS} | docker login -u \${REGISTRY_USER} --password-stdin 2>&1 | grep -v "WARNING" || echo "Login completed"
-                            echo "✓ Docker login successful"
+                            echo "✓ Built: ${imageName} (commit: ${gitCommit})"
                         """
                     }
                 }
@@ -242,21 +300,36 @@ pipeline {
         stage('Push - Docker Registry') {
             steps {
                 script {
-                    echo "=== Pushing Image to Docker Hub ==="
+                    echo "=== Docker Login and Push ==="
 
-                    sh """
-                        docker push ${DOCKER_HUB_USERNAME}/react:${IMAGE_TAG}-dev
-                        docker push ${DOCKER_HUB_USERNAME}/react:latest-dev
-                        echo "✓ Pushed React images"
-                    """
-                }
-            }
-        }
+                    withCredentials([usernamePassword(
+                        credentialsId: 'docker-registry-credentials',
+                        usernameVariable: 'REGISTRY_USER',
+                        passwordVariable: 'REGISTRY_PASS'
+                    )]) {
+                        sh """
+                            set -e  # Exit immediately if any command fails
 
-        stage('Docker Logout') {
-            steps {
-                script {
-                    sh 'docker logout || true'
+                            echo "=== Docker Hub Login ==="
+                            echo "Logging in to Docker Hub as \${REGISTRY_USER}..."
+                            echo \${REGISTRY_PASS} | docker login -u \${REGISTRY_USER} --password-stdin 2>&1 | grep -v "WARNING" || echo "Login completed"
+
+                            # Verify login succeeded
+                            if ! docker info | grep -q "Username: \${REGISTRY_USER}"; then
+                                echo "❌ Docker login failed"
+                                exit 1
+                            fi
+                            echo "✓ Docker login successful"
+
+                            echo "=== Pushing React Images ==="
+                            docker push ${DOCKER_HUB_USERNAME}/react:${IMAGE_TAG}-dev
+                            docker push ${DOCKER_HUB_USERNAME}/react:latest-dev
+                            echo "✓ Pushed React images"
+
+                            docker logout || true
+                            echo "✓ Docker logout completed"
+                        """
+                    }
                 }
             }
         }
@@ -278,12 +351,59 @@ pipeline {
 
                             # SSH를 통한 원격 명령 실행
                             ssh -o StrictHostKeyChecking=no ${DEPLOY_SERVER_USER}@${DEPLOY_SERVER_HOST} "
+                                set -e  # Exit immediately if any command fails
                                 cd ${DEPLOY_SERVER_PATH}
 
                                 export DOCKER_MOUNT_PATH=${DEPLOY_SERVER_PATH} DOCKER_BUILDKIT=1 COMPOSE_DOCKER_CLI_BUILD=1
+
+                                # 기존 이미지 삭제하여 캐시 문제 방지
+                                docker rmi -f ${DOCKER_HUB_USERNAME}/react:latest-dev || true
+                                docker rmi -f dev-react-${TARGET_ENVIRONMENT}:latest || true
+
+                                # 새 이미지 pull
+                                echo '=== Pulling React image ==='
                                 docker pull ${DOCKER_HUB_USERNAME}/react:latest-dev
+                                echo '✓ Image pulled successfully'
+
+                                # 이미지 태깅
+                                echo '=== Tagging image ==='
                                 docker tag ${DOCKER_HUB_USERNAME}/react:latest-dev dev-react-${TARGET_ENVIRONMENT}:latest
-                                docker-compose --env-file .env.dev -f infra/docker-compose.dev.yml up -d --no-build react-${TARGET_ENVIRONMENT}
+                                echo '✓ Image tagged successfully'
+
+                                # 이미지 검증
+                                echo '=== Verifying image exists ==='
+                                docker images | grep dev-react-${TARGET_ENVIRONMENT} || (echo '❌ Image not found' && exit 1)
+
+                                # 기존 컨테이너 제거 (docker 명령어 직접 사용으로 네트워크 문제 방지)
+                                echo '=== Removing old container ==='
+                                docker stop react-${TARGET_ENVIRONMENT}-dev 2>/dev/null || true
+                                docker rm -f react-${TARGET_ENVIRONMENT}-dev 2>/dev/null || true
+
+                                # 컨테이너 재생성 (docker run으로 네트워크 재생성 방지)
+                                echo '=== Starting container ==='
+                                docker run -d \
+                                    --name react-${TARGET_ENVIRONMENT}-dev \
+                                    --restart always \
+                                    --network dev_unified-dev-network \
+                                    --ip 10.10.20.30 \
+                                    -p \${REACT_BLUE_PORT:-5273}:5173 \
+                                    -v ${DEPLOY_SERVER_PATH}/front:/app \
+                                    -v /app/node_modules \
+                                    -e VITE_API_BASE_URL=\${VITE_API_BASE_URL} \
+                                    -e CHOKIDAR_USEPOLLING=true \
+                                    -e REACT_APP_API_URL=\${REACT_APP_API_URL_BLUE} \
+                                    dev-react-${TARGET_ENVIRONMENT}:latest
+
+                                # 컨테이너 시작 확인
+                                sleep 2
+                                if docker ps --format '{{.Names}}' | grep -q '^react-${TARGET_ENVIRONMENT}-dev\$'; then
+                                    echo '✓ Container started: react-${TARGET_ENVIRONMENT}-dev'
+                                else
+                                    echo '❌ Container failed to start'
+                                    docker logs react-${TARGET_ENVIRONMENT}-dev --tail 50 2>&1 || true
+                                    exit 1
+                                fi
+
                                 echo '✓ Deployed React to ${TARGET_ENVIRONMENT}'
                             "
                         """

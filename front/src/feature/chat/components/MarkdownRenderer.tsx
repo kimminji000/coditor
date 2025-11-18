@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react'
 import ReactMarkdown from 'react-markdown'
 import type { Components } from 'react-markdown'
@@ -24,7 +25,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
 }) => {
   const components: Components = {
     // Inline code styling
-    code: ({ node, className: codeClassName, children, ...props }: any) => {
+    code: ({ _node, className: codeClassName, children, ...props }: any) => {
       const inline = !codeClassName
 
       if (inline) {
@@ -47,7 +48,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
     },
 
     // Link styling
-    a: ({ node, children, ...props }: any) => {
+    a: ({ _node, children, ...props }: any) => {
       return (
         <a
           className="text-blue-600 dark:text-blue-400 hover:underline hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
@@ -61,7 +62,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
     },
 
     // Table styling
-    table: ({ node, children, ...props }: any) => {
+    table: ({ _node, children, ...props }: any) => {
       return (
         <div className="overflow-x-auto my-4 rounded-lg border border-gray-200 dark:border-gray-700">
           <table
@@ -75,7 +76,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
     },
 
     // Table header styling
-    thead: ({ node, children, ...props }: any) => {
+    thead: ({ _node, children, ...props }: any) => {
       return (
         <thead className="bg-gray-50 dark:bg-gray-800" {...props}>
           {children}
@@ -84,7 +85,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
     },
 
     // Table header cell styling
-    th: ({ node, children, ...props }: any) => {
+    th: ({ _node, children, ...props }: any) => {
       return (
         <th
           className="px-4 py-3 text-left text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider"
@@ -96,7 +97,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
     },
 
     // Table data cell styling
-    td: ({ node, children, ...props }: any) => {
+    td: ({ _node, children, ...props }: any) => {
       return (
         <td
           className="px-4 py-3 text-sm text-gray-900 dark:text-gray-100 border-t border-gray-200 dark:border-gray-700"
@@ -108,7 +109,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
     },
 
     // Heading styling
-    h1: ({ node, children, ...props }: any) => {
+    h1: ({ _node, children, ...props }: any) => {
       return (
         <h1
           className="text-3xl font-bold text-gray-900 dark:text-gray-100 mt-6 mb-4 pb-2 border-b border-gray-200 dark:border-gray-700"
@@ -119,7 +120,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
       )
     },
 
-    h2: ({ node, children, ...props }: any) => {
+    h2: ({ _node, children, ...props }: any) => {
       return (
         <h2
           className="text-2xl font-bold text-gray-900 dark:text-gray-100 mt-5 mb-3 pb-2 border-b border-gray-200 dark:border-gray-700"
@@ -130,7 +131,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
       )
     },
 
-    h3: ({ node, children, ...props }: any) => {
+    h3: ({ _node, children, ...props }: any) => {
       return (
         <h3
           className="text-xl font-semibold text-gray-900 dark:text-gray-100 mt-4 mb-2"
@@ -141,7 +142,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
       )
     },
 
-    h4: ({ node, children, ...props }: any) => {
+    h4: ({ _node, children, ...props }: any) => {
       return (
         <h4
           className="text-lg font-semibold text-gray-900 dark:text-gray-100 mt-3 mb-2"
@@ -153,10 +154,10 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
     },
 
     // Paragraph styling
-    p: ({ node, children, ...props }: any) => {
+    p: ({ _node, children, ...props }: any) => {
       return (
         <p
-          className="text-base leading-relaxed text-gray-800 dark:text-gray-200 mb-4"
+          className="text-sm leading-relaxed text-gray-800 dark:text-gray-200 mb-4"
           {...props}
         >
           {children}
@@ -165,7 +166,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
     },
 
     // List styling
-    ul: ({ node, children, ...props }: any) => {
+    ul: ({ _node, children, ...props }: any) => {
       return (
         <ul
           className="list-disc list-inside space-y-2 mb-4 text-gray-800 dark:text-gray-200"
@@ -176,7 +177,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
       )
     },
 
-    ol: ({ node, children, ...props }: any) => {
+    ol: ({ _node, children, ...props }: any) => {
       return (
         <ol
           className="list-decimal list-inside space-y-2 mb-4 text-gray-800 dark:text-gray-200"
@@ -187,16 +188,16 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
       )
     },
 
-    li: ({ node, children, ...props }: any) => {
+    li: ({ _node, children, ...props }: any) => {
       return (
-        <li className="text-base leading-relaxed ml-4" {...props}>
+        <li className="text-sm leading-relaxed ml-4" {...props}>
           {children}
         </li>
       )
     },
 
     // Blockquote styling
-    blockquote: ({ node, children, ...props }: any) => {
+    blockquote: ({ _node, children, ...props }: any) => {
       return (
         <blockquote
           className="border-l-4 border-blue-500 dark:border-blue-400 pl-4 py-2 my-4 italic text-gray-700 dark:text-gray-300 bg-blue-50 dark:bg-gray-800 rounded-r"
@@ -208,7 +209,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
     },
 
     // Pre (code block container) styling
-    pre: ({ node, children, ...props }: any) => {
+    pre: ({ _node, children, ...props }: any) => {
       return (
         <pre
           className="bg-gray-900 dark:bg-gray-950 rounded-lg p-4 overflow-x-auto my-4 border border-gray-700"
@@ -220,7 +221,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
     },
 
     // Strong (bold) styling
-    strong: ({ node, children, ...props }: any) => {
+    strong: ({ _node, children, ...props }: any) => {
       return (
         <strong
           className="font-bold text-gray-900 dark:text-gray-100"
@@ -232,7 +233,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
     },
 
     // Emphasis (italic) styling
-    em: ({ node, children, ...props }: any) => {
+    em: ({ _node, children, ...props }: any) => {
       return (
         <em className="italic text-gray-800 dark:text-gray-200" {...props}>
           {children}
@@ -241,7 +242,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
     },
 
     // Horizontal rule styling
-    hr: ({ node, ...props }: any) => {
+    hr: ({ _node, ...props }: any) => {
       return (
         <hr
           className="my-6 border-t-2 border-gray-300 dark:border-gray-700"

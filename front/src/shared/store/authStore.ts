@@ -42,12 +42,6 @@ export const useAuthStore = create<AuthState>()(
 
       // 로그인 성공 시 인증 정보 저장
       setAuth: (token, userInfo) => {
-        console.log('[AuthStore] Setting authentication:', {
-          tokenLength: token.length,
-          userUuid: userInfo.uuid,
-          nickname: userInfo.nickname,
-        })
-
         localStorage.setItem(TOKEN_STORAGE_KEY, token)
         localStorage.setItem(USER_INFO_STORAGE_KEY, JSON.stringify(userInfo))
 
@@ -56,8 +50,6 @@ export const useAuthStore = create<AuthState>()(
           accessToken: token,
           userInfo,
         })
-
-        console.log('[AuthStore] ✅ Authentication state updated')
       },
 
       // 토큰 업데이트 (재발급)
@@ -100,8 +92,7 @@ export const useAuthStore = create<AuthState>()(
               accessToken: token,
               userInfo,
             })
-          } catch (error) {
-            console.error('Failed to parse user info from storage:', error)
+          } catch {
             localStorage.removeItem(TOKEN_STORAGE_KEY)
             localStorage.removeItem(USER_INFO_STORAGE_KEY)
           }

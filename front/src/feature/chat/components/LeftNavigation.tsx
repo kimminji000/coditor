@@ -87,7 +87,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       <div className="py-2">
         <button className="w-full px-4 py-2.5 text-left text-sm text-gray-300 hover:bg-gray-750 transition-colors flex items-center gap-3">
           <MdCloud className="w-5 h-5 text-blue-400" />
-          Login to SSArchive Cloud
+          Login to COditor Cloud
         </button>
         <button className="w-full px-4 py-2.5 text-left text-sm text-gray-300 hover:bg-gray-750 transition-colors flex items-center gap-3">
           <MdKey className="w-5 h-5 text-orange-400" />
@@ -105,7 +105,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
 
       {/* Footer */}
       <div className="p-3 border-t border-gray-700 text-xs text-gray-500">
-        SSArchive.com © 2025
+        COditor.com © 2025
       </div>
     </div>
   )
@@ -113,7 +113,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
 
 /**
  * Left vertical navigation menu
- * SSArchive service navigation
+ * COditor service navigation
  */
 export const LeftNavigation: React.FC<LeftNavigationProps> = ({
   activeItem = 'chat',
@@ -143,7 +143,7 @@ export const LeftNavigation: React.FC<LeftNavigationProps> = ({
         {/* Service Logo */}
         <div className="mb-6">
           <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center shadow-lg">
-            <span className="text-white font-bold text-lg">SA</span>
+            <span className="text-white font-bold text-lg">CO</span>
           </div>
         </div>
 

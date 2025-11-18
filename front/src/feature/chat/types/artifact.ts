@@ -1,7 +1,9 @@
 /**
  * Artifact types for auto-generated outputs
- * SSArchive의 핵심 가치: 대화에서 자동으로 TIL, Log, Idea 문서 생성
+ * COditor의 핵심 가치: 대화에서 자동으로 TIL, Log, Idea 문서 생성
  */
+
+import type { UserContext } from './context'
 
 /**
  * 산출물 유형
@@ -101,18 +103,18 @@ export interface ArtifactTemplate {
     sessionId: string,
     userMessage: string,
     aiResponse: string,
-    userContext: any,
+    userContext: UserContext,
   ) => TILArtifact
   generateTroubleshootingLog: (
     sessionId: string,
     userMessage: string,
     aiResponse: string,
-    userContext: any,
+    userContext: UserContext,
   ) => TroubleshootingLogArtifact
   generateProjectIdea: (
     sessionId: string,
     userMessage: string,
     aiResponse: string,
-    userContext: any,
+    userContext: UserContext,
   ) => ProjectIdeaArtifact
 }

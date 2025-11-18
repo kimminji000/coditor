@@ -1,6 +1,6 @@
 /**
  * User Context types for Context-Aware AI
- * SSArchive의 핵심 차별화 요소: 사용자의 코드 이력과 학습 패턴을 분석하여 개인화된 AI 답변 제공
+ * COditor의 핵심 차별화 요소: 사용자의 코드 이력과 학습 패턴을 분석하여 개인화된 AI 답변 제공
  */
 
 /**

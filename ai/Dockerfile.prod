@@ -3,7 +3,10 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# 시스템 의존성 설치 (Node.js 포함)
+# ========================================
+# 1단계: 시스템 의존성 설치 (캐싱 레이어)
+# 시스템 패키지 변경 시에만 재실행됨
+# ========================================
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
         gcc \
@@ -23,11 +26,27 @@ RUN apt-get update && \
 RUN useradd -m -u 1000 fastapi && \
     chown -R fastapi:fastapi /app
 
-# Python 의존성 설치
+# ========================================
+# 2단계: Python 의존성 설치 (BuildKit 캐시 마운트)
+# requirements.txt 변경 시에만 재실행됨
+# 캐시 위치: /root/.cache/pip (BuildKit이 자동 관리)
+# ========================================
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN --mount=type=cache,id=pip-prod-deps,target=/root/.cache/pip \
+    pip install -r requirements.txt
 
-# 소스 복사
+# ========================================
+# 3단계: 캐시 무효화 포인트 (Git commit hash)
+# Git commit이 변경되면 여기서부터 재실행됨
+# 이를 통해 코드 변경이 100% 반영됨
+# ========================================
+ARG CACHEBUST=unknown
+RUN echo "🔨 Build triggered by Git commit: ${CACHEBUST}"
+
+# ========================================
+# 4단계: 소스 복사 (항상 재실행)
+# 코드 변경이 항상 반영됨
+# ========================================
 COPY --chown=fastapi:fastapi app ./app
 
 USER fastapi

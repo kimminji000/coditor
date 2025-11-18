@@ -113,6 +113,11 @@ docker compose -f docker-compose.dev.yml logs -f
 ### SSL 인증서
 - **[SSL 인증서 설정](./docs/SSL_CERTIFICATE_SETUP.md)** - Let's Encrypt 인증서 발급 및 관리
 
+### CI/CD 파이프라인
+- **[GitLab CI/CD 설정 가이드](./gitlab/README-GitLab-CI.md)** - GitLab CI/CD를 통한 선택적 빌드 설정
+- **[Jenkins 빌드 캐싱 가이드](./jenkins/README-BuildCache.md)** - 빌드 속도 최적화 방법
+- **[Blue-Green 배포 가이드](./jenkins/README-BlueGreen.md)** - 무중단 배포 전략
+
 ## 🛠 주요 명령어
 
 ### Docker Compose

@@ -8,12 +8,21 @@ WORKDIR /app
 RUN apk add --no-cache curl
 
 # 의존성 설치 (BuildKit cache mount로 npm 캐시 재사용)
+# package.json이 바뀌지 않으면 이 레이어는 캐시 재사용
 COPY package*.json ./
-RUN --mount=type=cache,target=/root/.npm \
+RUN --mount=type=cache,id=npm-deps,target=/root/.npm \
     npm ci --prefer-offline --no-audit
+
+# 캐시 무효화를 위한 빌드 인자 (소스 복사 직전)
+# Git commit이 바뀌면 여기서부터 캐시 무효화 → 코드 변경 항상 반영
+ARG CACHEBUST=1
+RUN echo "Build cache bust: ${CACHEBUST}"
 
 # 소스 복사
 COPY . .
+
+# Vite 캐시 정리 (빌드 시 깨끗한 상태 보장)
+RUN rm -rf node_modules/.vite .vite 2>/dev/null || true
 
 # Entrypoint 스크립트 복사
 COPY docker-entrypoint.sh /usr/local/bin/

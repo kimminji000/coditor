@@ -79,7 +79,7 @@ check_service() {
     local service_name=$1
     local container_name=$2
     local health_command=$3
-    local max_retries=${4:-10}  # 12회 → 10회로 감소
+    local max_retries=${4:-10}
 
     echo -n "Checking ${service_name} (${container_name})... "
 
@@ -92,7 +92,7 @@ check_service() {
 
     # Exponential Backoff 간격 배열 (초 단위)
     # Spring Boot용: 5초 간격으로 시작하여 점진적 증가
-    local intervals=(5 5 5 8 8 10 10 10 10 10 10 10)
+    local intervals=(5 5 5 5 8 8 8 10 10 10 10 10 10 10 10 10 10 10 10 10)
 
     # 헬스체크 실행 (재시도)
     local retry_count=0
@@ -124,13 +124,13 @@ check_service() {
     return 1
 }
 
-# 1. Spring Boot 헬스체크 (최대 15회 재시도, Exponential Backoff 적용)
-# 예상 최대 대기 시간: 5+5+5+8+8+10+10+10+10+10+10+10+10+10+10 = 121초
+# 1. Spring Boot 헬스체크 (최대 20회 재시도, Exponential Backoff 적용)
+# 예상 최대 대기 시간: 5+5+5+5+8+8+8+10+10+10+10+10+10+10+10+10+10+10+10+10 = 174초
 if [ "$CHECK_TYPE" = "BE" ] || [ "$CHECK_TYPE" = "ALL" ]; then
     SPRING_CONTAINER="spring-boot-${TARGET_ENV}${CONTAINER_SUFFIX}"
     check_service "Spring Boot" "$SPRING_CONTAINER" \
         "docker exec $SPRING_CONTAINER wget --quiet --tries=1 --spider http://localhost:8080/api/actuator/health" \
-        15
+        20
 
     # 추가 정보 출력 (Spring Boot)
     if docker ps --format '{{.Names}}' | grep -q "^${SPRING_CONTAINER}$"; then

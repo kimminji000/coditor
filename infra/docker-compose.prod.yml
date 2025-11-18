@@ -23,7 +23,7 @@ volumes:
   # logstash_data:    # 주석 처리 - Logstash 미사용
   # logstash_logs:    # 주석 처리 - Logstash 미사용
   kibana_data:
-  # rabbitmq_data:    # 주석 처리 - RabbitMQ 미사용
+  rabbitmq_data:
   qdrant_data:
   # n8n_data:         # 주석 처리 - n8n 미사용
 
@@ -177,11 +177,20 @@ services:
       SPRING_ELASTICSEARCH_PASSWORD: ${ELASTICSEARCH_PASSWORD}
       WEBCLIENT_AI_SERVER_BASE_URL: ${WEBCLIENT_AI_SERVER_BASE_URL_BLUE}
     networks:
-      - devops-network
-      - backend-network
+      devops-network:
+        ipv4_address: 10.10.10.11
+      backend-network:
     depends_on:
       fastapi-blue:
         condition: service_started
+    deploy:
+      resources:
+        limits:
+          cpus: '1.5'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
     healthcheck:
       test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/api/actuator/health"]
       interval: 10s
@@ -249,27 +258,51 @@ services:
     environment:
       FASTAPI_ENV: ${FASTAPI_ENV}
       DATABASE_URL: ${FASTAPI_DB_URL}
-      MYSQL_HOST: ${MYSQL_HOST}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       MYSQL_PORT: ${MYSQL_PORT}
+      MYSQL_HOST: ${MYSQL_HOST}
       SPRING_BASE_URL: ${SPRING_BASE_URL}
       QDRANT_URL: ${QDRANT_URL}
       GPT_URL: ${GPT_URL}
       CLAUDE_URL: ${CLAUDE_URL}
       GEMINI_URL: ${GEMINI_URL}
       GMS_API_KEY: ${GMS_API_KEY}
-      FEEDBACK_MODEL: ${FEEDBACK_MODEL}
+      # FEEDBACK_MODEL: ${FEEDBACK_MODEL}
       EMBEDDING_MODEL: ${EMBEDDING_MODEL}
       TAG_MODEL: ${TAG_MODEL}
       PROJECT_ANALYSIS_MODEL: ${PROJECT_ANALYSIS_MODEL}
+      QUERY_EXTRACT_MODEL: ${QUERY_EXTRACT_MODEL}
       CHAT_MODEL: ${CHAT_MODEL}
+      PORTFOLIO_MODEL: ${PORTFOLIO_MODEL}
+      USER_ANALYSIS_MODEL: ${USER_ANALYSIS_MODEL}
+      KPT_MODEL: ${KPT_MODEL}
       GITHUB_TOKEN: ${GITHUB_TOKEN}
       GITHUB_API: ${GITHUB_API}
-      REDIS_HOST: ${ELASTICACHE_ENDPOINT}
-      REDIS_PORT: ${ELASTICACHE_PORT}
+      REDIS_HOST: ${REDIS_HOST}
+      REDIS_PORT: ${REDIS_PORT}
       REDIS_PASSWORD: ${REDIS_PASSWORD}
+      LANGCHAIN_TRACING_V2: ${LANGCHAIN_TRACING_V2}
+      LANGCHAIN_ENDPOINT: ${LANGCHAIN_ENDPOINT}
+      LANGCHAIN_API_KEY: ${LANGCHAIN_API_KEY}
+      LANGCHAIN_PROJECT: ${LANGCHAIN_PROJECT}
+      AES_PRIVATE_KEY: ${AES_PRIVATE_KEY}
+      RABBITMQ_URL: ${RABBITMQ_URL}
+      USER_ANALYSIS_QUEUE_NAME: ${USER_ANALYSIS_QUEUE_NAME}
     networks:
-      - devops-network
-      - backend-network
+      devops-network:
+        ipv4_address: 10.10.10.12
+      backend-network:
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
       interval: 10s
@@ -341,7 +374,8 @@ services:
     container_name: react-blue
     restart: always
     networks:
-      - devops-network
+      devops-network:
+        ipv4_address: 10.10.10.10
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:80 || exit 1"]
       interval: 30s
@@ -581,32 +615,32 @@ services:
         max-file: "3"
 
   # ========================================
-  # RabbitMQ - 메시지 브로커 (주석 처리 - 미사용)
+  # RabbitMQ - 메시지 브로커
   # ========================================
-  # rabbitmq-prod:
-  #   image: rabbitmq:3-management-alpine
-  #   container_name: rabbitmq-prod
-  #   restart: always
-  #   ports:
-  #     - "${RABBITMQ_PORT}:5672"
-  #     - "${RABBITMQ_MANAGEMENT_PORT}:15672"
-  #   environment:
-  #     RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
-  #     RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
-  #   volumes:
-  #     - rabbitmq_data:/var/lib/rabbitmq
-  #   networks:
-  #     - backend-network
-  #   healthcheck:
-  #     test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
-  #     interval: 30s
-  #     timeout: 10s
-  #     retries: 5
-  #   logging:
-  #     driver: "json-file"
-  #     options:
-  #       max-size: "10m"
-  #       max-file: "3"
+  rabbitmq-prod:
+    image: rabbitmq:3-management-alpine
+    container_name: rabbitmq-prod
+    restart: always
+    ports:
+      - "${RABBITMQ_PORT}:5672"
+      - "${RABBITMQ_MANAGEMENT_PORT}:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - backend-network
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   # ========================================
   # Qdrant - 벡터 데이터베이스
@@ -665,3 +699,67 @@ services:
   #     options:
   #       max-size: "10m"
   #       max-file: "3"
+
+  # ========================================
+  # RabbitMQ Worker - 비동기 작업 처리 (운영)
+  # ========================================
+  rabbitmq-worker-prod:
+    image: prod-rabbitmq-worker:latest
+    build:
+      context: ../ai
+      dockerfile: Dockerfile.worker.prod
+    container_name: rabbitmq-worker-prod
+    restart: always
+    environment:
+      FASTAPI_ENV: ${FASTAPI_ENV}
+      DATABASE_URL: ${FASTAPI_DB_URL}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_PORT: ${MYSQL_PORT}
+      MYSQL_HOST: ${MYSQL_HOST}
+      SPRING_BASE_URL: ${SPRING_BASE_URL}
+      QDRANT_URL: ${QDRANT_URL}
+      GPT_URL: ${GPT_URL}
+      CLAUDE_URL: ${CLAUDE_URL}
+      GEMINI_URL: ${GEMINI_URL}
+      GMS_API_KEY: ${GMS_API_KEY}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL}
+      TAG_MODEL: ${TAG_MODEL}
+      PROJECT_ANALYSIS_MODEL: ${PROJECT_ANALYSIS_MODEL}
+      QUERY_EXTRACT_MODEL: ${QUERY_EXTRACT_MODEL}
+      CHAT_MODEL: ${CHAT_MODEL}
+      PORTFOLIO_MODEL: ${PORTFOLIO_MODEL}
+      USER_ANALYSIS_MODEL: ${USER_ANALYSIS_MODEL}
+      KPT_MODEL: ${KPT_MODEL}
+      GITHUB_TOKEN: ${GITHUB_TOKEN}
+      GITHUB_API: ${GITHUB_API}
+      REDIS_HOST: ${REDIS_HOST}
+      REDIS_PORT: ${REDIS_PORT}
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      LANGCHAIN_TRACING_V2: ${LANGCHAIN_TRACING_V2}
+      LANGCHAIN_ENDPOINT: ${LANGCHAIN_ENDPOINT}
+      LANGCHAIN_API_KEY: ${LANGCHAIN_API_KEY}
+      LANGCHAIN_PROJECT: ${LANGCHAIN_PROJECT}
+      AES_PRIVATE_KEY: ${AES_PRIVATE_KEY}
+      RABBITMQ_URL: ${RABBITMQ_URL}
+      USER_ANALYSIS_QUEUE_NAME: ${USER_ANALYSIS_QUEUE_NAME}
+    networks:
+      - backend-network
+    depends_on:
+      rabbitmq-prod:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"

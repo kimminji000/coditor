@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { MdSearch, MdLocalOffer, MdFilterList } from 'react-icons/md'
 import { useNavigate } from 'react-router-dom'
 
@@ -7,12 +7,14 @@ import type { Tag, TagCategory } from '../types'
 
 import { getTags } from '@/feature/tags/api'
 import type { TagType } from '@/shared/api/types'
+import type { TagListCounts } from '@/shared/api/types/tag'
 
 /**
  * Tags page component
  * Shows category filters on the left and all tags in a grid on the right
+ * Implements infinite scroll for tag loading
  * Layout wrapper (flex container) is provided by ChatLayout
- * 2025-11-11: Migrated to real API integration
+ * 2025-11-11: Updated with infinite scroll and project count display
  */
 export const TagsPage: React.FC = () => {
   const navigate = useNavigate()
@@ -22,14 +24,21 @@ export const TagsPage: React.FC = () => {
   )
   const [allTags, setAllTags] = useState<Tag[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [isLoadingMore, setIsLoadingMore] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [hasNext, setHasNext] = useState(false)
+  const [lastId, setLastId] = useState<number | undefined>(undefined)
+  const [counts, setCounts] = useState<TagListCounts | null>(null)
+  const loadMoreRef = useRef<HTMLDivElement>(null)
 
-  // API 호출
+  // 초기 데이터 로드 및 카테고리 변경 시
   useEffect(() => {
     const fetchTags = async () => {
       try {
         setIsLoading(true)
         setError(null)
+        setAllTags([])
+        setLastId(undefined)
 
         // selectedCategory에 따라 TagType 설정
         let tagType: TagType | undefined
@@ -40,7 +49,7 @@ export const TagsPage: React.FC = () => {
         const response = await getTags({
           tagType,
           page: 0,
-          size: 100, // 충분히 큰 크기
+          size: 20, // 초기 로드 시 20개
         })
 
         if (response.ok && response.data) {
@@ -51,10 +60,13 @@ export const TagsPage: React.FC = () => {
             category: tag.tagType.toLowerCase() as TagCategory,
             projectCount: tag.projectCount,
             description: `${tag.projectCount}개의 프로젝트에서 사용됨`,
-            isPopular: tag.projectCount >= 5, // 5개 이상 프로젝트에서 사용되면 인기 태그
+            isPopular: tag.projectCount >= 5,
           }))
 
           setAllTags(mappedTags)
+          setHasNext(response.data.hasNext)
+          setLastId(response.data.lastId)
+          setCounts(response.data.counts)
         } else {
           setError(response.error?.message || '태그 목록을 불러올 수 없습니다')
         }
@@ -68,6 +80,67 @@ export const TagsPage: React.FC = () => {
 
     fetchTags()
   }, [selectedCategory])
+
+  // 무한 스크롤 - 추가 데이터 로드
+
+  useEffect(() => {
+    if (!loadMoreRef.current || !hasNext || isLoading || isLoadingMore) {
+      return
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasNext && !isLoadingMore) {
+          loadMoreTags()
+        }
+      },
+      { threshold: 0.1 },
+    )
+
+    observer.observe(loadMoreRef.current)
+    return () => observer.disconnect()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasNext, isLoadingMore, isLoading]) // loadMoreTags is stable, no need to include
+
+  const loadMoreTags = async () => {
+    if (!hasNext || isLoadingMore || lastId === undefined) return
+
+    try {
+      setIsLoadingMore(true)
+
+      let tagType: TagType | undefined
+      if (selectedCategory === 'tech') tagType = 'TECH'
+      else if (selectedCategory === 'domain') tagType = 'DOMAIN'
+      else if (selectedCategory === 'feature') tagType = 'FEATURE'
+
+      const response = await getTags({
+        tagType,
+        size: 20,
+        lastId,
+      })
+
+      if (response.ok && response.data) {
+        const mappedTags: Tag[] = response.data.content.map((tag) => ({
+          id: tag.tagUuid,
+          name: tag.tagName,
+          category: tag.tagType.toLowerCase() as TagCategory,
+          projectCount: tag.projectCount,
+          description: `${tag.projectCount}개의 프로젝트에서 사용됨`,
+          isPopular: tag.projectCount >= 5,
+        }))
+
+        setAllTags((prev) => [...prev, ...mappedTags])
+        setHasNext(response.data.hasNext)
+        setLastId(response.data.lastId)
+      } else {
+        console.error('[API] 추가 태그 로드 실패:', response.error?.message)
+      }
+    } catch (err) {
+      console.error('[API] 추가 태그 로드 에러:', err)
+    } finally {
+      setIsLoadingMore(false)
+    }
+  }
 
   const filteredTags = allTags.filter((tag) => {
     // Search filter
@@ -87,27 +160,31 @@ export const TagsPage: React.FC = () => {
     navigate(`/tags/${tagId}`)
   }
 
-  // 카테고리별 카운트 계산
-  const techCount = allTags.filter((t) => t.category === 'tech').length
-  const domainCount = allTags.filter((t) => t.category === 'domain').length
-  const featureCount = allTags.filter((t) => t.category === 'feature').length
-
+  // 카테고리별 카운트 (API counts 활용)
   const categoryOptions: {
     id: TagCategory | 'all'
     label: string
     count: number
   }[] = [
-    { id: 'all', label: 'All Tags', count: allTags.length },
+    {
+      id: 'all',
+      label: 'All Tags',
+      count: counts?.total ?? 0,
+    },
     {
       id: 'tech',
       label: 'Technology',
-      count: techCount,
+      count: counts?.byType.TECH ?? 0,
     },
-    { id: 'domain', label: 'Domain', count: domainCount },
+    {
+      id: 'domain',
+      label: 'Domain',
+      count: counts?.byType.DOMAIN ?? 0,
+    },
     {
       id: 'feature',
       label: 'Feature',
-      count: featureCount,
+      count: counts?.byType.FEATURE ?? 0,
     },
   ]
 
@@ -213,6 +290,27 @@ export const TagsPage: React.FC = () => {
                   </div>
                 ))}
               </div>
+
+              {/* 무한 스크롤 로딩 표시 */}
+              {hasNext && (
+                <div
+                  ref={loadMoreRef}
+                  className="mt-8 flex justify-center items-center py-6"
+                >
+                  {isLoadingMore ? (
+                    <div className="flex items-center gap-2">
+                      <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
+                      <p className="text-gray-600 dark:text-gray-400 text-sm">
+                        더 많은 태그를 로드 중...
+                      </p>
+                    </div>
+                  ) : (
+                    <p className="text-gray-400 dark:text-gray-500 text-sm">
+                      스크롤하여 더 보기
+                    </p>
+                  )}
+                </div>
+              )}
 
               {filteredTags.length === 0 && (
                 <div className="text-center py-16">

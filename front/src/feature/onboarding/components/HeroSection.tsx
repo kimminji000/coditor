@@ -39,7 +39,7 @@ export const HeroSection: React.FC = () => {
             className="text-3xl md:text-4xl font-bold"
             style={{ color: '#296CF2' }}
           >
-            SSArchive
+            COditor
           </h1>
         </motion.div>
 

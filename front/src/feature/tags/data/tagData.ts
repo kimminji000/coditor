@@ -1,7 +1,7 @@
 import type { Tag, TagCategory } from '../types'
 
 /**
- * Mock tag data for SSArchive
+ * Mock tag data for COditor
  */
 const techTags: Tag[] = [
   {

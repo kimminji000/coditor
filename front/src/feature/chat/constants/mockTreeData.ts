@@ -3,18 +3,18 @@ import type { TreeNode } from '../types/chat'
 /**
  * Mock tree data for sidebar
  * Reorganized into main folders:
- * - Logs: Chat conversation history
- * - My_Repo: Personal project repositories
- * - Context: User context information (맥락 정보)
- * - Artifacts: Generated documents (TIL, Troubleshooting Logs, Project Ideas)
- * - Archive: Platform-curated SSAFY projects
+ * - Chats: Chat conversation history
+ * - Github: Personal project repositories
+ * - Assets: Generated documents (TIL, Troubleshooting Logs, Project Ideas)
+ * - Projects: Platform-curated SSAFY projects
  * - Tags: Technology tags
+ * - Context: User context information (맥락 정보)
  */
 
 export const mockTreeData: TreeNode[] = [
   {
     id: 'logs',
-    name: 'Logs',
+    name: 'Chats',
     type: 'folder',
     metadata: {
       badge: 8,
@@ -96,7 +96,7 @@ export const mockTreeData: TreeNode[] = [
   },
   {
     id: 'my-repo',
-    name: 'My_Repo',
+    name: 'Github',
     type: 'folder',
     metadata: {
       badge: 5,
@@ -145,6 +145,178 @@ export const mockTreeData: TreeNode[] = [
         metadata: {
           icon: '🤖',
           createdAt: '3w',
+        },
+      },
+    ],
+  },
+  {
+    id: 'artifacts',
+    name: 'Assets',
+    type: 'folder',
+    metadata: {
+      icon: '📄',
+      badge: 0,
+      resourceType: 'context',
+    },
+    children: [
+      {
+        id: 'artifacts-til',
+        name: 'TIL',
+        type: 'folder',
+        metadata: {
+          icon: '📚',
+          badge: 0,
+        },
+        children: [],
+      },
+      {
+        id: 'artifacts-troubleshooting',
+        name: 'Troubleshooting',
+        type: 'folder',
+        metadata: {
+          icon: '🔍',
+          badge: 0,
+        },
+        children: [],
+      },
+      {
+        id: 'artifacts-portfolio',
+        name: 'Portfolio',
+        type: 'folder',
+        metadata: {
+          icon: '💼',
+          badge: 0,
+        },
+        children: [],
+      },
+    ],
+  },
+  {
+    id: 'archive',
+    name: 'Projects',
+    type: 'folder',
+    metadata: {
+      badge: 12,
+    },
+    children: [
+      {
+        id: 'archive-healthmate',
+        name: 'HealthMate - IoT Healthcare',
+        type: 'project',
+        metadata: {
+          createdAt: '1d',
+          resourceType: 'project',
+          resourceId: 'proj-001',
+        },
+      },
+      {
+        id: 'archive-smartfarm',
+        name: 'SmartFarm - AI Agriculture',
+        type: 'project',
+        metadata: {
+          createdAt: '3d',
+          resourceType: 'project',
+          resourceId: 'proj-002',
+        },
+      },
+      {
+        id: 'archive-edtech',
+        name: 'EduConnect - EdTech Platform',
+        type: 'project',
+        metadata: {
+          createdAt: '5d',
+          resourceType: 'project',
+          resourceId: 'proj-003',
+        },
+      },
+      {
+        id: 'archive-fintech',
+        name: 'FinTrack - FinTech Solution',
+        type: 'project',
+        metadata: {
+          createdAt: '1w',
+          resourceType: 'project',
+          resourceId: 'proj-004',
+        },
+      },
+      {
+        id: 'archive-mobility',
+        name: 'SmartMove - Mobility Service',
+        type: 'project',
+        metadata: {
+          createdAt: '1w',
+          resourceType: 'project',
+          resourceId: 'proj-005',
+        },
+      },
+      {
+        id: 'archive-food',
+        name: 'FoodChain - Food Delivery',
+        type: 'project',
+        metadata: {
+          createdAt: '2w',
+          resourceType: 'project',
+          resourceId: 'proj-006',
+        },
+      },
+      {
+        id: 'archive-realestate',
+        name: 'HomeFind - Real Estate',
+        type: 'project',
+        metadata: {
+          createdAt: '2w',
+          resourceType: 'project',
+          resourceId: 'proj-007',
+        },
+      },
+      {
+        id: 'archive-travel',
+        name: 'TravelMate - Travel Platform',
+        type: 'project',
+        metadata: {
+          createdAt: '3w',
+          resourceType: 'project',
+          resourceId: 'proj-008',
+        },
+      },
+      {
+        id: 'archive-social',
+        name: 'SocialHub - Social Network',
+        type: 'project',
+        metadata: {
+          createdAt: '3w',
+          resourceType: 'project',
+          resourceId: 'proj-009',
+        },
+      },
+      {
+        id: 'archive-game',
+        name: 'GameVerse - Gaming Platform',
+        type: 'project',
+        metadata: {
+          createdAt: '1mo',
+          resourceType: 'project',
+          resourceId: 'proj-010',
+        },
+      },
+      {
+        id: 'archive-fashion',
+        name: 'StyleMatch - Fashion AI',
+        type: 'project',
+        metadata: {
+          createdAt: '1mo',
+          resourceType: 'project',
+          resourceId: 'proj-011',
+        },
+      },
+      {
+        id: 'archive-energy',
+        name: 'EcoGrid - Energy Management',
+        type: 'project',
+        metadata: {
+          createdAt: '2mo',
+          resourceType: 'project',
+          resourceId: 'proj-012',
         },
       },
     ],
@@ -278,268 +450,6 @@ export const mockTreeData: TreeNode[] = [
           resourceType: 'context',
           contextType: 'stats',
           contextData: null,
-        },
-      },
-    ],
-  },
-  {
-    id: 'artifacts',
-    name: 'Artifacts',
-    type: 'folder',
-    metadata: {
-      icon: '📄',
-      badge: 0,
-      resourceType: 'context',
-    },
-    children: [
-      {
-        id: 'artifacts-til',
-        name: 'TIL',
-        type: 'folder',
-        metadata: {
-          icon: '📚',
-          badge: 0,
-        },
-        children: [],
-      },
-      {
-        id: 'artifacts-troubleshooting',
-        name: 'Troubleshooting_Logs',
-        type: 'folder',
-        metadata: {
-          icon: '🔍',
-          badge: 0,
-        },
-        children: [],
-      },
-      {
-        id: 'artifacts-ideas',
-        name: 'Project_Ideas',
-        type: 'folder',
-        metadata: {
-          icon: '💡',
-          badge: 0,
-        },
-        children: [],
-      },
-    ],
-  },
-  {
-    id: 'archive',
-    name: 'Archive',
-    type: 'folder',
-    metadata: {
-      badge: 12,
-    },
-    children: [
-      {
-        id: 'archive-healthmate',
-        name: 'HealthMate - IoT Healthcare',
-        type: 'project',
-        metadata: {
-          createdAt: '1d',
-          resourceType: 'project',
-          resourceId: 'proj-001',
-        },
-      },
-      {
-        id: 'archive-smartfarm',
-        name: 'SmartFarm - AI Agriculture',
-        type: 'project',
-        metadata: {
-          createdAt: '3d',
-          resourceType: 'project',
-          resourceId: 'proj-002',
-        },
-      },
-      {
-        id: 'archive-edtech',
-        name: 'EduConnect - EdTech Platform',
-        type: 'project',
-        metadata: {
-          createdAt: '5d',
-          resourceType: 'project',
-          resourceId: 'proj-003',
-        },
-      },
-      {
-        id: 'archive-fintech',
-        name: 'FinTrack - FinTech Solution',
-        type: 'project',
-        metadata: {
-          createdAt: '1w',
-          resourceType: 'project',
-          resourceId: 'proj-004',
-        },
-      },
-      {
-        id: 'archive-mobility',
-        name: 'SmartMove - Mobility Service',
-        type: 'project',
-        metadata: {
-          createdAt: '1w',
-          resourceType: 'project',
-          resourceId: 'proj-005',
-        },
-      },
-      {
-        id: 'archive-food',
-        name: 'FoodChain - Food Delivery',
-        type: 'project',
-        metadata: {
-          createdAt: '2w',
-          resourceType: 'project',
-          resourceId: 'proj-006',
-        },
-      },
-      {
-        id: 'archive-realestate',
-        name: 'HomeFind - Real Estate',
-        type: 'project',
-        metadata: {
-          createdAt: '2w',
-          resourceType: 'project',
-          resourceId: 'proj-007',
-        },
-      },
-      {
-        id: 'archive-travel',
-        name: 'TravelMate - Travel Platform',
-        type: 'project',
-        metadata: {
-          createdAt: '3w',
-          resourceType: 'project',
-          resourceId: 'proj-008',
-        },
-      },
-      {
-        id: 'archive-social',
-        name: 'SocialHub - Social Network',
-        type: 'project',
-        metadata: {
-          createdAt: '3w',
-          resourceType: 'project',
-          resourceId: 'proj-009',
-        },
-      },
-      {
-        id: 'archive-game',
-        name: 'GameVerse - Gaming Platform',
-        type: 'project',
-        metadata: {
-          createdAt: '1mo',
-          resourceType: 'project',
-          resourceId: 'proj-010',
-        },
-      },
-      {
-        id: 'archive-fashion',
-        name: 'StyleMatch - Fashion AI',
-        type: 'project',
-        metadata: {
-          createdAt: '1mo',
-          resourceType: 'project',
-          resourceId: 'proj-011',
-        },
-      },
-      {
-        id: 'archive-energy',
-        name: 'EcoGrid - Energy Management',
-        type: 'project',
-        metadata: {
-          createdAt: '2mo',
-          resourceType: 'project',
-          resourceId: 'proj-012',
-        },
-      },
-    ],
-  },
-  {
-    id: 'tags',
-    name: 'Tags',
-    type: 'folder',
-    metadata: {
-      badge: 8,
-    },
-    children: [
-      {
-        id: 'tag-react',
-        name: 'React',
-        type: 'tag',
-        metadata: {
-          createdAt: '2w',
-          resourceType: 'tag',
-          resourceId: 'tag-001',
-        },
-      },
-      {
-        id: 'tag-typescript',
-        name: 'TypeScript',
-        type: 'tag',
-        metadata: {
-          createdAt: '2w',
-          resourceType: 'tag',
-          resourceId: 'tag-002',
-        },
-      },
-      {
-        id: 'tag-nodejs',
-        name: 'Node.js',
-        type: 'tag',
-        metadata: {
-          createdAt: '3w',
-          resourceType: 'tag',
-          resourceId: 'tag-003',
-        },
-      },
-      {
-        id: 'tag-mongodb',
-        name: 'MongoDB',
-        type: 'tag',
-        metadata: {
-          createdAt: '1mo',
-          resourceType: 'tag',
-          resourceId: 'tag-004',
-        },
-      },
-      {
-        id: 'tag-aws',
-        name: 'AWS',
-        type: 'tag',
-        metadata: {
-          createdAt: '1mo',
-          resourceType: 'tag',
-          resourceId: 'tag-005',
-        },
-      },
-      {
-        id: 'tag-docker',
-        name: 'Docker',
-        type: 'tag',
-        metadata: {
-          createdAt: '1mo',
-          resourceType: 'tag',
-          resourceId: 'tag-006',
-        },
-      },
-      {
-        id: 'tag-ai',
-        name: 'Artificial Intelligence',
-        type: 'tag',
-        metadata: {
-          createdAt: '2mo',
-          resourceType: 'tag',
-          resourceId: 'tag-007',
-        },
-      },
-      {
-        id: 'tag-iot',
-        name: 'IoT',
-        type: 'tag',
-        metadata: {
-          createdAt: '2mo',
-          resourceType: 'tag',
-          resourceId: 'tag-008',
         },
       },
     ],

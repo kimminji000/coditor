@@ -1,5 +1,5 @@
 /**
- * Project types for SSArchive
+ * Project types for COditor
  */
 
 export interface Project {
