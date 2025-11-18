@@ -178,7 +178,7 @@ services:
       WEBCLIENT_AI_SERVER_BASE_URL: ${WEBCLIENT_AI_SERVER_BASE_URL_BLUE}
     networks:
       devops-network:
-        ipv4_address: 172.27.0.11
+        ipv4_address: 10.10.10.11
       backend-network:
     depends_on:
       fastapi-blue:
@@ -293,7 +293,7 @@ services:
       USER_ANALYSIS_QUEUE_NAME: ${USER_ANALYSIS_QUEUE_NAME}
     networks:
       devops-network:
-        ipv4_address: 172.27.0.12
+        ipv4_address: 10.10.10.12
       backend-network:
     deploy:
       resources:
@@ -375,7 +375,7 @@ services:
     restart: always
     networks:
       devops-network:
-        ipv4_address: 172.27.0.10
+        ipv4_address: 10.10.10.10
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:80 || exit 1"]
       interval: 30s

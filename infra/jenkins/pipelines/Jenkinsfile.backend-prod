@@ -423,7 +423,7 @@ pipeline {
                                     --name fastapi-${TARGET_ENVIRONMENT} \
                                     --restart always \
                                     --network prod_devops-network \
-                                    --ip 172.27.0.12 \
+                                    --ip 10.10.10.12 \
                                     --env-file .env.prod \
                                     --cpus=1.0 \
                                     --memory=1g \
@@ -437,7 +437,7 @@ pipeline {
                                     --name spring-boot-${TARGET_ENVIRONMENT} \
                                     --restart always \
                                     --network prod_devops-network \
-                                    --ip 172.27.0.11 \
+                                    --ip 10.10.10.11 \
                                     --env-file .env.prod \
                                     --cpus=1.5 \
                                     --memory=2g \

@@ -401,7 +401,7 @@ pipeline {
                                     --name react-${TARGET_ENVIRONMENT} \
                                     --restart always \
                                     --network prod_devops-network \
-                                    --ip 172.27.0.10 \
+                                    --ip 10.10.10.10 \
                                     --health-cmd='curl -f http://localhost:80 || exit 1' \
                                     --health-interval=30s \
                                     --health-timeout=10s \
