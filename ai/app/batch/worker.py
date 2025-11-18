@@ -24,7 +24,7 @@ from app.services import user_analysis_llm_service
 from app.services.mq_service import ANALYSIS_QUEUE_NAME
 
 from app.db.session import SessionLocal  # FastAPI가 사용하는 것과 '동일한' SessionLocal
-from app.models.user import User  # User 모델
+from app.models import User  # User 모델 (models/__init__.py를 통해 import)
 from app.schemas.user_analsis_schema import UserAnalysisResult # LLM 반환 타입
 
 
