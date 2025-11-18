@@ -25,7 +25,7 @@ import type { ApiResponse } from '@/shared/api/types/common'
 export const getUserChatSessions = async (
   userUuid: string,
 ): Promise<ApiResponse<GetUserSessionsResponse>> => {
-  return get<GetUserSessionsResponse>(`/chats/user/${userUuid}`, {
+  return get<GetUserSessionsResponse>(`/ai/chats/user/${userUuid}`, {
     timeout: CHAT_API_TIMEOUT,
   })
 }
@@ -43,7 +43,7 @@ export const createNewChatSession = async (
   userUuid: string,
   request: CreateChatRequest,
 ): Promise<ApiResponse<CreateSessionResponse>> => {
-  return post<CreateSessionResponse>(`/chats/user/${userUuid}`, request, {
+  return post<CreateSessionResponse>(`/ai/chats/user/${userUuid}`, request, {
     timeout: CHAT_API_TIMEOUT,
   })
 }
@@ -62,7 +62,7 @@ export const getChatSessionDetail = async (
   userUuid: string,
 ): Promise<ApiResponse<GetSessionDetailResponse>> => {
   return get<GetSessionDetailResponse>(
-    `/chats/${sessionUuid}?user_uuid=${userUuid}`,
+    `/ai/chats/${sessionUuid}?user_uuid=${userUuid}`,
     {
       timeout: CHAT_API_TIMEOUT,
     },
@@ -86,7 +86,7 @@ export const sendMessageToSession = async (
   request: SendMessageRequest,
 ): Promise<ApiResponse<SendMessageResponse>> => {
   return post<SendMessageResponse>(
-    `/chats/${sessionUuid}?user_uuid=${userUuid}`,
+    `/ai/chats/${sessionUuid}?user_uuid=${userUuid}`,
     request,
     {
       timeout: CHAT_API_TIMEOUT,
