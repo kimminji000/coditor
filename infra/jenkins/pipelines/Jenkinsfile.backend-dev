@@ -234,21 +234,18 @@ pipeline {
             }
         }
 
-        stage('Clean Build Cache') {
+        stage('Prepare Build') {
             steps {
                 script {
-                    echo "=== Cleaning Docker Build Cache ==="
+                    echo "=== Preparing Build Environment ==="
                     sh """
-                        # BuildKit 캐시 완전 정리 (1시간 이상 된 캐시만)
-                        docker builder prune -af --filter "until=1h" || true
+                        # 오래된 BuildKit 캐시만 정리 (7일 이상 - 의존성 캐시는 유지)
+                        docker builder prune -af --filter "until=168h" || true
 
-                        # 기존 빌드 이미지 완전 삭제
-                        docker rmi -f ${DOCKER_HUB_USERNAME}/spring-boot:${IMAGE_TAG}-dev || true
-                        docker rmi -f ${DOCKER_HUB_USERNAME}/spring-boot:latest-dev || true
-                        docker rmi -f ${DOCKER_HUB_USERNAME}/fastapi:${IMAGE_TAG}-dev || true
-                        docker rmi -f ${DOCKER_HUB_USERNAME}/fastapi:latest-dev || true
+                        # 오래된 이미지만 정리 (캐시 레이어는 유지)
+                        docker image prune -af --filter "until=168h" || true
 
-                        echo "✓ Build cache cleaned"
+                        echo "✓ Old cache cleaned (dependency cache preserved)"
                     """
                 }
             }
@@ -262,7 +259,7 @@ pipeline {
                             echo "=== Building Spring Boot ==="
                             dir('back') {
                                 def imageName = "${DOCKER_HUB_USERNAME}/spring-boot:${IMAGE_TAG}-dev"
-                                def buildTime = new Date().getTime()
+                                def gitCommit = env.ACTUAL_GIT_COMMIT ?: sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
 
                                 sh """
                                     [ ! -f Dockerfile ] && echo "Error: Dockerfile not found" && exit 1
@@ -271,12 +268,16 @@ pipeline {
                                     echo "=== Verifying source files ==="
                                     ls -la src/main/java/com/sixsense || true
 
-                                    # 빌드 (BuildKit 캐시 완전 무시 + CACHEBUST 인자로 강제 재빌드)
-                                    DOCKER_BUILDKIT=1 docker build --no-cache --pull \
-                                        --build-arg CACHEBUST=${buildTime} \
+                                    # 캐시 디렉토리 생성
+                                    mkdir -p /tmp/.gradle-cache
+
+                                    # 빌드 (의존성 캐시 활용, Git commit으로 코드 변경 감지)
+                                    DOCKER_BUILDKIT=1 docker build --pull \
+                                        --build-arg BUILDKIT_INLINE_CACHE=1 \
+                                        --build-arg CACHEBUST=${gitCommit} \
                                         -t ${imageName} -f Dockerfile .
                                     docker tag ${imageName} ${DOCKER_HUB_USERNAME}/spring-boot:latest-dev
-                                    echo "✓ Built: ${imageName} (build time: ${buildTime})"
+                                    echo "✓ Built: ${imageName} (commit: ${gitCommit})"
                                 """
                             }
                         }
@@ -289,7 +290,7 @@ pipeline {
                             echo "=== Building FastAPI ==="
                             dir('ai') {
                                 def imageName = "${DOCKER_HUB_USERNAME}/fastapi:${IMAGE_TAG}-dev"
-                                def buildTime = new Date().getTime()
+                                def gitCommit = env.ACTUAL_GIT_COMMIT ?: sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
 
                                 sh """
                                     [ ! -f Dockerfile.dev ] && echo "Error: Dockerfile.dev not found" && exit 1
@@ -299,12 +300,16 @@ pipeline {
                                     ls -la app/services/ || true
                                     tail -20 app/services/chat_service.py || true
 
-                                    # 빌드 (BuildKit 캐시 완전 무시 + CACHEBUST 인자로 강제 재빌드)
-                                    DOCKER_BUILDKIT=1 docker build --no-cache --pull \
-                                        --build-arg CACHEBUST=${buildTime} \
+                                    # 캐시 디렉토리 생성
+                                    mkdir -p /tmp/.pip-cache
+
+                                    # 빌드 (의존성 캐시 활용, Git commit으로 코드 변경 감지)
+                                    DOCKER_BUILDKIT=1 docker build --pull \
+                                        --build-arg BUILDKIT_INLINE_CACHE=1 \
+                                        --build-arg CACHEBUST=${gitCommit} \
                                         -t ${imageName} -f Dockerfile.dev .
                                     docker tag ${imageName} ${DOCKER_HUB_USERNAME}/fastapi:latest-dev
-                                    echo "✓ Built: ${imageName} (build time: ${buildTime})"
+                                    echo "✓ Built: ${imageName} (commit: ${gitCommit})"
                                 """
                             }
                         }

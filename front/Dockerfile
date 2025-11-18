@@ -2,21 +2,23 @@
 # 개발 환경용 Dockerfile
 FROM node:20-alpine
 
-# 캐시 무효화를 위한 빌드 인자
-ARG CACHEBUST=1
-
 WORKDIR /app
 
 # curl 설치 (health check용)
 RUN apk add --no-cache curl
 
 # 의존성 설치 (BuildKit cache mount로 npm 캐시 재사용)
+# package.json이 바뀌지 않으면 이 레이어는 캐시 재사용
 COPY package*.json ./
-RUN --mount=type=cache,target=/root/.npm \
+RUN --mount=type=cache,id=npm-deps,target=/root/.npm \
     npm ci --prefer-offline --no-audit
 
-# 소스 복사 (CACHEBUST로 캐시 무효화)
-RUN echo "Build time: ${CACHEBUST}"
+# 캐시 무효화를 위한 빌드 인자 (소스 복사 직전)
+# Git commit이 바뀌면 여기서부터 캐시 무효화 → 코드 변경 항상 반영
+ARG CACHEBUST=1
+RUN echo "Build cache bust: ${CACHEBUST}"
+
+# 소스 복사
 COPY . .
 
 # Vite 캐시 정리 (빌드 시 깨끗한 상태 보장)
