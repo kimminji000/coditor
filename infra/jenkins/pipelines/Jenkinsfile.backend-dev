@@ -412,9 +412,9 @@ pipeline {
                                 docker-compose -p dev --env-file .env.dev -f infra/docker-compose.dev.yml stop spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT} || true
                                 docker-compose -p dev --env-file .env.dev -f infra/docker-compose.dev.yml rm -f spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT} || true
 
-                                # 컨테이너 재생성 (네트워크 재생성 방지)
+                                # 컨테이너 재생성 (네트워크는 재생성하지 않음)
                                 echo '=== Starting containers ==='
-                                docker-compose -p dev --env-file .env.dev -f infra/docker-compose.dev.yml up -d --no-build spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT}
+                                docker-compose -p dev --env-file .env.dev -f infra/docker-compose.dev.yml up -d --no-build --no-deps spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT}
 
                                 # 컨테이너 시작 확인
                                 sleep 3

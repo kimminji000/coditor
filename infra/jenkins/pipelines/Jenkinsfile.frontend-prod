@@ -390,9 +390,14 @@ pipeline {
                                 echo '=== Verifying image exists ==='
                                 docker images | grep prod-react-${TARGET_ENVIRONMENT} || (echo '❌ Image not found' && exit 1)
 
-                                # 컨테이너 강제 재생성
+                                # 기존 컨테이너 완전 제거 (네트워크 문제 방지)
+                                echo '=== Removing old container ==='
+                                docker-compose --env-file .env.prod -f infra/docker-compose.prod.yml stop react-${TARGET_ENVIRONMENT} || true
+                                docker-compose --env-file .env.prod -f infra/docker-compose.prod.yml rm -f react-${TARGET_ENVIRONMENT} || true
+
+                                # 컨테이너 재생성 (네트워크는 재생성하지 않음)
                                 echo '=== Starting container ==='
-                                docker-compose --env-file .env.prod -f infra/docker-compose.prod.yml up -d --force-recreate --no-build react-${TARGET_ENVIRONMENT}
+                                docker-compose --env-file .env.prod -f infra/docker-compose.prod.yml up -d --no-build --no-deps react-${TARGET_ENVIRONMENT}
 
                                 # 컨테이너 시작 확인
                                 sleep 2

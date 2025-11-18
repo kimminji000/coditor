@@ -415,9 +415,9 @@ pipeline {
                                 docker-compose -p prod --env-file .env.prod -f infra/docker-compose.prod.yml stop spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT} || true
                                 docker-compose -p prod --env-file .env.prod -f infra/docker-compose.prod.yml rm -f spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT} || true
 
-                                # 컨테이너 강제 재생성
+                                # 컨테이너 재생성 (네트워크는 재생성하지 않음)
                                 echo '=== Starting containers ==='
-                                docker-compose -p prod --env-file .env.prod -f infra/docker-compose.prod.yml up -d --force-recreate --no-build spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT}
+                                docker-compose -p prod --env-file .env.prod -f infra/docker-compose.prod.yml up -d --no-build --no-deps spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT}
 
                                 # 컨테이너 시작 확인
                                 sleep 3
