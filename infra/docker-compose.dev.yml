@@ -17,7 +17,6 @@ volumes:
     name: s13p31e102_jenkins_home_dev
   redis_data_dev:
   elasticsearch_data_dev:
-  logstash_data_dev:
   kibana_data_dev:
   rabbitmq_data_dev:
   qdrant_data_dev:
@@ -136,11 +135,11 @@ services:
     deploy:
       resources:
         limits:
+          cpus: '2.0'
+          memory: 2G
+        reservations:
           cpus: '1.0'
           memory: 1G
-        reservations:
-          cpus: '0.5'
-          memory: 512M
     healthcheck:
       test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/api/actuator/health"]
       interval: 10s
@@ -462,44 +461,6 @@ services:
     mem_limit: 1g
     healthcheck:
       test: ["CMD-SHELL", "curl -fk -u elastic:${ELASTICSEARCH_PASSWORD} https://localhost:9200/_cluster/health || exit 1"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-
-  # Logstash
-  logstash-dev:
-    image: docker.elastic.co/logstash/logstash:9.2.0
-    container_name: logstash-dev
-    restart: always
-    ports:
-      - "${LOGSTASH_PORT}:5000"
-      - "${LOGSTASH_API_PORT}:9600"
-    environment:
-      - LS_JAVA_OPTS=${LOGSTASH_JAVA_OPTS}
-      - ELASTICSEARCH_HOST=${LOGSTASH_ELASTICSEARCH_HOST}
-      - ELASTICSEARCH_MONITORING_HOSTS=${ELASTICSEARCH_MONITORING_HOSTS}
-      - ELASTICSEARCH_USERNAME=${KIBANA_ELASTICSEARCH_USERNAME}
-      - ELASTICSEARCH_PASSWORD=${KIBANA_ELASTICSEARCH_PASSWORD}
-    volumes:
-      - logstash_data_dev:/usr/share/logstash/data
-      - ./monitoring/logstash/pipeline:/usr/share/logstash/pipeline:ro
-      - ./monitoring/logstash/config/logstash.yml:/usr/share/logstash/config/logstash.yml:ro
-      - ./monitoring/certificates:/usr/share/logstash/config/certificates:ro
-    networks:
-      unified-dev-network:
-        ipv4_address: 172.24.10.50
-    depends_on:
-      - elasticsearch-dev
-    deploy:
-      resources:
-        limits:
-          cpus: '1.0'
-          memory: 512M
-        reservations:
-          cpus: '0.25'
-          memory: 256M
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9600"]
       interval: 30s
       timeout: 10s
       retries: 5

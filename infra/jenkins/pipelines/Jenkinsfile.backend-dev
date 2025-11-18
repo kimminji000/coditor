@@ -439,8 +439,8 @@ pipeline {
                                     --ip 10.10.20.11 \
                                     -p \${BLUE_BACKEND_PORT:-18080}:8080 \
                                     --env-file .env.dev \
-                                    --cpus=1.0 \
-                                    --memory=1g \
+                                    --cpus=2.0 \
+                                    --memory=2g \
                                     dev-spring-boot-${TARGET_ENVIRONMENT}:latest
 
                                 # 컨테이너 시작 확인
