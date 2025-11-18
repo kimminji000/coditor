@@ -1,0 +1,151 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "플로깅 아일랜드",
+  "ordinal_num": 5,
+  "summary": "가상세계 속에서 재활용 과정을 학습/체험하는 서비스",
+  "description": "메타버스 속에서 여러가지 체험과 게임을 통해서 올바른 친환경 관련 내용을 학습하고, 다양한 활동을 통해 에코 마일리지를 획득할 수 있는 친환경 교육 프로그램. 사용자들은 3D 가상공간을 탐험하며 강연장에서 친환경 교육과 OX퀴즈, 분리수거 게임을 체험하고, 에코샵에서 친환경 제품 정보를 확인하며, 에코 팩토리에서 자원순환 과정을 견학하고, 에코런 게임을 통해 플로깅을 체험할 수 있다. Unity WebGL 기반 3D 메타버스 환경에서 아바타를 조작하며 다양한 친환경 활동에 참여하고, 획득한 마일리지는 랭킹 시스템을 통해 다른 사용자와 경쟁할 수 있다.",
+  "planning_background": "환경 문제에 대한 관심이 높아지고 있지만 실제 친환경 교육과 체험 기회는 제한적이며, 특히 젊은 세대에게 효과적으로 환경 교육을 전달할 수 있는 흥미로운 플랫폼이 부족한 상황이다. 기존의 환경 교육은 주로 일방적인 강의나 자료 제공에 그치고 있어 참여도와 학습 효과가 낮았다. 메타버스라는 새로운 디지털 공간을 활용하여 게이미피케이션 요소를 결합한 체험형 친환경 교육 플랫폼을 구현함으로써, 사용자들이 재미있게 환경 보호 활동에 참여하고 학습할 수 있도록 하였다.",
+  "project_features": [
+    {
+      "name": "친환경 교육 체험관",
+      "description": "강연장에서 플라스틱, 분리수거, 일회용품, 해양동물에 대한 상식을 학습하고 OX퀴즈와 분리수거 게임을 통해 재미있게 환경 교육을 체험",
+      "tech_tags": [
+        "Unity",
+        "WebGL"
+      ],
+      "tech_description": "Unity WebGL을 활용하여 3D 가상공간에서 인터랙티브한 교육 콘텐츠를 구현하고, 실시간으로 사용자의 학습 진도와 퀴즈 결과를 처리"
+    },
+    {
+      "name": "에코런 플로깅 게임",
+      "description": "장애물을 피해 쓰레기를 수집하는 러닝 게임으로 실제 플로깅 활동을 가상으로 체험하며 에코 마일리지 획득",
+      "tech_tags": [
+        "Unity",
+        "WebGL"
+      ],
+      "tech_description": "Unity의 물리 엔진과 충돌 감지 시스템을 활용하여 런닝 게임을 구현하고, 수집한 쓰레기 개수에 따라 마일리지를 계산하여 서버에 실시간 동기화"
+    },
+    {
+      "name": "에코 팩토리 견학",
+      "description": "컨베이어 벨트를 재현한 자원순환 공장을 가상으로 견학하며 재활용 과정을 시각적으로 학습",
+      "tech_tags": [
+        "Unity",
+        "WebGL"
+      ],
+      "tech_description": "Unity의 3D 애니메이션과 파티클 시스템을 활용하여 실제 공장의 자원순환 과정을 시뮬레이션하고 인터랙티브한 견학 경험 제공"
+    },
+    {
+      "name": "마일리지 랭킹 시스템",
+      "description": "게임과 활동을 통해 획득한 에코 마일리지를 집계하여 실시간 랭킹을 제공하고 명예의 전당 운영",
+      "tech_tags": [],
+      "tech_description": ""
+    }
+  ],
+  "characteristics": [
+    "Unity WebGL 기반 3D 메타버스 환경 구현",
+    "게이미피케이션을 통한 친환경 교육 효과 극대화",
+    "실시간 마일리지 랭킹 시스템으로 경쟁 요소 도입",
+    "다양한 인터랙티브 콘텐츠로 몰입도 향상",
+    "React와 Unity의 효과적인 통합 구현"
+  ],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/ploggingisland.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108330",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108375",
+  "target": "학생",
+  "limitation": "메타버스 기반 친환경 교육이라는 컨셉은 참신하지만, 실제 환경 보호 활동으로 이어지는 연결고리가 약하고 가상 활동이 실제 행동 변화를 유도할 수 있는지에 대한 검증이 부족하다. 에코샵의 친환경 제품 구매 기능이 아직 구현되지 않아 마일리지의 실질적 활용도가 제한적이며, Unity WebGL의 특성상 모바일 환경에서의 성능과 접근성 문제가 존재한다. 또한 콘텐츠 업데이트와 지속적인 운영을 위한 구체적인 계획이 부재하여 장기적인 서비스 유지가 어려울 수 있다.",
+  "extensibility": "현재의 플랫폼을 기반으로 AR 기술을 접목하여 실제 환경에서의 플로깅 활동과 연계하고, 획득한 마일리지를 실제 친환경 제품 구매나 기부 활동에 사용할 수 있는 리워드 시스템을 구축할 수 있다. 교육청과 연계하여 학교 환경 교육 커리큘럼에 통합하고, 기업의 ESG 활동과 연계하여 임직원 교육 프로그램으로 확장 가능하다. AI 기반 개인화 학습 추천 시스템을 도입하여 사용자별 맞춤형 환경 교육을 제공하고, 소셜 기능을 강화하여 팀 단위 챌린지와 커뮤니티 활동을 활성화할 수 있다.",
+  "tags": {
+    "domain": [
+      "교육",
+      "환경",
+      "게임"
+    ],
+    "feature": [
+      "게이미피케이션",
+      "3D메타버스",
+      "퀴즈",
+      "랭킹",
+      "마일리지",
+      "시뮬레이션",
+      "교육콘텐츠",
+      "견학체험",
+      "러닝게임",
+      "분리수거게임"
+    ],
+    "tech": {
+      "FE": [
+        "React",
+        "Redux",
+        "Styled-components",
+        "React Router",
+        "Axios",
+        "Bootstrap",
+        "AOS",
+        "GSAP",
+        "React Unity WebGL",
+        "Redux Persist"
+      ],
+      "BE": [
+        "Spring Boot",
+        "Spring Security",
+        "JPA",
+        "QueryDSL",
+        "Lombok"
+      ],
+      "DB": [
+        "MySQL"
+      ],
+      "AI_ML": [],
+      "Mobile": [],
+      "Infra_DevOps": [],
+      "IoT_Hardware": [],
+      "Tool": [
+        "Swagger"
+      ],
+      "Etc": [
+        "Unity",
+        "WebGL",
+        "BCrypt",
+        "Hyperledger Fabric SDK"
+      ]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 60,
+    "총코드라인수": 2500,
+    "실제읽은파일수": 26,
+    "읽은파일목록": [
+      "README.md",
+      "backend/pom.xml",
+      "frontend/package.json",
+      "backend/src/main/java/com/ploggingisland/web/island/conroller/UserController.java",
+      "backend/src/main/java/com/ploggingisland/web/island/service/user/UserServiceImpl.java",
+      "backend/src/main/java/com/ploggingisland/web/island/db/entity/User.java",
+      "frontend/src/App.js",
+      "frontend/src/Main/index.jsx",
+      "frontend/src/Play/index.jsx",
+      "frontend/src/Login/index.jsx",
+      "frontend/src/API/Login.js",
+      "frontend/src/Main/Score.jsx",
+      "frontend/src/Main/Edu.jsx",
+      "frontend/src/Main/Activity.jsx",
+      "frontend/src/Redux/store.js",
+      "backend/src/main/java/com/ploggingisland/web/island/common/config/SecurityConfig.java",
+      "frontend/src/Common/About.jsx",
+      "frontend/src/Common/Tutorial1.jsx",
+      "frontend/src/Common/Tutorial2.jsx",
+      "frontend/src/Common/Tutorial3.jsx",
+      "frontend/src/Common/Tutorial4.jsx",
+      "frontend/src/API/Mileage.js",
+      "frontend/src/Redux/Reducer/Auth.js",
+      "backend/src/main/java/com/ploggingisland/web/island/common/config/SwaggerConfig.java",
+      "frontend/src/API/Signup.js",
+      "frontend/src/Signup/index.jsx",
+      "backend/src/main/java/com/ploggingisland/web/island/db/repository/user/UserRepository.java",
+      "frontend/src/Main/Banner.jsx",
+      "frontend/src/Common/NavBar.jsx",
+      "frontend/src/Main/Plogging.jsx"
+    ]
+  }
+}

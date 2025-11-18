@@ -171,7 +171,7 @@ export const mockTreeData: TreeNode[] = [
       },
       {
         id: 'artifacts-troubleshooting',
-        name: 'Troubleshooting_Logs',
+        name: 'Troubleshooting',
         type: 'folder',
         metadata: {
           icon: '🔍',
@@ -180,11 +180,11 @@ export const mockTreeData: TreeNode[] = [
         children: [],
       },
       {
-        id: 'artifacts-ideas',
-        name: 'Project_Ideas',
+        id: 'artifacts-portfolio',
+        name: 'Portfolio',
         type: 'folder',
         metadata: {
-          icon: '💡',
+          icon: '💼',
           badge: 0,
         },
         children: [],

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, Depends, Request, Query
+from fastapi import APIRouter, HTTPException, Depends, Query
 from sqlalchemy.orm import Session
 import uuid
 from typing import List
@@ -7,7 +7,7 @@ from app.db.session import get_db
 from app.db.models import ChatSession, ChatMessage
 from app.models.user import User
 from app.schemas.chat_schema import (
-    MessageRequest, # [수정] NewChatRequest -> MessageRequest
+    MessageRequest,
     ChatMessageResponse,
     ChatSessionResponse,
     ChatSessionDetailResponse,
@@ -72,6 +72,12 @@ def create_new_chat_session(
         user_uuid_bytes = user_uuid.bytes
         user_uuid_string = str(user_uuid)
 
+        # 1. DB에서 사용자 정보 조회
+        user = db.query(User).filter(User.uuid == user_uuid_bytes).first()
+
+        # 2. git_analysis 정보만 추출
+        git_analysis_info = (user.git_analysis or "GitHub 분석 정보 없음") if user else "GitHub 분석 정보 없음"
+
         session_uuid_obj = uuid.uuid4()
         user_message_uuid = uuid.uuid4()
         ai_message_uuid = uuid.uuid4()
@@ -97,7 +103,7 @@ def create_new_chat_session(
         ai_response = generate_chat_response(
             user_message=request_data.content,
             session_id=str(session_uuid_obj),
-            user_info=request_data.user_info,
+            user_info=git_analysis_info,
             user_uuid=user_uuid_string
         )
 
@@ -127,27 +133,31 @@ def create_new_chat_session(
 @router.post("/{session_uuid}", response_model=ChatMessageResponse)
 def send_message_to_session(
     session_uuid: uuid.UUID,
-    request_data: MessageRequest,     # [수정] MessageRequest 사용
-    user_uuid: uuid.UUID = Query(..., alias="user_uuid"), # [수정] user_uuid를 Query로 받음
+    request_data: MessageRequest,
+    user_uuid: uuid.UUID = Query(..., alias="user_uuid"),
     db: Session = Depends(get_db)
 ):
     """
     기존 채팅방(세션)에 새 메시지를 전송합니다.
     (소유권 확인을 위해 user_uuid를 Query 파라미터로 받습니다)
     """
-    # [수정] 변수명 정리
     user_uuid_bytes = user_uuid.bytes
     user_uuid_string = str(user_uuid)
-    # ---
 
     # 1. 세션 존재 및 소유권 확인
     db_session = db.query(ChatSession).filter(
         ChatSession.uuid == session_uuid.bytes,
-        ChatSession.user_uuid == user_uuid_bytes # Query의 UUID로 소유권 확인
+        ChatSession.user_uuid == user_uuid_bytes
     ).first()
 
     if not db_session:
         raise HTTPException(status_code=404, detail="Chat session not found or access denied")
+
+    # 2. DB에서 사용자 정보 조회
+    user = db.query(User).filter(User.uuid == user_uuid_bytes).first()
+
+    # 3. git_analysis 정보만 추출 (request_data.user_info 무시)
+    git_analysis_info = (user.git_analysis or "GitHub 분석 정보 없음") if user else "GitHub 분석 정보 없음"
 
     try:
         # 2. 사용자 메시지 저장 (DB)
@@ -163,7 +173,7 @@ def send_message_to_session(
         ai_response = generate_chat_response(
             user_message=request_data.content,
             session_id=str(session_uuid),
-            user_info=request_data.user_info,
+            user_info=git_analysis_info,
             user_uuid=user_uuid_string
         )
 

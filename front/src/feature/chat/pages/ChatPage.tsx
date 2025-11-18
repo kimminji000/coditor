@@ -1,14 +1,18 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react'
-import { MdSend, MdAdd, MdHelpOutline } from 'react-icons/md'
+import { MdSend, MdAdd, MdHelpOutline, MdTour } from 'react-icons/md'
 
-import { sendChatMessage, getUserUuid } from '../api/chatApi'
 import { ArtifactGenerator } from '../components/ArtifactGenerator'
+import { ArtifactList, type ArtifactItem } from '../components/ArtifactList'
 import { ChatMessageList } from '../components/ChatMessageList'
 import { ChatSidebar } from '../components/ChatSidebar'
 import { ContextViewer } from '../components/ContextViewer'
+import { MarkdownViewer } from '../components/MarkdownViewer'
+import { OnboardingTour, type TourStep } from '../components/OnboardingTour'
 import { ServiceFlow } from '../components/ServiceFlow'
 import { StarterDropdown } from '../components/StarterDropdown'
 import { TodayActivity } from '../components/TodayActivity'
+import { useChatMessages } from '../hooks/useChatMessages'
+import { useChatSession } from '../hooks/useChatSession'
 import { mockChatStarters } from '../constants/mockAgents'
 import { mockTreeData } from '../constants/mockTreeData'
 import { useUserContext } from '../hooks/useUserContext'
@@ -24,6 +28,7 @@ import {
 
 import { getProjects } from '@/feature/projects/api'
 import { getGitHubRepositories } from '@/shared/api/githubApi'
+import { useAuthStore } from '@/shared/store/authStore'
 
 /**
  * Main chat page with TypingMind-like layout
@@ -31,13 +36,42 @@ import { getGitHubRepositories } from '@/shared/api/githubApi'
  */
 
 export const ChatPage: React.FC = () => {
+  // 인증 정보
+  const { userInfo } = useAuthStore()
+
+  // Chat 상태 관리
+  const chatSession = useChatSession()
+  const chatMessages = useChatMessages()
+
+  // UI 상태
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
   const [selectedNode, setSelectedNode] = useState<TreeNode | null>(null)
   const [inputValue, setInputValue] = useState('')
-  const [currentSession, setCurrentSession] = useState<ChatSession | null>(null)
   const [footerHeight, setFooterHeight] = useState(0)
   const footerRef = useRef<HTMLElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+
+  // 사용자 정보가 없으면 세션 목록 로드
+  useEffect(() => {
+    if (userInfo?.uuid) {
+      chatSession.loadSessions(userInfo.uuid)
+    }
+  }, [userInfo?.uuid, chatSession])
+
+  // API에서 가져온 세션을 로컬 상태와 동기화
+  useEffect(() => {
+    setSessions(
+      chatSession.sessions.map((apiSession) => ({
+        id: apiSession.uuid,
+        title: apiSession.title,
+        createdAt: apiSession.created_at,
+        updatedAt: apiSession.updated_at,
+        messages: [], // 메시지는 세션 선택 시 로드
+        starterContext: undefined, // API에 starter context가 없으므로 미설정
+      })),
+    )
+  }, [chatSession.sessions])
+
   // Example sessions demonstrating the best use of COditor
   const exampleSessions: ChatSession[] = [
     {
@@ -799,6 +833,7 @@ export async function getGitHubStats(username: string) {
   ]
 
   const [sessions, setSessions] = useState<ChatSession[]>(exampleSessions)
+  const [currentSession, setCurrentSession] = useState<ChatSession | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [treeData, setTreeData] = useState<TreeNode[]>(mockTreeData)
   const [selectedStarter, setSelectedStarter] = useState<ChatStarter | null>(
@@ -816,6 +851,164 @@ export async function getGitHubStats(username: string) {
     const dismissed = localStorage.getItem('coditor_service_flow_dismissed')
     return dismissed !== 'true'
   })
+  const [showOnboardingTour, setShowOnboardingTour] = useState(false)
+  const [selectedArtifactFolder, setSelectedArtifactFolder] = useState<string | null>(null)
+  const [selectedArtifactItem, setSelectedArtifactItem] = useState<ArtifactItem | null>(null)
+
+  // Mock artifact data (임시 데이터)
+  const mockArtifacts: Record<string, ArtifactItem[]> = {
+    'artifacts-til': [
+      {
+        id: 'til-1',
+        title: 'React Hooks 완벽 가이드',
+        createdAt: '2025-01-15',
+        type: 'til',
+        content: `# React Hooks 완벽 가이드
+
+## 개요
+React Hooks는 함수형 컴포넌트에서 상태 관리와 생명주기 기능을 사용할 수 있게 해주는 기능입니다.
+
+## 주요 Hooks
+
+### useState
+상태를 관리하는 Hook입니다.
+
+\`\`\`javascript
+const [count, setCount] = useState(0);
+\`\`\`
+
+### useEffect
+부수 효과를 처리하는 Hook입니다.
+
+\`\`\`javascript
+useEffect(() => {
+  // 컴포넌트 마운트 시 실행
+  return () => {
+    // 클린업 함수
+  };
+}, [dependencies]);
+\`\`\`
+
+## 학습 내용
+- Hooks의 기본 개념과 사용법
+- 커스텀 Hooks 작성 방법
+- 성능 최적화 기법`,
+      },
+      {
+        id: 'til-2',
+        title: 'TypeScript 타입 시스템 이해하기',
+        createdAt: '2025-01-14',
+        type: 'til',
+        content: `# TypeScript 타입 시스템 이해하기
+
+## 타입의 중요성
+TypeScript는 정적 타입 시스템을 제공하여 런타임 오류를 방지합니다.
+
+## 기본 타입
+- \`string\`: 문자열
+- \`number\`: 숫자
+- \`boolean\`: 불린
+- \`object\`: 객체
+
+## 고급 타입
+- Union Types: \`string | number\`
+- Intersection Types: \`A & B\`
+- Generic Types: \`Array<T>\``,
+      },
+    ],
+    'artifacts-troubleshooting': [
+      {
+        id: 'troubleshooting-1',
+        title: 'CORS 에러 해결 방법',
+        createdAt: '2025-01-13',
+        type: 'troubleshooting',
+        content: `# CORS 에러 해결 방법
+
+## 문제 상황
+브라우저에서 다른 도메인으로 API 요청 시 CORS 에러 발생
+
+## 원인
+브라우저의 Same-Origin Policy로 인한 보안 제한
+
+## 해결 방법
+
+### 1. 서버 측 해결
+\`\`\`
+Access-Control-Allow-Origin: *
+\`\`\`
+
+### 2. 프록시 설정
+Vite 설정에서 프록시를 추가합니다.
+
+## 참고 자료
+- MDN Web Docs: CORS`,
+      },
+    ],
+    'artifacts-portfolio': [
+      {
+        id: 'portfolio-1',
+        title: '2024년 개발 성장 기록',
+        createdAt: '2025-01-12',
+        type: 'portfolio',
+        content: `# 2024년 개발 성장 기록
+
+## 프로젝트 경험
+
+### 1. E-Commerce Platform
+- **기간**: 2024.03 - 2024.06
+- **기술 스택**: React, TypeScript, Node.js
+- **역할**: 프론트엔드 개발
+- **성과**: 사용자 경험 개선으로 전환율 30% 증가
+
+### 2. AI Chatbot Project
+- **기간**: 2024.07 - 2024.10
+- **기술 스택**: React, Python, FastAPI
+- **역할**: 풀스택 개발
+- **성과**: 응답 시간 50% 단축
+
+## 학습 내용
+- React 최적화 기법
+- TypeScript 고급 타입
+- API 설계 패턴`,
+      },
+    ],
+  }
+
+  // Onboarding tour steps
+  const tourSteps: TourStep[] = [
+    {
+      id: 'left-nav',
+      title: '왼쪽 네비게이션',
+      description:
+        'Chat에서는 AI와 대화하며 학습하고, Dashboard에서는 활동 통계를 확인할 수 있습니다. Projects와 Tags에서는 프로젝트와 태그를 관리할 수 있습니다.',
+      targetSelector: 'nav[class*="w-20"]',
+      position: 'right',
+    },
+    {
+      id: 'sidebar',
+      title: '사이드바',
+      description:
+        'Logs 폴더에는 대화 기록이, Context 폴더에는 프로필과 활동 정보가, Artifacts 폴더에는 생성된 TIL 문서들이 저장됩니다.',
+      targetSelector: 'aside[class*="bg-gray-800"]',
+      position: 'right',
+    },
+    {
+      id: 'chat-input',
+      title: '채팅 입력창',
+      description:
+        '+ 버튼을 클릭하면 채팅 스타터를 선택할 수 있습니다. 학습, 디버깅, 프로젝트 아이디어 등 다양한 주제로 대화를 시작할 수 있습니다.',
+      targetSelector: 'footer[class*="border-t"]',
+      position: 'top',
+    },
+    {
+      id: 'today-activity',
+      title: '오늘의 활동',
+      description:
+        '오늘의 대화 개수와 커밋 수를 확인할 수 있습니다. 활동이 자동으로 TIL로 기록됩니다.',
+      targetSelector: '[data-tour="today-activity-button"]',
+      position: 'left',
+    },
+  ]
 
   // Load user context for context-aware AI
   const { context: userContext } = useUserContext()
@@ -1125,30 +1318,18 @@ export async function getGitHubStats(username: string) {
   // Send message
   const sendMessage = async (content: string) => {
     if (!content.trim()) return
-
-    setIsLoading(true)
-
-    // Get user UUID from localStorage
-    const userUuid = getUserUuid()
-    if (!userUuid) {
+    if (!userInfo?.uuid) {
       console.error('[ChatPage] 사용자 UUID를 찾을 수 없습니다.')
-      setIsLoading(false)
       return
     }
 
+    setIsLoading(true)
+
     // Create new session if none exists
     if (!currentSession) {
-      const newSession = createNewSession(
-        content,
-        selectedStarter || undefined,
-        projectContext || undefined,
-      )
-      setCurrentSession(newSession)
-      setSessions((prev) => [newSession, ...prev])
-
       try {
-        // Call AI Chat API with new format
-        const response = await sendChatMessage(userUuid, {
+        // API #2: 새 세션 생성 + 첫 메시지 전송
+        const newSessionResponse = await chatSession.createSession(userInfo.uuid, {
           content,
           user_info: userContext
             ? JSON.stringify({
@@ -1159,93 +1340,73 @@ export async function getGitHubStats(username: string) {
             : undefined,
         })
 
-        if (response.ok && response.data) {
-          // 새로운 응답 형식: session + ai_first_message
-          const aiMessage = response.data.ai_first_message
-          const messageMetadata =
-            aiMessage.metadata_json.content_type === 'mermaid'
-              ? {
-                  type: 'mermaid' as const,
-                  mermaidData: {
-                    diagram: aiMessage.content,
-                  },
-                }
-              : undefined
-
-          const assistantMessage: ChatMessage = {
-            id: `msg-${Date.now()}-assistant`,
-            role: 'assistant',
-            // mermaid 타입이면 content를 빈 문자열로 설정 (중복 표시 방지)
-            content:
-              aiMessage.metadata_json.content_type === 'mermaid'
-                ? ''
-                : aiMessage.content,
-            timestamp: new Date(aiMessage.created_at).toISOString(),
-            starterContext: selectedStarter
-              ? { id: selectedStarter.id, name: selectedStarter.name }
-              : undefined,
-            projectContext: projectContext || undefined,
-            metadata: messageMetadata,
-          }
-
-          setCurrentSession((prev) => {
-            if (!prev) return null
-            const updatedSession = {
-              ...prev,
-              messages: [...prev.messages, assistantMessage],
-              updatedAt: new Date().toISOString(),
-            }
-            setSessions((prevSessions) =>
-              prevSessions.map((s) => (s.id === prev.id ? updatedSession : s)),
-            )
-            return updatedSession
-          })
-        } else {
-          console.error('[ChatPage] AI 응답 실패:', response.error)
-          // 에러 메시지를 UI에 표시
-          const errorMessage: ChatMessage = {
-            id: `msg-${Date.now()}-error`,
-            role: 'assistant',
-            content:
-              '죄송합니다. AI 응답을 가져오는 데 문제가 발생했습니다. 다시 시도해주세요.',
-            timestamp: new Date().toISOString(),
-          }
-
-          setCurrentSession((prev) => {
-            if (!prev) return null
-            const updatedSession = {
-              ...prev,
-              messages: [...prev.messages, errorMessage],
-              updatedAt: new Date().toISOString(),
-            }
-            setSessions((prevSessions) =>
-              prevSessions.map((s) => (s.id === prev.id ? updatedSession : s)),
-            )
-            return updatedSession
-          })
+        if (!newSessionResponse) {
+          console.error('[ChatPage] 새 세션 생성 실패')
+          setIsLoading(false)
+          return
         }
+
+        // API 응답으로 세션과 메시지 구성
+        const apiSession = newSessionResponse
+        const userMessage: ChatMessage = {
+          id: `msg-${Date.now()}-user`,
+          role: 'user',
+          content,
+          timestamp: new Date().toISOString(),
+          starterContext: selectedStarter
+            ? { id: selectedStarter.id, name: selectedStarter.name }
+            : undefined,
+          projectContext: projectContext || undefined,
+        }
+
+        const assistantMessage: ChatMessage = {
+          id: `msg-${Date.now()}-assistant`,
+          role: 'assistant',
+          content, // API의 첫 AI 응답
+          timestamp: new Date().toISOString(),
+          starterContext: selectedStarter
+            ? { id: selectedStarter.id, name: selectedStarter.name }
+            : undefined,
+          projectContext: projectContext || undefined,
+        }
+
+        const newSession: ChatSession = {
+          id: apiSession.uuid,
+          title: apiSession.title,
+          createdAt: apiSession.created_at,
+          updatedAt: apiSession.updated_at,
+          messages: [userMessage, assistantMessage],
+          starterContext: selectedStarter
+            ? { id: selectedStarter.id, name: selectedStarter.name }
+            : undefined,
+          projectContext: projectContext || undefined,
+        }
+
+        // 세션 목록에 추가
+        setSessions((prev) => [newSession, ...prev])
+        setCurrentSession(newSession)
       } catch (error) {
-        console.error('[ChatPage] AI 채팅 API 에러:', error)
-        // 네트워크 에러 메시지
+        console.error('[ChatPage] 새 세션 생성 에러:', error)
         const errorMessage: ChatMessage = {
           id: `msg-${Date.now()}-error`,
           role: 'assistant',
           content:
-            '네트워크 오류가 발생했습니다. 인터넷 연결을 확인하고 다시 시도해주세요.',
+            '채팅 세션을 생성할 수 없습니다. 다시 시도해주세요.',
           timestamp: new Date().toISOString(),
         }
 
-        setCurrentSession((prev) => {
-          if (!prev) return null
-          const updatedSession = {
-            ...prev,
-            messages: [...prev.messages, errorMessage],
-            updatedAt: new Date().toISOString(),
-          }
-          setSessions((prevSessions) =>
-            prevSessions.map((s) => (s.id === prev.id ? updatedSession : s)),
-          )
-          return updatedSession
+        const errorSession = createNewSession(
+          content,
+          selectedStarter || undefined,
+          projectContext || undefined,
+        )
+
+        setCurrentSession({
+          ...errorSession,
+          messages: [
+            ...errorSession.messages,
+            errorMessage,
+          ],
         })
       } finally {
         setIsLoading(false)
@@ -1262,6 +1423,7 @@ export async function getGitHubStats(username: string) {
         projectContext: currentSession.projectContext,
       }
 
+      // Optimistic Update: 사용자 메시지를 즉시 표시
       setCurrentSession((prev) => {
         if (!prev) return null
         const updatedSession = {
@@ -1276,43 +1438,31 @@ export async function getGitHubStats(username: string) {
       })
 
       try {
-        // Call AI Chat API with new format
-        const response = await sendChatMessage(userUuid, {
-          content,
-          user_info: userContext
-            ? JSON.stringify({
-                profile: userContext.profile,
-                recent_commits: userContext.recent_commits.slice(0, 3),
-                learning_history: userContext.learning_history.slice(0, 2),
-              })
-            : undefined,
-        })
+        // API #4: 메시지 전송 + AI 응답 수신
+        const aiResponse = await chatMessages.sendMessage(
+          currentSession.id,
+          userInfo.uuid,
+          {
+            content,
+            user_info: userContext
+              ? JSON.stringify({
+                  profile: userContext.profile,
+                  recent_commits: userContext.recent_commits.slice(0, 3),
+                  learning_history: userContext.learning_history.slice(0, 2),
+                })
+              : undefined,
+          },
+        )
 
-        if (response.ok && response.data) {
-          // 새로운 응답 형식: session + ai_first_message
-          const aiMessage = response.data.ai_first_message
-          const messageMetadata =
-            aiMessage.metadata_json.content_type === 'mermaid'
-              ? {
-                  type: 'mermaid' as const,
-                  mermaidData: {
-                    diagram: aiMessage.content,
-                  },
-                }
-              : undefined
-
+        if (aiResponse) {
+          // AI 응답을 메시지로 변환
           const assistantMessage: ChatMessage = {
-            id: `msg-${Date.now()}-assistant`,
+            id: aiResponse.uuid,
             role: 'assistant',
-            // mermaid 타입이면 content를 빈 문자열로 설정 (중복 표시 방지)
-            content:
-              aiMessage.metadata_json.content_type === 'mermaid'
-                ? ''
-                : aiMessage.content,
-            timestamp: new Date(aiMessage.created_at).toISOString(),
+            content: aiResponse.content,
+            timestamp: aiResponse.created_at,
             starterContext: currentSession.starterContext,
             projectContext: currentSession.projectContext,
-            metadata: messageMetadata,
           }
 
           setCurrentSession((prev) => {
@@ -1328,20 +1478,26 @@ export async function getGitHubStats(username: string) {
             return updatedSession
           })
         } else {
-          console.error('[ChatPage] AI 응답 실패:', response.error)
+          // 에러: 사용자 메시지 롤백 및 에러 표시
+          console.error('[ChatPage] AI 응답 실패:', chatMessages.error)
           const errorMessage: ChatMessage = {
             id: `msg-${Date.now()}-error`,
             role: 'assistant',
             content:
+              chatMessages.error ||
               '죄송합니다. AI 응답을 가져오는 데 문제가 발생했습니다. 다시 시도해주세요.',
             timestamp: new Date().toISOString(),
           }
 
           setCurrentSession((prev) => {
             if (!prev) return null
+            // 실패한 사용자 메시지를 제거하고 에러 메시지만 표시
+            const messages = prev.messages.filter(
+              (m) => m.id !== userMessage.id,
+            )
             const updatedSession = {
               ...prev,
-              messages: [...prev.messages, errorMessage],
+              messages: [...messages, errorMessage],
               updatedAt: new Date().toISOString(),
             }
             setSessions((prevSessions) =>
@@ -1351,7 +1507,7 @@ export async function getGitHubStats(username: string) {
           })
         }
       } catch (error) {
-        console.error('[ChatPage] AI 채팅 API 에러:', error)
+        console.error('[ChatPage] 메시지 전송 중 오류:', error)
         const errorMessage: ChatMessage = {
           id: `msg-${Date.now()}-error`,
           role: 'assistant',
@@ -1362,9 +1518,11 @@ export async function getGitHubStats(username: string) {
 
         setCurrentSession((prev) => {
           if (!prev) return null
+          // 실패한 사용자 메시지를 제거하고 에러 메시지만 표시
+          const messages = prev.messages.filter((m) => m.id !== userMessage.id)
           const updatedSession = {
             ...prev,
-            messages: [...prev.messages, errorMessage],
+            messages: [...messages, errorMessage],
             updatedAt: new Date().toISOString(),
           }
           setSessions((prevSessions) =>
@@ -1488,9 +1646,9 @@ export async function getGitHubStats(username: string) {
               folderIcon = '🔍'
             } else if (artifact.type === 'project_idea') {
               targetFolder = artifactsFolder.children.find(
-                (node) => node.id === 'artifacts-ideas',
+                (node) => node.id === 'artifacts-portfolio',
               )
-              folderIcon = '💡'
+              folderIcon = '💼'
             }
 
             // Add artifact as a child node
@@ -1548,15 +1706,32 @@ export async function getGitHubStats(username: string) {
     })
   }
 
-  const handleSelectNode = (node: TreeNode) => {
+  const handleSelectNode = async (node: TreeNode) => {
     setSelectedNode(node)
 
     // If it's a session in Logs folder, load it
     const session = sessions.find((s) => s.id === node.id)
     if (session) {
-      setCurrentSession(session)
+      // API에서 세션의 메시지 로드 (API #3)
+      if (userInfo?.uuid) {
+        await chatMessages.loadMessages(session.id, userInfo.uuid)
+
+        // API에서 로드된 메시지와 함께 세션 설정
+        const sessionWithMessages: ChatSession = {
+          ...session,
+          messages: chatMessages.messages.map((apiMsg) => ({
+            id: apiMsg.uuid,
+            role: apiMsg.role as 'user' | 'assistant' | 'system',
+            content: apiMsg.content,
+            timestamp: apiMsg.created_at,
+          })),
+        }
+        setCurrentSession(sessionWithMessages)
+      }
       setSelectedStarter(null)
       setProjectContext(session.projectContext || null)
+      setSelectedArtifactFolder(null)
+      setSelectedArtifactItem(null)
     } else if (
       node.type === 'chat' &&
       (node.id.startsWith('my-') || node.id.startsWith('archive-'))
@@ -1568,7 +1743,43 @@ export async function getGitHubStats(username: string) {
       })
       setCurrentSession(null)
       setSelectedStarter(null)
+      setSelectedArtifactFolder(null)
+      setSelectedArtifactItem(null)
+    } else if (
+      node.type === 'folder' &&
+      (node.id === 'artifacts-til' || node.id === 'artifacts-troubleshooting' || node.id === 'artifacts-portfolio')
+    ) {
+      // If it's an artifacts folder, show artifact list
+      setSelectedArtifactFolder(node.id)
+      setSelectedArtifactItem(null)
+      setCurrentSession(null)
+      setSelectedStarter(null)
+      setProjectContext(null)
+    } else if (node.type === 'context-file' && node.metadata?.contextData) {
+      // If it's an artifact file (MD file), show markdown viewer
+      const artifact = node.metadata.contextData as Artifact
+      if (artifact && artifact.content) {
+        setSelectedArtifactItem({
+          id: node.id,
+          title: artifact.title || node.name.replace('.md', ''),
+          createdAt: artifact.created_at || node.metadata.createdAt || '',
+          type: artifact.type === 'til' ? 'til' : artifact.type === 'troubleshooting_log' ? 'troubleshooting' : 'portfolio',
+          content: artifact.content,
+        })
+        setSelectedArtifactFolder(null)
+        setCurrentSession(null)
+        setSelectedStarter(null)
+        setProjectContext(null)
+      }
     }
+  }
+
+  const handleArtifactItemClick = (item: ArtifactItem) => {
+    setSelectedArtifactItem(item)
+  }
+
+  const handleBackToList = () => {
+    setSelectedArtifactItem(null)
   }
 
   const handleSendMessage = () => {
@@ -1624,7 +1835,27 @@ export async function getGitHubStats(username: string) {
         </header>
 
         {/* Content Area */}
-        {selectedNode?.type === 'context-file' ? (
+        {selectedArtifactItem ? (
+          <MarkdownViewer
+            title={selectedArtifactItem.title}
+            content={selectedArtifactItem.content || ''}
+            createdAt={selectedArtifactItem.createdAt}
+            onBack={handleBackToList}
+          />
+        ) : selectedArtifactFolder ? (
+          <ArtifactList
+            folderId={selectedArtifactFolder}
+            folderName={
+              selectedArtifactFolder === 'artifacts-til'
+                ? 'TIL'
+                : selectedArtifactFolder === 'artifacts-troubleshooting'
+                  ? 'Troubleshooting'
+                  : 'Portfolio'
+            }
+            items={mockArtifacts[selectedArtifactFolder] || []}
+            onItemClick={handleArtifactItemClick}
+          />
+        ) : selectedNode?.type === 'context-file' ? (
           <ContextViewer
             fileName={selectedNode.name}
             data={selectedNode.metadata?.contextData}
@@ -1749,50 +1980,80 @@ export async function getGitHubStats(username: string) {
                 />
               )}
 
-              {/* Help Button - Show when ServiceFlow is dismissed */}
-              {!showServiceFlow && (
-                <button
-                  onClick={() => {
+              {/* Help Button - Toggle ServiceFlow */}
+              <button
+                onClick={() => {
+                  if (showServiceFlow) {
+                    // ServiceFlow가 열려있으면 닫고 "다시 보지 않기" 처리
+                    localStorage.setItem('coditor_service_flow_dismissed', 'true')
+                    setShowServiceFlow(false)
+                  } else {
+                    // ServiceFlow가 닫혀있으면 열기
                     localStorage.removeItem('coditor_service_flow_dismissed')
                     setShowServiceFlow(true)
-                  }}
-                  className="
-                    fixed top-20 right-64
-                    flex items-center justify-center
-                    w-12 h-12
-                    bg-white dark:bg-gray-800
-                    border border-gray-200 dark:border-gray-700
-                    rounded-full
-                    text-gray-600 dark:text-gray-400
-                    hover:text-blue-600 dark:hover:text-blue-400
-                    hover:bg-blue-50 dark:hover:bg-blue-900/20
-                    hover:border-blue-300 dark:hover:border-blue-700
-                    shadow-lg hover:shadow-xl
-                    transition-all duration-200
-                    z-30
-                  "
-                  aria-label="도움말 보기"
-                  title="처음 사용자를 위한 안내"
-                >
-                  <MdHelpOutline className="w-6 h-6" />
-                </button>
-              )}
+                  }
+                }}
+                className={`
+                  fixed top-20 right-8
+                  flex items-center justify-center
+                  w-12 h-12
+                  rounded-full
+                  border
+                  shadow-lg hover:shadow-xl
+                  transition-all duration-200
+                  z-30
+                  ${
+                    showServiceFlow
+                      ? 'bg-blue-500 dark:bg-blue-600 border-blue-600 dark:border-blue-700 text-white hover:bg-blue-600 dark:hover:bg-blue-700'
+                      : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:border-blue-300 dark:hover:border-blue-700'
+                  }
+                `}
+                aria-label={showServiceFlow ? '서비스 플로우 닫기' : '서비스 플로우 보기'}
+                title={showServiceFlow ? '다시 보지 않기' : '서비스 플로우 안내'}
+              >
+                <MdHelpOutline className="w-6 h-6" />
+              </button>
+
+              {/* Onboarding Tour Button */}
+              <button
+                onClick={() => {
+                  setShowOnboardingTour(true)
+                }}
+                className="
+                  fixed top-20 right-24
+                  flex items-center justify-center
+                  w-12 h-12
+                  bg-white dark:bg-gray-800
+                  border border-gray-200 dark:border-gray-700
+                  rounded-full
+                  text-gray-600 dark:text-gray-400
+                  hover:text-purple-600 dark:hover:text-purple-400
+                  hover:bg-purple-50 dark:hover:bg-purple-900/20
+                  hover:border-purple-300 dark:hover:border-purple-700
+                  shadow-lg hover:shadow-xl
+                  transition-all duration-200
+                  z-30
+                "
+                aria-label="온보딩 투어 시작"
+                title="화면 가이드 투어"
+              >
+                <MdTour className="w-6 h-6" />
+              </button>
 
               {/* Today Activity - Bookmark style at bottom-right */}
-              <TodayActivity
-                userContext={userContext}
-                sessions={sessions}
-                footerHeight={footerHeight}
-              />
+              <div data-tour="today-activity">
+                <TodayActivity footerHeight={footerHeight} />
+              </div>
             </div>
           </div>
         )}
 
-        {/* Bottom Input Area */}
-        <footer
-          ref={footerRef}
-          className="px-8 py-6 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800"
-        >
+        {/* Bottom Input Area - Hide when viewing artifacts */}
+        {!(selectedArtifactFolder || selectedArtifactItem) && (
+          <footer
+            ref={footerRef}
+            className="px-8 py-6 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800"
+          >
           <div className="max-w-4xl mx-auto">
             {/* Selected Starter Badge */}
             {selectedStarter && !currentSession && (
@@ -1887,6 +2148,7 @@ export async function getGitHubStats(username: string) {
             </div>
           </div>
         </footer>
+        )}
 
         {/* Starter Dropdown */}
         <StarterDropdown
@@ -1906,6 +2168,21 @@ export async function getGitHubStats(username: string) {
           onSaveToGitHub={handleSaveToGitHub}
         />
       )}
+
+      {/* Onboarding Tour */}
+      <OnboardingTour
+        steps={tourSteps}
+        isOpen={showOnboardingTour}
+        resetOnOpen={true}
+        onClose={() => {
+          setShowOnboardingTour(false)
+          localStorage.setItem('coditor_onboarding_tour_completed', 'true')
+        }}
+        onComplete={() => {
+          setShowOnboardingTour(false)
+          localStorage.setItem('coditor_onboarding_tour_completed', 'true')
+        }}
+      />
     </>
   )
 }

@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 from typing import List, Dict
 
 
-def fetch_today_commits(token: str, owner: str, repo: str) -> List[Dict]:
+async def fetch_today_commits(token: str, owner: str, repo: str) -> List[Dict]:
     """
     GitHub API를 사용해 '오늘 커밋한 기록'만 가져온다.
     포함 정보:

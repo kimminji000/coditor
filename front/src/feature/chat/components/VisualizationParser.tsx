@@ -112,7 +112,7 @@ export const VisualizationParser: React.FC<VisualizationParserProps> = ({
           <div>
             {hasCitations ? (
               <div
-                className="text-lg leading-relaxed text-gray-800 dark:text-gray-200"
+                className="text-sm leading-relaxed text-gray-800 dark:text-gray-200"
                 dangerouslySetInnerHTML={{ __html: enhancedContent }}
               />
             ) : (
@@ -136,7 +136,7 @@ export const VisualizationParser: React.FC<VisualizationParserProps> = ({
         {/* Render enhanced content first */}
         {hasCitations ? (
           <div
-            className="text-lg leading-relaxed text-gray-800 dark:text-gray-200"
+            className="text-sm leading-relaxed text-gray-800 dark:text-gray-200"
             dangerouslySetInnerHTML={{ __html: enhancedContent }}
           />
         ) : (
@@ -181,7 +181,7 @@ export const VisualizationParser: React.FC<VisualizationParserProps> = ({
           <div>
             {hasCitations ? (
               <div
-                className="text-lg leading-relaxed text-gray-800 dark:text-gray-200"
+                className="text-sm leading-relaxed text-gray-800 dark:text-gray-200"
                 dangerouslySetInnerHTML={{ __html: enhancedContent }}
               />
             ) : (
@@ -206,7 +206,7 @@ export const VisualizationParser: React.FC<VisualizationParserProps> = ({
     <div>
       {hasCitations ? (
         <div
-          className="text-lg leading-relaxed text-gray-800 dark:text-gray-200"
+          className="text-sm leading-relaxed text-gray-800 dark:text-gray-200"
           dangerouslySetInnerHTML={{ __html: enhancedContent }}
         />
       ) : (

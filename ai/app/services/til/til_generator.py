@@ -3,7 +3,7 @@ from datetime import datetime
 from langchain_openai import ChatOpenAI
 from langchain_core.prompts import PromptTemplate
 from app.config.settings import GMS_API_KEY, GPT_URL, KPT_MODEL
-from app.db.redis_client import redis_client
+from app.db.redis_client import redis_clients
 from app.schemas.kpt_schema import KPTSchema
 from app.services.til.til_commit_fetcher import fetch_today_commits
 
@@ -39,27 +39,40 @@ KPT 후보:
 chain = prompt | llm
 
 
-def generate_kpt(user_uuid: str, github_token: str, owner: str, repo: str):
+async def generate_kpt(user_uuid: str, github_token: str, owner: str, repo: str):
     today = datetime.now().strftime("%Y-%m-%d")
 
     chat_key = f"chatlog:{user_uuid}:{today}"
     cand_key = f"kpt:candidates:{user_uuid}:{today}"
 
-    chat_raw = redis_client.get(chat_key)
-    cand_raw = redis_client.get(cand_key)
+    redis = redis_clients.get_db1()
+
+    chat_raw = redis.get(chat_key)
+    cand_raw = redis.get(cand_key)
 
     chatlog = json.loads(chat_raw or "[]")
     candidates = json.loads(cand_raw or '{"keep":[],"problem":[],"try":[]}')
 
-    commits = fetch_today_commits(github_token, owner, repo)
+    commits = await fetch_today_commits(github_token, owner, repo)
 
-    result: KPTSchema = chain.invoke(
-        {
-            "date": today,
-            "chatlog": chatlog,
-            "candidates": candidates,
-            "commits": commits,
-        }
-    )
+    print("=== generate_kpt 입력 확인 ===")
+    print("chatlog:", chatlog)
+    print("candidates:", candidates)
+    print("commits:", commits)
+
+    try:
+        result = chain.invoke(
+            {
+                "date": today,
+                "chatlog": chatlog,
+                "candidates": candidates,
+                "commits": commits,
+            }
+        )
+        print("=== generate_kpt 출력 ===")
+        print(result)
+    except Exception as e:
+        print("generate_kpt에서 LLM 오류 발생:", e)
+        raise
 
     return result
