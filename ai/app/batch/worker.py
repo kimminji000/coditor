@@ -26,7 +26,7 @@ from app.services.mq_service import ANALYSIS_QUEUE_NAME
 from app.db.session import SessionLocal  # FastAPI가 사용하는 것과 '동일한' SessionLocal
 # SQLAlchemy가 모든 모델을 인식할 수 있도록 models 패키지 전체를 import
 import app.models  # 모든 모델을 Base에 등록하기 위해 필요
-from app.models import User  # User 모델
+from app.models import User, ChatSession, ChatMessage  # 모든 모델을 명시적으로 import
 from app.schemas.user_analsis_schema import UserAnalysisResult # LLM 반환 타입
 
 
