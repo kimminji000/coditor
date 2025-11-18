@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react'
 import { MdSend, MdAdd, MdHelpOutline, MdTour } from 'react-icons/md'
 
-import { sendChatMessage, getUserUuid } from '../api/chatApi'
 import { ArtifactGenerator } from '../components/ArtifactGenerator'
 import { ArtifactList, type ArtifactItem } from '../components/ArtifactList'
 import { ChatMessageList } from '../components/ChatMessageList'
@@ -12,6 +11,8 @@ import { OnboardingTour, type TourStep } from '../components/OnboardingTour'
 import { ServiceFlow } from '../components/ServiceFlow'
 import { StarterDropdown } from '../components/StarterDropdown'
 import { TodayActivity } from '../components/TodayActivity'
+import { useChatMessages } from '../hooks/useChatMessages'
+import { useChatSession } from '../hooks/useChatSession'
 import { mockChatStarters } from '../constants/mockAgents'
 import { mockTreeData } from '../constants/mockTreeData'
 import { useUserContext } from '../hooks/useUserContext'
@@ -27,6 +28,7 @@ import {
 
 import { getProjects } from '@/feature/projects/api'
 import { getGitHubRepositories } from '@/shared/api/githubApi'
+import { useAuthStore } from '@/shared/store/authStore'
 
 /**
  * Main chat page with TypingMind-like layout
@@ -34,13 +36,42 @@ import { getGitHubRepositories } from '@/shared/api/githubApi'
  */
 
 export const ChatPage: React.FC = () => {
+  // 인증 정보
+  const { userInfo } = useAuthStore()
+
+  // Chat 상태 관리
+  const chatSession = useChatSession()
+  const chatMessages = useChatMessages()
+
+  // UI 상태
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
   const [selectedNode, setSelectedNode] = useState<TreeNode | null>(null)
   const [inputValue, setInputValue] = useState('')
-  const [currentSession, setCurrentSession] = useState<ChatSession | null>(null)
   const [footerHeight, setFooterHeight] = useState(0)
   const footerRef = useRef<HTMLElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+
+  // 사용자 정보가 없으면 세션 목록 로드
+  useEffect(() => {
+    if (userInfo?.uuid) {
+      chatSession.loadSessions(userInfo.uuid)
+    }
+  }, [userInfo?.uuid, chatSession])
+
+  // API에서 가져온 세션을 로컬 상태와 동기화
+  useEffect(() => {
+    setSessions(
+      chatSession.sessions.map((apiSession) => ({
+        id: apiSession.uuid,
+        title: apiSession.title,
+        createdAt: apiSession.created_at,
+        updatedAt: apiSession.updated_at,
+        messages: [], // 메시지는 세션 선택 시 로드
+        starterContext: undefined, // API에 starter context가 없으므로 미설정
+      })),
+    )
+  }, [chatSession.sessions])
+
   // Example sessions demonstrating the best use of COditor
   const exampleSessions: ChatSession[] = [
     {
@@ -802,6 +833,7 @@ export async function getGitHubStats(username: string) {
   ]
 
   const [sessions, setSessions] = useState<ChatSession[]>(exampleSessions)
+  const [currentSession, setCurrentSession] = useState<ChatSession | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [treeData, setTreeData] = useState<TreeNode[]>(mockTreeData)
   const [selectedStarter, setSelectedStarter] = useState<ChatStarter | null>(
@@ -1286,30 +1318,18 @@ Vite 설정에서 프록시를 추가합니다.
   // Send message
   const sendMessage = async (content: string) => {
     if (!content.trim()) return
-
-    setIsLoading(true)
-
-    // Get user UUID from localStorage
-    const userUuid = getUserUuid()
-    if (!userUuid) {
+    if (!userInfo?.uuid) {
       console.error('[ChatPage] 사용자 UUID를 찾을 수 없습니다.')
-      setIsLoading(false)
       return
     }
 
+    setIsLoading(true)
+
     // Create new session if none exists
     if (!currentSession) {
-      const newSession = createNewSession(
-        content,
-        selectedStarter || undefined,
-        projectContext || undefined,
-      )
-      setCurrentSession(newSession)
-      setSessions((prev) => [newSession, ...prev])
-
       try {
-        // Call AI Chat API with new format
-        const response = await sendChatMessage(userUuid, {
+        // API #2: 새 세션 생성 + 첫 메시지 전송
+        const newSessionResponse = await chatSession.createSession(userInfo.uuid, {
           content,
           user_info: userContext
             ? JSON.stringify({
@@ -1320,93 +1340,73 @@ Vite 설정에서 프록시를 추가합니다.
             : undefined,
         })
 
-        if (response.ok && response.data) {
-          // 새로운 응답 형식: session + ai_first_message
-          const aiMessage = response.data.ai_first_message
-          const messageMetadata =
-            aiMessage.metadata_json.content_type === 'mermaid'
-              ? {
-                  type: 'mermaid' as const,
-                  mermaidData: {
-                    diagram: aiMessage.content,
-                  },
-                }
-              : undefined
-
-          const assistantMessage: ChatMessage = {
-            id: `msg-${Date.now()}-assistant`,
-            role: 'assistant',
-            // mermaid 타입이면 content를 빈 문자열로 설정 (중복 표시 방지)
-            content:
-              aiMessage.metadata_json.content_type === 'mermaid'
-                ? ''
-                : aiMessage.content,
-            timestamp: new Date(aiMessage.created_at).toISOString(),
-            starterContext: selectedStarter
-              ? { id: selectedStarter.id, name: selectedStarter.name }
-              : undefined,
-            projectContext: projectContext || undefined,
-            metadata: messageMetadata,
-          }
-
-          setCurrentSession((prev) => {
-            if (!prev) return null
-            const updatedSession = {
-              ...prev,
-              messages: [...prev.messages, assistantMessage],
-              updatedAt: new Date().toISOString(),
-            }
-            setSessions((prevSessions) =>
-              prevSessions.map((s) => (s.id === prev.id ? updatedSession : s)),
-            )
-            return updatedSession
-          })
-        } else {
-          console.error('[ChatPage] AI 응답 실패:', response.error)
-          // 에러 메시지를 UI에 표시
-          const errorMessage: ChatMessage = {
-            id: `msg-${Date.now()}-error`,
-            role: 'assistant',
-            content:
-              '죄송합니다. AI 응답을 가져오는 데 문제가 발생했습니다. 다시 시도해주세요.',
-            timestamp: new Date().toISOString(),
-          }
-
-          setCurrentSession((prev) => {
-            if (!prev) return null
-            const updatedSession = {
-              ...prev,
-              messages: [...prev.messages, errorMessage],
-              updatedAt: new Date().toISOString(),
-            }
-            setSessions((prevSessions) =>
-              prevSessions.map((s) => (s.id === prev.id ? updatedSession : s)),
-            )
-            return updatedSession
-          })
+        if (!newSessionResponse) {
+          console.error('[ChatPage] 새 세션 생성 실패')
+          setIsLoading(false)
+          return
         }
+
+        // API 응답으로 세션과 메시지 구성
+        const apiSession = newSessionResponse
+        const userMessage: ChatMessage = {
+          id: `msg-${Date.now()}-user`,
+          role: 'user',
+          content,
+          timestamp: new Date().toISOString(),
+          starterContext: selectedStarter
+            ? { id: selectedStarter.id, name: selectedStarter.name }
+            : undefined,
+          projectContext: projectContext || undefined,
+        }
+
+        const assistantMessage: ChatMessage = {
+          id: `msg-${Date.now()}-assistant`,
+          role: 'assistant',
+          content, // API의 첫 AI 응답
+          timestamp: new Date().toISOString(),
+          starterContext: selectedStarter
+            ? { id: selectedStarter.id, name: selectedStarter.name }
+            : undefined,
+          projectContext: projectContext || undefined,
+        }
+
+        const newSession: ChatSession = {
+          id: apiSession.uuid,
+          title: apiSession.title,
+          createdAt: apiSession.created_at,
+          updatedAt: apiSession.updated_at,
+          messages: [userMessage, assistantMessage],
+          starterContext: selectedStarter
+            ? { id: selectedStarter.id, name: selectedStarter.name }
+            : undefined,
+          projectContext: projectContext || undefined,
+        }
+
+        // 세션 목록에 추가
+        setSessions((prev) => [newSession, ...prev])
+        setCurrentSession(newSession)
       } catch (error) {
-        console.error('[ChatPage] AI 채팅 API 에러:', error)
-        // 네트워크 에러 메시지
+        console.error('[ChatPage] 새 세션 생성 에러:', error)
         const errorMessage: ChatMessage = {
           id: `msg-${Date.now()}-error`,
           role: 'assistant',
           content:
-            '네트워크 오류가 발생했습니다. 인터넷 연결을 확인하고 다시 시도해주세요.',
+            '채팅 세션을 생성할 수 없습니다. 다시 시도해주세요.',
           timestamp: new Date().toISOString(),
         }
 
-        setCurrentSession((prev) => {
-          if (!prev) return null
-          const updatedSession = {
-            ...prev,
-            messages: [...prev.messages, errorMessage],
-            updatedAt: new Date().toISOString(),
-          }
-          setSessions((prevSessions) =>
-            prevSessions.map((s) => (s.id === prev.id ? updatedSession : s)),
-          )
-          return updatedSession
+        const errorSession = createNewSession(
+          content,
+          selectedStarter || undefined,
+          projectContext || undefined,
+        )
+
+        setCurrentSession({
+          ...errorSession,
+          messages: [
+            ...errorSession.messages,
+            errorMessage,
+          ],
         })
       } finally {
         setIsLoading(false)
@@ -1423,6 +1423,7 @@ Vite 설정에서 프록시를 추가합니다.
         projectContext: currentSession.projectContext,
       }
 
+      // Optimistic Update: 사용자 메시지를 즉시 표시
       setCurrentSession((prev) => {
         if (!prev) return null
         const updatedSession = {
@@ -1437,43 +1438,31 @@ Vite 설정에서 프록시를 추가합니다.
       })
 
       try {
-        // Call AI Chat API with new format
-        const response = await sendChatMessage(userUuid, {
-          content,
-          user_info: userContext
-            ? JSON.stringify({
-                profile: userContext.profile,
-                recent_commits: userContext.recent_commits.slice(0, 3),
-                learning_history: userContext.learning_history.slice(0, 2),
-              })
-            : undefined,
-        })
+        // API #4: 메시지 전송 + AI 응답 수신
+        const aiResponse = await chatMessages.sendMessage(
+          currentSession.id,
+          userInfo.uuid,
+          {
+            content,
+            user_info: userContext
+              ? JSON.stringify({
+                  profile: userContext.profile,
+                  recent_commits: userContext.recent_commits.slice(0, 3),
+                  learning_history: userContext.learning_history.slice(0, 2),
+                })
+              : undefined,
+          },
+        )
 
-        if (response.ok && response.data) {
-          // 새로운 응답 형식: session + ai_first_message
-          const aiMessage = response.data.ai_first_message
-          const messageMetadata =
-            aiMessage.metadata_json.content_type === 'mermaid'
-              ? {
-                  type: 'mermaid' as const,
-                  mermaidData: {
-                    diagram: aiMessage.content,
-                  },
-                }
-              : undefined
-
+        if (aiResponse) {
+          // AI 응답을 메시지로 변환
           const assistantMessage: ChatMessage = {
-            id: `msg-${Date.now()}-assistant`,
+            id: aiResponse.uuid,
             role: 'assistant',
-            // mermaid 타입이면 content를 빈 문자열로 설정 (중복 표시 방지)
-            content:
-              aiMessage.metadata_json.content_type === 'mermaid'
-                ? ''
-                : aiMessage.content,
-            timestamp: new Date(aiMessage.created_at).toISOString(),
+            content: aiResponse.content,
+            timestamp: aiResponse.created_at,
             starterContext: currentSession.starterContext,
             projectContext: currentSession.projectContext,
-            metadata: messageMetadata,
           }
 
           setCurrentSession((prev) => {
@@ -1489,20 +1478,26 @@ Vite 설정에서 프록시를 추가합니다.
             return updatedSession
           })
         } else {
-          console.error('[ChatPage] AI 응답 실패:', response.error)
+          // 에러: 사용자 메시지 롤백 및 에러 표시
+          console.error('[ChatPage] AI 응답 실패:', chatMessages.error)
           const errorMessage: ChatMessage = {
             id: `msg-${Date.now()}-error`,
             role: 'assistant',
             content:
+              chatMessages.error ||
               '죄송합니다. AI 응답을 가져오는 데 문제가 발생했습니다. 다시 시도해주세요.',
             timestamp: new Date().toISOString(),
           }
 
           setCurrentSession((prev) => {
             if (!prev) return null
+            // 실패한 사용자 메시지를 제거하고 에러 메시지만 표시
+            const messages = prev.messages.filter(
+              (m) => m.id !== userMessage.id,
+            )
             const updatedSession = {
               ...prev,
-              messages: [...prev.messages, errorMessage],
+              messages: [...messages, errorMessage],
               updatedAt: new Date().toISOString(),
             }
             setSessions((prevSessions) =>
@@ -1512,7 +1507,7 @@ Vite 설정에서 프록시를 추가합니다.
           })
         }
       } catch (error) {
-        console.error('[ChatPage] AI 채팅 API 에러:', error)
+        console.error('[ChatPage] 메시지 전송 중 오류:', error)
         const errorMessage: ChatMessage = {
           id: `msg-${Date.now()}-error`,
           role: 'assistant',
@@ -1523,9 +1518,11 @@ Vite 설정에서 프록시를 추가합니다.
 
         setCurrentSession((prev) => {
           if (!prev) return null
+          // 실패한 사용자 메시지를 제거하고 에러 메시지만 표시
+          const messages = prev.messages.filter((m) => m.id !== userMessage.id)
           const updatedSession = {
             ...prev,
-            messages: [...prev.messages, errorMessage],
+            messages: [...messages, errorMessage],
             updatedAt: new Date().toISOString(),
           }
           setSessions((prevSessions) =>
@@ -1709,13 +1706,28 @@ Vite 설정에서 프록시를 추가합니다.
     })
   }
 
-  const handleSelectNode = (node: TreeNode) => {
+  const handleSelectNode = async (node: TreeNode) => {
     setSelectedNode(node)
 
     // If it's a session in Logs folder, load it
     const session = sessions.find((s) => s.id === node.id)
     if (session) {
-      setCurrentSession(session)
+      // API에서 세션의 메시지 로드 (API #3)
+      if (userInfo?.uuid) {
+        await chatMessages.loadMessages(session.id, userInfo.uuid)
+
+        // API에서 로드된 메시지와 함께 세션 설정
+        const sessionWithMessages: ChatSession = {
+          ...session,
+          messages: chatMessages.messages.map((apiMsg) => ({
+            id: apiMsg.uuid,
+            role: apiMsg.role as 'user' | 'assistant' | 'system',
+            content: apiMsg.content,
+            timestamp: apiMsg.created_at,
+          })),
+        }
+        setCurrentSession(sessionWithMessages)
+      }
       setSelectedStarter(null)
       setProjectContext(session.projectContext || null)
       setSelectedArtifactFolder(null)
