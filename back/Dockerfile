@@ -7,21 +7,18 @@ WORKDIR /app
 COPY build.gradle settings.gradle gradle.properties ./
 COPY gradle ./gradle
 
-# 의존성 다운로드 (BuildKit 캐시 마운트 사용)
+# 의존성 다운로드 (레이어 캐싱 활용)
 # 이 레이어는 build.gradle이 바뀌지 않으면 캐시 재사용
-RUN --mount=type=cache,id=gradle-deps,target=/root/.gradle \
-    gradle dependencies --no-daemon
+RUN gradle dependencies --no-daemon
 
 # 캐시 무효화를 위한 빌드 인자 (소스 복사 직전)
 # Git commit이 바뀌면 여기서부터 캐시 무효화 → 코드 변경 항상 반영
 ARG CACHEBUST=1
 RUN echo "Build cache bust: ${CACHEBUST}"
 
-# 소스 복사 및 빌드 (BuildKit 캐시 마운트로 증분 컴파일)
+# 소스 복사 및 빌드
 COPY src ./src
-RUN --mount=type=cache,id=gradle-build,target=/root/.gradle \
-    --mount=type=cache,id=gradle-output,target=/app/build \
-    gradle bootJar -x test --no-daemon && \
+RUN gradle bootJar -x test --no-daemon && \
     cp build/libs/*.jar app.jar
 
 FROM eclipse-temurin:17-jre-alpine
