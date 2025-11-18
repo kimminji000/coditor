@@ -407,13 +407,14 @@ pipeline {
                                 docker images | grep dev-fastapi-${TARGET_ENVIRONMENT} || (echo '❌ FastAPI image not found' && exit 1)
 
                                 # Docker Compose 프로젝트 이름을 'dev'로 명시하여 prod와 분리
+                                # 기존 컨테이너 완전 제거 (네트워크 문제 방지)
                                 echo '=== Stopping old containers ==='
                                 docker-compose -p dev --env-file .env.dev -f infra/docker-compose.dev.yml stop spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT} || true
                                 docker-compose -p dev --env-file .env.dev -f infra/docker-compose.dev.yml rm -f spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT} || true
 
-                                # 컨테이너 강제 재생성
+                                # 컨테이너 재생성 (네트워크 재생성 방지)
                                 echo '=== Starting containers ==='
-                                docker-compose -p dev --env-file .env.dev -f infra/docker-compose.dev.yml up -d --force-recreate spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT}
+                                docker-compose -p dev --env-file .env.dev -f infra/docker-compose.dev.yml up -d --no-build spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT}
 
                                 # 컨테이너 시작 확인
                                 sleep 3
