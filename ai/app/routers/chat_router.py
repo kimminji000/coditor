@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, Depends, Request, Query
+from fastapi import APIRouter, HTTPException, Depends, Request, Query, BackgroundTasks
 from sqlalchemy.orm import Session
 import uuid
 from typing import List
@@ -13,7 +13,8 @@ from app.schemas.chat_schema import (
     ChatSessionDetailResponse,
     NewChatResponse
 )
-from app.services.chat_service import generate_chat_response
+# [수정] 백그라운드 함수를 포함하여 2개 import
+from app.services.chat_service import generate_chat_response, run_chat_postprocessing
 
 
 router = APIRouter(prefix="/chats", tags=["Chat"])
@@ -62,11 +63,12 @@ def create_new_chat_session(
     user_uuid: uuid.UUID,
     request_data: MessageRequest,
     request: Request,
+    background_tasks: BackgroundTasks, # [추가] BackgroundTasks 주입
     db: Session = Depends(get_db)
 ):
     """
     새 채팅방을 생성하고 첫 메시지를 전송합니다.
-    (user_uuid를 Path 파라미터로 받습니다)
+    (느린 작업은 백그라운드 처리)
     """
     db_session = None
     try:
@@ -75,18 +77,17 @@ def create_new_chat_session(
 
         # 1. DB에서 사용자 정보 조회
         user = db.query(User).filter(User.uuid == user_uuid_bytes).first()
-
-        # 2. git_analysis 정보만 추출
         git_analysis_info = (user.git_analysis or "GitHub 분석 정보 없음") if user else "GitHub 분석 정보 없음"
 
-        # 3. app.state에서 qdrant_client 가져오기
+        # 2. Qdrant 클라이언트 준비
         qdrant_client = request.app.state.qdrant_client
 
         session_uuid_obj = uuid.uuid4()
+        session_uuid_str = str(session_uuid_obj) # [추가] 문자열 ID
         user_message_uuid = uuid.uuid4()
         ai_message_uuid = uuid.uuid4()
 
-        # 4. 새 ChatSession 생성 (DB)
+        # 3. DB 세션/메시지 준비 (Commit 전)
         db_session = ChatSession(
             uuid=session_uuid_obj.bytes,
             user_uuid=user_uuid_bytes,
@@ -94,7 +95,6 @@ def create_new_chat_session(
         )
         db.add(db_session)
 
-        # 5. 사용자 첫 메시지 저장 (DB)
         db_user_msg = ChatMessage(
             uuid=user_message_uuid.bytes,
             session_uuid=session_uuid_obj.bytes,
@@ -103,16 +103,16 @@ def create_new_chat_session(
         )
         db.add(db_user_msg)
 
-        # 6. AI 응답 생성 (chat_service 호출)
+        # 4. AI 응답 생성 (빠른 작업만 수행)
         ai_response = generate_chat_response(
             user_message=request_data.content,
-            session_id=str(session_uuid_obj),
+            session_id=session_uuid_str,
             user_info=git_analysis_info,
             user_uuid=user_uuid_string,
             qdrant_client=qdrant_client
         )
 
-        # 7. AI 첫 응답 저장 (DB)
+        # 5. AI 응답 DB 저장
         db_ai_msg = ChatMessage(
             uuid=ai_message_uuid.bytes,
             session_uuid=session_uuid_obj.bytes,
@@ -127,6 +127,15 @@ def create_new_chat_session(
         db.refresh(db_session)
         db.refresh(db_ai_msg)
 
+        # 6. [수정] 느린 작업(KPT, 로그)을 백그라운드로 위임
+        background_tasks.add_task(
+            run_chat_postprocessing,
+            user_uuid=user_uuid_string,
+            user_message=request_data.content,
+            ai_content=ai_response.content
+        )
+
+        # 7. 사용자에게 즉시 응답 반환
         return {"session": db_session, "ai_first_message": db_ai_msg}
 
     except Exception as e:
@@ -139,18 +148,20 @@ def create_new_chat_session(
 def send_message_to_session(
     session_uuid: uuid.UUID,
     request_data: MessageRequest,
-    request: Request, # [추가] Request 객체 받기
+    request: Request,
+    background_tasks: BackgroundTasks, # [추가] BackgroundTasks 주입
     user_uuid: uuid.UUID = Query(..., alias="user_uuid"),
     db: Session = Depends(get_db)
 ):
     """
     기존 채팅방(세션)에 새 메시지를 전송합니다.
-    (소유권 확인을 위해 user_uuid를 Query 파라미터로 받습니다)
+    (느린 작업은 백그라운드 처리)
     """
     user_uuid_bytes = user_uuid.bytes
     user_uuid_string = str(user_uuid)
+    session_uuid_str = str(session_uuid) # [추가] 문자열 ID
 
-    # 1. 세션 존재 및 소유권 확인
+    # 1. 세션/유저/DB 정보 로드
     db_session = db.query(ChatSession).filter(
         ChatSession.uuid == session_uuid.bytes,
         ChatSession.user_uuid == user_uuid_bytes
@@ -159,17 +170,12 @@ def send_message_to_session(
     if not db_session:
         raise HTTPException(status_code=404, detail="Chat session not found or access denied")
 
-    # 2. DB에서 사용자 정보 조회
     user = db.query(User).filter(User.uuid == user_uuid_bytes).first()
-
-    # 3. git_analysis 정보만 추출
     git_analysis_info = (user.git_analysis or "GitHub 분석 정보 없음") if user else "GitHub 분석 정보 없음"
-
-    # 4. app.state에서 qdrant_client 가져오기
     qdrant_client = request.app.state.qdrant_client
 
     try:
-        # 5. 사용자 메시지 저장 (DB)
+        # 2. 사용자 메시지 DB 저장
         db_user_msg = ChatMessage(
             uuid=uuid.uuid4().bytes,
             session_uuid=session_uuid.bytes,
@@ -178,16 +184,16 @@ def send_message_to_session(
         )
         db.add(db_user_msg)
 
-        # 6. AI 응답 생성 (chat_service 호출)
+        # 3. AI 응답 생성 (빠른 작업만 수행)
         ai_response = generate_chat_response(
             user_message=request_data.content,
-            session_id=str(session_uuid),
+            session_id=session_uuid_str,
             user_info=git_analysis_info,
             user_uuid=user_uuid_string,
             qdrant_client=qdrant_client
         )
 
-        # 7. AI 응답 저장 (DB)
+        # 4. AI 응답 DB 저장
         db_ai_msg = ChatMessage(
             uuid=uuid.uuid4().bytes,
             session_uuid=session_uuid.bytes,
@@ -200,6 +206,15 @@ def send_message_to_session(
         db.commit()
         db.refresh(db_ai_msg)
 
+        # 5. [수정] 느린 작업(KPT, 로그)을 백그라운드로 위임
+        background_tasks.add_task(
+            run_chat_postprocessing,
+            user_uuid=user_uuid_string,
+            user_message=request_data.content,
+            ai_content=ai_response.content
+        )
+
+        # 6. 사용자에게 즉시 응답 반환
         return db_ai_msg
 
     except Exception as e:
