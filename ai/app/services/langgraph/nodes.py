@@ -9,7 +9,7 @@ from typing import List
 from app.config.settings import (
     GPT_URL,
     GMS_API_KEY,
-    PROJECT_ANALYSIS_MODEL,
+    CHAT_MODEL,
 )
 
 # Graph 관련
@@ -31,7 +31,7 @@ from app.schemas.similar_project_schema import SimilarItem
 llm = ChatOpenAI(
     base_url=f"{GPT_URL}/",
     api_key=GMS_API_KEY,
-    model=PROJECT_ANALYSIS_MODEL,
+    model=CHAT_MODEL,
     temperature=0,
 )
 
