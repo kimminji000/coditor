@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react'
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { MdSend, MdAdd, MdHelpOutline, MdTour } from 'react-icons/md'
 
 import { ArtifactGenerator } from '../components/ArtifactGenerator'
@@ -56,9 +56,15 @@ export const ChatPage: React.FC = () => {
     if (userInfo?.uuid) {
       chatSession.loadSessions(userInfo.uuid)
     }
-  }, [userInfo?.uuid, chatSession])
+  }, [userInfo?.uuid]) // ✅ chatSession 제거 (객체 참조 변화로 인한 무한 루프 방지)
 
   // API에서 가져온 세션을 로컬 상태와 동기화
+  // 세션 ID 배열을 메모이제이션해서 배열 참조 변화 방지
+  const sessionIds = useMemo(
+    () => chatSession.sessions.map((s) => s.uuid).join(','),
+    [chatSession.sessions],
+  )
+
   useEffect(() => {
     setSessions(
       chatSession.sessions.map((apiSession) => ({
@@ -70,7 +76,7 @@ export const ChatPage: React.FC = () => {
         starterContext: undefined, // API에 starter context가 없으므로 미설정
       })),
     )
-  }, [chatSession.sessions])
+  }, [sessionIds]) // 세션 ID 문자열로 비교하여 배열 참조 변화 방지
 
   // Example sessions demonstrating the best use of COditor
   const exampleSessions: ChatSession[] = [
@@ -1537,26 +1543,26 @@ Vite 설정에서 프록시를 추가합니다.
     }
   }
 
-  const handleStarterClick = (starter: ChatStarter) => {
+  const handleStarterClick = useCallback((starter: ChatStarter) => {
     setSelectedStarter(starter)
-  }
+  }, [])
 
-  const handleQuestionClick = (question: string) => {
+  const handleQuestionClick = useCallback((question: string) => {
     // Set the question in the input field
     setInputValue(question)
     // Focus on textarea
     if (textareaRef.current) {
       textareaRef.current.focus()
     }
-  }
+  }, [])
 
-  const handleNewChat = () => {
+  const handleNewChat = useCallback(() => {
     setCurrentSession(null)
     setSelectedStarter(null)
     setProjectContext(null)
     setSelectedNode(null)
     setInputValue('')
-  }
+  }, [])
 
   // Generate artifact based on dialogue type
   const handleGenerateArtifact = () => {
@@ -1706,15 +1712,16 @@ Vite 설정에서 프록시를 추가합니다.
     })
   }
 
-  const handleSelectNode = async (node: TreeNode) => {
-    setSelectedNode(node)
+  const handleSelectNode = useCallback(
+    async (node: TreeNode) => {
+      setSelectedNode(node)
 
-    // If it's a session in Logs folder, load it
-    const session = sessions.find((s) => s.id === node.id)
-    if (session) {
-      // API에서 세션의 메시지 로드 (API #3)
-      if (userInfo?.uuid) {
-        await chatMessages.loadMessages(session.id, userInfo.uuid)
+      // If it's a session in Logs folder, load it
+      const session = sessions.find((s) => s.id === node.id)
+      if (session) {
+        // API에서 세션의 메시지 로드 (API #3)
+        if (userInfo?.uuid) {
+          await chatMessages.loadMessages(session.id, userInfo.uuid)
 
         // API에서 로드된 메시지와 함께 세션 설정
         const sessionWithMessages: ChatSession = {
@@ -1772,28 +1779,33 @@ Vite 설정에서 프록시를 추가합니다.
         setProjectContext(null)
       }
     }
-  }
+    },
+    [sessions, userInfo, chatMessages],
+  )
 
-  const handleArtifactItemClick = (item: ArtifactItem) => {
+  const handleArtifactItemClick = useCallback((item: ArtifactItem) => {
     setSelectedArtifactItem(item)
-  }
+  }, [])
 
-  const handleBackToList = () => {
+  const handleBackToList = useCallback(() => {
     setSelectedArtifactItem(null)
-  }
+  }, [])
 
-  const handleSendMessage = () => {
+  const handleSendMessage = useCallback(() => {
     if (inputValue.trim() && !isLoading) {
       sendMessage(inputValue)
     }
-  }
+  }, [inputValue, isLoading, sendMessage])
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault()
-      handleSendMessage()
-    }
-  }
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault()
+        handleSendMessage()
+      }
+    },
+    [handleSendMessage],
+  )
 
   return (
     <>

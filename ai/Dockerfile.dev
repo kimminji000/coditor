@@ -1,9 +1,6 @@
 # 개발 환경용 Dockerfile
 FROM python:3.11-slim
 
-# 캐시 무효화를 위한 빌드 인자
-ARG CACHEBUST=1
-
 WORKDIR /app
 
 # 시스템 의존성 설치 (Node.js 포함)
@@ -23,11 +20,17 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/*
 
 # Python 의존성 설치
+# requirements.txt가 바뀌지 않으면 이 레이어는 캐시 재사용
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN --mount=type=cache,id=pip-deps,target=/root/.cache/pip \
+    pip install -r requirements.txt
 
-# 소스 복사 (CACHEBUST로 캐시 무효화)
-RUN echo "Build time: ${CACHEBUST}"
+# 캐시 무효화를 위한 빌드 인자 (소스 복사 직전)
+# Git commit이 바뀌면 여기서부터 캐시 무효화 → 코드 변경 항상 반영
+ARG CACHEBUST=1
+RUN echo "Build cache bust: ${CACHEBUST}"
+
+# 소스 복사
 COPY app ./app
 
 # 헬스체크

@@ -1,0 +1,130 @@
+# GitLab CI/CD Pipeline
+# dev 브랜치 변경 시 변경된 디렉토리(front/back/ai)만 선택적으로 빌드
+
+stages:
+  - trigger
+
+variables:
+  # Jenkins 서버 정보
+  JENKINS_URL: "${JENKINS_URL}"  # GitLab CI/CD Variables에서 설정 필요
+
+# ========================================
+# Frontend 빌드 트리거
+# front/ 디렉토리가 변경된 경우에만 실행
+# ========================================
+trigger_frontend_dev:
+  stage: trigger
+  script:
+    - echo "🚀 Triggering Jenkins Frontend Build (DEV)"
+    - echo "Changed files in front/ directory detected"
+    - |
+      curl -X POST "${JENKINS_URL}/generic-webhook-trigger/invoke?token=gitlab-webhook-secret-fe-dev" \
+        -H "Content-Type: application/json" \
+        -d '{
+          "ref": "refs/heads/'"${CI_COMMIT_BRANCH}"'",
+          "checkout_sha": "'"${CI_COMMIT_SHA}"'",
+          "project": {
+            "name": "'"${CI_PROJECT_NAME}"'"
+          },
+          "user_name": "'"${GITLAB_USER_NAME}"'",
+          "commits": [{
+            "message": "'"${CI_COMMIT_MESSAGE}"'"
+          }],
+          "object_kind": "push"
+        }'
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev"'
+      changes:
+        - front/**/*
+        - .gitlab-ci.yml  # CI 설정 변경 시에도 트리거
+  tags:
+    - docker
+
+# ========================================
+# Backend 빌드 트리거
+# back/ 또는 ai/ 디렉토리가 변경된 경우에만 실행
+# ========================================
+trigger_backend_dev:
+  stage: trigger
+  script:
+    - echo "🚀 Triggering Jenkins Backend Build (DEV)"
+    - echo "Changed files in back/ or ai/ directory detected"
+    - |
+      curl -X POST "${JENKINS_URL}/generic-webhook-trigger/invoke?token=gitlab-webhook-secret-be-dev" \
+        -H "Content-Type: application/json" \
+        -d '{
+          "ref": "refs/heads/'"${CI_COMMIT_BRANCH}"'",
+          "checkout_sha": "'"${CI_COMMIT_SHA}"'",
+          "project": {
+            "name": "'"${CI_PROJECT_NAME}"'"
+          },
+          "user_name": "'"${GITLAB_USER_NAME}"'",
+          "commits": [{
+            "message": "'"${CI_COMMIT_MESSAGE}"'"
+          }],
+          "object_kind": "push"
+        }'
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev"'
+      changes:
+        - back/**/*
+        - ai/**/*
+        - .gitlab-ci.yml  # CI 설정 변경 시에도 트리거
+  tags:
+    - docker
+
+# ========================================
+# Production 트리거 (master/main 브랜치)
+# ========================================
+trigger_frontend_prod:
+  stage: trigger
+  script:
+    - echo "🚀 Triggering Jenkins Frontend Build (PROD)"
+    - |
+      curl -X POST "${JENKINS_URL}/generic-webhook-trigger/invoke?token=gitlab-webhook-secret-fe-prod" \
+        -H "Content-Type: application/json" \
+        -d '{
+          "ref": "refs/heads/'"${CI_COMMIT_BRANCH}"'",
+          "checkout_sha": "'"${CI_COMMIT_SHA}"'",
+          "project": {
+            "name": "'"${CI_PROJECT_NAME}"'"
+          },
+          "user_name": "'"${GITLAB_USER_NAME}"'",
+          "commits": [{
+            "message": "'"${CI_COMMIT_MESSAGE}"'"
+          }],
+          "object_kind": "push"
+        }'
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master" || $CI_COMMIT_BRANCH == "main"'
+      changes:
+        - front/**/*
+  tags:
+    - docker
+
+trigger_backend_prod:
+  stage: trigger
+  script:
+    - echo "🚀 Triggering Jenkins Backend Build (PROD)"
+    - |
+      curl -X POST "${JENKINS_URL}/generic-webhook-trigger/invoke?token=gitlab-webhook-secret-be-prod" \
+        -H "Content-Type: application/json" \
+        -d '{
+          "ref": "refs/heads/'"${CI_COMMIT_BRANCH}"'",
+          "checkout_sha": "'"${CI_COMMIT_SHA}"'",
+          "project": {
+            "name": "'"${CI_PROJECT_NAME}"'"
+          },
+          "user_name": "'"${GITLAB_USER_NAME}"'",
+          "commits": [{
+            "message": "'"${CI_COMMIT_MESSAGE}"'"
+          }],
+          "object_kind": "push"
+        }'
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master" || $CI_COMMIT_BRANCH == "main"'
+      changes:
+        - back/**/*
+        - ai/**/*
+  tags:
+    - docker
