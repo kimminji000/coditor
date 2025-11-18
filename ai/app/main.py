@@ -1,12 +1,9 @@
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
 
-# [추가] DB 테이블 생성을 위한 import
 from app.db.session import engine, Base
-import app.db.models  # ChatSession, ChatMessage가 정의된 파일
-import app.models.user  # User가 정의된 파일
-
-# ---
+import app.models.chat_session
+import app.models.user
 
 from app.db.vector_client import get_qdrant_client
 from app.routers import (
