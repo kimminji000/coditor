@@ -1353,7 +1353,9 @@ Vite 설정에서 프록시를 추가합니다.
         }
 
         // API 응답으로 세션과 메시지 구성
-        const apiSession = newSessionResponse
+        const apiSession = newSessionResponse.session
+        const aiFirstMessage = newSessionResponse.ai_first_message
+        
         const userMessage: ChatMessage = {
           id: `msg-${Date.now()}-user`,
           role: 'user',
@@ -1366,10 +1368,10 @@ Vite 설정에서 프록시를 추가합니다.
         }
 
         const assistantMessage: ChatMessage = {
-          id: `msg-${Date.now()}-assistant`,
+          id: aiFirstMessage.uuid,
           role: 'assistant',
-          content, // API의 첫 AI 응답
-          timestamp: new Date().toISOString(),
+          content: aiFirstMessage.content, // API의 첫 AI 응답
+          timestamp: aiFirstMessage.created_at,
           starterContext: selectedStarter
             ? { id: selectedStarter.id, name: selectedStarter.name }
             : undefined,

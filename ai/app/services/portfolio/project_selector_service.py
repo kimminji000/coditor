@@ -39,14 +39,16 @@ def pick_top3_repos(projects: List[ProjectSchema]) -> list:
         response = llm.invoke([HumanMessage(content=prompt)])
         parsed = json.loads(response.content)
         top3 = parsed.get("top3", [])
-        if len(top3) == 3:
+
+        if isinstance(top3, list) and len(top3) > 0:
             return top3
+
     except:
         pass
 
     # --- fallback: 커밋수 기준 상위 3개 ----
     sorted_repos = sorted(
-        projects, key=lambda x: x.get("commit_count", 0), reverse=True
+        projects, key=lambda x: getattr(x, "commit_count", 0), reverse=True
     )
-    fallback_top3 = [r["repo_name"] for r in sorted_repos[:3]]
+    fallback_top3 = [r.repo_name for r in sorted_repos[:3]]
     return fallback_top3

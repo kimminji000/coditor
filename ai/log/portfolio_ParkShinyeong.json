@@ -1,0 +1,289 @@
+{
+  "profile": {
+    "name": "ParkShinyeong",
+    "role": "프론트엔드 개발자",
+    "summary": "ParkShinyeong은 JavaScript와 TypeScript를 중심으로 현대적 웹 인터페이스 구현에 주력하는 프론트엔드 개발자입니다. Python을 활용해 백엔드와 AI/ML 영역을 연계하며 전체 스택 관점에서 실용적인 기능을 통합해왔고, 유지보수성과 가독성을 중시한 코드를 선호합니다. GitHub에서의 꾸준한 커밋과 이슈·PR 활동을 통해 팀 협업과 오픈소스 기여에 적극적으로 참여하며 사용자 중심의 솔루션을 신속히 구현합니다.",
+    "strong_languages": [
+      "javascript",
+      "typescript",
+      "python"
+    ],
+    "strong_fields": [
+      "Frontend 개발",
+      "Backend 개발",
+      "AI/ML"
+    ],
+    "activity_level": "매우 적극적인 개발자"
+  },
+  "skills": [
+    {
+      "name": "Python",
+      "category": "language",
+      "level": 5,
+      "experience_years": 0.71,
+      "frequency": "daily",
+      "confidence": "high",
+      "project_refs": [
+        "navisation",
+        "Algorithm-study-with-Java",
+        "navisation",
+        "wind-up"
+      ],
+      "description": "Python으로 데이터 전처리와 자동화 스크립트, 외부 API 연동을 구현하고 소규모 분석 파이프라인 및 Flask 기반 프로토타입을 개발·테스트했습니다."
+    },
+    {
+      "name": "Javascript",
+      "category": "language",
+      "level": 5,
+      "experience_years": 3.38,
+      "frequency": "daily",
+      "confidence": "high",
+      "project_refs": [
+        "navisation",
+        "02-MoneyBook-E",
+        "03-BossRaid-E",
+        "04-DeployAPP-E-1",
+        "airbnb-clone-coding",
+        "Banana-market",
+        "chatApp",
+        "FrontendCourse",
+        "navisation",
+        "nestjs-pratice",
+        "precamp",
+        "ssafy-2025-frontend-v1",
+        "ssafy-2025-frontend-vercel-chatui",
+        "ssafy-2025-frontend-vercel-chatui_1"
+      ],
+      "description": "웹 애플리케이션의 인터랙티브한 사용자 경험과 이벤트 처리를 위해 JavaScript로 SPA 컴포넌트와 DOM 조작을 구현했습니다. 또한 REST API와의 비동기 통신 및 간단한 Node 스크립트 연동으로 클라이언트-서버 흐름을 관리했습니다."
+    },
+    {
+      "name": "Typescript",
+      "category": "language",
+      "level": 5,
+      "experience_years": 3.26,
+      "frequency": "daily",
+      "confidence": "high",
+      "project_refs": [
+        "navisation",
+        "01-PublicDataAnalysis-E",
+        "02-MoneyBook-E",
+        "03-BossRaid-E",
+        "04-DeployAPP-E-1",
+        "chatApp",
+        "navisation",
+        "nestjs-pratice",
+        "ssafy-2025-frontend-vercel-chatui",
+        "ssafy-2025-frontend-vercel-chatui_1"
+      ],
+      "description": "TypeScript로 React 컴포넌트와 Node.js API에 정적 타입을 도입해 런타임 오류를 줄이고 리팩토링을 용이하게 했습니다. 타입 정의와 유틸 타입을 활용해 인터페이스를 명확히 하고 코드 안정성을 개선했습니다."
+    },
+    {
+      "name": "Java",
+      "category": "language",
+      "level": 5,
+      "experience_years": 3.41,
+      "frequency": "daily",
+      "confidence": "high",
+      "project_refs": [
+        "Algorithm-study-with-Java",
+        "Algorithm_Study_Java",
+        "java-bridge",
+        "Java_Study"
+      ],
+      "description": "Java로 Spring 기반 백엔드의 비즈니스 로직과 RESTful API를 구현했습니다. 데이터베이스 연동, 예외 처리, 멀티스레딩 등 서버 사이드 기능을 담당했습니다."
+    },
+    {
+      "name": "FastAPI",
+      "category": "framework",
+      "level": 3,
+      "experience_years": 2.1,
+      "frequency": "weekly",
+      "confidence": "medium",
+      "project_refs": [],
+      "description": "FastAPI로 비동기 RESTful API와 인증·입력 검증 로직을 갖춘 내부 마이크로서비스를 구현했습니다. Pydantic 모델과 자동 생성되는 OpenAPI 문서를 활용해 빠른 프로토타이핑과 명확한 API 문서화를 진행했습니다."
+    },
+    {
+      "name": "React",
+      "category": "framework",
+      "level": 3,
+      "experience_years": 2.1,
+      "frequency": "weekly",
+      "confidence": "medium",
+      "project_refs": [],
+      "description": "React를 사용해 컴포넌트 기반의 인터랙티브한 SPA를 개발했으며 hooks와 Context/Redux로 상태 관리와 외부 API 연동을 구현했습니다. 기능별 재사용 컴포넌트를 설계해 코드 가독성과 유지보수를 개선했습니다."
+    },
+    {
+      "name": "Spring Boot",
+      "category": "framework",
+      "level": 3,
+      "experience_years": 2.1,
+      "frequency": "weekly",
+      "confidence": "medium",
+      "project_refs": [],
+      "description": "Spring Boot을 사용해 RESTful API와 마이크로서비스를 빠르게 구성하고, Spring Data JPA·Spring Security 연동으로 데이터 접근과 인증 흐름을 구현했습니다."
+    },
+    {
+      "name": "Jenkins",
+      "category": "devops",
+      "level": 3,
+      "experience_years": 2.1,
+      "frequency": "weekly",
+      "confidence": "medium",
+      "project_refs": [],
+      "description": "Jenkins를 사용해 Git 기반 레포지토리의 빌드·테스트·배포 파이프라인을 자동화하고 Jenkinsfile로 파이프라인을 코드화했습니다. 멀티모듈 프로젝트의 Docker 이미지 빌드와 스테이징/프로덕션 배포 트리거를 연동해 지속적 통합·배포를 안정적으로 운영했습니다."
+    },
+    {
+      "name": "Nginx",
+      "category": "devops",
+      "level": 3,
+      "experience_years": 2.1,
+      "frequency": "weekly",
+      "confidence": "medium",
+      "project_refs": [],
+      "description": "Nginx를 리버스 프록시이자 정적 파일 서버로 구성해 SSL 종료·캐싱·압축을 적용하고 upstream 설정으로 백엔드 트래픽을 안정적으로 분산시켰습니다."
+    }
+  ],
+  "projects": [
+    {
+      "title": "Banana-market",
+      "summary": "중고거래 형태의 마켓 웹애플리케이션(프론트엔드 중심 기여). 클라이언트(React 기반 추정)에서 게시물 조회/업로드, 채팅 UI, 인증 모달 등 사용자 인터페이스와 API 연동을 담당하며 백엔드와 협업해 이미지 업로드·리사이징 및 인증 흐름을 안정화했습니다.",
+      "period": {
+        "start_date": "2022-02-14",
+        "end_date": "2022-03-22"
+      },
+      "team": {
+        "members": 4,
+        "role": "frontend"
+      },
+      "contribution": {
+        "rate": 53,
+        "highlights": []
+      },
+      "tech_stack": {
+        "languages": [
+          "javascript"
+        ],
+        "frameworks": [
+          "React"
+        ],
+        "databases": [],
+        "devops": []
+      },
+      "responsibilities": [
+        "PostDetail 컴포넌트와 게시물 업로드/수정 UI 구현 및 API 연동",
+        "채팅 UI(채팅방 목록, 채팅방, 채팅 메시지 컴포넌트) 개발 및 Socket.IO 클라이언트 설정",
+        "로그인/회원 관련 모달(로그인 모달, 회원 탈퇴 모달 등) 구현 및 인증 흐름 수정",
+        "프론트엔드에서 발생한 CORS/응답 누락 등 통신 문제 원인 분석 및 백엔드와 협업해 해결",
+        "프로젝트 브랜치 병합 및 배포 전 핫픽스(렌더 이슈, URI, 이미지 관련 오류 등) 적용"
+      ],
+      "troubleshooting": [
+        {
+          "problem": "로그아웃(비인증) 상태에서 PostDetail 요청 시 응답에 Access-Control-Allow-Origin 헤더가 누락되어 프론트에서 요청 실패",
+          "analysis": "인증이 없는 경로에서 서버가 CORS 헤더를 붙이지 않아 브라우저가 응답을 차단함. 클라이언트 요청 자체에는 문제가 없었고 서버 응답 헤더가 원인으로 판단됨.",
+          "solution": "서버 응답에 비인증 상태에서도 Access-Control-Allow-Origin 헤더를 포함하도록 조치(프론트엔드에서의 문제로 착각될 수 있어 백엔드와 협업해 수정).",
+          "result": "PostDetail 요청이 모든 인증 상태에서 안정적으로 응답을 받게 되어 게시물 상세 조회가 정상 동작함."
+        },
+        {
+          "problem": "로그인되지 않은 상태에서 PostDetail 요청 시 응답이 돌아오지 않는 오류",
+          "analysis": "인증 분기 처리에서 비인증 사용자에 대한 응답 흐름이 빠져있거나 예외 처리로 응답이 누락됨.",
+          "solution": "비인증 요청에 대한 분기 로직 및 예외 응답을 명확히 처리하도록 수정(프론트에서의 요청 형식과 백엔드의 응답을 맞추는 협업 진행).",
+          "result": "비인증 사용자도 정상적으로 게시물 상세 정보를 확인하거나 적절한 에러를 받도록 개선되어 UX가 향상됨."
+        },
+        {
+          "problem": "채팅 기능에서 Socket.IO 연결이 불안정하거나 잘못된 URI로 연결되는 문제(채팅 접속 안됨, 프로필 이미지 미표시 등)",
+          "analysis": "클라이언트 쪽에 하드코딩되었거나 환경별로 다른 Socket.IO 서버 URI 설정이 일관되지 않음. 개발/배포 환경 차이로 연결 실패 발생.",
+          "solution": "Socket.IO 클라이언트 연결 URI를 환경에 맞게 분리/수정하고 ChatRoom, ChatList 컴포넌트의 연결 로직을 정리함(여러 Hotfix/수정 커밋 반영).",
+          "result": "채팅 연결 안정성 향상 및 채팅 관련 UI(프로필 이미지 포함) 정상 동작."
+        },
+        {
+          "problem": "로그인 요청 시 withCredentials 설정으로 인해 인증 흐름에 문제 발생하거나 로그인 모달이 비정상 동작",
+          "analysis": "클라이언트의 요청 옵션이 서버의 CORS/쿠키 처리 방식과 맞지 않아 인증 요청이 실패하거나 세션이 생성되지 않음.",
+          "solution": "withCredentials 옵션을 제거하거나 인증 방식에 맞게 요청 옵션을 조정하여 로그인 모달과 인증 흐름을 수정함.",
+          "result": "로그인 모달의 동작 안정화 및 인증 관련 요청 성공률 증가."
+        }
+      ],
+      "achievements": [
+        "총 100회 커밋, 41일간 활발한 활동을 통해 프로젝트 유지보수와 기능 개선에 기여",
+        "프론트엔드 중심으로 채팅 UI와 게시물 상세/업로드 흐름을 안정화하고 여러 핫픽스 적용",
+        "이미지 업로드 및 리사이징을 AWS Lambda/S3와 연동하는 백엔드 작업과의 협업으로 미디어 처리 파이프라인 개선 지원",
+        "Google 소셜 로그인, 이메일 인증 등 인증 관련 기능의 안정화에 기여(프론트/백엔드 연동 검증)"
+      ],
+      "learning_points": [
+        "CORS와 인증 상태에 따른 서버 응답 헤더 처리는 프론트엔드와 백엔드가 명확히 설계·검증해야 안정적이라는 점",
+        "Socket.IO 같은 실시간 통신은 환경별(개발/배포) URI 관리와 재연결 로직이 중요함",
+        "이미지 업로드(프로필/게시물)에서는 리사이징과 파일 키/위치 관리가 전·후단 협업에서 자주 문제 발생 원인이라는 것",
+        "작은 UI 변경(모달, 라우팅 버튼 등)도 사용자 흐름에 큰 영향을 미치므로 반복적인 통합 테스트가 필요함"
+      ]
+    },
+    {
+      "title": "java-bridge",
+      "summary": "Java로 구현한 '다리 건너기' 콘솔 기반 게임의 백엔드 구현물입니다. 도메인(Bridge, Player, GameResult 등), 게임 흐름(BridgeGame, GameController), 서비스 계층(Start/BridgeGame/EndGameService), 입출력 유틸(InputView/OutputView, InputUtils, ValidateUtils)과 게임 결과 생성기(GameResultGenerator)를 설계·구현하고, README와 다이어그램 문서를 포함해 프로젝트 전반을 정리했습니다.",
+      "period": {
+        "start_date": "2022-11-16",
+        "end_date": "2022-11-19"
+      },
+      "team": {
+        "members": 2,
+        "role": "backend"
+      },
+      "contribution": {
+        "rate": 99,
+        "highlights": []
+      },
+      "tech_stack": {
+        "languages": [
+          "java"
+        ],
+        "frameworks": [
+          "Spring Boot"
+        ],
+        "databases": [],
+        "devops": []
+      },
+      "responsibilities": [
+        "도메인 모델 설계 및 구현(Bridge, Player, GameResult, BridgeType 등)",
+        "게임 진행 로직 구현(BridgeGame의 이동·종료 검사·게임 결과 생성)",
+        "서비스 계층 구현(StartGameService, BridgeGameService, EndGameService) 및 게임 흐름 제어",
+        "컨트롤러(GameController)에서 예외 처리 및 전체 게임 루프 관리",
+        "게임 결과 문자열 변환과 출력 로직 구현(GameResultGenerator, OutputView)",
+        "입력 검증 도구(InputUtils, ValidateUtils)와 예외 메시지 관리(ExceptionType)",
+        "단위 테스트 작성 및 테스트 네이밍 규칙 정립으로 가독성 향상",
+        "프로젝트 문서(README) 작성 및 설계 다이어그램 추가"
+      ],
+      "troubleshooting": [
+        {
+          "problem": "Bridge 내부에서 랜덤으로 다리를 생성하면 테스트가 어려움",
+          "analysis": "Bridge 생성 시 내부에서 랜덤 값을 생성하면 동일한 입력에 대해 예측 불가능한 결과가 되어 단위 테스트 작성과 재현이 어려웠음",
+          "solution": "Bridge 생성자는 이미 생성된 다리 리스트를 받을 수 있도록 변경하거나 BridgeMaker를 통해 다리를 생성하도록 생성자/생성 흐름을 수정하여 테스트 가능한 구조로 전환함",
+          "result": "다리 생성 로직을 외부에서 주입 가능하게 바꿔 단위 테스트 작성이 쉬워졌고, 테스트 신뢰성이 향상됨"
+        },
+        {
+          "problem": "다리 끝 도달 검사(isBridgeEnd)에서 인덱스 관련 오프바이원 버그 발생",
+          "analysis": "다리 길이와 마지막 인덱스를 혼동하여 경계 검사 조건에서 오류가 발생함",
+          "solution": "다리 마지막 인덱스를 명확한 상수(lastPoint)로 분리하고, isBridgeEnd 로직을 마지막 인덱스와 비교하도록 수정함",
+          "result": "경계 조건 관련 버그를 해결하여 게임 종료 판단이 정확해짐"
+        },
+        {
+          "problem": "출력 포맷(게임 결과 문자열)과 메시지에 하드코딩이 산재",
+          "analysis": "여러 곳에서 문자열 조합을 직접 수행하니 중복과 유지보수 어려움 발생",
+          "solution": "하드코딩된 문자열을 GameResultType, BridgeResultType 등의 enum으로 추상화하고, 출력 로직은 GameResultGenerator와 OutputView로 책임을 분리함",
+          "result": "메시지 관리가 중앙화되어 포맷 변경이나 메시지 수정이 쉬워짐"
+        }
+      ],
+      "achievements": [
+        "핵심 게임 기능(이동, 종료 검사, 결과 생성 및 출력)을 자바로 완성",
+        "도메인/서비스/컨트롤러/유틸 계층을 명확히 분리한 구조로 구현",
+        "테스트 코드 다수 작성 및 네이밍 규칙 적용으로 유지보수성과 가독성 향상",
+        "README에 구현 목록과 설계 다이어그램을 추가하여 프로젝트 설명을 문서화",
+        "커밋 100회(활발한 개발 기록) 및 높은 기여도(Contribution Score: 100)"
+      ],
+      "learning_points": [
+        "테스트 가능성을 고려한 설계(외부에서 의존 주입)는 안정적인 단위 테스트를 가능하게 한다",
+        "경계 조건과 인덱스 처리(오프바이원)에 주의를 기울여야 한다",
+        "상수와 enum으로 메시지/상태를 관리하면 출력 포맷 수정과 유지보수가 쉬워진다",
+        "작은 리팩토링(메소드 분리, 책임 분리)은 코드 중복 제거와 이해도 향상에 효과적이다",
+        "입력 유효성 검증을 별도 유틸로 분리하면 컨트롤러의 로직을 단순화할 수 있다"
+      ]
+    }
+  ]
+}

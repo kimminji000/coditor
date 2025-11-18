@@ -2,9 +2,7 @@ import React, { useState, useEffect } from 'react'
 
 import type { TreeNode } from '../types/chat'
 
-import { FolderActions } from './FolderActions'
 import { FolderTree } from './FolderTree'
-import type { SortOption } from './modals/SortModal'
 import { SidebarHeader } from './SidebarHeader'
 import { SidebarSearch } from './SidebarSearch'
 
@@ -30,6 +28,7 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
 }) => {
   const [searchTerm, setSearchTerm] = useState('')
   const [sidebarHeight, setSidebarHeight] = useState(window.innerHeight)
+  const [activeTab, setActiveTab] = useState<'chat' | 'github'>('chat')
 
   useEffect(() => {
     const handleResize = () => {
@@ -41,37 +40,26 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
   }, [])
 
   const sidebarWidth = isCollapsed ? 64 : 320
-  const treeHeight = sidebarHeight - 220 // Subtract header, search, and folder actions height
+  const treeHeight = sidebarHeight - 240 // Subtract header, search, tabs height
 
-  const handleCreateFolder = (_folderName: string) => {
-    // TODO: Implement folder creation in tree data
-  }
+  // Filter data based on active tab and hide Assets, Projects, Context
+  const filteredData = data.filter(
+    (node) =>
+      node.id !== 'artifacts' && node.id !== 'archive' && node.id !== 'context',
+  )
 
-  const handleBulkAction = (
-    _action: 'move' | 'archive' | 'export' | 'delete',
-  ) => {
-    // TODO: Implement bulk actions
-  }
-
-  const handleFilter = (_tags: string[]) => {
-    // TODO: Implement tag filtering
-  }
-
-  const handleSort = (_sortOption: SortOption) => {
-    // TODO: Implement sorting
-  }
-
-  const handleAddFolder = () => {
-    // TODO: Implement add folder functionality
-  }
-
-  const handleEditFolder = () => {
-    // TODO: Implement edit folder functionality
-  }
-
-  const handleDeleteFolder = () => {
-    // TODO: Implement delete folder functionality
-  }
+  // Further filter based on active tab and remove folder structure for Chats
+  const displayData = (() => {
+    if (activeTab === 'chat') {
+      const logsFolder = filteredData.find((node) => node.id === 'logs')
+      // Return children directly instead of folder structure
+      return logsFolder?.children || []
+    } else {
+      const githubFolder = filteredData.find((node) => node.id === 'my-repo')
+      // Return children directly instead of folder structure
+      return githubFolder?.children || []
+    }
+  })()
 
   return (
     <aside
@@ -88,10 +76,6 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
         isCollapsed={isCollapsed}
         onToggleCollapse={onToggleCollapse || (() => {})}
         onNewChat={onNewChat}
-        onCreateFolder={handleCreateFolder}
-        onBulkAction={handleBulkAction}
-        onFilter={handleFilter}
-        onSort={handleSort}
       />
 
       {/* Search */}
@@ -101,20 +85,43 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
         isCollapsed={isCollapsed}
       />
 
-      {/* Folder Actions */}
+      {/* Tabs - Bookmark style */}
       {!isCollapsed && (
-        <FolderActions
-          onAdd={handleAddFolder}
-          onEdit={handleEditFolder}
-          onDelete={handleDeleteFolder}
-        />
+        <div className="flex items-center gap-1 px-3 py-2 border-b border-gray-700 dark:border-gray-800">
+          <button
+            onClick={() => setActiveTab('chat')}
+            className={`
+              flex-1 px-3 py-2 rounded-lg text-sm font-medium transition-all
+              ${
+                activeTab === 'chat'
+                  ? 'bg-blue-600 text-white shadow-md'
+                  : 'text-gray-400 hover:text-gray-200 hover:bg-gray-700'
+              }
+            `}
+          >
+            Chat
+          </button>
+          <button
+            onClick={() => setActiveTab('github')}
+            className={`
+              flex-1 px-3 py-2 rounded-lg text-sm font-medium transition-all
+              ${
+                activeTab === 'github'
+                  ? 'bg-blue-600 text-white shadow-md'
+                  : 'text-gray-400 hover:text-gray-200 hover:bg-gray-700'
+              }
+            `}
+          >
+            GitHub
+          </button>
+        </div>
       )}
 
       {/* Tree View */}
       <div className="flex-1 overflow-hidden">
         {!isCollapsed && (
           <FolderTree
-            data={data}
+            data={displayData}
             width={sidebarWidth}
             height={treeHeight}
             searchTerm={searchTerm}
