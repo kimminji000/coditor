@@ -9,6 +9,7 @@ import { getUserChatSessions, createNewChatSession } from '../api/chatApi'
 import type {
   ChatSessionResponse,
   CreateChatRequest,
+  CreateSessionResponse,
 } from '@/shared/api/types/chat'
 
 export interface UseChatSessionState {
@@ -23,7 +24,7 @@ export interface UseChatSessionActions {
   createSession: (
     userUuid: string,
     request: CreateChatRequest,
-  ) => Promise<ChatSessionResponse | null>
+  ) => Promise<CreateSessionResponse | null>
   selectSession: (sessionUuid: string) => void
   clearError: () => void
 }
@@ -65,7 +66,7 @@ export const useChatSession = (): UseChatSessionState & UseChatSessionActions =>
     async (
       userUuid: string,
       request: CreateChatRequest,
-    ): Promise<ChatSessionResponse | null> => {
+    ): Promise<CreateSessionResponse | null> => {
       setIsLoading(true)
       setError(null)
       try {
@@ -74,7 +75,7 @@ export const useChatSession = (): UseChatSessionState & UseChatSessionActions =>
           const newSession = response.data.session
           setSessions((prev) => [newSession, ...prev])
           setCurrentSessionUuid(newSession.uuid)
-          return newSession
+          return response.data // 전체 응답 반환 (session + ai_first_message)
         } else {
           setError(response.error?.message || '세션 생성 실패')
           return null

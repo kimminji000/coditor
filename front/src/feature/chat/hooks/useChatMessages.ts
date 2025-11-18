@@ -80,20 +80,8 @@ export const useChatMessages = (): UseChatMessagesState &
       setError(null)
 
       try {
-        // 1. 사용자 메시지를 로컬 상태에 추가 (Optimistic Update)
-        const userMessage: ChatMessageResponse = {
-          uuid: `temp-${Date.now()}`, // Temporary UUID
-          session_uuid: sessionUuid,
-          role: 'user',
-          content: request.content,
-          created_at: new Date().toISOString(),
-          metadata_json: request.user_info
-            ? { user_info: request.user_info }
-            : undefined,
-        }
-        setMessages((prev) => [...prev, userMessage])
-
-        // 2. API 호출하여 AI 응답 받기
+        // API 호출하여 AI 응답 받기
+        // (Optimistic Update는 ChatPage에서 처리하므로 여기서는 제거)
         const response = await sendMessageToSession(
           sessionUuid,
           userUuid,
@@ -101,15 +89,11 @@ export const useChatMessages = (): UseChatMessagesState &
         )
 
         if (response.ok && response.data) {
-          // 3. AI 응답을 메시지에 추가
+          // AI 응답을 메시지에 추가
           const aiMessage = response.data
           setMessages((prev) => [...prev, aiMessage])
           return aiMessage
         } else {
-          // 에러 발생 시 사용자 메시지 제거
-          setMessages((prev) =>
-            prev.filter((m) => m.uuid !== userMessage.uuid),
-          )
           setError(response.error?.message || '메시지 전송 실패')
           return null
         }

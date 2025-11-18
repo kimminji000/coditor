@@ -10,7 +10,6 @@ interface BulkActionMenuProps {
   onExport?: () => void
   onDelete?: () => void
 }
-
 /**
  * Dropdown menu for bulk actions
  * Shows Move To Folder, Archive, Export, Delete options
@@ -45,9 +44,13 @@ export const BulkActionMenu: React.FC<BulkActionMenuProps> = ({
   if (!isOpen) return null
 
   return (
+    // <div
+    //   ref={menuRef}
+    //   className="absolute top-full left-0 mt-2 w-64 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl z-50"
+    // >
     <div
       ref={menuRef}
-      className="absolute top-full left-0 mt-2 w-64 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl z-50"
+      className="hidden"
     >
       {/* Menu items */}
       <div className="py-2">
