@@ -406,15 +406,42 @@ pipeline {
                                 docker images | grep dev-spring-boot-${TARGET_ENVIRONMENT} || (echo '❌ Spring Boot image not found' && exit 1)
                                 docker images | grep dev-fastapi-${TARGET_ENVIRONMENT} || (echo '❌ FastAPI image not found' && exit 1)
 
-                                # Docker Compose 프로젝트 이름을 'dev'로 명시하여 prod와 분리
-                                # 기존 컨테이너 완전 제거 (네트워크 문제 방지)
+                                # 기존 컨테이너 제거 (docker 명령어 직접 사용으로 네트워크 문제 방지)
                                 echo '=== Stopping old containers ==='
-                                docker-compose -p dev --env-file .env.dev -f infra/docker-compose.dev.yml stop spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT} || true
-                                docker-compose -p dev --env-file .env.dev -f infra/docker-compose.dev.yml rm -f spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT} || true
+                                docker stop spring-boot-${TARGET_ENVIRONMENT}-dev 2>/dev/null || true
+                                docker rm -f spring-boot-${TARGET_ENVIRONMENT}-dev 2>/dev/null || true
+                                docker stop fastapi-${TARGET_ENVIRONMENT}-dev 2>/dev/null || true
+                                docker rm -f fastapi-${TARGET_ENVIRONMENT}-dev 2>/dev/null || true
 
-                                # 컨테이너 재생성 (네트워크는 재생성하지 않음)
-                                echo '=== Starting containers ==='
-                                docker-compose -p dev --env-file .env.dev -f infra/docker-compose.dev.yml up -d --no-build --no-deps spring-boot-${TARGET_ENVIRONMENT} fastapi-${TARGET_ENVIRONMENT}
+                                # .env 파일 소싱
+                                echo '=== Loading environment variables ==='
+                                set -a
+                                source .env.dev
+                                set +a
+
+                                # 컨테이너 재생성 (docker run으로 네트워크 재생성 방지)
+                                echo '=== Starting FastAPI container ==='
+                                docker run -d \
+                                    --name fastapi-${TARGET_ENVIRONMENT}-dev \
+                                    --restart always \
+                                    --network dev_unified-dev-network \
+                                    --ip 172.24.20.20 \
+                                    -p \${FASTAPI_PORT:-18000}:8000 \
+                                    -v ${DEPLOY_SERVER_PATH}/ai/app:/app/app \
+                                    --env-file .env.dev \
+                                    dev-fastapi-${TARGET_ENVIRONMENT}:latest
+
+                                echo '=== Starting Spring Boot container ==='
+                                docker run -d \
+                                    --name spring-boot-${TARGET_ENVIRONMENT}-dev \
+                                    --restart always \
+                                    --network dev_unified-dev-network \
+                                    --ip 172.24.20.10 \
+                                    -p \${BLUE_BACKEND_PORT:-18080}:8080 \
+                                    --env-file .env.dev \
+                                    --cpus=1.0 \
+                                    --memory=1g \
+                                    dev-spring-boot-${TARGET_ENVIRONMENT}:latest
 
                                 # 컨테이너 시작 확인
                                 sleep 3

@@ -374,14 +374,25 @@ pipeline {
                                 echo '=== Verifying image exists ==='
                                 docker images | grep dev-react-${TARGET_ENVIRONMENT} || (echo '❌ Image not found' && exit 1)
 
-                                # 기존 컨테이너 완전 제거 (네트워크 문제 방지)
+                                # 기존 컨테이너 제거 (docker 명령어 직접 사용으로 네트워크 문제 방지)
                                 echo '=== Removing old container ==='
-                                docker-compose --env-file .env.dev -f infra/docker-compose.dev.yml stop react-${TARGET_ENVIRONMENT} || true
-                                docker-compose --env-file .env.dev -f infra/docker-compose.dev.yml rm -f react-${TARGET_ENVIRONMENT} || true
+                                docker stop react-${TARGET_ENVIRONMENT}-dev 2>/dev/null || true
+                                docker rm -f react-${TARGET_ENVIRONMENT}-dev 2>/dev/null || true
 
-                                # 컨테이너 재생성 (네트워크는 재생성하지 않음)
+                                # 컨테이너 재생성 (docker run으로 네트워크 재생성 방지)
                                 echo '=== Starting container ==='
-                                docker-compose --env-file .env.dev -f infra/docker-compose.dev.yml up -d --no-build --no-deps react-${TARGET_ENVIRONMENT}
+                                docker run -d \
+                                    --name react-${TARGET_ENVIRONMENT}-dev \
+                                    --restart always \
+                                    --network dev_unified-dev-network \
+                                    --ip 172.24.20.30 \
+                                    -p \${REACT_BLUE_PORT:-5273}:5173 \
+                                    -v ${DEPLOY_SERVER_PATH}/front:/app \
+                                    -v /app/node_modules \
+                                    -e VITE_API_BASE_URL=\${VITE_API_BASE_URL} \
+                                    -e CHOKIDAR_USEPOLLING=true \
+                                    -e REACT_APP_API_URL=\${REACT_APP_API_URL_BLUE} \
+                                    dev-react-${TARGET_ENVIRONMENT}:latest
 
                                 # 컨테이너 시작 확인
                                 sleep 2

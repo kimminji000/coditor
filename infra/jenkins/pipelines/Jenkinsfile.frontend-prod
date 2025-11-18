@@ -390,14 +390,23 @@ pipeline {
                                 echo '=== Verifying image exists ==='
                                 docker images | grep prod-react-${TARGET_ENVIRONMENT} || (echo '❌ Image not found' && exit 1)
 
-                                # 기존 컨테이너 완전 제거 (네트워크 문제 방지)
+                                # 기존 컨테이너 제거 (docker 명령어 직접 사용으로 네트워크 문제 방지)
                                 echo '=== Removing old container ==='
-                                docker-compose --env-file .env.prod -f infra/docker-compose.prod.yml stop react-${TARGET_ENVIRONMENT} || true
-                                docker-compose --env-file .env.prod -f infra/docker-compose.prod.yml rm -f react-${TARGET_ENVIRONMENT} || true
+                                docker stop react-${TARGET_ENVIRONMENT} 2>/dev/null || true
+                                docker rm -f react-${TARGET_ENVIRONMENT} 2>/dev/null || true
 
-                                # 컨테이너 재생성 (네트워크는 재생성하지 않음)
+                                # 컨테이너 재생성 (docker run으로 네트워크 재생성 방지)
                                 echo '=== Starting container ==='
-                                docker-compose --env-file .env.prod -f infra/docker-compose.prod.yml up -d --no-build --no-deps react-${TARGET_ENVIRONMENT}
+                                docker run -d \
+                                    --name react-${TARGET_ENVIRONMENT} \
+                                    --restart always \
+                                    --network prod_devops-network \
+                                    --ip 172.27.0.10 \
+                                    --health-cmd='curl -f http://localhost:80 || exit 1' \
+                                    --health-interval=30s \
+                                    --health-timeout=10s \
+                                    --health-retries=3 \
+                                    prod-react-${TARGET_ENVIRONMENT}:latest
 
                                 # 컨테이너 시작 확인
                                 sleep 2
