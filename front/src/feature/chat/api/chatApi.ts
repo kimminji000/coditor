@@ -123,3 +123,21 @@ export const getUserUuid = (): string | null => {
     return null
   }
 }
+
+/**
+ * 오늘의 대화 개수 조회
+ */
+export const getTodayConversations = async (): Promise<
+  ApiResponse<{ count: number }>
+> => {
+  return get<{ count: number }>('/users/activity/conversations/today')
+}
+
+/**
+ * 오늘의 커밋 개수 조회
+ */
+export const getTodayCommits = async (): Promise<
+  ApiResponse<{ count: number }>
+> => {
+  return get<{ count: number }>('/users/activity/commits/today')
+}

@@ -1,10 +1,13 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react'
-import { MdSend, MdAdd, MdHelpOutline } from 'react-icons/md'
+import { MdSend, MdAdd, MdHelpOutline, MdTour } from 'react-icons/md'
 
 import { ArtifactGenerator } from '../components/ArtifactGenerator'
+import { ArtifactList, type ArtifactItem } from '../components/ArtifactList'
 import { ChatMessageList } from '../components/ChatMessageList'
 import { ChatSidebar } from '../components/ChatSidebar'
 import { ContextViewer } from '../components/ContextViewer'
+import { MarkdownViewer } from '../components/MarkdownViewer'
+import { OnboardingTour, type TourStep } from '../components/OnboardingTour'
 import { ServiceFlow } from '../components/ServiceFlow'
 import { StarterDropdown } from '../components/StarterDropdown'
 import { TodayActivity } from '../components/TodayActivity'
@@ -848,6 +851,164 @@ export async function getGitHubStats(username: string) {
     const dismissed = localStorage.getItem('coditor_service_flow_dismissed')
     return dismissed !== 'true'
   })
+  const [showOnboardingTour, setShowOnboardingTour] = useState(false)
+  const [selectedArtifactFolder, setSelectedArtifactFolder] = useState<string | null>(null)
+  const [selectedArtifactItem, setSelectedArtifactItem] = useState<ArtifactItem | null>(null)
+
+  // Mock artifact data (임시 데이터)
+  const mockArtifacts: Record<string, ArtifactItem[]> = {
+    'artifacts-til': [
+      {
+        id: 'til-1',
+        title: 'React Hooks 완벽 가이드',
+        createdAt: '2025-01-15',
+        type: 'til',
+        content: `# React Hooks 완벽 가이드
+
+## 개요
+React Hooks는 함수형 컴포넌트에서 상태 관리와 생명주기 기능을 사용할 수 있게 해주는 기능입니다.
+
+## 주요 Hooks
+
+### useState
+상태를 관리하는 Hook입니다.
+
+\`\`\`javascript
+const [count, setCount] = useState(0);
+\`\`\`
+
+### useEffect
+부수 효과를 처리하는 Hook입니다.
+
+\`\`\`javascript
+useEffect(() => {
+  // 컴포넌트 마운트 시 실행
+  return () => {
+    // 클린업 함수
+  };
+}, [dependencies]);
+\`\`\`
+
+## 학습 내용
+- Hooks의 기본 개념과 사용법
+- 커스텀 Hooks 작성 방법
+- 성능 최적화 기법`,
+      },
+      {
+        id: 'til-2',
+        title: 'TypeScript 타입 시스템 이해하기',
+        createdAt: '2025-01-14',
+        type: 'til',
+        content: `# TypeScript 타입 시스템 이해하기
+
+## 타입의 중요성
+TypeScript는 정적 타입 시스템을 제공하여 런타임 오류를 방지합니다.
+
+## 기본 타입
+- \`string\`: 문자열
+- \`number\`: 숫자
+- \`boolean\`: 불린
+- \`object\`: 객체
+
+## 고급 타입
+- Union Types: \`string | number\`
+- Intersection Types: \`A & B\`
+- Generic Types: \`Array<T>\``,
+      },
+    ],
+    'artifacts-troubleshooting': [
+      {
+        id: 'troubleshooting-1',
+        title: 'CORS 에러 해결 방법',
+        createdAt: '2025-01-13',
+        type: 'troubleshooting',
+        content: `# CORS 에러 해결 방법
+
+## 문제 상황
+브라우저에서 다른 도메인으로 API 요청 시 CORS 에러 발생
+
+## 원인
+브라우저의 Same-Origin Policy로 인한 보안 제한
+
+## 해결 방법
+
+### 1. 서버 측 해결
+\`\`\`
+Access-Control-Allow-Origin: *
+\`\`\`
+
+### 2. 프록시 설정
+Vite 설정에서 프록시를 추가합니다.
+
+## 참고 자료
+- MDN Web Docs: CORS`,
+      },
+    ],
+    'artifacts-portfolio': [
+      {
+        id: 'portfolio-1',
+        title: '2024년 개발 성장 기록',
+        createdAt: '2025-01-12',
+        type: 'portfolio',
+        content: `# 2024년 개발 성장 기록
+
+## 프로젝트 경험
+
+### 1. E-Commerce Platform
+- **기간**: 2024.03 - 2024.06
+- **기술 스택**: React, TypeScript, Node.js
+- **역할**: 프론트엔드 개발
+- **성과**: 사용자 경험 개선으로 전환율 30% 증가
+
+### 2. AI Chatbot Project
+- **기간**: 2024.07 - 2024.10
+- **기술 스택**: React, Python, FastAPI
+- **역할**: 풀스택 개발
+- **성과**: 응답 시간 50% 단축
+
+## 학습 내용
+- React 최적화 기법
+- TypeScript 고급 타입
+- API 설계 패턴`,
+      },
+    ],
+  }
+
+  // Onboarding tour steps
+  const tourSteps: TourStep[] = [
+    {
+      id: 'left-nav',
+      title: '왼쪽 네비게이션',
+      description:
+        'Chat에서는 AI와 대화하며 학습하고, Dashboard에서는 활동 통계를 확인할 수 있습니다. Projects와 Tags에서는 프로젝트와 태그를 관리할 수 있습니다.',
+      targetSelector: 'nav[class*="w-20"]',
+      position: 'right',
+    },
+    {
+      id: 'sidebar',
+      title: '사이드바',
+      description:
+        'Logs 폴더에는 대화 기록이, Context 폴더에는 프로필과 활동 정보가, Artifacts 폴더에는 생성된 TIL 문서들이 저장됩니다.',
+      targetSelector: 'aside[class*="bg-gray-800"]',
+      position: 'right',
+    },
+    {
+      id: 'chat-input',
+      title: '채팅 입력창',
+      description:
+        '+ 버튼을 클릭하면 채팅 스타터를 선택할 수 있습니다. 학습, 디버깅, 프로젝트 아이디어 등 다양한 주제로 대화를 시작할 수 있습니다.',
+      targetSelector: 'footer[class*="border-t"]',
+      position: 'top',
+    },
+    {
+      id: 'today-activity',
+      title: '오늘의 활동',
+      description:
+        '오늘의 대화 개수와 커밋 수를 확인할 수 있습니다. 활동이 자동으로 TIL로 기록됩니다.',
+      targetSelector: '[data-tour="today-activity-button"]',
+      position: 'left',
+    },
+  ]
 
   // Load user context for context-aware AI
   const { context: userContext } = useUserContext()
@@ -1485,9 +1646,9 @@ export async function getGitHubStats(username: string) {
               folderIcon = '🔍'
             } else if (artifact.type === 'project_idea') {
               targetFolder = artifactsFolder.children.find(
-                (node) => node.id === 'artifacts-ideas',
+                (node) => node.id === 'artifacts-portfolio',
               )
-              folderIcon = '💡'
+              folderIcon = '💼'
             }
 
             // Add artifact as a child node
@@ -1569,6 +1730,8 @@ export async function getGitHubStats(username: string) {
       }
       setSelectedStarter(null)
       setProjectContext(session.projectContext || null)
+      setSelectedArtifactFolder(null)
+      setSelectedArtifactItem(null)
     } else if (
       node.type === 'chat' &&
       (node.id.startsWith('my-') || node.id.startsWith('archive-'))
@@ -1580,7 +1743,43 @@ export async function getGitHubStats(username: string) {
       })
       setCurrentSession(null)
       setSelectedStarter(null)
+      setSelectedArtifactFolder(null)
+      setSelectedArtifactItem(null)
+    } else if (
+      node.type === 'folder' &&
+      (node.id === 'artifacts-til' || node.id === 'artifacts-troubleshooting' || node.id === 'artifacts-portfolio')
+    ) {
+      // If it's an artifacts folder, show artifact list
+      setSelectedArtifactFolder(node.id)
+      setSelectedArtifactItem(null)
+      setCurrentSession(null)
+      setSelectedStarter(null)
+      setProjectContext(null)
+    } else if (node.type === 'context-file' && node.metadata?.contextData) {
+      // If it's an artifact file (MD file), show markdown viewer
+      const artifact = node.metadata.contextData as Artifact
+      if (artifact && artifact.content) {
+        setSelectedArtifactItem({
+          id: node.id,
+          title: artifact.title || node.name.replace('.md', ''),
+          createdAt: artifact.created_at || node.metadata.createdAt || '',
+          type: artifact.type === 'til' ? 'til' : artifact.type === 'troubleshooting_log' ? 'troubleshooting' : 'portfolio',
+          content: artifact.content,
+        })
+        setSelectedArtifactFolder(null)
+        setCurrentSession(null)
+        setSelectedStarter(null)
+        setProjectContext(null)
+      }
     }
+  }
+
+  const handleArtifactItemClick = (item: ArtifactItem) => {
+    setSelectedArtifactItem(item)
+  }
+
+  const handleBackToList = () => {
+    setSelectedArtifactItem(null)
   }
 
   const handleSendMessage = () => {
@@ -1636,7 +1835,27 @@ export async function getGitHubStats(username: string) {
         </header>
 
         {/* Content Area */}
-        {selectedNode?.type === 'context-file' ? (
+        {selectedArtifactItem ? (
+          <MarkdownViewer
+            title={selectedArtifactItem.title}
+            content={selectedArtifactItem.content || ''}
+            createdAt={selectedArtifactItem.createdAt}
+            onBack={handleBackToList}
+          />
+        ) : selectedArtifactFolder ? (
+          <ArtifactList
+            folderId={selectedArtifactFolder}
+            folderName={
+              selectedArtifactFolder === 'artifacts-til'
+                ? 'TIL'
+                : selectedArtifactFolder === 'artifacts-troubleshooting'
+                  ? 'Troubleshooting'
+                  : 'Portfolio'
+            }
+            items={mockArtifacts[selectedArtifactFolder] || []}
+            onItemClick={handleArtifactItemClick}
+          />
+        ) : selectedNode?.type === 'context-file' ? (
           <ContextViewer
             fileName={selectedNode.name}
             data={selectedNode.metadata?.contextData}
@@ -1761,50 +1980,80 @@ export async function getGitHubStats(username: string) {
                 />
               )}
 
-              {/* Help Button - Show when ServiceFlow is dismissed */}
-              {!showServiceFlow && (
-                <button
-                  onClick={() => {
+              {/* Help Button - Toggle ServiceFlow */}
+              <button
+                onClick={() => {
+                  if (showServiceFlow) {
+                    // ServiceFlow가 열려있으면 닫고 "다시 보지 않기" 처리
+                    localStorage.setItem('coditor_service_flow_dismissed', 'true')
+                    setShowServiceFlow(false)
+                  } else {
+                    // ServiceFlow가 닫혀있으면 열기
                     localStorage.removeItem('coditor_service_flow_dismissed')
                     setShowServiceFlow(true)
-                  }}
-                  className="
-                    fixed top-20 right-64
-                    flex items-center justify-center
-                    w-12 h-12
-                    bg-white dark:bg-gray-800
-                    border border-gray-200 dark:border-gray-700
-                    rounded-full
-                    text-gray-600 dark:text-gray-400
-                    hover:text-blue-600 dark:hover:text-blue-400
-                    hover:bg-blue-50 dark:hover:bg-blue-900/20
-                    hover:border-blue-300 dark:hover:border-blue-700
-                    shadow-lg hover:shadow-xl
-                    transition-all duration-200
-                    z-30
-                  "
-                  aria-label="도움말 보기"
-                  title="처음 사용자를 위한 안내"
-                >
-                  <MdHelpOutline className="w-6 h-6" />
-                </button>
-              )}
+                  }
+                }}
+                className={`
+                  fixed top-20 right-8
+                  flex items-center justify-center
+                  w-12 h-12
+                  rounded-full
+                  border
+                  shadow-lg hover:shadow-xl
+                  transition-all duration-200
+                  z-30
+                  ${
+                    showServiceFlow
+                      ? 'bg-blue-500 dark:bg-blue-600 border-blue-600 dark:border-blue-700 text-white hover:bg-blue-600 dark:hover:bg-blue-700'
+                      : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:border-blue-300 dark:hover:border-blue-700'
+                  }
+                `}
+                aria-label={showServiceFlow ? '서비스 플로우 닫기' : '서비스 플로우 보기'}
+                title={showServiceFlow ? '다시 보지 않기' : '서비스 플로우 안내'}
+              >
+                <MdHelpOutline className="w-6 h-6" />
+              </button>
+
+              {/* Onboarding Tour Button */}
+              <button
+                onClick={() => {
+                  setShowOnboardingTour(true)
+                }}
+                className="
+                  fixed top-20 right-24
+                  flex items-center justify-center
+                  w-12 h-12
+                  bg-white dark:bg-gray-800
+                  border border-gray-200 dark:border-gray-700
+                  rounded-full
+                  text-gray-600 dark:text-gray-400
+                  hover:text-purple-600 dark:hover:text-purple-400
+                  hover:bg-purple-50 dark:hover:bg-purple-900/20
+                  hover:border-purple-300 dark:hover:border-purple-700
+                  shadow-lg hover:shadow-xl
+                  transition-all duration-200
+                  z-30
+                "
+                aria-label="온보딩 투어 시작"
+                title="화면 가이드 투어"
+              >
+                <MdTour className="w-6 h-6" />
+              </button>
 
               {/* Today Activity - Bookmark style at bottom-right */}
-              <TodayActivity
-                userContext={userContext}
-                sessions={sessions}
-                footerHeight={footerHeight}
-              />
+              <div data-tour="today-activity">
+                <TodayActivity footerHeight={footerHeight} />
+              </div>
             </div>
           </div>
         )}
 
-        {/* Bottom Input Area */}
-        <footer
-          ref={footerRef}
-          className="px-8 py-6 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800"
-        >
+        {/* Bottom Input Area - Hide when viewing artifacts */}
+        {!(selectedArtifactFolder || selectedArtifactItem) && (
+          <footer
+            ref={footerRef}
+            className="px-8 py-6 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800"
+          >
           <div className="max-w-4xl mx-auto">
             {/* Selected Starter Badge */}
             {selectedStarter && !currentSession && (
@@ -1899,6 +2148,7 @@ export async function getGitHubStats(username: string) {
             </div>
           </div>
         </footer>
+        )}
 
         {/* Starter Dropdown */}
         <StarterDropdown
@@ -1918,6 +2168,21 @@ export async function getGitHubStats(username: string) {
           onSaveToGitHub={handleSaveToGitHub}
         />
       )}
+
+      {/* Onboarding Tour */}
+      <OnboardingTour
+        steps={tourSteps}
+        isOpen={showOnboardingTour}
+        resetOnOpen={true}
+        onClose={() => {
+          setShowOnboardingTour(false)
+          localStorage.setItem('coditor_onboarding_tour_completed', 'true')
+        }}
+        onComplete={() => {
+          setShowOnboardingTour(false)
+          localStorage.setItem('coditor_onboarding_tour_completed', 'true')
+        }}
+      />
     </>
   )
 }

@@ -55,7 +55,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
       >
         <div
           className={`
-            px-6 py-4 rounded-2xl
+            ${isUser ? 'px-10 py-6' : 'px-12 py-7'} rounded-2xl
             ${
               isUser
                 ? 'bg-blue-600 text-white rounded-tr-none'
@@ -65,7 +65,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
           `}
         >
           {isUser ? (
-            <p className="text-lg leading-relaxed whitespace-pre-wrap">
+            <p className="text-base leading-relaxed whitespace-pre-wrap">
               {message.content}
             </p>
           ) : (
