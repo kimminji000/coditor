@@ -45,5 +45,5 @@ async def run_daily_kpt_and_tsl():
 
 def setup_scheduler():
     scheduler = AsyncIOScheduler()
-    scheduler.add_job(run_daily_kpt_and_tsl, "cron", hour=23, minute=0)
+    scheduler.add_job(run_daily_kpt_and_tsl, "cron", hour=15, minute=0)
     scheduler.start()
