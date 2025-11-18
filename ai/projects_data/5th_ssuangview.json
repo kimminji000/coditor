@@ -1,0 +1,153 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "쓰앵뷰",
+  "ordinal_num": 5,
+  "summary": "AI 면접 연습 및 평가 제공 웹 서비스",
+  "description": "AI 면접과 영어 면접을 준비할 수 있는 통합 스피치 연습 플랫폼입니다. 사용자는 웹캠을 통해 실시간으로 화상 면접을 연습하고, AI 기반 감정분석과 STT(Speech-To-Text) 기술로 표정과 발음을 평가받을 수 있습니다. 한국어와 영어 면접을 모두 지원하며, 유튜브 TED 영상을 활용한 쉐도잉 연습 기능도 제공하여 영어 발음과 스피킹 능력을 향상시킬 수 있습니다. 면접 후에는 감정 분포도, 발음 정확도, 종합 점수를 포함한 상세한 결과 리포트를 제공하여 체계적인 면접 준비가 가능합니다.",
+  "planning_background": "최근 비대면 화상 면접이 증가하면서 많은 취업준비생들이 화상 면접 환경에 적응하기 어려워하고 있습니다. 특히 카메라를 보며 말하는 것에 익숙하지 않아 표정 관리가 어렵고, AI 면접이나 영어 면접에 대한 체계적인 연습 기회가 부족한 실정입니다. 기존의 면접 연습 서비스들은 단순한 질문-답변 형식에 그치며, 실제 화상 면접 환경을 제대로 재현하지 못하고 있습니다. 이에 실제 화상 면접과 동일한 환경에서 표정과 발음을 동시에 분석하고 피드백을 제공하는 통합 면접 연습 플랫폼의 필요성이 대두되었습니다.",
+  "project_features": [
+    {
+      "name": "AI 화상 면접 연습",
+      "description": "웹캠을 통해 실시간으로 화상 면접을 연습하고, 녹화된 영상과 함께 표정 분석 및 음성 인식 결과를 확인할 수 있습니다.",
+      "tech_tags": [
+        "PyTorch",
+        "OpenCV",
+        "WebRTC"
+      ],
+      "tech_description": "PyTorch 기반 EmotionNet 모델로 7가지 감정(기쁨, 당황, 분노, 불안, 상처, 슬픔, 중립)을 실시간 분석하고, OpenCV로 얼굴을 인식하며, WebRTC를 통해 화상 면접 환경을 구현합니다."
+    },
+    {
+      "name": "한국어/영어 STT 면접 평가",
+      "description": "한국어와 영어 면접 모두 지원하며, 스크립트와 실제 발음을 비교하여 정확도를 평가합니다.",
+      "tech_tags": [
+        "annyang"
+      ],
+      "tech_description": "annyang 라이브러리를 활용한 음성 인식으로 사용자의 발음을 실시간으로 텍스트로 변환하고, 미리 입력된 스크립트와 비교하여 발음 정확도를 측정합니다."
+    },
+    {
+      "name": "유튜브 영어 쉐도잉 연습",
+      "description": "TED 유튜브 영상을 보며 따라 말하는 쉐도잉 연습을 통해 영어 발음과 스피킹 능력을 향상시킬 수 있습니다.",
+      "tech_tags": [
+        "YouTube API"
+      ],
+      "tech_description": "YouTube API를 통해 선별된 TED 영상을 불러오고, 영상과 함께 자막을 제공하여 사용자가 따라 말하며 연습할 수 있도록 구현했습니다."
+    },
+    {
+      "name": "감정 분석 및 결과 리포트",
+      "description": "면접 중 캡처된 얼굴 이미지를 분석하여 감정 분포를 시각화하고, 종합 점수와 함께 상세한 피드백을 제공합니다.",
+      "tech_tags": [
+        "Recharts",
+        "autocrop"
+      ],
+      "tech_description": "autocrop으로 얼굴 영역을 자동 추출하고, 딥러닝 모델로 감정을 분석한 후 Recharts를 활용해 파이차트로 감정 분포를 시각화하여 직관적인 결과를 제공합니다."
+    },
+    {
+      "name": "면접 영상 녹화 및 재생",
+      "description": "면접 과정을 녹화하여 저장하고, 결과 페이지에서 자신의 면접 영상을 다시 확인할 수 있습니다.",
+      "tech_tags": [
+        "MediaRecorder API"
+      ],
+      "tech_description": "브라우저의 MediaRecorder API를 활용하여 웹캠 영상과 음성을 실시간으로 녹화하고, Blob 형태로 저장하여 결과 페이지에서 재생 가능하도록 구현했습니다."
+    }
+  ],
+  "characteristics": [
+    "실시간 감정 분석을 통한 표정 관리 피드백",
+    "한국어/영어 이중 언어 면접 지원",
+    "유튜브 콘텐츠를 활용한 영어 쉐도잉 연습",
+    "화상 면접 환경 완벽 재현",
+    "AI 기반 종합 면접 평가 시스템"
+  ],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/ssuangview.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108348",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108343",
+  "target": "취업준비생",
+  "limitation": "현재 이 서비스는 미리 정해진 질문과 스크립트 기반으로만 평가가 가능하여, 실제 면접의 자유로운 대화 상황을 완전히 재현하지 못한다는 한계가 있습니다. 또한 감정 분석 모델이 한국인 데이터셋으로 학습되어 있어 다양한 인종의 표정 인식 정확도가 떨어질 수 있으며, 음성 인식의 경우 방언이나 억양에 따라 정확도가 크게 달라질 수 있습니다. 시장성 측면에서는 무료 서비스로 제공될 경우 서버 유지비용과 YouTube API 사용료 등의 운영 비용 조달이 어려우며, 유료화 시 기존 대형 취업 플랫폼과의 경쟁에서 차별화가 부족합니다.",
+  "extensibility": "이 프로젝트는 GPT 기반 AI 면접관을 도입하여 실제 면접과 같은 동적인 질문-답변 시스템으로 발전할 수 있습니다. 또한 산업별, 직무별 맞춤형 면접 시나리오를 제공하고, 기업별 면접 특징을 학습한 AI 모델을 통해 특정 기업 면접 대비 서비스로 확장 가능합니다. 나아가 다국어 지원을 통해 글로벌 취업 시장을 타겟으로 하거나, VR 기술을 접목하여 더욱 몰입감 있는 면접 환경을 제공할 수 있으며, 기업 HR 부서와 연계하여 실제 채용 프로세스의 사전 스크리닝 도구로 활용될 수 있습니다.",
+  "tags": {
+    "domain": [
+      "교육",
+      "AI",
+      "취업"
+    ],
+    "feature": [
+      "면접연습",
+      "감정분석",
+      "음성인식",
+      "영상녹화",
+      "쉐도잉",
+      "실시간분석",
+      "결과리포트",
+      "다국어지원",
+      "화상면접"
+    ],
+    "tech": {
+      "FE": [
+        "React",
+        "TypeScript",
+        "Redux",
+        "React Router",
+        "Material-UI",
+        "Styled-components",
+        "axios",
+        "react-webcam",
+        "Recharts",
+        "annyang"
+      ],
+      "BE": [
+        "Flask",
+        "Flask-Cors",
+        "Gunicorn"
+      ],
+      "DB": [],
+      "AI_ML": [
+        "PyTorch",
+        "torchvision",
+        "OpenCV",
+        "autocrop",
+        "Pillow",
+        "pandas",
+        "numpy"
+      ],
+      "Mobile": [],
+      "Infra_DevOps": [
+        "Docker"
+      ],
+      "IoT_Hardware": [],
+      "Tool": [],
+      "Etc": [
+        "YouTube API",
+        "MediaRecorder API",
+        "WebRTC"
+      ]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 150,
+    "총코드라인수": 15000,
+    "실제읽은파일수": 20,
+    "읽은파일목록": [
+      "README.md",
+      "frontend/package.json",
+      "backend/Flask_server/requirements.txt",
+      "frontend/src/App.tsx",
+      "backend/Flask_server/app.py",
+      "frontend/src/pages/main/main.tsx",
+      "frontend/src/pages/test/Test.tsx",
+      "backend/Flask_server/test_logging.py",
+      "frontend/src/pages/youtube/SelectYoutube.tsx",
+      "frontend/src/pages/result/Result.tsx",
+      "backend/Flask_server/models/emotionnet.py",
+      "frontend/src/pages/interview/SelectLanguage.tsx",
+      "frontend/src/pages/interview/SelectQuestion.tsx",
+      "frontend/src/pages/test/component/common/TestWebcam.tsx",
+      "frontend/src/pages/test/component/youtube/YoutubeVideo.tsx",
+      "backend/Flask_server/models/efficientnet.py",
+      "backend/Flask_server/Dockerfile",
+      "frontend/src/pages/test/component/interview/InterviewScript.tsx",
+      "frontend/src/pages/interview/InsertScript.tsx",
+      "backend/Flask_server/emotion.py"
+    ]
+  }
+}

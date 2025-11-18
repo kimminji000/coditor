@@ -1,0 +1,109 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "LearnUs",
+  "ordinal_num": 5,
+  "summary": "라이브 스트리밍 기능들을 한 곳에 모아둔 플랫폼 서비스",
+  "description": "LearnUs는 싸피인을 위한 라이브 교육 종합 플랫폼으로, 라이브 방송을 진행하면서 겪었던 불편함을 해소하고 유튜브, 에듀 싸피, MM 등 여러 군데 흩어져 있던 기능들을 한 곳에 통합한 서비스입니다. 교육생은 실시간 라이브 스트리밍을 시청하며 채팅에 참여하고, 출석 체크와 퀴즈에 응답할 수 있습니다. 관리자는 방송 스케줄 관리, 실시간 출석 현황 파악, 퀴즈 진행, 기프티콘 당첨자 관리 등을 통합 대시보드에서 편리하게 수행할 수 있습니다. 방송이 종료되면 학기별, 트랙별로 분류된 영상을 다시보기로 시청할 수 있어 교육 콘텐츠의 지속적인 활용이 가능합니다.",
+  "planning_background": "기존 SSAFY의 라이브 교육 환경은 여러 플랫폼에 기능이 분산되어 있었습니다. 교육생들은 유튜브에서 라이브를 시청하고, 에듀싸피에서 출석체크를 하며, Mattermost에서 채팅과 공지를 확인해야 했습니다. 관리자 입장에서도 출석 관리, 방송 스케줄 관리, 참여 독려, 퀴즈 진행 등을 여러 시스템에서 따로 처리해야 하는 불편함이 있었습니다. 특히 실시간 참여도 확인, 채팅왕/참여왕 선정, 미참석자 관리 등을 수동으로 처리해야 했기 때문에 관리 부담이 컸습니다. LearnUs는 이러한 문제를 해결하기 위해 라이브 스트리밍, 실시간 채팅, 출석 체크, 퀴즈, 다시보기, Mattermost 알림 등 교육에 필요한 모든 기능을 하나의 플랫폼에 통합하여 교육생과 관리자 모두에게 편리한 환경을 제공합니다.",
+  "project_features": [
+    {
+      "name": "실시간 라이브 스트리밍 및 채팅",
+      "description": "교육생은 라이브 방송을 시청하며 실시간 채팅에 참여할 수 있고, 관리자는 현재 시청자 수와 채팅 참여도를 실시간으로 확인할 수 있습니다.",
+      "tech_tags": ["STOMP", "RabbitMQ", "Redis", "NGINX-RTMP"],
+      "tech_description": "WebSocket 기반 STOMP 프로토콜과 RabbitMQ를 활용하여 실시간 양방향 통신을 구현했습니다. RabbitMQ의 Exchange를 통해 채팅, 출석, 퀴즈, 관리자 제어 메시지를 브로드캐스팅하며, Redis는 채팅 내역과 시청자 수를 임시 저장합니다. NGINX-RTMP 모듈을 사용하여 RTMP 스트리밍을 HLS로 변환하고 S3에 저장합니다."
+    },
+    {
+      "name": "실시간 출석 체크 시스템",
+      "description": "관리자가 출석 체크를 시작하면 실시간으로 모든 참여자에게 알림이 전송되고, 제한 시간 내에 출석을 완료해야 합니다.",
+      "tech_tags": ["STOMP", "RabbitMQ", "Redis"],
+      "tech_description": "RabbitMQ의 attendance.exchange를 통해 출석 체크 시작/종료 메시지를 브로드캐스팅합니다. Redis에 출석 체크 상태를 TTL 10분으로 저장하여 자동으로 만료되도록 구현했으며, STOMP를 통해 교육생의 출석 응답을 실시간으로 수집하고 DB에 기록합니다."
+    },
+    {
+      "name": "실시간 퀴즈 시스템",
+      "description": "관리자는 OX, 객관식, 주관식 퀴즈를 실시간으로 출제하고, 교육생의 응답을 수집하여 정답률과 순위를 즉시 확인할 수 있습니다.",
+      "tech_tags": ["STOMP", "RabbitMQ"],
+      "tech_description": "RabbitMQ의 quiz.exchange를 통해 퀴즈 시작/종료 메시지를 브로드캐스팅하고, STOMP 메시징으로 교육생의 답안을 실시간 수집합니다. 퀴즈 종료 시 정답률 분석과 순위 계산을 수행하여 관리자와 교육생 모두에게 결과를 전송합니다."
+    },
+    {
+      "name": "방송 종료 후 통계 및 엑셀 다운로드",
+      "description": "방송 종료 시 채팅왕, 참여왕을 자동으로 선정하고, 미참석자 명단과 기프티콘 당첨자 명단을 엑셀로 다운로드할 수 있습니다.",
+      "tech_tags": ["Apache POI", "AWS S3"],
+      "tech_description": "Apache POI 라이브러리를 사용하여 출석 명단과 기프티콘 당첨자 명단을 엑셀 파일로 생성합니다. 방송 종료 시 채팅 참여도와 퀴즈 정답률을 집계하여 순위를 계산하고, S3에 업로드된 방송 영상을 다시보기로 자동 등록합니다."
+    },
+    {
+      "name": "Mattermost 연동 자동 알림",
+      "description": "방송 시작, 출석 미체크, 기프티콘 당첨 등 주요 이벤트가 발생하면 자동으로 Mattermost 채널에 알림 메시지가 전송됩니다.",
+      "tech_tags": ["Mattermost Webhook"],
+      "tech_description": "RestTemplate을 사용하여 Mattermost Webhook API를 호출하고, 트랙별/기수별로 설정된 채널에 자동으로 메시지를 전송합니다. 방송 시작, 미참석자 명단, 기프티콘 당첨 정보 등을 실시간으로 통보하여 교육생 관리를 자동화합니다."
+    }
+  ],
+  "characteristics": [
+    "RTMP 스트리밍을 HLS로 변환하여 S3 저장 및 재생",
+    "RabbitMQ Exchange 기반 실시간 메시징 브로드캐스팅",
+    "Redis 기반 채팅 내역 및 출석 상태 캐싱",
+    "교육 관리 자동화 (출석, 퀴즈, 알림, 통계)",
+    "다중 플랫폼 기능 통합 (스트리밍, 채팅, 출석, MM)"
+  ],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/5-_learnus.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108363",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108373",
+  "target": "SSAFY 교육생 및 교육 관리자",
+  "limitation": "이 프로젝트는 SSAFY 교육 환경에 특화되어 있어 범용 교육 플랫폼으로 확장하기 어렵습니다. Mattermost, 트랙/기수 시스템, 학번 체계 등이 SSAFY에 종속적이어서 다른 교육 기관에서 사용하려면 상당한 커스터마이징이 필요합니다. 또한 RTMP 스트리밍을 S3에 저장하는 방식은 저장 용량과 비용 문제를 야기할 수 있으며, 대규모 동시 접속자를 처리하기 위한 CDN이나 스케일링 전략이 부족합니다. 실시간 퀴즈와 출석 체크 기능은 네트워크 지연이나 연결 끊김에 취약하며, 채팅왕/참여왕 선정 알고리즘의 공정성에 대한 검증이 부족합니다. 방송 콘텐츠에 대한 검색, 태그, 추천 기능이 없어 방대한 다시보기 콘텐츠를 효율적으로 활용하기 어렵습니다.",
+  "extensibility": "학습 분석 기능을 추가하여 교육생의 출석률, 퀴즈 정답률, 채팅 참여도 등을 분석하고 학습 패턴을 시각화할 수 있습니다. AI 기반 자동 자막 생성 및 키워드 추출 기능을 도입하면 다시보기 영상의 접근성과 검색 가능성이 향상됩니다. 방송 중 투표, 설문조사, 화면 공유, 소회의실 등 다양한 인터랙션 기능을 추가하여 교육의 몰입도를 높일 수 있습니다. 다시보기 영상에 북마크, 메모, 배속 조절, 구간 반복 재생 등의 학습 편의 기능을 제공하면 효과적인 복습이 가능합니다. 관리자용 대시보드를 강화하여 교육생별 학습 이력 추적, 성과 분석, 맞춤형 피드백 제공 등의 기능을 구현할 수 있으며, 이를 통해 데이터 기반 교육 품질 관리가 가능해집니다.",
+  "tags": {
+    "domain": ["교육", "라이브스트리밍", "협업도구"],
+    "feature": ["라이브방송", "실시간채팅", "출석체크", "퀴즈", "다시보기", "알림", "통계", "엑셀다운로드", "학생관리"],
+    "tech": {
+      "FE": ["Vue", "Vuex", "Vue Router", "Axios", "STOMP", "SockJS"],
+      "BE": ["Spring Boot", "Spring Security", "JPA", "Lombok", "Swagger"],
+      "DB": ["MySQL", "Redis"],
+      "AI_ML": [],
+      "Mobile": [],
+      "Infra_DevOps": ["Docker", "Nginx", "AWS S3", "RabbitMQ"],
+      "IoT_Hardware": [],
+      "Tool": ["Apache POI"],
+      "Etc": ["WebSocket", "STOMP", "JWT", "NGINX-RTMP", "Mattermost Webhook"]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 372,
+    "총코드라인수": 0,
+    "실제읽은파일수": 30,
+    "읽은파일목록": [
+      "README.md",
+      "frontend/package.json",
+      "backend/build.gradle",
+      "backend/src/main/java/com/ssafy/backend/controller/BroadcastController.java",
+      "backend/src/main/java/com/ssafy/backend/controller/BroadcastReplayController.java",
+      "backend/src/main/java/com/ssafy/backend/controller/QuizController.java",
+      "backend/src/main/java/com/ssafy/backend/controller/socket/StompChatController.java",
+      "backend/src/main/java/com/ssafy/backend/controller/socket/StompAttendanceController.java",
+      "backend/src/main/java/com/ssafy/backend/controller/socket/StompQuizController.java",
+      "backend/src/main/java/com/ssafy/backend/controller/AwardController.java",
+      "backend/src/main/java/com/ssafy/backend/controller/GifticonController.java",
+      "backend/src/main/java/com/ssafy/backend/controller/MattermostController.java",
+      "backend/src/main/java/com/ssafy/backend/controller/UserController.java",
+      "backend/src/main/java/com/ssafy/backend/config/RabbitConfig.java",
+      "backend/src/main/java/com/ssafy/backend/config/RedisConfig.java",
+      "backend/src/main/java/com/ssafy/backend/config/StompConfig.java",
+      "backend/src/main/java/com/ssafy/backend/config/AmazonConfig.java",
+      "backend/src/main/java/com/ssafy/backend/utils/AmazonS3Utils.java",
+      "backend/src/main/java/com/ssafy/backend/service/ExcelServiceImpl.java",
+      "backend/src/main/java/com/ssafy/backend/service/mattermost/MattermostMessageServiceImpl.java",
+      "frontend/src/router/index.js",
+      "frontend/src/views/onAir/OnAir.vue",
+      "frontend/src/views/onAir/OnAirStudio.vue",
+      "frontend/src/views/replay/ReplayDetail.vue",
+      "frontend/src/store/modules/stomp.js",
+      "frontend/src/api/broadcast.js",
+      "frontend/src/components/onAir/chat/SolvingQuiz.vue",
+      "frontend/src/components/onAir/chat/AttendCheck.vue",
+      "frontend/src/components/onAir/studio/ControlQuiz.vue",
+      "env/nginx-rtmp/nginx.conf",
+      "env/docker-compose.yml",
+      "Build_Manual/INSERT.sql"
+    ]
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "track": "SELF_DIRECTED",
+  "title": "북쪽행성",
+  "ordinal_num": 5,
+  "summary": "화상 영상과 발표자료를 동시 제어하는 서비스",
+  "description": "북쪽행성은 온라인 발표 환경에서 발표자와 청중이 더 효과적으로 소통할 수 있도록 돕는 화상 회의 플랫폼입니다. 발표자는 손 동작 인식을 통해 프레젠테이션을 제어하고, 실시간으로 발표 자료를 공유하며 대본을 확인할 수 있습니다. 청중은 발표자의 비언어적 표현과 발표 자료를 동시에 볼 수 있어 정보를 더 효과적으로 전달받을 수 있습니다. WebRTC 기술 기반으로 고품질 화상 회의를 제공하며, PPT와 PDF를 업로드하여 온라인 발표를 진행할 수 있습니다.",
+  "planning_background": "코로나19로 인해 비대면 발표가 일상화되면서 기존 화상회의 도구의 한계점이 드러났습니다. 발표자는 화면 공유와 카메라를 동시에 사용하기 어렵고, 발표 자료 제어가 불편하며, 청중은 발표자의 표정이나 제스처를 놓치기 쉬웠습니다. 이러한 문제를 해결하기 위해 손 동작 인식으로 프레젠테이션을 제어하고, 발표자의 모습과 자료를 동시에 볼 수 있는 전문 발표 플랫폼을 개발했습니다. 특히 발표 대본 기능을 통해 발표자가 더 자연스럽고 전문적인 발표를 할 수 있도록 지원합니다.",
+  "project_features": [
+    {
+      "name": "손 동작 인식 발표 제어",
+      "description": "Teachable Machine으로 학습한 AI 모델을 통해 손 동작을 인식하여 발표 자료를 넘기거나 크기를 조절하고 위치를 이동할 수 있습니다.",
+      "tech_tags": [
+        "TensorFlow.js",
+        "Teachable Machine",
+        "PoseNet"
+      ],
+      "tech_description": "TensorFlow.js와 Teachable Machine을 활용해 7가지 손 동작(Next, SizeUp, SizeDown, LocationLeft, LocationRight, LocationTop)을 실시간으로 인식하고, PoseNet 기반 모델로 정확도를 높였습니다."
+    },
+    {
+      "name": "실시간 화상 회의",
+      "description": "발표자와 참가자들이 실시간으로 화상 회의를 진행하며, 음성과 비디오를 자유롭게 제어할 수 있습니다.",
+      "tech_tags": [
+        "WebRTC",
+        "Kurento",
+        "WebSocket"
+      ],
+      "tech_description": "Kurento Media Server를 통해 WebRTC 기반 P2P 연결을 중계하고, WebSocket으로 실시간 시그널링을 처리하여 안정적인 화상 회의 환경을 구현했습니다."
+    },
+    {
+      "name": "발표 자료 업로드 및 관리",
+      "description": "PPT, PDF 파일을 업로드하면 자동으로 이미지로 변환되어 발표에 사용할 수 있으며, 여러 발표 자료를 관리할 수 있습니다.",
+      "tech_tags": [
+        "Apache POI",
+        "PDFBox",
+        "S3"
+      ],
+      "tech_description": "Apache POI로 PPT를 PNG로 변환하고 PDFBox로 PDF를 이미지화하여 웹에서 렌더링 가능한 형태로 처리합니다. 변환된 이미지는 Base64 인코딩되어 데이터베이스에 저장됩니다."
+    },
+    {
+      "name": "발표 대본 작성 및 확인",
+      "description": "발표자가 미리 작성한 대본을 발표 중에 확인할 수 있어 더 자연스러운 발표가 가능합니다.",
+      "tech_tags": [
+        "Toast UI Editor"
+      ],
+      "tech_description": "Toast UI Editor를 활용하여 WYSIWYG 방식으로 발표 대본을 작성하고, 발표 중 실시간으로 대본을 확인하며 진행할 수 있도록 구현했습니다."
+    }
+  ],
+  "characteristics": [
+    "손 동작으로 프레젠테이션 제어 가능",
+    "발표자 영상과 자료 동시 표시",
+    "실시간 발표 대본 확인 기능",
+    "다양한 파일 형식 지원 (PPT/PDF)",
+    "WebRTC 기반 고품질 화상회의"
+  ],
+  "award": true,
+  "link": "https://lab.ssafy.com/ssafy_opensource/5th_northplanet.git",
+  "presentation_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108362",
+  "ucc_link": "https://edu.ssafy.com/edu/board/free/detail.do?searchBrdItmCdVal=4&brdItmSeq=108372",
+  "target": "발표자",
+  "limitation": "이 프로젝트는 손 동작 인식의 정확도가 조명이나 카메라 각도에 크게 영향을 받아 실제 사용 환경에서 일관된 성능을 보장하기 어렵습니다. 또한 PPT와 PDF 외의 다양한 발표 자료 형식을 지원하지 못해 범용성이 떨어지며, Kurento 미디어 서버에 대한 의존성이 높아 확장성과 유지보수 측면에서 제약이 있습니다. 시장에 이미 Zoom, Teams 등 강력한 경쟁 서비스가 존재하여 차별화된 가치 제공이 부족하고, 발표 전문 기능만으로는 지속적인 사용자 확보가 어려울 것으로 예상됩니다.",
+  "extensibility": "이 프로젝트는 AI 기반 발표 코칭 기능을 추가하여 발표자의 말 속도, 시선 처리, 제스처 등을 실시간으로 분석하고 피드백을 제공하는 서비스로 발전할 수 있습니다. 또한 발표 내용을 자동으로 텍스트로 변환하고 요약하는 기능, 청중의 반응과 참여도를 분석하는 기능을 추가하여 발표 효과를 측정할 수 있습니다. 교육 플랫폼과 연계하여 온라인 강의 도구로 확장하거나, 기업용 프레젠테이션 플랫폼으로 발전시켜 회의록 자동 생성, 액션 아이템 추출 등의 부가 기능을 제공할 수 있을 것입니다.",
+  "tags": {
+    "domain": [
+      "화상회의",
+      "프레젠테이션",
+      "교육"
+    ],
+    "feature": [
+      "모션인식",
+      "화상회의",
+      "파일업로드",
+      "실시간통신",
+      "발표제어",
+      "대본관리",
+      "소셜로그인",
+      "채팅"
+    ],
+    "tech": {
+      "FE": [
+        "Vue",
+        "Vuex",
+        "Vue Router",
+        "Vuetify",
+        "Axios",
+        "Toast UI Editor",
+        "TensorFlow.js",
+        "kurento-utils",
+        "Bootstrap"
+      ],
+      "BE": [
+        "Spring Boot",
+        "Spring Security",
+        "JPA",
+        "Swagger"
+      ],
+      "DB": [
+        "MySQL"
+      ],
+      "AI_ML": [
+        "TensorFlow.js",
+        "Teachable Machine",
+        "PoseNet"
+      ],
+      "Mobile": [],
+      "Infra_DevOps": [
+        "Docker",
+        "Nginx"
+      ],
+      "IoT_Hardware": [],
+      "Tool": [
+        "GitLab",
+        "Swagger"
+      ],
+      "Etc": [
+        "WebRTC",
+        "Kurento",
+        "WebSocket",
+        "OAuth2",
+        "JWT",
+        "Apache POI",
+        "PDFBox"
+      ]
+    }
+  },
+  "is_ssafy": true,
+  "_분석_메타": {
+    "파일수": 30,
+    "총코드라인수": 2500,
+    "실제읽은파일수": 20,
+    "읽은파일목록": [
+      "README.md",
+      "frontend/package.json",
+      "frontend/src/router/index.js",
+      "frontend/src/router/routes.js",
+      "frontend/src/views/meetingRoom/MeetingRoom.vue",
+      "frontend/src/api/presentation.js",
+      "backend/northernplanet/build.gradle",
+      "backend/northernplanet/src/main/java/com/pyhu/northernplanet/api/controller/PresentationController.java",
+      "backend/northernplanet/src/main/java/com/pyhu/northernplanet/api/controller/RoomController.java",
+      "backend/webrtc/pom.xml",
+      "backend/webrtc/src/main/java/com/ssafy/webrtc/GroupCallApp.java",
+      "my-pose-model/metadata.json",
+      "frontend/src/views/mypage/Presentation.vue",
+      "frontend/src/views/room/RoomReady.vue",
+      "frontend/src/views/Script.vue",
+      "backend/northernplanet/src/main/java/com/pyhu/northernplanet/api/controller/UserController.java",
+      "frontend/src/store/index.js",
+      "frontend/src/views/meetingRoom/components/MeetingController.vue",
+      "frontend/src/views/meetingRoom/components/MeetingSideBar.vue"
+    ]
+  }
+}
