@@ -56,7 +56,7 @@ export const ChatPage: React.FC = () => {
     if (userInfo?.uuid) {
       chatSession.loadSessions(userInfo.uuid)
     }
-  }, [userInfo?.uuid, chatSession])
+  }, [userInfo?.uuid]) // ✅ chatSession 제거 (객체 참조 변화로 인한 무한 루프 방지)
 
   // API에서 가져온 세션을 로컬 상태와 동기화
   useEffect(() => {
