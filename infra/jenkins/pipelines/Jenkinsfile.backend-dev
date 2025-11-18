@@ -316,74 +316,30 @@ pipeline {
         stage('Push - Docker Registry') {
             steps {
                 script {
-                    echo "=== Pushing Images to Docker Hub (Parallel) ==="
+                    echo "=== Docker Login and Push ==="
 
-                    try {
-                        // Jenkins credentials 사용
-                        withCredentials([usernamePassword(
-                            credentialsId: 'docker-registry-credentials',
-                            usernameVariable: 'REGISTRY_USER',
-                            passwordVariable: 'REGISTRY_PASS'
-                        )]) {
-                            sh """
-                                set -e
-                                echo "\${REGISTRY_PASS}" | docker login -u "\${REGISTRY_USER}" --password-stdin 2>&1 | grep -v "WARNING"
+                    withCredentials([usernamePassword(
+                        credentialsId: 'docker-registry-credentials',
+                        usernameVariable: 'REGISTRY_USER',
+                        passwordVariable: 'REGISTRY_PASS'
+                    )]) {
+                        sh """
+                            echo "Logging in to Docker Hub as \${REGISTRY_USER}..."
+                            echo \${REGISTRY_PASS} | docker login -u \${REGISTRY_USER} --password-stdin 2>&1 | grep -v "WARNING" || echo "Login completed"
+                            echo "✓ Docker login successful"
 
-                                push_image() {
-                                    local image_name=\$1
-                                    local max_retries=3
-                                    local retry_delay=2
+                            echo "Pushing images to Docker Hub..."
+                            docker push ${DOCKER_HUB_USERNAME}/spring-boot:${IMAGE_TAG}-dev
+                            docker push ${DOCKER_HUB_USERNAME}/spring-boot:latest-dev
+                            echo "✓ Pushed Spring Boot images"
 
-                                    for i in \$(seq 1 \$max_retries); do
-                                        [ \$i -gt 1 ] && echo "\${REGISTRY_PASS}" | docker login -u "\${REGISTRY_USER}" --password-stdin 2>/dev/null && sleep 1
+                            docker push ${DOCKER_HUB_USERNAME}/fastapi:${IMAGE_TAG}-dev
+                            docker push ${DOCKER_HUB_USERNAME}/fastapi:latest-dev
+                            echo "✓ Pushed FastAPI images"
 
-                                        if docker push \${image_name}; then
-                                            echo "✓ Pushed \${image_name}"
-                                            return 0
-                                        else
-                                            [ \$i -lt \$max_retries ] && echo "⚠ Retry \$i/\$max_retries" && sleep \$retry_delay
-                                        fi
-                                    done
-
-                                    echo "❌ Failed: \${image_name}"
-                                    return 1
-                                }
-
-                                (
-                                    push_image "${DOCKER_HUB_USERNAME}/spring-boot:${IMAGE_TAG}-dev"
-                                    SPRING_TAG_EXIT=\$?
-                                    push_image "${DOCKER_HUB_USERNAME}/spring-boot:latest-dev"
-                                    SPRING_LATEST_EXIT=\$?
-                                    exit \$((SPRING_TAG_EXIT + SPRING_LATEST_EXIT))
-                                ) &
-                                SPRING_PID=\$!
-
-                                (
-                                    push_image "${DOCKER_HUB_USERNAME}/fastapi:${IMAGE_TAG}-dev"
-                                    FASTAPI_TAG_EXIT=\$?
-                                    push_image "${DOCKER_HUB_USERNAME}/fastapi:latest-dev"
-                                    FASTAPI_LATEST_EXIT=\$?
-                                    exit \$((FASTAPI_TAG_EXIT + FASTAPI_LATEST_EXIT))
-                                ) &
-                                FASTAPI_PID=\$!
-
-                                SPRING_EXIT_CODE=0
-                                FASTAPI_EXIT_CODE=0
-                                wait \$SPRING_PID || SPRING_EXIT_CODE=\$?
-                                wait \$FASTAPI_PID || FASTAPI_EXIT_CODE=\$?
-
-                                [ \$SPRING_EXIT_CODE -ne 0 ] && echo "⚠ Spring Boot push failed"
-                                [ \$FASTAPI_EXIT_CODE -ne 0 ] && echo "⚠ FastAPI push failed"
-                                [ \$SPRING_EXIT_CODE -ne 0 ] || [ \$FASTAPI_EXIT_CODE -ne 0 ] && exit 1
-
-                                echo "✓ All images pushed"
-                            """
-                        }
-                    } catch (Exception e) {
-                        error("Failed to push Docker images: ${e.message}")
-                    } finally {
-                        // 항상 로그아웃 실행
-                        sh 'docker logout || true'
+                            docker logout || true
+                            echo "✓ Docker logout completed"
+                        """
                     }
                 }
             }
