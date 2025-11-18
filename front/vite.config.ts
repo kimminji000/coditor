@@ -24,7 +24,9 @@ export default defineConfig({
       'k13e102.p.ssafy.io',
     ],
     hmr: {
-      clientPort: 5173,
+      clientPort: 443,
+      protocol: 'wss',
+      host: 'dev.ssarchive.site',
     },
     cors: true,
   },

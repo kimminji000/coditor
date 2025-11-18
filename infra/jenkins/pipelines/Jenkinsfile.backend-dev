@@ -425,7 +425,7 @@ pipeline {
                                     --name fastapi-${TARGET_ENVIRONMENT}-dev \
                                     --restart always \
                                     --network dev_unified-dev-network \
-                                    --ip 10.10.20.20 \
+                                    --ip 10.20.20.20 \
                                     -p \${FASTAPI_PORT:-18000}:8000 \
                                     -v ${DEPLOY_SERVER_PATH}/ai/app:/app/app \
                                     --env-file .env.dev \
@@ -436,11 +436,11 @@ pipeline {
                                     --name spring-boot-${TARGET_ENVIRONMENT}-dev \
                                     --restart always \
                                     --network dev_unified-dev-network \
-                                    --ip 10.10.20.11 \
+                                    --ip 10.20.20.10 \
                                     -p \${BLUE_BACKEND_PORT:-18080}:8080 \
                                     --env-file .env.dev \
-                                    --cpus=1.0 \
-                                    --memory=1g \
+                                    --cpus=2.0 \
+                                    --memory=2g \
                                     dev-spring-boot-${TARGET_ENVIRONMENT}:latest
 
                                 # 컨테이너 시작 확인

@@ -7,8 +7,8 @@ networks:
     ipam:
       driver: default
       config:
-        - subnet: 172.24.0.0/16
-          gateway: 172.24.0.1
+        - subnet: 10.20.0.0/16
+          gateway: 10.20.0.1
 
 volumes:
   mysql_data_dev:
@@ -17,7 +17,6 @@ volumes:
     name: s13p31e102_jenkins_home_dev
   redis_data_dev:
   elasticsearch_data_dev:
-  logstash_data_dev:
   kibana_data_dev:
   rabbitmq_data_dev:
   qdrant_data_dev:
@@ -47,7 +46,7 @@ services:
       - ACTIVE_ENVIRONMENT=${ACTIVE_ENVIRONMENT:-blue}
     networks:
       unified-dev-network:
-        ipv4_address: 172.24.10.10
+        ipv4_address: 10.20.10.10
     depends_on:
       - spring-boot-blue
       # - spring-boot-green
@@ -67,7 +66,7 @@ services:
     entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
     networks:
       unified-dev-network:
-        ipv4_address: 172.24.99.10
+        ipv4_address: 10.20.99.10
 
   # ========================================
   # MySQL - 데이터베이스 (개발)
@@ -88,7 +87,7 @@ services:
       - ./database/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     networks:
       unified-dev-network:
-        ipv4_address: 172.24.10.20
+        ipv4_address: 10.20.10.20
     command: --default-authentication-plugin=mysql_native_password
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
@@ -125,7 +124,7 @@ services:
       WEBCLIENT_AI_SERVER_BASE_URL: ${WEBCLIENT_AI_SERVER_BASE_URL_BLUE}
     networks:
       unified-dev-network:
-        ipv4_address: 172.24.20.10
+        ipv4_address: 10.20.20.10
     depends_on:
       mysql-dev:
         condition: service_healthy
@@ -136,11 +135,11 @@ services:
     deploy:
       resources:
         limits:
+          cpus: '2.0'
+          memory: 2G
+        reservations:
           cpus: '1.0'
           memory: 1G
-        reservations:
-          cpus: '0.5'
-          memory: 512M
     healthcheck:
       test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/api/actuator/health"]
       interval: 10s
@@ -242,7 +241,7 @@ services:
       - ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/ai/app:/app/app
     networks:
       unified-dev-network:
-        ipv4_address: 172.24.20.20
+        ipv4_address: 10.20.20.20
     depends_on:
       mysql-dev:
         condition: service_healthy
@@ -316,7 +315,7 @@ services:
       - /app/node_modules
     networks:
       unified-dev-network:
-        ipv4_address: 172.24.20.30
+        ipv4_address: 10.20.20.30
     environment:
       - VITE_API_BASE_URL=${VITE_API_BASE_URL}
       - CHOKIDAR_USEPOLLING=true
@@ -368,7 +367,7 @@ services:
       - /home/ubuntu/S13P31E102:/workspace
     networks:
       unified-dev-network:
-        ipv4_address: 172.24.100.10
+        ipv4_address: 10.20.100.10
     deploy:
       resources:
         limits:
@@ -389,7 +388,7 @@ services:
       - "${ADMINER_PORT}:8080"
     networks:
       unified-dev-network:
-        ipv4_address: 172.24.100.60
+        ipv4_address: 10.20.100.60
     depends_on:
       - mysql-dev
     environment:
@@ -408,7 +407,7 @@ services:
       - redis_data_dev:/data
     networks:
       unified-dev-network:
-        ipv4_address: 172.24.10.30
+        ipv4_address: 10.20.10.30
     command: redis-server --appendonly yes
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
@@ -428,7 +427,7 @@ services:
       - redis_data_dev:/data
     networks:
       unified-dev-network:
-        ipv4_address: 172.24.100.50
+        ipv4_address: 10.20.100.50
     depends_on:
       - redis-dev
 
@@ -457,49 +456,11 @@ services:
       - elasticsearch_data_dev:/usr/share/elasticsearch/data
     networks:
       unified-dev-network:
-        ipv4_address: 172.24.10.40
+        ipv4_address: 10.20.10.40
     cpus: 1.0
     mem_limit: 1g
     healthcheck:
       test: ["CMD-SHELL", "curl -fk -u elastic:${ELASTICSEARCH_PASSWORD} https://localhost:9200/_cluster/health || exit 1"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-
-  # Logstash
-  logstash-dev:
-    image: docker.elastic.co/logstash/logstash:9.2.0
-    container_name: logstash-dev
-    restart: always
-    ports:
-      - "${LOGSTASH_PORT}:5000"
-      - "${LOGSTASH_API_PORT}:9600"
-    environment:
-      - LS_JAVA_OPTS=${LOGSTASH_JAVA_OPTS}
-      - ELASTICSEARCH_HOST=${LOGSTASH_ELASTICSEARCH_HOST}
-      - ELASTICSEARCH_MONITORING_HOSTS=${ELASTICSEARCH_MONITORING_HOSTS}
-      - ELASTICSEARCH_USERNAME=${KIBANA_ELASTICSEARCH_USERNAME}
-      - ELASTICSEARCH_PASSWORD=${KIBANA_ELASTICSEARCH_PASSWORD}
-    volumes:
-      - logstash_data_dev:/usr/share/logstash/data
-      - ./monitoring/logstash/pipeline:/usr/share/logstash/pipeline:ro
-      - ./monitoring/logstash/config/logstash.yml:/usr/share/logstash/config/logstash.yml:ro
-      - ./monitoring/certificates:/usr/share/logstash/config/certificates:ro
-    networks:
-      unified-dev-network:
-        ipv4_address: 172.24.10.50
-    depends_on:
-      - elasticsearch-dev
-    deploy:
-      resources:
-        limits:
-          cpus: '1.0'
-          memory: 512M
-        reservations:
-          cpus: '0.25'
-          memory: 256M
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9600"]
       interval: 30s
       timeout: 10s
       retries: 5
@@ -530,7 +491,7 @@ services:
       - ./monitoring/certificates:/usr/share/kibana/config/certificates:ro
     networks:
       unified-dev-network:
-        ipv4_address: 172.24.100.20
+        ipv4_address: 10.20.100.20
     depends_on:
       - elasticsearch-dev
     healthcheck:
@@ -557,7 +518,7 @@ services:
       - rabbitmq_data_dev:/var/lib/rabbitmq
     networks:
       unified-dev-network:
-        ipv4_address: 172.24.100.30
+        ipv4_address: 10.20.100.30
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 30s
@@ -578,7 +539,7 @@ services:
       - qdrant_data_dev:/qdrant/storage
     networks:
       unified-dev-network:
-        ipv4_address: 172.24.10.60
+        ipv4_address: 10.20.10.60
 
   # ========================================
   # n8n - 워크플로우 자동화 (개발)
@@ -601,7 +562,7 @@ services:
       - N8N_REDIS_PORT=${N8N_REDIS_PORT}
     networks:
       unified-dev-network:
-        ipv4_address: 172.24.100.40
+        ipv4_address: 10.20.100.40
     depends_on:
       - redis-dev
     healthcheck:
@@ -659,7 +620,7 @@ services:
       - ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/ai/app:/app/app
     networks:
       unified-dev-network:
-        ipv4_address: 172.24.20.25
+        ipv4_address: 10.20.20.25
     depends_on:
       mysql-dev:
         condition: service_healthy
