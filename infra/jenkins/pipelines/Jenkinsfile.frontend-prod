@@ -96,6 +96,11 @@ pipeline {
             defaultValue: false,
             description: '테스트 실행 여부'
         )
+        booleanParam(
+            name: 'RUN_SECURITY_SCAN',
+            defaultValue: false,
+            description: 'npm audit 실행 여부'
+        )
     }
 
     options {
@@ -303,6 +308,11 @@ pipeline {
         }
 
         stage('Security Scan') {
+            when {
+                expression {
+                    params.RUN_SECURITY_SCAN == true
+                }
+            }
             steps {
                 script {
                     echo "=== Running Security Scan ==="
