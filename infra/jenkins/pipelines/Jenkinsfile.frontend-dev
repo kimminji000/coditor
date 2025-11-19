@@ -381,24 +381,10 @@ pipeline {
                                 echo '=== Verifying image exists ==='
                                 docker images | grep dev-react-${TARGET_ENVIRONMENT} || (echo '❌ Image not found' && exit 1)
 
-                                # 기존 컨테이너 제거 (docker 명령어 직접 사용으로 네트워크 문제 방지)
-                                echo '=== Removing old container ==='
-                                docker stop react-${TARGET_ENVIRONMENT}-dev 2>/dev/null || true
-                                docker rm -f react-${TARGET_ENVIRONMENT}-dev 2>/dev/null || true
-
-                                # 컨테이너 재생성 (IP 주소 제거)
-                                echo '=== Starting container ==='
-                                docker run -d \
-                                    --name react-${TARGET_ENVIRONMENT}-dev \
-                                    --restart always \
-                                    --network dev_unified-dev-network \
-                                    -p \${REACT_BLUE_PORT:-5273}:5173 \
-                                    -v ${DEPLOY_SERVER_PATH}/front:/app \
-                                    -v /app/node_modules \
-                                    -e VITE_API_BASE_URL=\${VITE_API_BASE_URL} \
-                                    -e CHOKIDAR_USEPOLLING=true \
-                                    -e REACT_APP_API_URL=\${REACT_APP_API_URL_BLUE} \
-                                    dev-react-${TARGET_ENVIRONMENT}:latest
+                                # Docker Compose로 컨테이너 재생성 (환경 변수 자동 로드)
+                                echo '=== Deploying with Docker Compose ==='
+                                cd ${DEPLOY_SERVER_PATH}/infra
+                                docker compose --env-file ../.env.dev -f docker-compose.dev.yml up -d react-${TARGET_ENVIRONMENT}-dev
 
                                 # 컨테이너 시작 확인
                                 sleep 2
@@ -412,7 +398,6 @@ pipeline {
 
                                 # nginx DNS 캐시 갱신을 위해 재시작
                                 echo '=== Restarting nginx to refresh DNS cache ==='
-                                cd ${DEPLOY_SERVER_PATH}/infra
                                 docker compose --env-file .env.prod -f docker-compose.prod.yml restart nginx
                                 echo '✓ nginx restarted'
 
