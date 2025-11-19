@@ -26,11 +26,7 @@ def start_scheduler():
 
     scheduler.add_job(
         func=run_safe_ingest,
-<<<<<<< HEAD
-        trigger=CronTrigger(hour=3, minute=00),
-=======
-        trigger=CronTrigger(hour=17, minute=0),
->>>>>>> b0e82f30f3f14de111e2aa09cfcf60633863d9a3
+        trigger=CronTrigger(hour=13, minute=15),
         id="daily_project_data_ingest_job",
         replace_existing=True,
         max_instances=1,
