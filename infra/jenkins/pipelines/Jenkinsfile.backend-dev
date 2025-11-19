@@ -268,10 +268,7 @@ pipeline {
                                     echo "=== Verifying source files ==="
                                     ls -la src/main/java/com/sixsense || true
 
-                                    # 캐시 디렉토리 생성
-                                    mkdir -p /tmp/.gradle-cache
-
-                                    # 빌드 (의존성 캐시 활용, Git commit으로 코드 변경 감지)
+                                    # 빌드 (Dockerfile의 BuildKit 캐시 마운트 사용)
                                     DOCKER_BUILDKIT=1 docker build --pull \
                                         --build-arg BUILDKIT_INLINE_CACHE=1 \
                                         --build-arg CACHEBUST=${gitCommit} \
@@ -300,10 +297,7 @@ pipeline {
                                     ls -la app/services/ || true
                                     tail -20 app/services/chat_service.py || true
 
-                                    # 캐시 디렉토리 생성
-                                    mkdir -p /tmp/.pip-cache
-
-                                    # 빌드 (의존성 캐시 활용, Git commit으로 코드 변경 감지)
+                                    # 빌드 (Dockerfile의 BuildKit 캐시 마운트 사용)
                                     DOCKER_BUILDKIT=1 docker build --pull \
                                         --build-arg BUILDKIT_INLINE_CACHE=1 \
                                         --build-arg CACHEBUST=${gitCommit} \

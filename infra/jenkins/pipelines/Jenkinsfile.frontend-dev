@@ -281,15 +281,12 @@ pipeline {
                             ls -la src/feature/chat/components/ || true
                             ls -la src/feature/chat/pages/ || true
 
-                            # 캐시 디렉토리 생성
-                            mkdir -p /tmp/.npm-cache
-
                             # .env 파일에서 환경변수 읽기
                             set -a
                             . ${WORKSPACE_PATH}/.env.dev
                             set +a
 
-                            # 빌드 (의존성 캐시 활용, Git commit으로 코드 변경 감지)
+                            # 빌드 (Dockerfile의 BuildKit 캐시 마운트 사용)
                             # VITE_API_BASE_URL을 빌드 인자로 전달하여 번들에 포함
                             DOCKER_BUILDKIT=1 docker build --pull \
                                 --build-arg BUILDKIT_INLINE_CACHE=1 \

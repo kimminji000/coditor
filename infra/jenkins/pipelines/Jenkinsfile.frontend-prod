@@ -410,13 +410,13 @@ pipeline {
 
                                 # 기존 컨테이너 제거 (docker 명령어 직접 사용으로 네트워크 문제 방지)
                                 echo '=== Removing old container ==='
-                                docker stop react-${TARGET_ENVIRONMENT} 2>/dev/null || true
-                                docker rm -f react-${TARGET_ENVIRONMENT} 2>/dev/null || true
+                                docker stop react-${TARGET_ENVIRONMENT}-prod 2>/dev/null || true
+                                docker rm -f react-${TARGET_ENVIRONMENT}-prod 2>/dev/null || true
 
                                 # 컨테이너 재생성 (docker run으로 네트워크 재생성 방지)
                                 echo '=== Starting container ==='
                                 docker run -d \
-                                    --name react-${TARGET_ENVIRONMENT} \
+                                    --name react-${TARGET_ENVIRONMENT}-prod \
                                     --restart always \
                                     --network prod_devops-network \
                                     --health-cmd='curl -f http://localhost:80 || exit 1' \
@@ -427,11 +427,11 @@ pipeline {
 
                                 # 컨테이너 시작 확인
                                 sleep 2
-                                if docker ps --format '{{.Names}}' | grep -q '^react-${TARGET_ENVIRONMENT}\$'; then
-                                    echo '✓ Container started: react-${TARGET_ENVIRONMENT}'
+                                if docker ps --format '{{.Names}}' | grep -q '^react-${TARGET_ENVIRONMENT}-prod\$'; then
+                                    echo '✓ Container started: react-${TARGET_ENVIRONMENT}-prod'
                                 else
                                     echo '❌ Container failed to start'
-                                    docker logs react-${TARGET_ENVIRONMENT} --tail 50 2>&1 || true
+                                    docker logs react-${TARGET_ENVIRONMENT}-prod --tail 50 2>&1 || true
                                     exit 1
                                 fi
 
@@ -460,7 +460,7 @@ pipeline {
                             ssh -o StrictHostKeyChecking=no ${DEPLOY_SERVER_USER}@${DEPLOY_SERVER_HOST} '
                                 MAX_RETRIES=20
                                 RETRY_INTERVAL=2
-                                CONTAINER_NAME="react-${TARGET_ENVIRONMENT}"
+                                CONTAINER_NAME="react-${TARGET_ENVIRONMENT}-prod"
                                 REACT_PORT="80"
 
                                 for i in \$(seq 1 \$MAX_RETRIES); do
