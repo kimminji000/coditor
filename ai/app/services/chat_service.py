@@ -33,7 +33,7 @@ from app.services.til.til_classifier import classify_and_save_kpt
 from app.services.til.til_collector import save_daily_chatlog
 
 # GitHub 검색 서비스 import
-from app.services.github_search_service import search_github_repositories
+from app.services.github_search_service import search_github_repos
 from app.schemas.github_search_schema import GitHubSearchResponse
 
 # 유사 프로젝트 검색 서비스 import
@@ -73,8 +73,11 @@ def generate_architecture_tool(owner: str, repo: str) -> str:
     """
     pass
 
+
 @tool
-def search_github_repositories(user_query: str, page: int = 1, per_page: int = 5) -> str:
+def search_github_repositories(
+    user_query: str, page: int = 1, per_page: int = 5
+) -> str:
     """
     사용자가 자연어(한글 등)로 GitHub 저장소를 검색하고 싶을 때 사용합니다.
     (예: "React와 Spring Boot 쓴 프로젝트 찾아줘", "파이썬 머신러닝 프로젝트 추천해줘")
@@ -84,6 +87,7 @@ def search_github_repositories(user_query: str, page: int = 1, per_page: int = 5
         per_page: 반환할 결과 수 (기본값 5)
     """
     pass
+
 
 @tool
 def find_similar_projects(project_uuid: str, limit: int = 3) -> str:
@@ -97,6 +101,7 @@ def find_similar_projects(project_uuid: str, limit: int = 3) -> str:
     """
     pass
 
+
 tools = [generate_architecture_tool, search_github_repositories, find_similar_projects]
 tools_by_name = {t.name: t for t in tools}
 
@@ -104,16 +109,19 @@ tools_by_name = {t.name: t for t in tools}
 # --- 3. Agent State 정의 (전역) ---
 class AgentState(TypedDict):
     """에이전트의 상태를 정의합니다."""
+
     messages: Annotated[Sequence[BaseMessage], add_messages]
     user_info: str
     user_uuid: str
     qdrant_client: Optional[QdrantClient]
+
 
 # --- 4. Redis 히스토리 함수 (전역) ---
 def get_redis_history(session_id: str):
     return RedisChatMessageHistory(
         session_id=session_id, url=REDIS_URL, ttl=3600 * 24 * 3
     )
+
 
 # --- Mermaid 코드 정제 헬퍼 함수 ---
 def sanitize_mermaid_code(code: str) -> str:
@@ -122,11 +130,13 @@ def sanitize_mermaid_code(code: str) -> str:
     """
     try:
         code = re.sub(r"%%.*", "", code)
+
         def clean_label(match):
             label_content = match.group(1)
             cleaned = re.sub(r"[^a-zA-Z0-9가-힣\s]", " ", label_content)
             cleaned = re.sub(r"\s+", " ", cleaned).strip()
             return f"[{cleaned}]"
+
         code = re.sub(r"\[(.*?)\]", clean_label, code)
         definitions = re.finditer(r"(service|group)\s+([a-zA-Z0-9_-]+)", code)
         replacements = {}
@@ -142,20 +152,21 @@ def sanitize_mermaid_code(code: str) -> str:
         print(f"Sanitization Warning: {e}")
         return code
 
+
 # --- 5. 노드(Node) 정의 (전역) ---
 def call_model(state: AgentState, config: RunnableConfig):
     """LLM을 호출하는 노드입니다."""
     system_prompt = SystemMessage(
         content=f"당신은 사용자의 상황을 잘 이해하는 AI 멘토입니다.\n"
-                f"아래 제공된 [사용자 정보]를 바탕으로 친절하게 답변해주세요.\n\n"
-                f"[사용자 정보]\n{state['user_info']}\n\n"
-                f"당신은 {len(tools)}개의 도구를 사용할 수 있습니다: {', '.join([t.name for t in tools])}. "
-                f"만약 사용자가 특정 레포지토리의 아키텍처를 요청하면 'generate_architecture_tool'을 사용하세요. "
-                f"만약 사용자가 GitHub에서 프로젝트를 찾아달라고 요청하면 'search_github_repositories' 도구를 사용하세요. "
-                f"만약 사용자가 특정 프로젝트와 '유사한' 프로젝트를 찾아달라고 하면 'find_similar_projects' 도구를 사용하세요. "
-                f"그 외 모든 대화는 도구 없이 직접 답변하세요."
-                f"[중요] 도구 실행 결과가 JSON 객체이면, "
-                f"그 JSON 객체를 그대로 텍스트로 변환(json.dumps)하여 사용자에게 반환하세요. 자연어로 바꾸지 마세요."
+        f"아래 제공된 [사용자 정보]를 바탕으로 친절하게 답변해주세요.\n\n"
+        f"[사용자 정보]\n{state['user_info']}\n\n"
+        f"당신은 {len(tools)}개의 도구를 사용할 수 있습니다: {', '.join([t.name for t in tools])}. "
+        f"만약 사용자가 특정 레포지토리의 아키텍처를 요청하면 'generate_architecture_tool'을 사용하세요. "
+        f"만약 사용자가 GitHub에서 프로젝트를 찾아달라고 요청하면 'search_github_repositories' 도구를 사용하세요. "
+        f"만약 사용자가 특정 프로젝트와 '유사한' 프로젝트를 찾아달라고 하면 'find_similar_projects' 도구를 사용하세요. "
+        f"그 외 모든 대화는 도구 없이 직접 답변하세요."
+        f"[중요] 도구 실행 결과가 JSON 객체이면, "
+        f"그 JSON 객체를 그대로 텍스트로 변환(json.dumps)하여 사용자에게 반환하세요. 자연어로 바꾸지 마세요."
     )
     model_with_tools = llm.bind_tools(tools)
     messages = [system_prompt] + list(state["messages"])
@@ -196,10 +207,10 @@ def tool_node(state: AgentState):
 
         elif tool_name == "search_github_repositories":
             try:
-                search_result: GitHubSearchResponse = search_github_repositories(
+                search_result: GitHubSearchResponse = search_github_repos(
                     user_query=tool_args["user_query"],
                     page=tool_args.get("page", 1),
-                    per_page=tool_args.get("per_page", 5)
+                    per_page=tool_args.get("per_page", 5),
                 )
                 result_obj = search_result.model_dump()
             except HTTPException as e:
@@ -221,23 +232,29 @@ def tool_node(state: AgentState):
                     )
                     if not hit:
                         raise HTTPException(
-                            status_code=404, detail=f"기준 프로젝트({project_uuid})를 찾을 수 없습니다."
+                            status_code=404,
+                            detail=f"기준 프로젝트({project_uuid})를 찾을 수 없습니다.",
                         )
                     target_vector = hit[0].vector
                     if not target_vector:
                         raise HTTPException(
-                            status_code=404, detail=f"기준 프로젝트({project_uuid})의 벡터를 찾을 수 없습니다."
+                            status_code=404,
+                            detail=f"기준 프로젝트({project_uuid})의 벡터를 찾을 수 없습니다.",
                         )
-                    similar_projects: List[SimilarItem] = find_similar_projects_by_vector(
-                        qdrant_client=qdrant_client,
-                        query_vector=target_vector,
-                        base_uuid=project_uuid,
-                        similarity_threshold=0.8,
-                        limit=limit,
+                    similar_projects: List[SimilarItem] = (
+                        find_similar_projects_by_vector(
+                            qdrant_client=qdrant_client,
+                            query_vector=target_vector,
+                            base_uuid=project_uuid,
+                            similarity_threshold=0.8,
+                            limit=limit,
+                        )
                     )
                     result_obj = {
                         "base_project": project_uuid,
-                        "similar_projects": [item.model_dump() for item in similar_projects]
+                        "similar_projects": [
+                            item.model_dump() for item in similar_projects
+                        ],
                     }
                 except HTTPException as e:
                     result_obj = {"error": f"HTTP {e.status_code}: {e.detail}"}
@@ -267,10 +284,14 @@ def create_agent_graph():
     workflow.add_conditional_edges(
         "agent",
         should_continue,
-        {"continue": "tools", "end": END,},
+        {
+            "continue": "tools",
+            "end": END,
+        },
     )
     workflow.add_edge("tools", "agent")
     return workflow.compile()
+
 
 def should_continue(state: AgentState):
     """도구를 계속 호출할지 종료할지 결정합니다."""
@@ -290,7 +311,7 @@ def generate_chat_response(
     session_id: str,
     user_info: str = None,
     user_uuid: str = None,
-    qdrant_client: Optional[QdrantClient] = None
+    qdrant_client: Optional[QdrantClient] = None,
 ) -> ChatServiceResponse:
     """
     (개선됨) 컴파일된 LangGraph를 사용하여 사용자 의도를 파악하고,
@@ -309,7 +330,7 @@ def generate_chat_response(
                 "messages": history_messages + [HumanMessage(content=user_message)],
                 "user_info": user_info,
                 "user_uuid": user_uuid,
-                "qdrant_client": qdrant_client
+                "qdrant_client": qdrant_client,
             }
         )
 
@@ -334,13 +355,9 @@ def generate_chat_response(
                     content=data["mermaid_code"], content_type="mermaid"
                 )
             elif "repositories" in data:
-                return ChatServiceResponse(
-                    content=ai_content, content_type="json_text"
-                )
+                return ChatServiceResponse(content=ai_content, content_type="json_text")
             elif "similar_projects" in data:
-                return ChatServiceResponse(
-                    content=ai_content, content_type="json_text"
-                )
+                return ChatServiceResponse(content=ai_content, content_type="json_text")
             else:
                 return ChatServiceResponse(
                     content=f"오류: {data.get('error', ai_content)}",

@@ -26,7 +26,9 @@ def extract_github_query(user_query: str) -> QueryExtractionResult:
     try:
         # 프롬프트 로드
         base_dir = os.path.dirname(os.path.dirname(__file__))
-        prompt_path = os.path.join(base_dir, "prompts", "github_query_extraction_prompt.txt")
+        prompt_path = os.path.join(
+            base_dir, "prompts", "github_query_extraction_prompt.txt"
+        )
 
         with open(prompt_path, "r", encoding="utf-8") as f:
             base_prompt = f.read()
@@ -44,12 +46,10 @@ def extract_github_query(user_query: str) -> QueryExtractionResult:
         return result
 
     except Exception as e:
-        raise HTTPException(
-            status_code=500, detail=f"쿼리 추출 중 오류 발생: {str(e)}"
-        )
+        raise HTTPException(status_code=500, detail=f"쿼리 추출 중 오류 발생: {str(e)}")
 
 
-def search_github_repositories(
+def search_github_repos(
     user_query: str, page: int = 1, per_page: int = 10
 ) -> GitHubSearchResponse:
     """
