@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException
 from app.schemas.github_search_schema import GitHubSearchRequest, GitHubSearchResponse
-from app.services.github_search_service import search_github_repositories
+from app.services.github_search_service import search_github_repos
 
 router = APIRouter(prefix="/github", tags=["GitHub Search"])
 
@@ -26,7 +26,7 @@ def search_repositories(request: GitHubSearchRequest):
         raise HTTPException(status_code=400, detail="user_query 필드가 비어있습니다.")
 
     try:
-        result = search_github_repositories(
+        result = search_github_repos(
             user_query=request.user_query,
             page=request.page,
             per_page=request.per_page,
