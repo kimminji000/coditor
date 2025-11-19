@@ -7,6 +7,10 @@ WORKDIR /app
 # curl 설치 (health check용)
 RUN apk add --no-cache curl
 
+# 빌드 인자 선언 (환경변수)
+ARG VITE_API_BASE_URL
+ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+
 # 의존성 설치 (BuildKit cache mount로 npm 캐시 재사용)
 # package.json이 바뀌지 않으면 이 레이어는 캐시 재사용
 COPY package*.json ./

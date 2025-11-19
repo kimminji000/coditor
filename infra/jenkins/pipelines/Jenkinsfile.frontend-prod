@@ -272,7 +272,7 @@ pipeline {
 
                     dir('front') {
                         def imageName = "${DOCKER_HUB_USERNAME}/react:${IMAGE_TAG}-prod"
-                        def buildTime = new Date().getTime()
+                        def gitCommit = env.ACTUAL_GIT_COMMIT ?: sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
 
                         sh """
                             [ ! -f Dockerfile.prod ] && echo "Error: Dockerfile.prod not found" && exit 1
@@ -282,12 +282,20 @@ pipeline {
                             ls -la src/feature/chat/components/ || true
                             ls -la src/feature/chat/pages/ || true
 
-                            # 빌드 (BuildKit 캐시 완전 무시 + CACHEBUST 인자로 강제 재빌드)
-                            DOCKER_BUILDKIT=1 docker build --no-cache --pull \
-                                --build-arg CACHEBUST=${buildTime} \
+                            # .env 파일에서 환경변수 읽기
+                            set -a
+                            source ${WORKSPACE_PATH}/.env.prod
+                            set +a
+
+                            # 빌드 (의존성 캐시 활용, Git commit으로 코드 변경 감지)
+                            # VITE_API_BASE_URL을 빌드 인자로 전달하여 번들에 포함
+                            DOCKER_BUILDKIT=1 docker build --pull \
+                                --build-arg BUILDKIT_INLINE_CACHE=1 \
+                                --build-arg CACHEBUST=${gitCommit} \
+                                --build-arg VITE_API_BASE_URL=\${VITE_API_BASE_URL} \
                                 -t ${imageName} -f Dockerfile.prod .
                             docker tag ${imageName} ${DOCKER_HUB_USERNAME}/react:latest-prod
-                            echo "✓ Built: ${imageName} (build time: ${buildTime})"
+                            echo "✓ Built: ${imageName} (commit: ${gitCommit})"
                         """
                     }
                 }

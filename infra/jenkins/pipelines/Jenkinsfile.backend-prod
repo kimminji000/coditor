@@ -272,8 +272,6 @@ pipeline {
                                     mkdir -p /tmp/.gradle-cache
 
                                     # 빌드 (의존성 캐시 활용, Git commit으로 코드 변경 감지)
-                                    # --no-cache 제거: 의존성 레이어 캐싱
-                                    # CACHEBUST=${gitCommit}: Git commit 변경 시 소스 코드 재빌드 보장
                                     DOCKER_BUILDKIT=1 docker build --pull \
                                         --build-arg BUILDKIT_INLINE_CACHE=1 \
                                         --build-arg CACHEBUST=${gitCommit} \
@@ -306,8 +304,6 @@ pipeline {
                                     mkdir -p /tmp/.pip-cache
 
                                     # 빌드 (의존성 캐시 활용, Git commit으로 코드 변경 감지)
-                                    # --no-cache 제거: 의존성 레이어 캐싱
-                                    # CACHEBUST=${gitCommit}: Git commit 변경 시 소스 코드 재빌드 보장
                                     DOCKER_BUILDKIT=1 docker build --pull \
                                         --build-arg BUILDKIT_INLINE_CACHE=1 \
                                         --build-arg CACHEBUST=${gitCommit} \
