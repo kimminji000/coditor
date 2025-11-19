@@ -64,10 +64,10 @@ echo ""
 HEALTH_CHECK_FAILED=0
 
 # 컨테이너 이름 suffix 결정
-# Prod 환경: suffix 없음 (예: spring-boot-blue)
+# Prod 환경: -prod suffix (예: spring-boot-blue-prod)
 # Dev 환경: -dev suffix (예: spring-boot-blue-dev)
 if [ "$DEPLOY_ENV" = "prod" ]; then
-    CONTAINER_SUFFIX=""
+    CONTAINER_SUFFIX="-prod"
     REACT_PORT="80"
 else
     CONTAINER_SUFFIX="-dev"
