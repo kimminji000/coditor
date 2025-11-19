@@ -416,7 +416,7 @@ pipeline {
                                 # .env 파일 소싱
                                 echo '=== Loading environment variables ==='
                                 set -a
-                                source .env.dev
+                                . .env.dev
                                 set +a
 
                                 # 컨테이너 재생성 (IP 주소 제거)

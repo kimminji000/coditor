@@ -284,7 +284,7 @@ pipeline {
 
                             # .env 파일에서 환경변수 읽기
                             set -a
-                            source ${WORKSPACE_PATH}/.env.prod
+                            . ${WORKSPACE_PATH}/.env.prod
                             set +a
 
                             # 빌드 (의존성 캐시 활용, Git commit으로 코드 변경 감지)
