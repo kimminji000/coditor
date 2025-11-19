@@ -453,11 +453,23 @@ pipeline {
                                 fi
                                 echo '✓ FastAPI container started'
 
-                                # nginx DNS 캐시 갱신을 위해 재시작
+                                # nginx DNS 캐시 갱신을 위해 재시작 (필수!)
                                 echo '=== Restarting nginx to refresh DNS cache ==='
                                 cd ${DEPLOY_SERVER_PATH}/infra
                                 docker compose --env-file .env.prod -f docker-compose.prod.yml restart nginx
-                                echo '✓ nginx restarted'
+
+                                # nginx가 정상적으로 시작될 때까지 대기
+                                echo '⏳ Waiting for nginx to be ready...'
+                                sleep 5
+
+                                # nginx 상태 확인
+                                if docker ps --format '{{.Names}}' | grep -q '^nginx-prod\$'; then
+                                    echo '✓ nginx restarted successfully'
+                                else
+                                    echo '❌ nginx restart failed'
+                                    docker logs nginx-prod --tail 20
+                                    exit 1
+                                fi
 
                                 echo '✓ Deployed Backend to ${TARGET_ENVIRONMENT}'
                             "
