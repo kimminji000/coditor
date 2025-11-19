@@ -24,7 +24,6 @@ from app.config.settings import (
     GPT_URL,
     GMS_API_KEY,
     CHAT_MODEL,
-    PROJECT_ANALYSIS_MODEL,
     REDIS_URL,
 )
 from app.services.architecture_service import generate_architecture as gen_arch_service
@@ -52,7 +51,7 @@ class ChatServiceResponse(BaseModel):
 llm = ChatOpenAI(
     base_url=f"{GPT_URL}/",
     api_key=GMS_API_KEY,
-    model=PROJECT_ANALYSIS_MODEL,
+    model=CHAT_MODEL,
     temperature=0,
 )
 

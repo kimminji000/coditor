@@ -1,7 +1,7 @@
 import json
 from langchain_openai import ChatOpenAI
 from langchain_core.prompts import PromptTemplate
-from app.config.settings import GPT_URL, GMS_API_KEY, PROJECT_ANALYSIS_MODEL
+from app.config.settings import GPT_URL, GMS_API_KEY, ARCHITECTURE_MODEL
 from app.services.github_auth_service import get_decrypted_github_token
 from app.services.github_service import get_file_content
 from app.schemas.architecture_schema import ArchitectureResponse
@@ -10,10 +10,13 @@ from app.schemas.architecture_schema import ArchitectureResponse
 llm = ChatOpenAI(
     base_url=f"{GPT_URL}/",
     api_key=GMS_API_KEY,
-    model=PROJECT_ANALYSIS_MODEL,
+    model=ARCHITECTURE_MODEL,
 ).with_structured_output(ArchitectureResponse)
 
-def generate_architecture(user_uuid: str, owner: str, repo: str) -> ArchitectureResponse:
+
+def generate_architecture(
+    user_uuid: str, owner: str, repo: str
+) -> ArchitectureResponse:
     """
     GitHub 프로젝트의 인프라 파일을 분석하여 Mermaid 아키텍처 생성
     """
@@ -30,11 +33,11 @@ def generate_architecture(user_uuid: str, owner: str, repo: str) -> Architecture
         "k8s/deployment.yaml",
         "k8s/service.yaml",
         "Kubernetes/deployment.yaml",
-        "build.gradle",      # Spring/Java 의존성 확인
-        "pom.xml",           # Maven 의존성 확인
-        "package.json",      # Node/React 의존성 확인
+        "build.gradle",  # Spring/Java 의존성 확인
+        "pom.xml",  # Maven 의존성 확인
+        "package.json",  # Node/React 의존성 확인
         "requirements.txt",  # Python 의존성 확인
-        "README.md"          # 전체 구조 파악용
+        "README.md",  # 전체 구조 파악용
     ]
 
     # 3. 파일 내용 수집
@@ -48,7 +51,7 @@ def generate_architecture(user_uuid: str, owner: str, repo: str) -> Architecture
     if not collected_files:
         return ArchitectureResponse(
             mermaid_code="",
-            description="인프라 관련 설정 파일(Docker, K8s 등)을 찾지 못해 아키텍처를 그릴 수 없습니다."
+            description="인프라 관련 설정 파일(Docker, K8s 등)을 찾지 못해 아키텍처를 그릴 수 없습니다.",
         )
 
     # 4. 프롬프트 작성 (사용자가 준 양식 적용)
@@ -85,10 +88,12 @@ def generate_architecture(user_uuid: str, owner: str, repo: str) -> Architecture
 
     # 5. LLM 실행 및 결과 반환
     try:
-        response = chain.invoke({
-            "file_contents": json.dumps(collected_files, ensure_ascii=False)
-        })
+        response = chain.invoke(
+            {"file_contents": json.dumps(collected_files, ensure_ascii=False)}
+        )
         return response
     except Exception as e:
         print(f"아키텍처 생성 실패: {e}")
-        return ArchitectureResponse(mermaid_code="", description="분석 중 오류가 발생했습니다.")
+        return ArchitectureResponse(
+            mermaid_code="", description="분석 중 오류가 발생했습니다."
+        )
