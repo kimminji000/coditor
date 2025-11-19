@@ -24,49 +24,47 @@ volumes:
 
 services:
   # ========================================
-  # NGINX - 리버스 프록시 & 로드밸런서 (개발)
+  # NGINX - 리버스 프록시 & 로드밸런서 (주석 처리 - prod만 실행)
   # ========================================
-  nginx:
-    build:
-      context: ./nginx
-      dockerfile: Dockerfile
-    container_name: nginx-dev
-    restart: always
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      # - ./nginx/templates:/etc/nginx/templates:ro  # 템플릿 사용 안함
-      - ./nginx/conf.d:/etc/nginx/conf.d:rw
-      - ./nginx/certs:/etc/letsencrypt:rw
-      - ./nginx/certs/www:/var/www/certbot:rw
-    environment:
-      - DOMAIN_FRONTEND=${DOMAIN_FRONTEND}
-      - DOMAIN_API=${DOMAIN_API}
-      - ACTIVE_ENVIRONMENT=${ACTIVE_ENVIRONMENT:-blue}
-    networks:
-      unified-dev-network:
-        ipv4_address: 10.20.10.10
-    depends_on:
-      - spring-boot-blue
-      # - spring-boot-green
-      - fastapi-blue
-      # - fastapi-green
-      - react-blue
-      # - react-green
-      - jenkins
+  # nginx:
+  #   build:
+  #     context: ./nginx
+  #     dockerfile: Dockerfile
+  #   container_name: nginx-dev
+  #   restart: always
+  #   ports:
+  #     - "80:80"
+  #     - "443:443"
+  #   volumes:
+  #     # - ./nginx/templates:/etc/nginx/templates:ro  # 템플릿 사용 안함
+  #     - ./nginx/conf.d:/etc/nginx/conf.d:rw
+  #     - ./nginx/certs:/etc/letsencrypt:rw
+  #     - ./nginx/certs/www:/var/www/certbot:rw
+  #   environment:
+  #     - DOMAIN_FRONTEND=${DOMAIN_FRONTEND}
+  #     - DOMAIN_API=${DOMAIN_API}
+  #     - ACTIVE_ENVIRONMENT=${ACTIVE_ENVIRONMENT:-blue}
+  #   networks:
+  #     - unified-dev-network  # IP 주소 제거
+  #   depends_on:
+  #     - spring-boot-blue-dev
+  #     # - spring-boot-green-dev
+  #     - fastapi-blue-dev
+  #     # - fastapi-green-dev
+  #     - react-blue-dev
+  #     # - react-green-dev
+  #     - jenkins
 
-  # Certbot for Let's Encrypt (개발)
-  certbot:
-    image: certbot/certbot:latest
-    container_name: certbot-dev
-    volumes:
-      - ./nginx/certs:/etc/letsencrypt:rw
-      - ./nginx/certs/www:/var/www/certbot:rw
-    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
-    networks:
-      unified-dev-network:
-        ipv4_address: 10.20.99.10
+  # Certbot for Let's Encrypt (주석 처리 - prod만 실행)
+  # certbot:
+  #   image: certbot/certbot:latest
+  #   container_name: certbot-dev
+  #   volumes:
+  #     - ./nginx/certs:/etc/letsencrypt:rw
+  #     - ./nginx/certs/www:/var/www/certbot:rw
+  #   entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
+  #   networks:
+  #     - unified-dev-network  # IP 주소 제거 10.20.99.10
 
   # ========================================
   # MySQL - 데이터베이스 (개발)
@@ -86,8 +84,7 @@ services:
       - mysql_data_dev:/var/lib/mysql
       - ./database/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     networks:
-      unified-dev-network:
-        ipv4_address: 10.20.10.20
+      - unified-dev-network  # IP 주소 제거 10.20.10.20
     command: --default-authentication-plugin=mysql_native_password
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
@@ -98,7 +95,7 @@ services:
   # ========================================
   # Spring Boot (개발 - Blue)
   # ========================================
-  spring-boot-blue:
+  spring-boot-blue-dev:  # 컨테이너 이름을 서비스 이름과 동일하게 변경
     build:
       context: ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/back
       dockerfile: Dockerfile
@@ -123,14 +120,13 @@ services:
       SPRING_ELASTICSEARCH_PASSWORD: ${ELASTICSEARCH_PASSWORD}
       WEBCLIENT_AI_SERVER_BASE_URL: ${WEBCLIENT_AI_SERVER_BASE_URL_BLUE}
     networks:
-      unified-dev-network:
-        ipv4_address: 10.20.20.10
+      - unified-dev-network  # IP 주소 제거
     depends_on:
       mysql-dev:
         condition: service_healthy
       redis-dev:
         condition: service_healthy
-      fastapi-blue:
+      fastapi-blue-dev:
         condition: service_started
     deploy:
       resources:
@@ -192,7 +188,7 @@ services:
   # ========================================
   # FastAPI (개발 - Blue)
   # ========================================
-  fastapi-blue:
+  fastapi-blue-dev:  # 컨테이너 이름을 서비스 이름과 동일하게 변경
     build:
       context: ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/ai
       dockerfile: Dockerfile.dev
@@ -240,8 +236,7 @@ services:
     volumes:
       - ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/ai/app:/app/app
     networks:
-      unified-dev-network:
-        ipv4_address: 10.20.20.20
+      - unified-dev-network  # IP 주소 제거
     depends_on:
       mysql-dev:
         condition: service_healthy
@@ -301,7 +296,7 @@ services:
   # ========================================
   # React (개발 - Blue)
   # ========================================
-  react-blue:
+  react-blue-dev:  # 컨테이너 이름을 서비스 이름과 동일하게 변경
     build:
       context: ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/front
       dockerfile: Dockerfile
@@ -314,8 +309,7 @@ services:
       - ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/front:/app
       - /app/node_modules
     networks:
-      unified-dev-network:
-        ipv4_address: 10.20.20.30
+      - unified-dev-network  # IP 주소 제거
     environment:
       - VITE_API_BASE_URL=${VITE_API_BASE_URL}
       - CHOKIDAR_USEPOLLING=true
@@ -366,8 +360,7 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - /home/ubuntu/S13P31E102:/workspace
     networks:
-      unified-dev-network:
-        ipv4_address: 10.20.100.10
+      - unified-dev-network  # IP 주소 제거 10.20.100.10
     deploy:
       resources:
         limits:
@@ -387,8 +380,7 @@ services:
     ports:
       - "${ADMINER_PORT}:8080"
     networks:
-      unified-dev-network:
-        ipv4_address: 10.20.100.60
+      - unified-dev-network  # IP 주소 제거 10.20.100.60
     depends_on:
       - mysql-dev
     environment:
@@ -406,8 +398,7 @@ services:
     volumes:
       - redis_data_dev:/data
     networks:
-      unified-dev-network:
-        ipv4_address: 10.20.10.30
+      - unified-dev-network  # IP 주소 제거 10.20.10.30
     command: redis-server --appendonly yes
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
@@ -426,8 +417,7 @@ services:
     volumes:
       - redis_data_dev:/data
     networks:
-      unified-dev-network:
-        ipv4_address: 10.20.100.50
+      - unified-dev-network  # IP 주소 제거 10.20.100.50
     depends_on:
       - redis-dev
 
@@ -455,8 +445,7 @@ services:
       - ./monitoring/certificates:/usr/share/elasticsearch/config/certificates:ro
       - elasticsearch_data_dev:/usr/share/elasticsearch/data
     networks:
-      unified-dev-network:
-        ipv4_address: 10.20.10.40
+      - unified-dev-network  # IP 주소 제거 10.20.10.40
     cpus: 1.0
     mem_limit: 1g
     healthcheck:
@@ -490,8 +479,7 @@ services:
       - kibana_data_dev:/usr/share/kibana/data
       - ./monitoring/certificates:/usr/share/kibana/config/certificates:ro
     networks:
-      unified-dev-network:
-        ipv4_address: 10.20.100.20
+      - unified-dev-network  # IP 주소 제거 10.20.100.20
     depends_on:
       - elasticsearch-dev
     healthcheck:
@@ -517,8 +505,7 @@ services:
     volumes:
       - rabbitmq_data_dev:/var/lib/rabbitmq
     networks:
-      unified-dev-network:
-        ipv4_address: 10.20.100.30
+      - unified-dev-network  # IP 주소 제거 10.20.100.30
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 30s
@@ -538,8 +525,7 @@ services:
     volumes:
       - qdrant_data_dev:/qdrant/storage
     networks:
-      unified-dev-network:
-        ipv4_address: 10.20.10.60
+      - unified-dev-network  # IP 주소 제거 10.20.10.60
 
   # ========================================
   # n8n - 워크플로우 자동화 (개발)
@@ -561,8 +547,7 @@ services:
       - N8N_REDIS_HOST=${N8N_REDIS_HOST}
       - N8N_REDIS_PORT=${N8N_REDIS_PORT}
     networks:
-      unified-dev-network:
-        ipv4_address: 10.20.100.40
+      - unified-dev-network  # IP 주소 제거 10.20.100.40
     depends_on:
       - redis-dev
     healthcheck:
@@ -619,8 +604,7 @@ services:
     volumes:
       - ${DOCKER_MOUNT_PATH:-/home/ubuntu/S13P31E102}/ai/app:/app/app
     networks:
-      unified-dev-network:
-        ipv4_address: 10.20.20.25
+      - unified-dev-network  # IP 주소 제거 10.20.20.25
     depends_on:
       mysql-dev:
         condition: service_healthy

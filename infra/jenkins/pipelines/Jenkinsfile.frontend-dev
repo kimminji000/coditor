@@ -379,13 +379,12 @@ pipeline {
                                 docker stop react-${TARGET_ENVIRONMENT}-dev 2>/dev/null || true
                                 docker rm -f react-${TARGET_ENVIRONMENT}-dev 2>/dev/null || true
 
-                                # 컨테이너 재생성 (docker run으로 네트워크 재생성 방지)
+                                # 컨테이너 재생성 (IP 주소 제거)
                                 echo '=== Starting container ==='
                                 docker run -d \
                                     --name react-${TARGET_ENVIRONMENT}-dev \
                                     --restart always \
                                     --network dev_unified-dev-network \
-                                    --ip 10.20.20.30 \
                                     -p \${REACT_BLUE_PORT:-5273}:5173 \
                                     -v ${DEPLOY_SERVER_PATH}/front:/app \
                                     -v /app/node_modules \

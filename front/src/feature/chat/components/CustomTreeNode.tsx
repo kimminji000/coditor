@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import type { NodeRendererProps } from 'react-arborist'
-import { MdFolder, MdFolderOpen, MdChat } from 'react-icons/md'
+import { MdChat } from 'react-icons/md'
 import { useNavigate } from 'react-router-dom'
 
 import type { TreeNode } from '../types/chat'

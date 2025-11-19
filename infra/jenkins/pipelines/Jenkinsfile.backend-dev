@@ -419,13 +419,12 @@ pipeline {
                                 source .env.dev
                                 set +a
 
-                                # 컨테이너 재생성 (docker run으로 네트워크 재생성 방지)
+                                # 컨테이너 재생성 (IP 주소 제거)
                                 echo '=== Starting FastAPI container ==='
                                 docker run -d \
                                     --name fastapi-${TARGET_ENVIRONMENT}-dev \
                                     --restart always \
                                     --network dev_unified-dev-network \
-                                    --ip 10.20.20.20 \
                                     -p \${FASTAPI_PORT:-18000}:8000 \
                                     -v ${DEPLOY_SERVER_PATH}/ai/app:/app/app \
                                     --env-file .env.dev \
@@ -436,7 +435,6 @@ pipeline {
                                     --name spring-boot-${TARGET_ENVIRONMENT}-dev \
                                     --restart always \
                                     --network dev_unified-dev-network \
-                                    --ip 10.20.20.10 \
                                     -p \${BLUE_BACKEND_PORT:-18080}:8080 \
                                     --env-file .env.dev \
                                     --cpus=2.0 \

@@ -15,7 +15,7 @@ networks:
 
 volumes:
   mysql_data:
-  jenkins_home:
+  # jenkins_home:  # 주석 처리 - dev만 실행
   # prometheus_data:  # 주석 처리 - ELK만 사용
   # grafana_data:     # 주석 처리 - ELK만 사용
   elasticsearch_data:
@@ -55,13 +55,13 @@ services:
       - devops-network
       - unified-dev-network  # 개발 환경 컨테이너 접근용
     depends_on:
-      - spring-boot-blue
-      # - spring-boot-green
-      - fastapi-blue
-      # - fastapi-green
-      - react-blue
-      # - react-green
-      - jenkins
+      - spring-boot-blue-prod
+      # - spring-boot-green-prod
+      - fastapi-blue-prod
+      # - fastapi-green-prod
+      - react-blue-prod
+      # - react-green-prod
+      # - jenkins  # 주석 처리 - dev만 실행
     logging:
       driver: "json-file"
       options:
@@ -80,32 +80,32 @@ services:
       - devops-network
 
   # ========================================
-  # Jenkins - CI/CD
+  # Jenkins - CI/CD (주석 처리 - dev만 실행)
   # ========================================
-  jenkins:
-    build:
-      context: ./jenkins
-      dockerfile: Dockerfile
-    container_name: jenkins-prod
-    restart: always
-    privileged: true
-    user: root
-    ports:
-      - "${JENKINS_AGENT_PORT}:50000"
-    environment:
-      - DOCKER_MOUNT_PATH=/home/ubuntu/S13P31E102
-    volumes:
-      - jenkins_home:/var/jenkins_home
-      - /var/run/docker.sock:/var/run/docker.sock
-      - ./:/workspace
-    networks:
-      - devops-network
-      - backend-network
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
+  # jenkins:
+  #   build:
+  #     context: ./jenkins
+  #     dockerfile: Dockerfile
+  #   container_name: jenkins-prod
+  #   restart: always
+  #   privileged: true
+  #   user: root
+  #   ports:
+  #     - "${JENKINS_AGENT_PORT}:50000"
+  #   environment:
+  #     - DOCKER_MOUNT_PATH=/home/ubuntu/S13P31E102
+  #   volumes:
+  #     - jenkins_home:/var/jenkins_home
+  #     - /var/run/docker.sock:/var/run/docker.sock
+  #     - ./:/workspace
+  #   networks:
+  #     - devops-network
+  #     - backend-network
+  #   logging:
+  #     driver: "json-file"
+  #     options:
+  #       max-size: "10m"
+  #       max-file: "3"
 
   # ========================================
   # MySQL - 데이터베이스 (주석 처리 - 외부 RDS 사용)
@@ -154,12 +154,12 @@ services:
   # ========================================
   # Spring Boot (Blue Environment)
   # ========================================
-  spring-boot-blue:
+  spring-boot-blue-prod:  # 서비스 이름을 컨테이너 이름과 동일하게 변경
     image: prod-spring-boot-blue:latest
     build:
       context: ../back
       dockerfile: Dockerfile.prod
-    container_name: spring-boot-blue
+    container_name: spring-boot-blue-prod
     restart: always
     environment:
       SERVER_PORT: 8080
@@ -177,11 +177,10 @@ services:
       SPRING_ELASTICSEARCH_PASSWORD: ${ELASTICSEARCH_PASSWORD}
       WEBCLIENT_AI_SERVER_BASE_URL: ${WEBCLIENT_AI_SERVER_BASE_URL_BLUE}
     networks:
-      devops-network:
-        ipv4_address: 10.10.10.11
-      backend-network:
+      - devops-network
+      - backend-network
     depends_on:
-      fastapi-blue:
+      fastapi-blue-prod:
         condition: service_started
     deploy:
       resources:
@@ -248,12 +247,12 @@ services:
   # ========================================
   # FastAPI (Blue Environment)
   # ========================================
-  fastapi-blue:
+  fastapi-blue-prod:  # 서비스 이름을 컨테이너 이름과 동일하게 변경
     image: prod-fastapi-blue:latest
     build:
       context: ../ai
       dockerfile: Dockerfile.prod
-    container_name: fastapi-blue
+    container_name: fastapi-blue-prod
     restart: always
     environment:
       FASTAPI_ENV: ${FASTAPI_ENV}
@@ -292,9 +291,8 @@ services:
       RABBITMQ_URL: ${RABBITMQ_URL}
       USER_ANALYSIS_QUEUE_NAME: ${USER_ANALYSIS_QUEUE_NAME}
     networks:
-      devops-network:
-        ipv4_address: 10.10.10.12
-      backend-network:
+      - devops-network
+      - backend-network
     deploy:
       resources:
         limits:
@@ -364,18 +362,17 @@ services:
   # ========================================
   # React (Blue Environment)
   # ========================================
-  react-blue:
+  react-blue-prod:  # 서비스 이름을 컨테이너 이름과 동일하게 변경
     image: prod-react-blue:latest
     build:
       context: ../front
       dockerfile: Dockerfile.prod
       args:
         VITE_API_BASE_URL: ${VITE_API_BASE_URL}
-    container_name: react-blue
+    container_name: react-blue-prod
     restart: always
     networks:
-      devops-network:
-        ipv4_address: 10.10.10.10
+      - devops-network
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:80 || exit 1"]
       interval: 30s
@@ -578,12 +575,12 @@ services:
     container_name: kibana-prod
     restart: always
     ports:
-      - "${KIBANA_PORT}:5601"
+      - "5601:5601"
     environment:
       - SERVER_NAME=kibana-prod
       - SERVER_BASEPATH=/kibana
       - SERVER_REWRITEBASEPATH=true
-      - ELASTICSEARCH_HOSTS=${KIBANA_ELASTICSEARCH_HOSTS}
+      - ELASTICSEARCH_HOSTS=https://elasticsearch-prod:9200
       - I18N_LOCALE=${KIBANA_LOCALE}
       - TELEMETRY_ENABLED=false
       - TELEMETRY_OPTIN=false
@@ -593,6 +590,7 @@ services:
       - ELASTICSEARCH_PASSWORD=${KIBANA_ELASTICSEARCH_PASSWORD}
       - ELASTICSEARCH_SSL_CERTIFICATEAUTHORITIES=/usr/share/kibana/config/certificates/ca/ca.crt
       - ELASTICSEARCH_SSL_VERIFICATIONMODE=certificate
+      - NODE_OPTIONS="--max-old-space-size=2048"
     volumes:
       - kibana_data:/usr/share/kibana/data
       - ./monitoring/certificates:/usr/share/kibana/config/certificates:ro
@@ -602,6 +600,14 @@ services:
       - devops-network
     depends_on:
       - elasticsearch-prod
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 1G
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:5601/kibana/api/status"]
       interval: 30s

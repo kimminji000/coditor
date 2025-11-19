@@ -410,57 +410,55 @@ pipeline {
                                 docker images | grep prod-spring-boot-${TARGET_ENVIRONMENT} || (echo '❌ Spring Boot image not found' && exit 1)
                                 docker images | grep prod-fastapi-${TARGET_ENVIRONMENT} || (echo '❌ FastAPI image not found' && exit 1)
 
-                                # 기존 컨테이너 제거 (docker 명령어 직접 사용으로 네트워크 문제 방지)
+                                # 기존 컨테이너 제거 (새로운 이름 패턴 사용)
                                 echo '=== Stopping old containers ==='
-                                docker stop spring-boot-${TARGET_ENVIRONMENT} 2>/dev/null || true
-                                docker rm -f spring-boot-${TARGET_ENVIRONMENT} 2>/dev/null || true
-                                docker stop fastapi-${TARGET_ENVIRONMENT} 2>/dev/null || true
-                                docker rm -f fastapi-${TARGET_ENVIRONMENT} 2>/dev/null || true
+                                docker stop spring-boot-${TARGET_ENVIRONMENT}-prod 2>/dev/null || true
+                                docker rm -f spring-boot-${TARGET_ENVIRONMENT}-prod 2>/dev/null || true
+                                docker stop fastapi-${TARGET_ENVIRONMENT}-prod 2>/dev/null || true
+                                docker rm -f fastapi-${TARGET_ENVIRONMENT}-prod 2>/dev/null || true
 
-                                # 컨테이너 재생성 (docker run으로 네트워크 재생성 방지)
+                                # 컨테이너 재생성 (IP 주소 제거, 컨테이너 이름 사용)
                                 echo '=== Starting FastAPI container ==='
                                 docker run -d \
-                                    --name fastapi-${TARGET_ENVIRONMENT} \
+                                    --name fastapi-${TARGET_ENVIRONMENT}-prod \
                                     --restart always \
                                     --network prod_devops-network \
-                                    --ip 10.10.10.12 \
                                     --env-file .env.prod \
                                     --cpus=1.0 \
                                     --memory=1g \
                                     prod-fastapi-${TARGET_ENVIRONMENT}:latest
 
                                 # backend-network 추가 연결
-                                docker network connect prod_backend-network fastapi-${TARGET_ENVIRONMENT} || true
+                                docker network connect prod_backend-network fastapi-${TARGET_ENVIRONMENT}-prod || true
 
                                 echo '=== Starting Spring Boot container ==='
                                 docker run -d \
-                                    --name spring-boot-${TARGET_ENVIRONMENT} \
+                                    --name spring-boot-${TARGET_ENVIRONMENT}-prod \
                                     --restart always \
                                     --network prod_devops-network \
-                                    --ip 10.10.10.11 \
                                     --env-file .env.prod \
                                     --cpus=1.5 \
                                     --memory=2g \
                                     prod-spring-boot-${TARGET_ENVIRONMENT}:latest
 
                                 # backend-network 추가 연결
-                                docker network connect prod_backend-network spring-boot-${TARGET_ENVIRONMENT} || true
+                                docker network connect prod_backend-network spring-boot-${TARGET_ENVIRONMENT}-prod || true
 
                                 # 컨테이너 시작 확인
                                 sleep 3
-                                SPRING_RUNNING=\\\$(docker ps --format '{{.Names}}' | grep -c '^spring-boot-${TARGET_ENVIRONMENT}\\\$' || echo 0)
-                                FASTAPI_RUNNING=\\\$(docker ps --format '{{.Names}}' | grep -c '^fastapi-${TARGET_ENVIRONMENT}\\\$' || echo 0)
+                                SPRING_RUNNING=\\\$(docker ps --format '{{.Names}}' | grep -c '^spring-boot-${TARGET_ENVIRONMENT}-prod\\\$' || echo 0)
+                                FASTAPI_RUNNING=\\\$(docker ps --format '{{.Names}}' | grep -c '^fastapi-${TARGET_ENVIRONMENT}-prod\\\$' || echo 0)
 
                                 if [ \"\\\$SPRING_RUNNING\" -eq 0 ]; then
                                     echo '❌ Spring Boot container failed to start'
-                                    docker logs spring-boot-${TARGET_ENVIRONMENT} --tail 50 2>&1 || true
+                                    docker logs spring-boot-${TARGET_ENVIRONMENT}-prod --tail 50 2>&1 || true
                                     exit 1
                                 fi
                                 echo '✓ Spring Boot container started'
 
                                 if [ \"\\\$FASTAPI_RUNNING\" -eq 0 ]; then
                                     echo '❌ FastAPI container failed to start'
-                                    docker logs fastapi-${TARGET_ENVIRONMENT} --tail 50 2>&1 || true
+                                    docker logs fastapi-${TARGET_ENVIRONMENT}-prod --tail 50 2>&1 || true
                                     exit 1
                                 fi
                                 echo '✓ FastAPI container started'
@@ -492,8 +490,8 @@ pipeline {
                                     # 헬스체크 스크립트가 없는 경우 직접 체크
                                     echo "Performing direct health check..."
 
-                                    SPRING_CONTAINER="spring-boot-${TARGET_ENVIRONMENT}"
-                                    FASTAPI_CONTAINER="fastapi-${TARGET_ENVIRONMENT}"
+                                    SPRING_CONTAINER="spring-boot-${TARGET_ENVIRONMENT}-prod"
+                                    FASTAPI_CONTAINER="fastapi-${TARGET_ENVIRONMENT}-prod"
 
                                     # Spring Boot 헬스체크 (최대 40회, 3초 간격 = 최대 120초)
                                     SPRING_HEALTHY=false
