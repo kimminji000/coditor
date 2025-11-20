@@ -1,0 +1,8 @@
+health status index                                                              uuid                   pri rep docs.count docs.deleted store.size pri.store.size dataset.size
+green  open   .internal.alerts-transform.health.alerts-default-000001            boEM1kDiT8OkX4DdvAq-bA   1   0          0            0       250b           250b         250b
+yellow open   search_v1                                                          QpyjNSGHRmSPNtEI5hqZXA   1   1       4461            0    829.5kb        829.5kb      829.5kb
+green  open   .internal.alerts-ml.anomaly-detection-health.alerts-default-000001 SEPJnVeoQj6WoImMM5LCwA   1   0          0            0       250b           250b         250b
+yellow open   tags_v1                                                            sG9FJnqeTPSFtQGV_x6x7Q   1   1       5760          908      1.7mb          1.7mb        1.7mb
+green  open   .internal.alerts-ml.anomaly-detection-health.alerts-default-000002 7EAgTeGaRdqA8ymjT8E9Tg   1   0          0            0       250b           250b         250b
+yellow open   projects_v1                                                        syTnB0rISvGUpA8w17nZ4Q   1   1      14617            0      1.1mb          1.1mb        1.1mb
+green  open   .internal.alerts-ml.anomaly-detection-health.alerts-default-000003 rPZq3CC8QHqEy7lIPyNACw   1   0          0            0       250b           250b         250b

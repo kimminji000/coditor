@@ -1,0 +1,273 @@
+{
+    "projects_v1": {
+        "mappings": {
+            "properties": {
+                "_class": {
+                    "type": "text",
+                    "fields": {
+                        "keyword": {
+                            "type": "keyword",
+                            "ignore_above": 256
+                        }
+                    }
+                },
+                "bookmarks": {
+                    "type": "integer"
+                },
+                "detail": {
+                    "type": "text",
+                    "analyzer": "ngram_analyzer",
+                    "search_analyzer": "ko_nori"
+                },
+                "embedding": {
+                    "type": "dense_vector",
+                    "dims": 768,
+                    "index": true,
+                    "similarity": "cosine",
+                    "index_options": {
+                        "type": "bbq_hnsw",
+                        "m": 16,
+                        "ef_construction": 100,
+                        "rescore_vector": {
+                            "oversample": 3.0
+                        }
+                    }
+                },
+                "id": {
+                    "type": "keyword",
+                    "index": false
+                },
+                "isSsafy": {
+                    "type": "boolean"
+                },
+                "links": {
+                    "type": "keyword"
+                },
+                "ordinalNum": {
+                    "type": "integer"
+                },
+                "summary": {
+                    "type": "text",
+                    "fields": {
+                        "keyword": {
+                            "type": "keyword"
+                        }
+                    },
+                    "analyzer": "ngram_analyzer",
+                    "search_analyzer": "ko_nori"
+                },
+                "tags": {
+                    "type": "nested",
+                    "properties": {
+                        "name": {
+                            "type": "keyword",
+                            "normalizer": "lower_kw"
+                        },
+                        "type": {
+                            "type": "keyword",
+                            "normalizer": "lower_kw"
+                        }
+                    }
+                },
+                "title": {
+                    "type": "text",
+                    "fields": {
+                        "keyword": {
+                            "type": "keyword"
+                        }
+                    },
+                    "analyzer": "ngram_analyzer",
+                    "search_analyzer": "ko_nori"
+                },
+                "track": {
+                    "type": "keyword",
+                    "normalizer": "lower_kw"
+                }
+            }
+        }
+    },
+    "search_v1": {
+        "mappings": {
+            "properties": {
+                "_class": {
+                    "type": "text",
+                    "fields": {
+                        "keyword": {
+                            "type": "keyword",
+                            "ignore_above": 256
+                        }
+                    }
+                },
+                "bookmarks": {
+                    "type": "long"
+                },
+                "detail": {
+                    "type": "text",
+                    "analyzer": "ngram_analyzer",
+                    "search_analyzer": "nori_lower"
+                },
+                "docType": {
+                    "type": "keyword"
+                },
+                "embedding": {
+                    "type": "dense_vector",
+                    "dims": 768,
+                    "index": true,
+                    "similarity": "cosine",
+                    "index_options": {
+                        "type": "bbq_hnsw",
+                        "m": 16,
+                        "ef_construction": 100,
+                        "rescore_vector": {
+                            "oversample": 3.0
+                        }
+                    }
+                },
+                "id": {
+                    "type": "keyword"
+                },
+                "isSsafy": {
+                    "type": "boolean"
+                },
+                "links": {
+                    "type": "keyword"
+                },
+                "name": {
+                    "type": "text",
+                    "fields": {
+                        "keyword": {
+                            "type": "keyword",
+                            "ignore_above": 256
+                        }
+                    }
+                },
+                "nameSuggest": {
+                    "type": "text",
+                    "fields": {
+                        "keyword": {
+                            "type": "keyword",
+                            "ignore_above": 256
+                        }
+                    }
+                },
+                "ordinalNum": {
+                    "type": "integer"
+                },
+                "popularity": {
+                    "type": "float"
+                },
+                "projectCount": {
+                    "type": "long"
+                },
+                "suggest": {
+                    "type": "completion",
+                    "analyzer": "suggest_index",
+                    "search_analyzer": "suggest_search",
+                    "preserve_separators": true,
+                    "preserve_position_increments": true,
+                    "max_input_length": 50
+                },
+                "summary": {
+                    "type": "text",
+                    "fields": {
+                        "keyword": {
+                            "type": "keyword",
+                            "normalizer": "lower_kw"
+                        }
+                    },
+                    "analyzer": "ngram_analyzer",
+                    "search_analyzer": "nori_lower"
+                },
+                "tagType": {
+                    "type": "keyword",
+                    "normalizer": "lower_kw"
+                },
+                "tags": {
+                    "type": "nested",
+                    "properties": {
+                        "name": {
+                            "type": "keyword",
+                            "normalizer": "lower_kw"
+                        },
+                        "type": {
+                            "type": "keyword",
+                            "normalizer": "lower_kw"
+                        }
+                    }
+                },
+                "tagsFlat": {
+                    "type": "keyword",
+                    "normalizer": "lower_kw"
+                },
+                "title": {
+                    "type": "text",
+                    "fields": {
+                        "keyword": {
+                            "type": "keyword",
+                            "normalizer": "lower_kw"
+                        }
+                    },
+                    "analyzer": "ngram_analyzer",
+                    "search_analyzer": "nori_lower"
+                },
+                "track": {
+                    "type": "keyword",
+                    "normalizer": "lower_kw"
+                },
+                "type": {
+                    "type": "text",
+                    "fields": {
+                        "keyword": {
+                            "type": "keyword",
+                            "ignore_above": 256
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "tags_v1": {
+        "mappings": {
+            "properties": {
+                "_class": {
+                    "type": "text",
+                    "fields": {
+                        "keyword": {
+                            "type": "keyword",
+                            "ignore_above": 256
+                        }
+                    }
+                },
+                "id": {
+                    "type": "keyword"
+                },
+                "name": {
+                    "type": "text",
+                    "fields": {
+                        "keyword": {
+                            "type": "keyword",
+                            "normalizer": "lower_kw"
+                        }
+                    },
+                    "analyzer": "ngram_analyzer",
+                    "search_analyzer": "nori_lower"
+                },
+                "nameSuggest": {
+                    "type": "completion",
+                    "analyzer": "suggest_index",
+                    "search_analyzer": "suggest_search",
+                    "preserve_separators": true,
+                    "preserve_position_increments": true,
+                    "max_input_length": 50
+                },
+                "projectCount": {
+                    "type": "integer"
+                },
+                "type": {
+                    "type": "keyword",
+                    "normalizer": "lower_kw"
+                }
+            }
+        }
+    }
+}

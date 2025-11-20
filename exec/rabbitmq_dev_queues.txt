@@ -1,0 +1,2 @@
+name	messages	consumers
+user_analysis_queue	0	1
