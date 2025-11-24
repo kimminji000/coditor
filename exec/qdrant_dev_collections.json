@@ -1,0 +1,14 @@
+{
+    "result": {
+        "collections": [
+            {
+                "name": "projects"
+            },
+            {
+                "name": "test_collection"
+            }
+        ]
+    },
+    "status": "ok",
+    "time": 6.933e-06
+}

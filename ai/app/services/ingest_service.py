@@ -1,5 +1,6 @@
 import os
 import json
+from app.schemas.project_analysis_schema import ProjectAnalysisResult
 from app.services.project_service import save_to_spring
 from app.services.embedding_service import create_embedding
 from app.services.vector_service import ensure_collection_exists, save_to_qdrant
@@ -17,9 +18,12 @@ def ingest_projects_from_folder(projects_dir: str = "projects"):
 
         try:
             with open(path, "r", encoding="utf-8") as f:
-                project = json.load(f)
+                project_dict = json.load(f)
 
             print(f"[{idx}/{len(files)}] {filename} 처리 중...")
+
+            # JSON → Pydantic 모델
+            project = ProjectAnalysisResult(**project_dict)
 
             # Spring 서버 전송 → projectId 획득
             project_uuid = save_to_spring(project)
@@ -29,7 +33,7 @@ def ingest_projects_from_folder(projects_dir: str = "projects"):
             vector = create_embedding(text)
 
             # Qdrant 벡터 및 URL 저장
-            save_to_qdrant(project_uuid, vector, project.get("link"))
+            save_to_qdrant(project_uuid, vector, project.link)
 
         except Exception as e:
             print(f"{filename} 처리 실패: {e}\n")
