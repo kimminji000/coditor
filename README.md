@@ -94,30 +94,52 @@
 ## 🎨 기술 스택
 
 ### **Frontend**
-- React  
-- Typescript  
-- Tailwind CSS  
+- React 19
+- TypeScript
+- Tailwind CSS
+- Vite
+- React Router DOM
+- Zustand
+- React Markdown
+- Mermaid
+- D3 / Recharts
 
 ### **Backend**
-- Spring Boot 3  
-- Spring Data JPA  
-- FastAPI  
-- Python  
+- Spring Boot 3.5
+- Spring Data JPA
+- Spring Security
+- Spring Batch
+- Spring Data Redis
+- Spring Data Elasticsearch
+- Spring WebFlux
+- QueryDSL
+- JWT
+- SpringDoc OpenAPI
+- Java 17
+- Gradle
+
+### **AI / ML**
+- FastAPI
+- Python 3.11
+- LangChain
+- LangGraph
+- OpenAI API
+- APScheduler
 
 ### **Database / Storage**
-- MySQL  
-- Redis  
-- Qdrant  
+- MySQL 8.0
+- Redis 7
+- Qdrant
 - Amazon S3  
 
 ### **Infra / DevOps**
-- Jenkins  
-- Docker  
-- Nginx  
-- RabbitMQ  
-- n8n  
-- ElasticSearch  
-- Kibana  
+- Jenkins
+- Docker
+- Nginx
+- RabbitMQ 3
+- Elasticsearch 9.2
+- Kibana 9.2
+- n8n
 
 <br/>
 
