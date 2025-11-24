@@ -127,13 +127,39 @@
 <br/>
 
 ## 🧩 주요 기능 이미지 & GIF  
-> 이미지 준비되면 아래 영역에 삽입 예정
+<!-- 기능 프리뷰 갤러리 -->
+<table align="center">
+  <tr>
+    <td align="center" width="33%">
+      <img src="./exec/images/on1.png" alt="온보딩 화면" width="260"/><br/>
+      <sub><b>온보딩 화면</b></sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./exec/images/dash1.png" alt="대시보드 화면" width="260"/><br/>
+      <sub><b>대시보드</b></sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./exec/images/main1.png" alt="대화창 메인 화면" width="260"/><br/>
+      <sub><b>대화창 메인</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <img src="./exec/images/reply1.png" alt="응답 화면" width="260"/><br/>
+      <sub><b>응답 화면</b></sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./exec/images/search1.png" alt="프로젝트 검색 화면" width="260"/><br/>
+      <sub><b>프로젝트 검색</b></sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./exec/images/tag1.png" alt="태그 검색 화면" width="260"/><br/>
+      <sub><b>태그 검색</b></sub>
+    </td>
+  </tr>
+</table>
 
-- GitHub 자동 수집  
-- 개인화 챗봇  
-- RAG 기반 검색/추천  
-- 자동 포트폴리오  
-- 자동 TIL/TSL Push  
+
 
 `예시 경로: docs/images/features/[feature_name].gif`
 
